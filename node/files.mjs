@@ -1,0 +1,26 @@
+// Shared file helpers for local web apps: atomic writes, JSON reads with a fallback, safe names and time stamps.
+import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
+import { dirname } from "node:path";
+
+/** A safe file-name stem: lower-case letters, digits and dashes. */
+export const slug = (s, fallback = "item") => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || fallback;
+
+/** Local time as YYYY.MM.DD.HH.MM.SS, for folder and file names that sort in time order. */
+export function stampOf(iso) {
+  const d = iso ? new Date(iso) : new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}.${p(d.getHours())}.${p(d.getMinutes())}.${p(d.getSeconds())}`;
+}
+
+/** Writes a file atomically: a temporary file first, then a rename, so a crash never leaves half a file. */
+export async function writeAtomic(file, text) {
+  await mkdir(dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+  await writeFile(tmp, text, "utf8");
+  await rename(tmp, file);
+}
+
+/** Reads a JSON file (a byte-order mark is fine), or returns the fallback when it is missing or broken. */
+export async function readJsonFile(file, fallback) {
+  try { return JSON.parse((await readFile(file, "utf8")).replace(/^﻿/, "")); } catch { return fallback; }
+}
