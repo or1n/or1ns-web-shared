@@ -112,22 +112,22 @@ export function rangeControl(host, { id, label, min, max, step, value, unit = ""
   const wrap = document.createElement("div");
   wrap.className = "rc";
   wrap.innerHTML = `
-    <div class="rc-head">
-      <span class="rc-label" id="${id}-label">${esc(label)}</span>
-      <span class="rc-readout" aria-hidden="true"></span>
+    <div class="rc__head">
+      <span class="rc__label" id="${id}-label">${esc(label)}</span>
+      <span class="rc__readout" aria-hidden="true"></span>
     </div>
-    <div class="rc-track">
-      <input id="${id}" class="rc-slider" type="range" min="${min}" max="${max}" step="${step}" value="${value}" aria-labelledby="${id}-label">
-      <div class="rc-bubble" hidden>
-        <input class="rc-num" type="number" min="${min}" max="${max}" step="${step}" value="${value}" aria-label="${esc(label)} exact value">
-        <span class="rc-unit">${esc(unit)}</span>
+    <div class="rc__track">
+      <input id="${id}" class="rc__slider" type="range" min="${min}" max="${max}" step="${step}" value="${value}" aria-labelledby="${id}-label">
+      <div class="rc__bubble" hidden>
+        <input class="rc__num" type="number" min="${min}" max="${max}" step="${step}" value="${value}" aria-label="${esc(label)} exact value">
+        <span class="rc__unit">${esc(unit)}</span>
       </div>
     </div>`;
   host.appendChild(wrap);
-  const slider = wrap.querySelector(".rc-slider");
-  const num = wrap.querySelector(".rc-num");
-  const bubble = wrap.querySelector(".rc-bubble");
-  const readout = wrap.querySelector(".rc-readout");
+  const slider = wrap.querySelector(".rc__slider");
+  const num = wrap.querySelector(".rc__num");
+  const bubble = wrap.querySelector(".rc__bubble");
+  const readout = wrap.querySelector(".rc__readout");
   let editing = false;
 
   const place = () => { bubble.style.left = `${((Number(slider.value) - min) / (max - min || 1)) * 100}%`; };
