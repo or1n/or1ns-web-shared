@@ -266,6 +266,11 @@ summary.disclose--inline { display: inline-flex; }
 .footer { margin-top: var(--space-6); padding: var(--space-5) 0 var(--space-6); border-top: 2px solid var(--accent); }
 .footer__grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .footer__list { margin: var(--space-1) 0 0; padding-left: 1.1rem; font-size: var(--text-sm); color: var(--muted); display: grid; gap: 2px; }
+/* The maker's credit sits on the right of the footer (on the left on a phone, under the sources). */
+.footer__side { display: grid; gap: var(--space-2); justify-items: end; align-content: start; text-align: right; }
+.footer__side > p { margin: 0; }
+@media (max-width: 600px) { .footer__side { justify-items: start; text-align: left; } }
+.footer__note { margin: var(--space-3) 0 0; }
 .gh-link { --c-bg: var(--panel); padding: 0 var(--space-3); }
 .gh-link svg { width: 1.2rem; height: 1.2rem; fill: currentColor; }
 
