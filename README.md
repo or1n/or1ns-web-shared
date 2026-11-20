@@ -10,7 +10,6 @@ and every app updates.
 | `design/tokens.css` | Colours (dark and light; status colours at half saturation, so pages stay calm), type and space scales, sizes, square corners, motion (durations and easing) and interaction-state strengths. |
 | `design/layout.css` | Bento grid, tiles, stacks, clusters, `.clamp-2`. Uses `auto-fit` and `minmax`, not fixed breakpoints. |
 | `design/components.css` | One interaction recipe for every control (hover, press, focus, selected, busy, unavailable), buttons, badges, fields, search box, segmented controls, on/off chips, tabs, menus, disclosures, tiles, filters, range control, tables (sticky, sortable titles), cards, grouped table, dialogs, tooltips, toasts, job progress, footer; reduced motion, high contrast and touch sizes. |
-| `design/base.css` | Older single-file stylesheet kept so the price checker still loads. Remove once it moves to the new files. |
 | `js/kit.mjs` | `dataView` (one table plus cards from the same data), `badge`, `button`, `sortRows`, `bindSort`, `esc`, `fmt`. |
 | `js/tree-table.mjs` | Grouped table: groups with a header row that shows the group's own value in every column, members indented, a thin outline around groups only, sortable titles with tooltips. |
 | `js/ui.mjs` | Theme toggle (says what a click does next), tabs with arrow keys (`initTabs`, `selectTab`), menus that close on Esc and outside clicks (`initMenus`), range control. |
