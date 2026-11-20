@@ -1,0 +1,73 @@
+# Shared layer
+
+One look, one set of UI components and one set of server helpers for every app in `web-apps/`. Change a token here
+and every app updates.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `design/tokens.css` | Colours (dark and light; status colours at half saturation, so pages stay calm), type and space scales, sizes, square corners, motion (durations and easing) and interaction-state strengths. |
+| `design/layout.css` | Bento grid, tiles, stacks, clusters, `.clamp-2`. Uses `auto-fit` and `minmax`, not fixed breakpoints. |
+| `design/components.css` | One interaction recipe for every control (hover, press, focus, selected, busy, unavailable), buttons, badges, fields, search box, segmented controls, on/off chips, tabs, menus, disclosures, tiles, filters, range control, tables (sticky, sortable titles), cards, grouped table, dialogs, tooltips, toasts, job progress, footer; reduced motion, high contrast and touch sizes. |
+| `design/base.css` | Older single-file stylesheet kept so the price checker still loads. Remove once it moves to the new files. |
+| `js/kit.mjs` | `dataView` (one table plus cards from the same data), `badge`, `button`, `sortRows`, `bindSort`, `esc`, `fmt`. |
+| `js/tree-table.mjs` | Grouped table: groups with a header row that shows the group's own value in every column, members indented, a thin outline around groups only, sortable titles with tooltips. |
+| `js/ui.mjs` | Theme toggle (says what a click does next), tabs with arrow keys (`initTabs`, `selectTab`), menus that close on Esc and outside clicks (`initMenus`), range control. |
+| `js/tooltip.mjs` | `initTooltips()`: every `title` becomes a page tooltip (short pause on hover, at once on keyboard focus, hoverable, Esc closes it, kept for screen readers); `setTip(el, text)`. |
+| `js/feedback.mjs` | `busy`/`withBusy` (a button says what it is doing), `setEnabled` (unavailable but focusable, tooltip says why), `flash` ("Copied"), `track` (top bar while waiting), `toast` (results), `jobsView` (long jobs with step, bar, time taken and left), `initFeedback()`. |
+| `js/dialog.mjs` | `ask()`: in-page confirm and prompt dialogs (input, check box, or your own markup). |
+
+**Collapsible panels** (`components.css` `.panel`, `ui.mjs` `CHEV` and `initPanels`): any tile can open and close. Write `<details class="tile-surface panel" id="…" open><summary class="tile__head panel__head">${CHEV}<div class="panel__title">…</div><div class="panel__tools">…</div></summary>…</details>`. The whole head is the button, tools in it still work, and each panel remembers whether it was open. Its arrow, the grouped table's arrows and small navigation buttons (`.icon-btn--soft`, for example Back to top) share one quiet accent look.
+
+**Sortable plain tables**: an app can draw them with the same `.sort-table` titles (`tt-sort` buttons, `aria-sort`) as the grouped table.
+| `node/http.mjs` | Server helpers: `send` (security headers), `readBody`/`readJson` (size limits), `serveFile` (cannot leave its folder), `guard` (this PC and this page only). |
+| `node/files.mjs` | `writeAtomic`, `readJsonFile`, `slug`, `stampOf` (YYYY.MM.DD.HH.MM.SS). |
+
+## Using it in a new app
+
+```html
+<link rel="stylesheet" href="/shared/design/tokens.css">
+<link rel="stylesheet" href="/shared/design/layout.css">
+<link rel="stylesheet" href="/shared/design/components.css">
+<link rel="stylesheet" href="css/app.css">   <!-- app-only rules, keep it short -->
+```
+
+```js
+// server.mjs
+import { send, readJson, serveFile, guard } from "../../shared/node/http.mjs";
+const blocked = guard(req, { port, header: "x-my-app" });   // the page sends the same header with every request
+```
+
+Serve `/shared/design/` and `/shared/js/` from the app's server (never `/shared/node/`), or copy them next to the app when you host it.
+
+## Principles
+
+- **Tokens first.** Components read `var(--…)`. Never hard-code a colour or size inside a component.
+- **Bento tiles.** Each section is a `.tile-surface` with `.tile__head`, `.tile__body` and `.tile__foot`.
+- **Rows grow.** Table rows fit their content, so nothing is cut off. Long text opts in to `.clamp-2` or `.clamp-3`, with the full text in its tooltip.
+- **Container queries.** A table host (`.data-host`) becomes cards when *its own* width is small (`@container data`). An app can raise the width for a wide table.
+- **One data source, two views.** `dataView()` returns a table and cards; `treeTableHtml()` draws groups; CSS decides what shows.
+- **Groups, not noise.** Only groups get an outline, and it is thin and neutral. Colour is for meaning (update, leftover), not decoration.
+- **Tooltips everywhere.** Every button, segment, toggle, badge and column title says in a few words what it does or means. A value that is already on screen in full gets no tooltip that only repeats it.
+- **Feedback, quietly.** Every control answers a hover and a press within 0.1 s, the same way everywhere. Only things you can click react to the pointer. Anything that takes longer says what it is doing (busy button, progress panel, top bar) and ends with a message that says what happened. Colour is never the only sign: chosen filters are filled, on/off chips get a check mark.
+- **One look for every app.** Everything visual lives in `shared/design` and `shared/js`; an app's own CSS only lays out what is specific to it. A new tool gets the same buttons, panels, tables, tooltips, messages and progress by loading these files.
+- **Motion with care.** Short (70–200 ms) and calm, no bouncing; none at all for people who ask their system for less motion.
+- **Variants by modifier.** `.btn--primary`, `.badge--warn`, `.chip--good`. Add a variant in `components.css`, not a new class in an app.
+- **Accessible.** Real buttons, `aria-sort` and `aria-expanded`, `aria-pressed` on toggles, focus rings, reduced-motion support.
+
+## Building a data-driven app (the pattern used by app-inventory)
+
+- **Data in rules, logic in code.** Put knowledge in `rules/*.json`. Each value carries its source and the date it was checked. A value with no verified source is left empty or marked low confidence, so it cannot drive a decision.
+- **Pure core, tested without a browser.** Logic lives in `js/core/` with no DOM and no Node built-ins. The same files run in the browser, on the server and in tests.
+- **Decisions with reasons.** Every result (for example "Remnant" or "Check size") comes with a plain-language reason, shown on hover and in exports.
+- **Changes are built by the server.** When the app changes the PC (updates, uninstalls, clean-up), the page sends only what was chosen; the server rebuilds the plan from its own data, so nothing the page sends can become a command.
+- **Long jobs stay visible.** Run them in their own visible console window, write the result to a file, and read it back.
+- **Keep history, not duplicates.** Save each run under a timestamped folder; the latest run replaces the current profile.
+- **Personal data out of git.** Profiles, scans and generated scripts live under `data/` and are git-ignored.
+
+## Adding a component
+
+1. Add the CSS to `components.css` using the tokens.
+2. Add a render function to `js/kit.mjs` (or a new module in `js/`) that takes plain data and returns escaped HTML.
+3. Document it in this file.

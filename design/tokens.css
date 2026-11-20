@@ -1,0 +1,117 @@
+/* ==========================================================================
+   DESIGN TOKENS: the single source of colour, type, space and size.
+   Every app in web-apps/ loads this file first. Change a value here and
+   every app updates. Components read tokens; they never hard-code values.
+   Dark is the default. Light is set with <html data-theme="light">.
+   ========================================================================== */
+
+:root {
+  /* Type */
+  --font-ui: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --text-xs: 0.72rem;
+  --text-sm: 0.8rem;
+  --text-base: 0.9rem;
+  --text-md: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+
+  /* Space (4px grid) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* Shape: square corners by design */
+  --radius: 0;
+  --border-w: 1px;
+
+  /* Layout parameters */
+  --frame-max: 1400px;
+  --frame-pad: clamp(0.75rem, 0.5rem + 1.5vw, 1.5rem);
+  --tile-min: 280px;      /* smallest bento tile before it wraps */
+  --row-min: 48px;        /* smallest table row; rows grow to fit their content */
+
+  /* Colour: status and accent colours run at half saturation, so the page stays calm and the meaning still reads. */
+
+  /* Component sizes */
+  --control-h: 2.25rem;
+  --icon-btn: 2.25rem;
+  --badge-pad: 0.1rem 0.45rem;
+
+  /* Motion: short and calm. A hover or a press answers within 0.1 s, panels ease in, nothing bounces.
+     components.css turns motion off for people who ask their system for less of it. */
+  --dur-press: 70ms;
+  --dur-hover: 140ms;
+  --dur-enter: 200ms;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Interaction states: how much of a control's text colour mixes into its surface. */
+  --state-hover: 9%;
+  --state-press: 17%;
+  --focus-w: 2px;
+}
+
+:root[data-theme="dark"] {
+  --bg: #1b1d21;
+  --bg-2: #22252b;
+  --panel: #2a2e35;
+  --panel-2: #323740;
+  --border: #3d434d;
+  --fg: #e9ebef;
+  --muted: #9aa2ae;
+  --accent: #c8b476;
+  --accent-ink: #1d1a10;
+  --link: #87b1d7;
+  --good: #96c79c;
+  --good-bg: rgba(150, 199, 156, 0.14);
+  --warn: #c7b073;
+  --warn-bg: rgba(199, 176, 115, 0.14);
+  --bad: #db9393;
+  --bad-bg: rgba(219, 147, 147, 0.14);
+  --info: #87b3d7;
+  --info-bg: rgba(135, 179, 215, 0.14);
+  --event: #cab4e6;
+  --shop: #95c0a5;
+  --ratio: #cfa981;
+  --money: #d6dbe3;
+  --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  /* Tooltips and toasts use the inverse surface, so they stand apart from the page. */
+  --inverse-bg: #e4e7ec;
+  --inverse-fg: #1b1d21;
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #e7e9ec;
+  --bg-2: #dfe2e6;
+  --panel: #f6f7f9;
+  --panel-2: #ebedf1;
+  --border: #c7ccd4;
+  --fg: #22262c;
+  --muted: #5b6370;
+  --accent: #8c7336;
+  --accent-ink: #ffffff;
+  --link: #456d92;
+  --good: #366341;
+  --good-bg: rgba(54, 99, 65, 0.12);
+  --warn: #6b592f;
+  --warn-bg: rgba(107, 89, 47, 0.12);
+  --bad: #9e5151;
+  --bad-bg: rgba(158, 81, 81, 0.12);
+  --info: #43678f;
+  --info-bg: rgba(67, 103, 143, 0.12);
+  --event: #7a5c96;
+  --shop: #36634b;
+  --ratio: #7f5a36;
+  --money: #33383f;
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  --inverse-bg: #2a2e35;
+  --inverse-fg: #f3f4f6;
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.22);
+  color-scheme: light;
+}

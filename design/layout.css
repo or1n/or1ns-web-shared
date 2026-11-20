@@ -1,0 +1,60 @@
+/* ==========================================================================
+   LAYOUT: bento grid, frame, stacks. No fixed pixel breakpoints.
+   Tiles fill the full width and height of their row, and every tile in a
+   row is the same height. Tiles wrap by available space (auto-fit minmax),
+   and each tile adapts to its own width with container queries.
+   ========================================================================== */
+
+.frame {
+  max-width: var(--frame-max);
+  margin-inline: auto;
+  padding-inline: var(--frame-pad);
+}
+
+/* Bento: a gap-separated grid of tiles. --tile-min controls when tiles wrap. */
+.bento {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tile-min)), 1fr));
+  align-items: stretch;
+}
+
+/* A tile spans the full row, or 2 columns when there is room. */
+.tile { min-width: 0; display: flex; flex-direction: column; }
+.tile--wide { grid-column: 1 / -1; }
+.tile--span-2 { grid-column: span 2; }
+
+/* Tile surface: square, bordered, shadowed. Header, body and footer share edges. */
+.tile-surface {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--panel);
+  border: var(--border-w) solid var(--border);
+  box-shadow: var(--shadow);
+  container-type: inline-size;
+  container-name: tile;
+}
+
+/* Stacks and clusters: vertical and horizontal rhythm with one gap token. */
+.stack { display: grid; gap: var(--space-3); min-width: 0; }
+.cluster { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; min-width: 0; }
+.split { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; min-width: 0; }
+
+/* Fill the remaining height of a tile body. */
+.grow { flex: 1 1 auto; min-height: 0; }
+
+/* Sticky header row for scrollable regions */
+.sticky-top { position: sticky; top: 0; z-index: 2; }
+
+/* Keep long text from pushing a grid wider than the screen */
+.clip { min-width: 0; overflow-wrap: anywhere; }
+
+/* Two-line clamp used by table cells and cards */
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
