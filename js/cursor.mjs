@@ -33,6 +33,34 @@ const DEFAULTS = {
 };
 
 let started = false;
+let live = null;   // { o, redraw } once the cursor runs
+const KEY = "cursor-scale";
+
+function savedScale() {
+  try { const v = Number(localStorage.getItem(KEY)); return v > 0 ? v : null; } catch { return null; }
+}
+
+/** The cursor's current scale (also before it starts: the saved choice or 2). */
+export function cursorScale() { return live?.o.scale ?? savedScale() ?? DEFAULTS.scale; }
+
+/** Change the cursor size now and remember it for this browser (whole steps unless halfSteps). */
+export function setCursorScale(value) {
+  const s = pixelScale(value, { half: live?.o.halfSteps });
+  try { localStorage.setItem(KEY, String(s)); } catch {}
+  if (live) { live.o.scale = s; live.redraw(); }
+  return s;
+}
+
+/**
+ * Bind an <input type="range"> as the cursor-size control: `min` 1, `max` 3, `step` 1 (or 0.5 with halfSteps).
+ * Optional `output` shows the size as a percentage.
+ */
+export function bindCursorSize(input, output) {
+  if (!input) return;
+  const show = (s) => { input.value = s; if (output) output.textContent = `${Math.round(s * 100)}%`; input.title = `Cursor size: ${Math.round(s * 100)}%`; };
+  show(cursorScale());
+  input.addEventListener("input", () => show(setCursorScale(input.value)));
+}
 
 /**
  * Pixel-art scale rule for every app: never below 1× (100 %), only in steps of 0.5×,
@@ -45,7 +73,7 @@ export function pixelScale(value = 1, { half = false } = {}) {
 
 export async function initCursor(options = {}) {
   const o = { ...DEFAULTS, ...options };
-  o.scale = pixelScale(o.scale, { half: o.halfSteps });
+  o.scale = pixelScale(savedScale() ?? o.scale, { half: o.halfSteps });
   const theme = o.theme ?? "maplestory";
   const BASE = o.base ? new URL(o.base, location.href) : THEMES[theme];
   if (!BASE || started || !matchMedia("(pointer: fine)").matches) return false;
@@ -88,6 +116,7 @@ export async function initCursor(options = {}) {
     const f = c.frames[step % c.frames.length];
     el.style.transform = `translate3d(${x - f.ox * o.scale}px, ${y - f.oy * o.scale}px, 0)`;
   };
+  live = { o, redraw: () => { if (name) showFrame(); } };
   const showFrame = () => {
     const c = cursors[name];
     const f = c.frames[step % c.frames.length];
