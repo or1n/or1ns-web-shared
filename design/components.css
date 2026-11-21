@@ -481,3 +481,35 @@ html[data-loading] .activity::before { animation-play-state: running; }
   .meter__fill, .activity::before, :is(.btn, .icon-btn, .chip-toggle)[aria-busy="true"]::after, .job__icon { forced-color-adjust: none; background: Highlight; }
   .tip, .toast, .job { border: 1px solid CanvasText; }
 }
+
+/* ---- Line chart (shared/js/chart.mjs) ----
+   A series takes its colour from --c (set by an app class on the series); "is-dashed" draws it dashed. */
+.chart { width: 100%; height: auto; }
+.chart .axis { stroke: var(--border); }
+.chart .grid { stroke: var(--border); stroke-dasharray: 2 4; opacity: 0.6; }
+.chart .tick { fill: var(--muted); font-size: 12px; }
+.chart .line { fill: none; stroke: var(--c, var(--accent)); stroke-width: 2.5; }
+.chart .dots circle { fill: var(--c, var(--accent)); }
+.chart .is-dashed .line { stroke-dasharray: 6 4; stroke-width: 2; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0 0 6px; padding: 0; font-size: 0.8rem; color: var(--muted); }
+.chart-legend .swatch { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--c, var(--accent)); margin-right: 6px; vertical-align: middle; }
+.chart-legend .is-dashed .swatch { border-top-style: dashed; }
+
+/* ---- Drag and drop (shared/js/drag.mjs) ---- */
+[draggable="true"] { cursor: grab; }
+.is-dragging { opacity: 0.45; }
+.is-drop-before > td, .is-drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+.is-drop-after > td, .is-drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+.drag-handle { display: inline-grid; place-items: center; width: 1.25rem; color: var(--muted); cursor: grab; user-select: none; }
+.drag-handle:hover { color: var(--fg); }
+.drop-zone { display: grid; place-items: center; gap: var(--space-1); min-height: 88px; padding: var(--space-3); border: 2px dashed var(--border); color: var(--muted); text-align: center; font-size: var(--text-sm); transition: border-color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease); }
+.drop-zone.is-over { border-color: var(--accent); color: var(--fg); background: color-mix(in srgb, transparent, var(--accent) 10%); }
+
+/* ---- Stat tiles: a number with its label and a short note ---- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-3); }
+.stat { padding: var(--space-3); background: var(--panel); border: var(--border-w) solid var(--border); box-shadow: var(--shadow); min-width: 0; }
+.stat__label { font-size: var(--text-xs); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.stat__value { font-size: var(--text-xl); font-weight: 800; line-height: 1.2; margin-top: var(--space-1); overflow-wrap: anywhere; }
+.stat__note { font-size: var(--text-xs); color: var(--muted); margin-top: var(--space-1); }
+.is-up { color: var(--good); }
+.is-down { color: var(--bad); }

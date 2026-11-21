@@ -16,6 +16,10 @@ and every app updates.
 | `js/tooltip.mjs` | `initTooltips()`: every `title` becomes a page tooltip (short pause on hover, at once on keyboard focus, hoverable, Esc closes it, kept for screen readers); `setTip(el, text)`. |
 | `js/feedback.mjs` | `busy`/`withBusy` (a button says what it is doing), `setEnabled` (unavailable but focusable, tooltip says why), `flash` ("Copied"), `track` (top bar while waiting), `toast` (results), `jobsView` (long jobs with step, bar, time taken and left), `initFeedback()`. |
 | `js/dialog.mjs` | `ask()`: in-page confirm and prompt dialogs (input, check box, or your own markup). |
+| `js/csv.mjs` | `parseCsv`, `splitCsvLine`, `parseNumber` ("9.89M", "1.36B", "~139", "−5%"), `readFiles`: CSV reading for the market apps. |
+| `js/chart.mjs` | `renderSeriesChart(el, series, { unit, digits, empty })`: dependency-free SVG line chart with dated ticks, legend and a tooltip per point (CSS `.chart`; colour a series with a class that sets `--c`, add `is-dashed`). |
+| `js/drag.mjs` | Drag and drop: `initReorder` (rows, with Alt+↑/↓ as the keyboard way), `initDropZone`, `dragSource` (CSS `.drop-zone`, `.drag-handle`, `.is-dragging`). |
+| Stat tiles | `components.css` `.stats` > `.stat` with `.stat__label`, `.stat__value`, `.stat__note`; `.is-up` / `.is-down` colour a gain or loss. |
 
 **Collapsible panels** (`components.css` `.panel`, `ui.mjs` `CHEV` and `initPanels`): any tile can open and close. Write `<details class="tile-surface panel" id="…" open><summary class="tile__head panel__head">${CHEV}<div class="panel__title">…</div><div class="panel__tools">…</div></summary>…</details>`. The whole head is the button, tools in it still work, and each panel remembers whether it was open. Its arrow, the grouped table's arrows and small navigation buttons (`.icon-btn--soft`, for example Back to top) share one quiet accent look.
 
