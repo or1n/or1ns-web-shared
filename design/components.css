@@ -570,3 +570,25 @@ html[data-loading] .activity::before { animation-play-state: running; }
 
 /* The theme cursor is a top-layer popover: undo the browser's popover box so it is only the picture. */
 .sprite-cursor[popover] { inset: 0 auto auto 0; margin: 0; padding: 0; border: 0; background: none; overflow: visible; width: auto; height: auto; color: inherit; }
+
+/* ---- Profiles: a person with a picture (Cash Portfolio, Planner) ----------------------------------------------
+   .profile-btn in the top bar; .avatar (round, or square in .profile-btn); .avatar--big is the upload circle;
+   .avatar--pixel keeps pixel art sharp; .profile-chip to switch; .profile-edit lays out picture + fields. */
+.profile-btn { display: inline-flex; align-items: center; gap: var(--space-2); padding: 3px var(--space-3) 3px 3px; border: var(--border-w) solid var(--border); background: var(--panel); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.profile-btn:hover { border-color: var(--accent); }
+.profile-btn .avatar { width: 40px; height: 40px; }
+.profile-btn__text { display: grid; line-height: 1.2; }
+.avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto; overflow: hidden; border-radius: 50%; background: var(--panel-2); border: var(--border-w) solid var(--border); color: var(--accent); font-weight: 700; }
+.avatar__img { width: 100%; height: 100%; object-fit: cover; }
+.avatar--pixel .avatar__img { object-fit: contain; image-rendering: pixelated; }
+.avatar--big { width: 104px; height: 104px; cursor: pointer; border: 2px dashed var(--accent); font-size: 2rem; }
+.avatar--big:hover { background: color-mix(in srgb, var(--accent) 10%, var(--panel-2)); }
+.profile-edit { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); align-items: center; }
+.profile-list { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.profile-chip { display: inline-flex; align-items: center; gap: var(--space-2); padding: 3px var(--space-3) 3px 3px; border: var(--border-w) solid var(--border); background: var(--panel-2); color: var(--fg); font: inherit; cursor: pointer; }
+.profile-chip:hover { border-color: var(--accent); }
+.profile-chip .avatar { width: 32px; height: 32px; }
+.profile-chip--new { padding: 6px var(--space-3); color: var(--accent); font-weight: 600; }
+
+/* Line icons (24×24 SVG paths, stroked in the text colour): <svg class="ico" viewBox="0 0 24 24">…</svg> */
+.ico { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
