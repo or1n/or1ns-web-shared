@@ -52,7 +52,7 @@ Serve `/shared/design/` and `/shared/js/` from the app's server (never `/shared/
 
 Every app uses the same system, and each one keeps its own look through options:
 
-- **Colours:** an app overrides tokens (`--accent`, `--panel` …) under `:root[data-theme="dark"]` / `"light"` in its own CSS. The Pot Checker is stone and gold; the Cash Portfolio is the orange Maple window.
+- **Colours:** a family of apps shares one theme file in `design/themes/`, loaded after `components.css`. Every MapleStory app must load `design/themes/maplestory.css` (orange title bars, cream or brown panels, brown frames, gold meso, light and dark). It also gives `.ms-window` and `.ms-window__head`. Currently used by the Pot Checker and the Cash Portfolio. An app only adds meaning colours of its own, such as HP red and MP blue, never new base colours. Other apps override tokens under `:root[data-theme="dark"]` / `"light"`.
 - **Cursor:** opt in with `<html data-cursor="maplestory">` (static cursors at once, no JS needed) and `initCursor()` (the animated one). Apps without the attribute keep the system cursor.
 - **Dialogs:** `ask({ wide: true })` for charts.
 - **Components:** take options instead of app-specific copies. For example, `initReorder({ enabled })` and `createHistory({ limit })`.
