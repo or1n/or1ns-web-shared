@@ -26,7 +26,7 @@ const DEFAULTS = {
   lock: ':disabled, [aria-disabled="true"]',
   linkOut: 'a[target="_blank"]',
   scrollBox: ".table-wrap, .data-table, .tt-wrap",
-  scale: 1,      // one game pixel = one CSS pixel
+  scale: 2,      // game pixels drawn 2× (see pixelScale: never below 1×, steps of 0.5×, whole steps preferred)
   slower: 3,     // game frame delays × this: on a page they read as hurried otherwise
   clickMinMs: 110,
   scrollHoldMs: 260,
@@ -34,8 +34,18 @@ const DEFAULTS = {
 
 let started = false;
 
+/**
+ * Pixel-art scale rule for every app: never below 1× (100 %), only in steps of 0.5×,
+ * and whole steps (1×, 2×, 3×) unless `half: true`, because 1.5× distorts single pixels.
+ */
+export function pixelScale(value = 1, { half = false } = {}) {
+  const step = half ? 0.5 : 1;
+  return Math.max(1, Math.round((Number(value) || 1) / step) * step);
+}
+
 export async function initCursor(options = {}) {
   const o = { ...DEFAULTS, ...options };
+  o.scale = pixelScale(o.scale, { half: o.halfSteps });
   const theme = o.theme ?? "maplestory";
   const BASE = o.base ? new URL(o.base, location.href) : THEMES[theme];
   if (!BASE || started || !matchMedia("(pointer: fine)").matches) return false;
