@@ -133,13 +133,25 @@ export function rangeControl(host, { id, label, min, max, step, value, unit = ""
   const place = () => { bubble.style.left = `${((Number(slider.value) - min) / (max - min || 1)) * 100}%`; };
   const show = () => { bubble.hidden = false; place(); };
   const hide = () => { if (!editing) bubble.hidden = true; };
-  const paint = () => { readout.textContent = `${slider.value}${unit ? " " + unit : ""}`; };
+  // Stable layout (mandatory): the readout always shows the same number of decimals and keeps the width
+  // of its longest value, so moving the slider never changes the size of anything around it.
+  const decimals = (String(step).split(".")[1] || "").length;
+  const fmtVal = (v) => `${Number(v).toFixed(decimals)}${unit ? " " + unit : ""}`;
+  readout.style.minWidth = `${Math.max(fmtVal(min).length, fmtVal(max).length)}ch`;
+  const paint = () => { readout.textContent = fmtVal(slider.value); };
   const apply = (v) => {
     const n = Math.min(max, Math.max(min, Number(v)));
     if (!Number.isFinite(n)) return;
     slider.value = n; num.value = n; paint(); place(); onChange(n);
   };
 
+  // While dragging, the page keeps at least its current height: results that shrink cannot pull
+  // the page (and the slider under the pointer) up. Released when the pointer lets go.
+  const hold = () => { document.body.style.minHeight = `${document.body.scrollHeight}px`; };
+  const release = () => { document.body.style.minHeight = ""; };
+  slider.addEventListener("pointerdown", hold);
+  slider.addEventListener("pointerup", release);
+  slider.addEventListener("pointercancel", release);
   slider.addEventListener("pointerdown", show);
   slider.addEventListener("focus", show);
   slider.addEventListener("input", () => { apply(slider.value); show(); });
