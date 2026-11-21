@@ -20,6 +20,9 @@ and every app updates.
 | `js/chart.mjs` | `renderSeriesChart(el, series, { unit, digits, empty })`: dependency-free SVG line chart with dated ticks, legend and a tooltip per point (CSS `.chart`; colour a series with a class that sets `--c`, add `is-dashed`). |
 | `js/drag.mjs` | Drag and drop: `initReorder` (rows, with Alt+↑/↓ as the keyboard way), `initDropZone`, `dragSource` (CSS `.drop-zone`, `.drag-handle`, `.is-dragging`). |
 | `js/history.mjs` | Undo and redo: `createHistory({ get, set })`, call `record(label)` before a change. `bindButtons(undo, redo)` and `bindKeys()` handle Ctrl+Z and Ctrl+Y. `ask({ wide: true })` in `dialog.mjs` gives a wider dialog for a chart. |
+| `js/history.mjs` `reset()` | Forget every undo step, e.g. after switching to other data (a profile). |
+| `js/cursor.mjs` | `initCursor({ theme, scale, slower, clickable, … })`: sprite cursors drawn by the page, so animated ones play. Themes: `"maplestory"` (the game's own cursor and meso coin, from maplestory.io) and `"system"` (no change). See **Cursor themes**. |
+| `js/image.mjs` | `trimImage(fileOrDataUrl, { pad, max, square })`: crops empty (transparent or flat) edges and scales down, for avatars and uploads; `fileToDataUrl`. |
 | Stat tiles | `components.css` `.stats` > `.stat` with `.stat__label`, `.stat__value`, `.stat__note`; `.is-up` / `.is-down` colour a gain or loss. |
 
 **Collapsible panels** (`components.css` `.panel`, `ui.mjs` `CHEV` and `initPanels`): any tile can open and close. Write `<details class="tile-surface panel" id="…" open><summary class="tile__head panel__head">${CHEV}<div class="panel__title">…</div><div class="panel__tools">…</div></summary>…</details>`. The whole head is the button, tools in it still work, and each panel remembers whether it was open. Its arrow, the grouped table's arrows and small navigation buttons (`.icon-btn--soft`, for example Back to top) share one quiet accent look.
@@ -45,11 +48,39 @@ const blocked = guard(req, { port, header: "x-my-app" });   // the page sends th
 
 Serve `/shared/design/` and `/shared/js/` from the app's server (never `/shared/node/`), or copy them next to the app when you host it.
 
+## Options, not forks
+
+Every app uses the same system, and each one keeps its own look through options:
+
+- **Colours:** an app overrides tokens (`--accent`, `--panel` …) under `:root[data-theme="dark"]` / `"light"` in its own CSS. The Pot Checker is stone and gold; the Cash Portfolio is the orange Maple window.
+- **Cursor:** opt in with `<html data-cursor="maplestory">` (static cursors at once, no JS needed) and `initCursor()` (the animated one). Apps without the attribute keep the system cursor.
+- **Dialogs:** `ask({ wide: true })` for charts.
+- **Components:** take options instead of app-specific copies. For example, `initReorder({ enabled })` and `createHistory({ limit })`.
+
+Changing a default here changes every app, so add a new option or variant instead of changing behaviour an app relies on.
+
+## Cursor themes
+
+| Path | What |
+| --- | --- |
+| `design/cursors/maplestory/game/` | The game's cursor frames (`UI/Basic.img/Cursor`, GMS v270) and the meso coin, from maplestory.io, with `game.json` (origins and delays). |
+| `design/cursors/maplestory/frames/cursors.json` | The states the page uses (point, clickable, press, pickup, hold, scroll, arrows, house, busy). |
+| `scripts/cursors/fetch-game-cursors.mjs` | Downloads the frames again from maplestory.io: `node scripts/cursors/fetch-game-cursors.mjs`. |
+| `scripts/cursors/build-cursors.mjs` | Rebuilds `cursors.json` from them: `node scripts/cursors/build-cursors.mjs`. |
+
+**To add a theme:**
+
+1. Add a folder `design/cursors/<name>/` with `frames/cursors.json`.
+2. Register it in `THEMES` in `js/cursor.mjs`.
+3. Add a `html[data-cursor="<name>"]` block with its static fallbacks in `components.css`.
+
+Used by: Pot Checker and Cash Portfolio (both MapleStory apps).
+
 ## Principles
 
 - **Tokens first.** Components read `var(--…)`. Never hard-code a colour or size inside a component.
 - **Bento tiles.** Each section is a `.tile-surface` with `.tile__head`, `.tile__body` and `.tile__foot`.
-- **Rows grow.** Table rows fit their content, so nothing is cut off. Long text opts in to `.clamp-2` or `.clamp-3`, with the full text in its tooltip.
+- **Rows grow, unless a list asks for even rows.** By default table rows fit their content, so nothing is cut off. Long text opts in to `.clamp-2` or `.clamp-3`, with the full text in its tooltip. A long list of like items, such as an inventory, can choose one-line rows of the same height instead: extra details go in their own column or a tooltip, not on a second line.
 - **Container queries.** A table host (`.data-host`) becomes cards when *its own* width is small (`@container data`). An app can raise the width for a wide table.
 - **One data source, two views.** `dataView()` returns a table and cards; `treeTableHtml()` draws groups; CSS decides what shows.
 - **Groups, not noise.** Only groups get an outline, and it is thin and neutral. Colour is for meaning (update, leftover), not decoration.

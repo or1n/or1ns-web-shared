@@ -1,0 +1,194 @@
+// Sprite cursors for any app: the page draws the cursor, so animated ones play (browsers cannot play .ani cursors).
+// Opt-in per app; nothing changes for an app that does not call it.
+//
+//   import { initCursor } from "/shared/js/cursor.mjs";
+//   initCursor();                                   // "maplestory", the default theme
+//   initCursor({ theme: "maplestory", slower: 3 }); // options below
+//   initCursor({ theme: "system" });                // keep the system cursor (same as not calling it)
+//
+// Themes live in /shared/design/cursors/<theme>/frames/cursors.json: for each state, its frames
+// { src, w, h, ox, oy, ms } where (ox, oy) is the hotspot. Add a theme by adding a folder; see the shared README.
+//
+// States (the MapleStory theme has all of them; a theme without one falls back to "point"):
+//   point, clickable, press, pickup, hold, scroll_v, scroll_h, arrows_v, arrows_h, house, busy
+// Text fields keep the text cursor. Touch screens and pens keep the system cursor.
+// Styles: components.css (.sprite-cursor, html.has-sprite-cursor).
+
+const THEMES = {
+  maplestory: new URL("../design/cursors/maplestory/frames/", import.meta.url),
+  system: null,
+};
+
+const DEFAULTS = {
+  clickable: 'a[href], button, label[for], label:has(> input[type="file"]), select, summary, [role="tab"], [role="button"], [data-info], [draggable="true"], input[type="checkbox"], input[type="radio"], input[type="file"]',
+  drag: 'input[type="range"]',
+  text: 'input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="file"]), textarea, [contenteditable="true"]',
+  lock: ':disabled, [aria-disabled="true"]',
+  linkOut: 'a[target="_blank"]',
+  scrollBox: ".table-wrap, .data-table, .tt-wrap",
+  scale: 1,      // one game pixel = one CSS pixel
+  slower: 3,     // game frame delays × this: on a page they read as hurried otherwise
+  clickMinMs: 110,
+  scrollHoldMs: 260,
+};
+
+let started = false;
+
+export async function initCursor(options = {}) {
+  const o = { ...DEFAULTS, ...options };
+  const theme = o.theme ?? "maplestory";
+  const BASE = o.base ? new URL(o.base, location.href) : THEMES[theme];
+  if (!BASE || started || !matchMedia("(pointer: fine)").matches) return false;
+  let meta;
+  try { meta = await (await fetch(new URL("cursors.json", BASE))).json(); } catch { return false; }
+  const want = ["point", "clickable", "press", "pickup", "hold", "scroll_v", "scroll_h", "arrows_v", "arrows_h", "house", "busy"];
+  const cursors = {};
+  for (const name of want) if (meta[name]) cursors[name] = meta[name];
+  if (!cursors.point) return false;
+  started = true;
+
+  // Preload every frame, so a state change never shows a blank cursor.
+  await Promise.all(Object.values(cursors).flatMap((c) => c.frames.map((f) => new Promise((res) => {
+    f.url = new URL(f.src, BASE).href;
+    const img = new Image();
+    img.onload = img.onerror = res;
+    img.src = f.url;
+  }))));
+
+  const el = document.createElement("div");
+  el.className = "sprite-cursor";
+  el.setAttribute("aria-hidden", "true");
+  const img = document.createElement("img");
+  img.alt = "";
+  img.draggable = false;
+  el.appendChild(img);
+  document.body.appendChild(el);
+  document.documentElement.classList.add("has-sprite-cursor");
+  document.documentElement.dataset.cursor = theme;
+
+  let x = -100, y = -100, shown = false;
+  let name = "", step = 0, timer = 0, once = null;
+  let pressed = false, pressedAt = 0, releaseTimer = 0;
+  let dragKind = "";
+  let scrolling = "", scrollTimer = 0;
+  let over = null, lastEvent = null;
+
+  const place = () => {
+    const c = cursors[name];
+    const f = c.frames[step % c.frames.length];
+    el.style.transform = `translate3d(${x - f.ox * o.scale}px, ${y - f.oy * o.scale}px, 0)`;
+  };
+  const showFrame = () => {
+    const c = cursors[name];
+    const f = c.frames[step % c.frames.length];
+    img.src = f.url;
+    img.width = f.w * o.scale;
+    img.height = f.h * o.scale;
+    place();
+    clearTimeout(timer);
+    if (c.frames.length < 2) return;
+    if (once && step >= c.frames.length - 1) { const next = once; once = null; timer = setTimeout(() => setState(next, true), (f.ms || 100) * o.slower); return; }
+    timer = setTimeout(() => { step++; showFrame(); }, (f.ms || 100) * o.slower);
+  };
+  const setState = (next, force = false) => {
+    if (!cursors[next]) next = "point";
+    if (next === name && !force) return;
+    name = next; step = 0;
+    showFrame();
+  };
+
+  const busyNow = () => document.documentElement.hasAttribute("data-loading") || !!document.querySelector('[aria-busy="true"]');
+  const scrollbarAt = (e) => {
+    const de = document.documentElement;
+    if (e.clientX >= de.clientWidth) return "v";
+    if (e.clientY >= de.clientHeight) return "h";
+    const box = e.target?.closest?.(o.scrollBox);
+    if (box && box.scrollWidth > box.clientWidth) {
+      const r = box.getBoundingClientRect();
+      if (e.clientY >= r.top + box.clientTop + box.clientHeight) return "h";
+    }
+    return "";
+  };
+
+  const decide = () => {
+    const t = over;
+    const inText = !!t?.closest?.(o.text);
+    el.hidden = !shown || inText;
+    if (inText) return;
+    if (dragKind === "slider") return name === "pickup" && once ? undefined : setState("hold");
+    if (dragKind === "scrollbar-v") return setState("scroll_v");
+    if (dragKind === "scrollbar-h") return setState("scroll_h");
+    if (scrolling) return setState(scrolling === "h" ? "scroll_h" : "scroll_v");
+    if (pressed) return setState("press");
+    el.classList.toggle("is-unavailable", !!t?.closest?.(o.lock) && !pressed);
+    if (busyNow()) return setState("busy");
+    if (t?.closest?.(o.lock)) return setState("point");
+    if (t?.closest?.(o.drag)) return setState("pickup");
+    const bar = lastEvent ? scrollbarAt(lastEvent) : "";
+    if (bar) return setState(bar === "h" ? "arrows_h" : "arrows_v");
+    if (t?.closest?.(o.linkOut)) return setState("house");
+    if (t?.closest?.(o.clickable)) return setState("clickable");
+    setState("point");
+  };
+
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") { el.hidden = true; shown = false; return; }
+    x = e.clientX; y = e.clientY; over = e.target; shown = true; lastEvent = e;
+    decide();
+    place();
+  }, { passive: true });
+
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse") return;
+    pressed = true; pressedAt = performance.now(); clearTimeout(releaseTimer);
+    over = e.target; lastEvent = e;
+    const bar = scrollbarAt(e);
+    if (e.target.closest?.(o.drag)) {
+      dragKind = "slider";
+      name = "pickup"; step = 1; once = "hold";
+      el.hidden = false; showFrame();
+      return;
+    }
+    dragKind = bar ? `scrollbar-${bar}` : "";
+    decide();
+  }, true);
+
+  const release = () => {
+    const wait = Math.max(0, o.clickMinMs - (performance.now() - pressedAt));
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(() => { pressed = false; dragKind = ""; once = null; decide(); }, wait);
+  };
+  document.addEventListener("pointerup", release, true);
+  document.addEventListener("pointercancel", release, true);
+  // a native drag (HTML drag and drop) swallows pointerup: end the press when it ends
+  document.addEventListener("dragend", release, true);
+  document.addEventListener("drop", release, true);
+  window.addEventListener("blur", () => { pressed = false; dragKind = ""; once = null; decide(); });
+
+  document.addEventListener("wheel", (e) => {
+    scrolling = e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) ? "h" : "v";
+    decide();
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => { scrolling = ""; decide(); }, o.scrollHoldMs);
+  }, { passive: true });
+  // during a native drag the page gets dragover instead of pointermove: keep the cursor following
+  document.addEventListener("dragover", (e) => { x = e.clientX; y = e.clientY; place(); }, { passive: true });
+
+  document.documentElement.addEventListener("pointerleave", () => { shown = false; el.hidden = true; });
+  document.addEventListener("pointerover", (e) => { over = e.target; if (shown) decide(); }, { passive: true });
+
+  // A modal dialog sits in the browser's top layer: the cursor moves into it while it is open.
+  const host = () => [...document.querySelectorAll("dialog[open]")].pop() || document.body;
+  new MutationObserver(() => {
+    const h = host();
+    if (el.parentNode !== h) h.appendChild(el);
+    if (shown) decide();
+  }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["aria-busy", "aria-disabled", "disabled", "data-loading", "open"] });
+
+  el.hidden = true;
+  setState("point");
+  return true;
+}
+
+/** The pots app's old name for it. */
+export const initMapleCursor = (options) => initCursor({ theme: "maplestory", ...options });
