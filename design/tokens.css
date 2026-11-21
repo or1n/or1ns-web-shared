@@ -32,6 +32,8 @@
   --frame-max: 1400px;
   --frame-pad: clamp(0.75rem, 0.5rem + 1.5vw, 1.5rem);
   --tile-min: 280px;      /* smallest bento tile before it wraps */
+  --icon-box: 40px;       /* fits the largest game item icon (39x40) at 100 %; raise it for bigger art */
+  --row-icon: calc(var(--icon-box) + 12px);  /* one-line row that holds an icon at 100 % */
   --row-min: 48px;        /* smallest table row; rows grow to fit their content */
 
   /* Colour: status and accent colours run at half saturation, so the page stays calm and the meaning still reads. */

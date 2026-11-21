@@ -533,3 +533,8 @@ html[data-loading] .activity::before { animation-play-state: running; }
 .stat__note { font-size: var(--text-xs); color: var(--muted); margin-top: var(--space-1); }
 .is-up { color: var(--good); }
 .is-down { color: var(--bad); }
+
+/* ---- Pixel icons: game art at exactly 100 % ---------------------------------------------------
+   The box (--icon-box) is fixed so rows line up; the picture inside is drawn at its own size, centred,
+   never stretched or shrunk (object-fit: none). Set --icon-box on a parent to change the box. */
+.pixel-icon { width: var(--icon-box); height: var(--icon-box); object-fit: none; object-position: center; image-rendering: pixelated; flex: 0 0 auto; vertical-align: middle; }
