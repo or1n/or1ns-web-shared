@@ -19,6 +19,7 @@ and every app updates.
 | `js/csv.mjs` | `parseCsv`, `splitCsvLine`, `parseNumber` ("9.89M", "1.36B", "~139", "−5%"), `readFiles`: CSV reading for the market apps. |
 | `js/chart.mjs` | `renderSeriesChart(el, series, { unit, digits, empty })`: dependency-free SVG line chart with dated ticks, legend and a tooltip per point (CSS `.chart`; colour a series with a class that sets `--c`, add `is-dashed`). |
 | `js/drag.mjs` | Drag and drop: `initReorder` (rows, with Alt+↑/↓ as the keyboard way), `initDropZone`, `dragSource` (CSS `.drop-zone`, `.drag-handle`, `.is-dragging`). |
+| `js/history.mjs` | Undo and redo: `createHistory({ get, set })`, call `record(label)` before a change. `bindButtons(undo, redo)` and `bindKeys()` handle Ctrl+Z and Ctrl+Y. `ask({ wide: true })` in `dialog.mjs` gives a wider dialog for a chart. |
 | Stat tiles | `components.css` `.stats` > `.stat` with `.stat__label`, `.stat__value`, `.stat__note`; `.is-up` / `.is-down` colour a gain or loss. |
 
 **Collapsible panels** (`components.css` `.panel`, `ui.mjs` `CHEV` and `initPanels`): any tile can open and close. Write `<details class="tile-surface panel" id="…" open><summary class="tile__head panel__head">${CHEV}<div class="panel__title">…</div><div class="panel__tools">…</div></summary>…</details>`. The whole head is the button, tools in it still work, and each panel remembers whether it was open. Its arrow, the grouped table's arrows and small navigation buttons (`.icon-btn--soft`, for example Back to top) share one quiet accent look.

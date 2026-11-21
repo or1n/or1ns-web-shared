@@ -371,6 +371,7 @@ summary.disclose--inline { display: inline-flex; }
 /* ---- In-page dialog (js/dialog.mjs), in place of confirm() and prompt() ---------------------- */
 .ask { width: min(36rem, calc(100vw - 2rem)); max-height: min(85vh, 48rem); padding: 0; color: var(--fg); background: var(--panel); border: var(--border-w) solid var(--border); box-shadow: var(--shadow-pop); }
 .ask[open] { animation: pop-in var(--dur-enter) var(--ease-out); }
+.ask.ask--wide { width: min(56rem, calc(100vw - 2rem)); }
 .ask::backdrop { background: rgb(0 0 0 / 0.45); }
 .ask[open]::backdrop { animation: fade-in var(--dur-enter) var(--ease-out); }
 .ask__form { display: grid; gap: var(--space-3); padding: var(--space-5); }
