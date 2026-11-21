@@ -45,14 +45,14 @@ export function cursorScale() { return live?.o.scale ?? savedScale() ?? DEFAULTS
 
 /** Change the cursor size now and remember it for this browser (whole steps unless halfSteps). */
 export function setCursorScale(value) {
-  const s = pixelScale(value, { half: live?.o.halfSteps });
+  const s = pixelScale(value, { half: live?.o.halfSteps, step: live?.o.step ?? 0.1 });
   try { localStorage.setItem(KEY, String(s)); } catch {}
   if (live) { live.o.scale = s; live.redraw(); }
   return s;
 }
 
 /**
- * Bind an <input type="range"> as the cursor-size control: `min` 1, `max` 3, `step` 1 (or 0.5 with halfSteps).
+ * Bind an <input type="range"> as the cursor-size control, e.g. `min` 1, `max` 3, `step` 0.1 (10 % steps).
  * Optional `output` shows the size as a percentage.
  */
 export function bindCursorSize(input, output) {
@@ -66,14 +66,17 @@ export function bindCursorSize(input, output) {
  * Pixel-art scale rule for every app: never below 1× (100 %), only in steps of 0.5×,
  * and whole steps (1×, 2×, 3×) unless `half: true`, because 1.5× distorts single pixels.
  */
-export function pixelScale(value = 1, { half = false } = {}) {
-  const step = half ? 0.5 : 1;
-  return Math.max(1, Math.round((Number(value) || 1) / step) * step);
+export function pixelScale(value = 1, { half = false, step } = {}) {
+  const s = step || (half ? 0.5 : 1);
+  return Math.max(1, +(Math.round((Number(value) || 1) / s) * s).toFixed(2));
 }
+
+/** Whole scales keep hard pixels; in-between scales are smoothed (anti-aliased) so pixels don't come out uneven. */
+export const renderingFor = (scale) => (Number.isInteger(scale) ? "pixelated" : "auto");
 
 export async function initCursor(options = {}) {
   const o = { ...DEFAULTS, ...options };
-  o.scale = pixelScale(savedScale() ?? o.scale, { half: o.halfSteps });
+  o.scale = pixelScale(savedScale() ?? o.scale, { half: o.halfSteps, step: o.step ?? 0.1 });
   const theme = o.theme ?? "maplestory";
   const BASE = o.base ? new URL(o.base, location.href) : THEMES[theme];
   if (!BASE || started || !matchMedia("(pointer: fine)").matches) return false;
@@ -123,6 +126,7 @@ export async function initCursor(options = {}) {
     img.src = f.url;
     img.width = f.w * o.scale;
     img.height = f.h * o.scale;
+    img.style.imageRendering = renderingFor(o.scale);
     place();
     clearTimeout(timer);
     if (c.frames.length < 2) return;
