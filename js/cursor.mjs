@@ -14,6 +14,8 @@
 // Text fields keep the text cursor. Touch screens and pens keep the system cursor.
 // Styles: components.css (.sprite-cursor, html.has-sprite-cursor).
 
+import { initPickers } from "./pickers.mjs";
+
 const THEMES = {
   maplestory: new URL("../design/cursors/maplestory/frames/", import.meta.url),
   system: null,
@@ -104,6 +106,19 @@ export async function initCursor(options = {}) {
   img.draggable = false;
   el.appendChild(img);
   document.body.appendChild(el);
+  // Always in front (mandatory): the cursor lives in the browser's top layer, and goes back on top
+  // whenever a dialog, menu, tooltip or picker opens there after it.
+  if (typeof el.showPopover === "function") {
+    el.popover = "manual";
+    const raise = () => { try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch {} };
+    raise();
+    document.addEventListener("toggle", (e) => { if (e.target !== el && e.newState === "open") raise(); }, true);
+    new MutationObserver((list) => { if (list.some((m) => m.target !== el && m.target.open)) raise(); })
+      .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["open"] });
+  }
+  // Native drop-downs and date pickers are drawn by the system above every page element, so the
+  // page draws its own instead (pickers.mjs), and the theme cursor stays visible over them.
+  if (o.pickers !== false) initPickers();
   document.documentElement.classList.add("has-sprite-cursor");
   document.documentElement.dataset.cursor = theme;
 

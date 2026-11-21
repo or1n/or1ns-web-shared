@@ -68,6 +68,16 @@ Changing a default here changes every app, so add a new option or variant instea
 | `scripts/cursors/fetch-game-cursors.mjs` | Downloads the frames again from maplestory.io: `node scripts/cursors/fetch-game-cursors.mjs`. |
 | `scripts/cursors/build-cursors.mjs` | Rebuilds `cursors.json` from them: `node scripts/cursors/build-cursors.mjs`. |
 
+**Mandatory when a theme cursor is on** (built into `initCursor`, no app code needed):
+
+- **Always in front.** The cursor is a top-layer popover and moves back on top whenever a dialog, popover, tooltip, menu or picker opens. Never draw anything above it.
+- **Everywhere.** Every element hides the system cursor (`cursor: none`), except text fields, which keep the text cursor.
+- **No native pop-ups.** The system draws native `<select>` lists and date calendars above the whole page, with its own cursor. `pickers.mjs` replaces them with page-drawn ones for every `<select>` and `<input type="date">`, including ones added later. The native element stays in the DOM and keeps the value, `name`, `data-*` and change/input events, so app code does not change. Opt out only with `data-native`, and only where no theme cursor is used.
+- **Not coverable by any page:** the browser's own file-open window and right-click menu. Those keep the system cursor.
+
+| `js/pickers.mjs` | `initPickers()`, `enhanceSelect(el)` and `enhanceDate(el)`: page-drawn drop-downs (arrow keys, Home/End, type-ahead, Esc) and a calendar (Monday first, Today, respects `min`/`max`). Styles are `.pick-btn`, `.pick-pop`, `.pick-opt` and `.cal` in `components.css`. |
+| --- | --- |
+
 **To add a theme:**
 
 1. Add a folder `design/cursors/<name>/` with `frames/cursors.json`.

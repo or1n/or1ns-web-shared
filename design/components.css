@@ -372,10 +372,10 @@ summary.disclose--inline { display: inline-flex; }
    Static PNG cursors show at once; when initCursor() runs, the animated sprite cursor replaces them.
    Apps without data-cursor keep the system cursor. Add a theme: a folder in design/cursors/ plus a block below. */
 html[data-cursor="maplestory"] {
-  --cursor: url("cursors/maplestory/game/0_0.png") 0 3, default;
-  --cursor-hand: url("cursors/maplestory/game/1_0.png") 3 6, pointer;
-  --cursor-grab: url("cursors/maplestory/game/11_0.png") 5 2, grab;
-  --cursor-busy: url("cursors/maplestory/game/meso_0.png") 12 12, progress;
+  --cursor: url("/shared/design/cursors/maplestory/game/0_0.png") 0 3, default;
+  --cursor-hand: url("/shared/design/cursors/maplestory/game/1_0.png") 3 6, pointer;
+  --cursor-grab: url("/shared/design/cursors/maplestory/game/11_0.png") 5 2, grab;
+  --cursor-busy: url("/shared/design/cursors/maplestory/game/meso_0.png") 12 12, progress;
 }
 html[data-cursor] body { cursor: var(--cursor, auto); }
 html[data-cursor] :is(a, button, label, select, summary, .tab, [role="tab"], [data-info]) { cursor: var(--cursor-hand, pointer); }
@@ -538,3 +538,35 @@ html[data-loading] .activity::before { animation-play-state: running; }
    The box (--icon-box) is fixed so rows line up; the picture inside is drawn at its own size, centred,
    never stretched or shrunk (object-fit: none). Set --icon-box on a parent to change the box. */
 .pixel-icon { width: var(--icon-box); height: var(--icon-box); object-fit: none; object-position: center; image-rendering: pixelated; flex: 0 0 auto; vertical-align: middle; }
+
+/* ---- Page-drawn drop-downs and date pickers (js/pickers.mjs) ----------------------------------
+   Used wherever a theme cursor is on, so the cursor stays in front of every list and calendar. */
+.pick-native { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden; }
+.pick-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-2); text-align: left; cursor: pointer; }
+.pick-btn::after { content: ""; flex: 0 0 auto; width: 0; height: 0; border: 4px solid transparent; border-top: 5px solid currentColor; border-bottom: 0; opacity: 0.7; }
+.pick-btn__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.pick-pop { position: fixed; inset: auto; margin: 0; padding: var(--space-1); max-height: min(60vh, 22rem); overflow: auto; color: var(--fg); background: var(--panel); border: var(--border-w) solid var(--border); box-shadow: var(--shadow-pop); font: inherit; }
+.pick-opt { padding: var(--space-1) var(--space-2); white-space: nowrap; cursor: pointer; }
+.pick-opt.is-active { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.pick-opt[aria-selected="true"] { font-weight: 600; }
+.pick-opt[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.pick-date::-webkit-calendar-picker-indicator { display: none; }
+.pick-cal-btn { display: inline-grid; place-items: center; width: var(--control-h); height: var(--control-h); margin-left: -1px; padding: 0; color: var(--fg); background: var(--bg-2); border: var(--border-w) solid var(--border); cursor: pointer; vertical-align: middle; }
+.pick-cal-btn:hover { border-color: var(--accent); }
+.pick-cal-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.cal { padding: var(--space-2); }
+.cal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.cal__title { font-weight: 600; }
+.cal__grid { display: grid; grid-template-columns: repeat(7, 2rem); gap: 2px; }
+.cal__dow { text-align: center; font-size: var(--text-sm); color: var(--muted); }
+.cal__day, .cal__nav, .cal__today { height: 2rem; font: inherit; color: var(--fg); background: none; border: var(--border-w) solid transparent; cursor: pointer; }
+.cal__nav { width: 2rem; }
+.cal__day:hover, .cal__nav:hover, .cal__today:hover { border-color: var(--accent); }
+.cal__day.is-today { border-color: var(--border); }
+.cal__day.is-selected { color: var(--accent-ink); background: var(--accent); }
+.cal__day:disabled { opacity: 0.35; cursor: not-allowed; }
+.cal__foot { margin-top: var(--space-2); text-align: right; }
+
+/* The theme cursor is a top-layer popover: undo the browser's popover box so it is only the picture. */
+.sprite-cursor[popover] { inset: 0 auto auto 0; margin: 0; padding: 0; border: 0; background: none; overflow: visible; width: auto; height: auto; color: inherit; }
