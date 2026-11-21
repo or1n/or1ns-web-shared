@@ -46,6 +46,8 @@ export function createHistory({ limit = 50, get, set, onChange = () => {} }) {
       changed();
       return step.label;
     },
+    /** Forget every step, e.g. after loading other data. */
+    reset() { past.length = 0; future.length = 0; changed(); },
     get canUndo() { return past.length > 0; },
     get canRedo() { return future.length > 0; },
     bindButtons(undoBtn, redoBtn) {
