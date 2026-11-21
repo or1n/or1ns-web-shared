@@ -368,6 +368,25 @@ summary.disclose--inline { display: inline-flex; }
 .badges { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .tt-head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 
+/* ---- Cursor themes (js/cursor.mjs) — opt-in with <html data-cursor="maplestory"> ------------------------------
+   Static PNG cursors show at once; when initCursor() runs, the animated sprite cursor replaces them.
+   Apps without data-cursor keep the system cursor. Add a theme: a folder in design/cursors/ plus a block below. */
+html[data-cursor="maplestory"] {
+  --cursor: url("cursors/maplestory/game/0_0.png") 0 3, default;
+  --cursor-hand: url("cursors/maplestory/game/1_0.png") 3 6, pointer;
+  --cursor-grab: url("cursors/maplestory/game/11_0.png") 5 2, grab;
+  --cursor-busy: url("cursors/maplestory/game/meso_0.png") 12 12, progress;
+}
+html[data-cursor] body { cursor: var(--cursor, auto); }
+html[data-cursor] :is(a, button, label, select, summary, .tab, [role="tab"], [data-info]) { cursor: var(--cursor-hand, pointer); }
+html[data-cursor] input[type="range"], html[data-cursor] [draggable="true"] { cursor: var(--cursor-grab, grab); }
+html[data-cursor][data-loading], html[data-cursor] [aria-busy="true"] { cursor: var(--cursor-busy, progress); }
+html.has-sprite-cursor, html.has-sprite-cursor * { cursor: none !important; }
+html.has-sprite-cursor :is(input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="file"]), textarea, [contenteditable="true"]) { cursor: text !important; }
+.sprite-cursor { position: fixed; top: 0; left: 0; z-index: 2147483647; pointer-events: none; will-change: transform; }
+.sprite-cursor img { display: block; max-width: none; image-rendering: pixelated; user-select: none; }
+.sprite-cursor.is-unavailable { opacity: 0.5; }
+
 /* ---- In-page dialog (js/dialog.mjs), in place of confirm() and prompt() ---------------------- */
 .ask { width: min(36rem, calc(100vw - 2rem)); max-height: min(85vh, 48rem); padding: 0; color: var(--fg); background: var(--panel); border: var(--border-w) solid var(--border); box-shadow: var(--shadow-pop); }
 .ask[open] { animation: pop-in var(--dur-enter) var(--ease-out); }
