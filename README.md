@@ -101,6 +101,11 @@ Used by: Pot Checker and Cash Portfolio (both MapleStory apps).
 - **Variants by modifier.** `.btn--primary`, `.badge--warn`, `.chip--good`. Add a variant in `components.css`, not a new class in an app.
 - **Pixel art at its own size or larger.** Game art (cursors, item icons, sprites) is never drawn below its own size (100 %). Fixed sizes chosen by an app use whole steps (1×, 2×, 3×) with `image-rendering: pixelated`. A size the user picks may go in 10 % steps; in-between sizes are smoothed (anti-aliased, `renderingFor(scale)`) so pixels don't come out uneven, and whole sizes stay sharp. In code use `pixelScale(value, { step })` from `js/cursor.mjs`; `initCursor({ scale: 2 })` is the default. Let people choose: `bindCursorSize(rangeInput, output)` binds a slider (min 1, max 3, step 0.1) and remembers the choice per browser; `setCursorScale` and `cursorScale` do the same from code. Icons from the game live in `design/icons/maplestory/` (maplestory.io, GMS v83 item icons).
 - **Icons at 100 % in tables.** Put game icons in `<img class="pixel-icon">`: a fixed `--icon-box` (token, 40 px = the largest item icon) so rows line up, with the picture drawn at its own size inside it (`object-fit: none`, never stretched or shrunk). One-line rows that hold an icon use `height: var(--row-icon)` (box + 12 px). For bigger art, raise `--icon-box` on the element or a parent.
+- **Stable layout (mandatory).** Using a control never moves the page.
+  - Values that change while you use a control keep a fixed width: the same number of decimals, `tabular-nums`, and room for the longest value. `rangeControl` does this for you.
+  - Labels and values never wrap onto a new line because the value changed.
+  - `layout.css` sets `scrollbar-gutter: stable`, so the page does not shift sideways when it grows or shrinks.
+  - While a slider is dragged, the page keeps its height, so shrinking results cannot pull the slider away from the pointer.
 - **Icons per group, never half.** Swap a group of controls (a tab bar, a segmented control) to game icons only when every control in it has a fitting one; otherwise the whole group keeps text.
 - **Accessible.** Real buttons, `aria-sort` and `aria-expanded`, `aria-pressed` on toggles, focus rings, reduced-motion support.
 
