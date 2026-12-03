@@ -18,5 +18,6 @@ export function renderStatWindow(host, { title = "CHARACTER STAT", rows = [], on
       <span class="statw__value">${value}${r.note ? `<small>${esc(r.note)}</small>` : ""}</span></div>`;
   }).join("");
   host.innerHTML = `<div class="statw" role="group" aria-label="Character stats"><div class="statw__head">${esc(title)}</div><div class="statw__body">${body}</div></div>`;
-  host.querySelectorAll("input[data-id]").forEach((inp) => inp.addEventListener("input", () => onInput?.(inp.dataset.id, Number(inp.value))));
+  // Commit when the box loses focus or Enter is pressed (typing "47" must not re-draw after the "4").
+  host.querySelectorAll("input[data-id]").forEach((inp) => { inp.addEventListener("change", () => onInput?.(inp.dataset.id, Number(inp.value))); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") inp.blur(); }); });
 }
