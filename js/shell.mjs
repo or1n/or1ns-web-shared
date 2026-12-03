@@ -69,7 +69,7 @@ export async function initShell({ appId, footer = {}, theme = true, cursor = tru
     if (t.querySelector(".tab__ico")) return;
     const label = t.textContent.trim();
     t.title = label;
-    t.innerHTML = `<span class="tab__ico" aria-hidden="true">${esc(t.dataset.icon || label.charAt(0))}</span><span class="tab__txt">${esc(label)}</span>`;
+    t.innerHTML = `<span class="tab__ico" aria-hidden="true">${t.dataset.iconImg ? `<img src="${esc(t.dataset.iconImg)}" alt="" width="24" height="24">` : esc(t.dataset.icon || label.charAt(0))}</span><span class="tab__txt">${esc(label)}</span>`;
   });
   if (topbar && !topbar.querySelector(".app-links")) {
     const nav = el("nav", "app-links");
@@ -158,6 +158,20 @@ export async function initShell({ appId, footer = {}, theme = true, cursor = tru
   try { if (localStorage.getItem("msclassic.livereload") === "off") liveBox.checked = false; } catch { /* storage blocked */ }
   liveBox.addEventListener("change", () => { const v = liveBox.checked ? "on" : "off"; store.set("livereload", v); try { localStorage.setItem("msclassic.livereload", v === "off" ? "off" : "on"); } catch { /* */ } hubSetPref("livereload", v); });
   initMenus();
+  // Menus never hide behind the page or run off the screen: they are placed beside the button and clamped to the window.
+  const place = (d) => {
+    const list = d.querySelector(".menu__list"); if (!list || !d.open) return;
+    list.style.position = "fixed"; list.style.right = "auto"; list.style.bottom = "auto"; list.style.zIndex = "1000"; list.style.maxHeight = (innerHeight - 16) + "px"; list.style.overflow = "auto";
+    const r = d.querySelector("summary").getBoundingClientRect(), w = list.offsetWidth, h = list.offsetHeight;
+    const side = frame.dataset.nav === "left" && r.right + w + 12 < innerWidth;
+    let left = side ? r.right + 8 : r.left, top = side ? r.top : r.bottom + 4;
+    if (frame.dataset.nav === "right" && r.left - w - 12 > 0) { left = r.left - w - 8; top = r.top; }
+    left = Math.max(8, Math.min(left, innerWidth - w - 8));
+    top = Math.max(8, Math.min(top, innerHeight - h - 8));
+    list.style.left = left + "px"; list.style.top = top + "px";
+  };
+  document.addEventListener("toggle", (e) => { if (e.target instanceof HTMLDetailsElement && e.target.classList.contains("menu")) place(e.target); }, true);
+  addEventListener("resize", () => document.querySelectorAll("details.menu[open]").forEach(place));
   sync();
 
   // ---- status dots ----

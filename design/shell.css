@@ -167,3 +167,8 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 .frame[data-collapsed="1"][data-nav] .view-menu > summary::before { content: "⚙"; font-size: 1rem; }
 .frame[data-collapsed="1"][data-nav] .view-menu > summary::after { display: none; }
 .frame[data-collapsed="1"][data-nav] .topbar__actions > label.btn { display: none; }
+.tab__ico img { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+
+/* The side header and its menus sit above the page content. */
+.frame[data-nav="left"] .topbar, .frame[data-nav="right"] .topbar { z-index: 60; }
+.view-menu .menu__list, .app-switch .menu__list { background: var(--panel); border: var(--border-w) solid var(--border); box-shadow: var(--shadow-pop, 0 8px 24px rgba(0,0,0,.45)); }
