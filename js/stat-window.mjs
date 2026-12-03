@@ -7,6 +7,7 @@
 // CSS: design/maple-ui.css (.statw).
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+let focusId = null, focusPos = null, typeTimer = null;
 export function renderStatWindow(host, { title = "CHARACTER STAT", rows = [], onInput } = {}) {
   if (!host) return;
   const body = rows.map((r) => {
@@ -19,5 +20,9 @@ export function renderStatWindow(host, { title = "CHARACTER STAT", rows = [], on
   }).join("");
   host.innerHTML = `<div class="statw" role="group" aria-label="Character stats"><div class="statw__head">${esc(title)}</div><div class="statw__body">${body}</div></div>`;
   // Commit when the box loses focus or Enter is pressed (typing "47" must not re-draw after the "4").
-  host.querySelectorAll("input[data-id]").forEach((inp) => { inp.addEventListener("change", () => onInput?.(inp.dataset.id, Number(inp.value))); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") inp.blur(); }); });
+  host.querySelectorAll("input[data-id]").forEach((inp) => {
+    // typing, the arrows and the mouse wheel all count: apply shortly after the last change, then give the box its focus back
+    inp.addEventListener("input", () => { clearTimeout(typeTimer); typeTimer = setTimeout(() => { focusId = inp.dataset.id; focusPos = inp.selectionStart; onInput?.(inp.dataset.id, Number(inp.value)); }, 600); });
+    inp.addEventListener("change", () => { clearTimeout(typeTimer); focusId = null; onInput?.(inp.dataset.id, Number(inp.value)); }); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") inp.blur(); }); });
+  if (focusId) { const el = host.querySelector(`input[data-id="${focusId}"]`); if (el) { el.focus(); try { el.setSelectionRange(focusPos ?? el.value.length, focusPos ?? el.value.length); } catch { /* number boxes have no caret */ } } focusId = null; }
 }
