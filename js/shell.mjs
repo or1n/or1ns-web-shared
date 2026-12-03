@@ -86,6 +86,34 @@ export async function initShell({ appId, footer = {}, theme = true, cursor = tru
     (brand || topbar).appendChild(tg);
   }
 
+  // ---- drag and drop: reorder the sections and the apps in the header; the order is remembered ----
+  const sortable = (container, itemSel, idOf, key) => {
+    if (!container) return;
+    let saved = []; try { saved = JSON.parse(store.get(key, "[]")); } catch { saved = []; }
+    const items = () => [...container.querySelectorAll(itemSel)];
+    for (const id of saved) { const el = items().find((i) => idOf(i) === id); if (el) container.appendChild(el); }
+    let drag = null;
+    items().forEach((i) => { i.draggable = true; i.dataset.sortId = idOf(i); });
+    container.addEventListener("dragstart", (e) => { const t = e.target.closest?.(itemSel); if (!t) return; drag = t; t.classList.add("is-dragging"); container.classList.add("is-sorting"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", idOf(t)); });
+    container.addEventListener("dragover", (e) => {
+      if (!drag) return; e.preventDefault();
+      const t = e.target.closest?.(itemSel); items().forEach((i) => i.classList.remove("drop-before", "drop-after"));
+      if (!t || t === drag) return;
+      const r = t.getBoundingClientRect(), vertical = container.scrollHeight > container.clientHeight + 4 || getComputedStyle(container).display === "grid" || frame.dataset.nav !== "top";
+      const after = vertical ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2;
+      t.classList.add(after ? "drop-after" : "drop-before");
+    });
+    container.addEventListener("drop", (e) => {
+      if (!drag) return; e.preventDefault();
+      const t = e.target.closest?.(itemSel);
+      if (t && t !== drag) t.classList.contains("drop-after") ? t.after(drag) : t.before(drag);
+      store.set(key, JSON.stringify(items().map(idOf)));
+    });
+    container.addEventListener("dragend", () => { drag?.classList.remove("is-dragging"); items().forEach((i) => i.classList.remove("drop-before", "drop-after")); container.classList.remove("is-sorting"); drag = null; });
+  };
+  sortable(topbar?.querySelector(".tabs"), ".tab", (t) => t.dataset.view || t.id || t.textContent.trim(), "order.tabs." + appId);
+  sortable(topbar?.querySelector(".app-links"), ".app-link", (a) => a.getAttribute("href"), "order.apps");
+
   // ---- header: tools (status dots, View menu) ----
   let actions = topbar?.querySelector(".topbar__actions");
   if (topbar && !actions) { actions = el("div", "topbar__actions"); topbar.appendChild(actions); }
