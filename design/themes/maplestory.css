@@ -22,23 +22,38 @@
   --ms-frame: #8a5526;
   --ms-gold: #c99412;
 }
+/* Dark: a night-time Maple Island. Blue-black surfaces in three steps, one warm orange accent, readable text,
+   tinted meaning colours. Not an inverted light theme: different hues, flatter borders, translucent cards. */
 :root[data-theme="dark"] {
-  --bg: #1d1712;
-  --bg-2: #241c15;
-  --panel: #2c2219;
-  --panel-2: #36291e;
-  --border: #5a4128;
-  --fg: #f6ead6;
-  --muted: #bfa483;
-  --accent: #f0913a;
-  --accent-ink: #231407;
-  --link: #f3b06a;
-  --ms-head-1: #c86a22;
-  --ms-head-2: #9a4a14;
-  --ms-head-ink: #fff4e4;
-  --ms-frame: #7a4a1e;
-  --ms-gold: #f0c348;
+  --bg: #0c1017;
+  --bg-2: #111722;
+  --panel: #161d2a;
+  --panel-2: #1e2736;
+  --border: #2b3649;
+  --fg: #e8edf4;
+  --muted: #98a4b6;
+  --accent: #ffab40;
+  --accent-ink: #1a1206;
+  --link: #ffc47a;
+  --good: #7ee787;
+  --good-bg: rgba(63, 185, 80, 0.16);
+  --warn: #e3b341;
+  --warn-bg: rgba(210, 153, 34, 0.16);
+  --bad: #ff8b82;
+  --bad-bg: rgba(248, 81, 73, 0.16);
+  --info: #79c0ff;
+  --info-bg: rgba(56, 139, 253, 0.16);
+  --ms-head-1: #d9811f;
+  --ms-head-2: #a85a12;
+  --ms-head-ink: #fff6e8;
+  --ms-frame: #4a3520;
+  --ms-gold: #f7c657;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --accent-bg: rgba(255, 171, 64, 0.16);
 }
+:root[data-theme="dark"] body { background: radial-gradient(ellipse 80% 40% at 50% -5%, rgba(255, 171, 64, 0.08), transparent 70%), linear-gradient(180deg, var(--bg-2), var(--bg) 55%) fixed; }
+:root[data-theme="dark"] .tile-surface, :root[data-theme="dark"] .infobar, :root[data-theme="dark"] .source-bar { background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 45%), var(--panel); border-color: var(--border); }
+:root[data-theme="dark"] .topbar { background: var(--bg-2); }
 body { background: radial-gradient(ellipse at top, var(--bg-2), var(--bg) 60%) fixed; }
 :root[data-theme] { --gold: var(--ms-gold); }
 
