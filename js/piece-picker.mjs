@@ -19,8 +19,8 @@ export function renderPiecePicker(host, o = {}) {
   const slots = o.slots || [], worn = o.worn || {}, pieces = o.pieces || [];
   const cat = o.category || "all", q = (o.query || "").trim().toLowerCase();
   const f = o.filters || {};
-  const jobOk = (p) => !f.job || f.job === "all" || (f.job === "usable" ? p.job === "Thief" || p.job === "Any" : p.job === f.job);
-  const lvOk = (p) => p.level == null ? !(f.lvMin > 0) : (!(f.lvMin > 0) || p.level >= f.lvMin) && (!(f.lvMax > 0) || p.level <= f.lvMax);
+  const jobOk = (p) => !f.job || f.job === "all" || (f.job === "usable" ? p.job == null || p.job === "Thief" || p.job === "Any" : p.job === f.job);
+  const lvOk = (p) => p.level == null || ((!(f.lvMin > 0) || p.level >= f.lvMin) && (!(f.lvMax > 0) || p.level <= f.lvMax));
   const list = pieces.filter((p) => (cat === "all" || p.slot === cat) && (!q || p.name.toLowerCase().includes(q)) && jobOk(p) && lvOk(p))
     .sort((a, b) => (a.dim ? 1 : 0) - (b.dim ? 1 : 0) || (a.level ?? 999) - (b.level ?? 999) || a.name.localeCompare(b.name));
   const wornCount = slots.filter((s) => worn[s.key]).length;

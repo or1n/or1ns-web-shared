@@ -190,3 +190,16 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 .frame[data-nav="left"] .drop-before, .frame[data-nav="right"] .drop-before { box-shadow: 0 -3px 0 var(--accent); }
 .frame[data-nav="left"] .drop-after, .frame[data-nav="right"] .drop-after { box-shadow: 0 3px 0 var(--accent); }
 .is-sorting { background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: var(--radius); }
+
+/* Header controls: icons instead of a View menu; apps in a hamburger when the menu is on top */
+.hdr-controls { display: inline-flex; align-items: center; gap: var(--space-2); }
+.hdr-controls .seg { display: inline-flex; }
+.hdr-controls .seg__btn { padding: .2rem .35rem; display: inline-grid; place-items: center; }
+.apps-menu { display: none; }
+.frame[data-nav="top"] .app-links { display: none; }
+.frame[data-nav="top"] .apps-menu { display: block; }
+.frame[data-nav="top"] .apps-menu .menu__list { min-width: 16rem; }
+.apps-menu .app-link { padding: var(--space-2); }
+.frame[data-nav="top"] .topbar { position: sticky; top: 0; z-index: 60; background: var(--panel); }
+.frame[data-collapsed="1"][data-nav] .hdr-controls .seg, .frame[data-collapsed="1"][data-nav] .hdr-controls .cursor-size { display: none; }
+.hdr-controls .cursor-size { display: inline-flex; align-items: center; gap: 4px; } .hdr-controls .cursor-size input[type=range] { width: 5rem; } .hdr-controls .cursor-size output { display: none; }

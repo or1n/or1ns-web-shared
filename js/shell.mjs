@@ -120,7 +120,7 @@ export async function initShell({ appId, footer = {}, theme = true, cursor = tru
   const dots = el("span", "dots");
   dots.innerHTML = `<span class="dot" id="dot-hub" title="The MSClassic hub (your local database)">Hub</span><span class="dot" id="dot-ext" title="The Chrome extension that reads the markets">Extension</span><span class="dot dot--warn" id="dot-rate" hidden>Slowed</span>`;
   const view = el("details", "menu view-menu");
-  view.innerHTML = `<summary class="btn btn--ghost btn--sm" title="Theme, look, menu position, cursor size">View</summary>
+  view.innerHTML = `<summary class="btn btn--ghost btn--sm" title="More settings: theme, auto refresh" aria-label="More settings">⚙</summary>
     <div class="menu__list">
       <div class="view-menu__group"><span class="view-menu__label">Menu position</span>
         <div class="seg" role="group" aria-label="Menu position">${NAV.map((n) => `<button type="button" class="seg__btn" data-nav="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}</div></div>
@@ -133,7 +133,19 @@ export async function initShell({ appId, footer = {}, theme = true, cursor = tru
     </div>`;
   const maker = el("a", "btn btn--ghost btn--sm by-maker", `<span aria-hidden="true">★</span> by ${esc((reg.maker || {}).name || "or1n")}`);
   maker.href = (reg.maker || {}).github || "https://github.com/or1n"; maker.target = "_blank"; maker.rel = "noopener"; maker.title = "Created by or1n: opens GitHub";
-  if (actions) { actions.prepend(maker); actions.prepend(view); actions.prepend(dots); }
+  // compact controls: menu position (3 icons), shape (square or round), cursor size (small slider); theme button is added below
+  const ico = (d) => `<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${d}</svg>`;
+  const ctrl = el("div", "hdr-controls");
+  ctrl.innerHTML = `<span class="seg" role="group" aria-label="Menu position">
+      <button type="button" class="seg__btn" data-nav="top" title="Menu on top" aria-label="Menu on top" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16"/>')}</button>
+      <button type="button" class="seg__btn" data-nav="left" title="Menu on the left" aria-label="Menu on the left" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14"/>')}</button>
+      <button type="button" class="seg__btn" data-nav="right" title="Menu on the right" aria-label="Menu on the right" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M13 3v14"/>')}</button></span>
+    <button type="button" class="seg__btn hdr-shape" title="Corners: sharp or round" aria-label="Switch between sharp and round corners">${ico('<rect class="sq" x="3" y="3" width="14" height="14" rx="1"/>')}</button>`;
+  ctrl.querySelector(".hdr-shape").addEventListener("click", () => setShape(shape === "soft" ? "sharp" : "soft"));
+  ctrl.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => setNav(b.dataset.nav)));
+  const appsMenu = el("details", "menu apps-menu");
+  appsMenu.innerHTML = `<summary class="btn btn--ghost btn--sm" title="MSClassic apps" aria-label="MSClassic apps"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary><div class="menu__list" role="menu">${(reg.apps || []).map((a) => `<a class="app-link" role="menuitem" href="${esc(a.url)}"${a.id === appId ? ' aria-current="page"' : ""}><img src="${esc(a.icon || "")}" alt="" class="app-link__ico" width="24" height="24"><span class="app-link__txt">${esc(a.name)}<small class="muted"> ${esc(a.tagline)}</small></span></a>`).join("")}</div>`;
+  if (actions) { actions.prepend(maker); actions.prepend(view); actions.prepend(ctrl); actions.prepend(dots); actions.append(appsMenu); }
   setCollapsed(collapsed, false);
 
   // cursor size: reuse the app's own slider when it has one, else make one
@@ -147,6 +159,7 @@ export async function initShell({ appId, footer = {}, theme = true, cursor = tru
   }
   const lab = slider.closest("label");
   lab?.querySelector("span.small.muted")?.remove();
+  if (lab) { lab.classList.add("cursor-size"); lab.title = "Cursor size"; ctrl.appendChild(lab); }   // the cursor size slider lives in the header
   if (cursor) { initMapleCursor(); bindCursorSize(slider, document.getElementById("cursor-size-out")); }
   slider.addEventListener("change", () => hubSetPref("cursorScale", String(slider.value)));
 
@@ -170,6 +183,8 @@ export async function initShell({ appId, footer = {}, theme = true, cursor = tru
   // ---- View menu wiring ----
   const sync = () => {
     view.querySelectorAll("[data-nav]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.nav === nav)));
+    ctrl.querySelectorAll("[data-nav]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.nav === nav)));
+    const sq = ctrl.querySelector(".sq"); if (sq) sq.setAttribute("rx", shape === "soft" ? "7" : "1");
     view.querySelectorAll("[data-shape]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.shape === shape)));
     const t = document.documentElement.dataset.theme || "dark";
     view.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)));
