@@ -592,3 +592,21 @@ html[data-loading] .activity::before { animation-play-state: running; }
 
 /* Line icons (24×24 SVG paths, stroked in the text colour): <svg class="ico" viewBox="0 0 24 24">…</svg> */
 .ico { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- Forms and editors (shared by every app) ---------------------------------
+   .form-grid     responsive grid of .field labels (auto-fill, no breakpoints)
+   .row-edit      one editable list row: text, number, button
+   .slot-grid     a grid of framed slots, e.g. an equipment window
+   .slot          one framed slot card; .slot__label is its title line
+   .text-warn     warning text colour (uses --warn); .text-big: emphasised result line */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--space-3); margin-block: var(--space-2); }
+.form-grid .field input, .form-grid .field select { width: 100%; min-width: 0; }
+.row-edit { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; margin-block: var(--space-1); }
+@container (max-width: 30rem) { .row-edit { grid-template-columns: 1fr; } }
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-2); }
+.slot { display: grid; gap: var(--space-1); padding: var(--space-2); background: var(--panel-2); border: var(--border-w) solid var(--border); min-width: 0; }
+.slot__label { display: flex; justify-content: space-between; gap: var(--space-2); font-weight: 800; font-size: var(--text-sm); }
+.slot__label small { color: var(--muted); font-weight: 400; }
+.slot-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); }
+.text-warn { color: var(--warn); }
+.text-big { font-size: var(--text-lg); font-weight: 800; font-variant-numeric: tabular-nums; }
