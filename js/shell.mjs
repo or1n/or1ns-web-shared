@@ -42,7 +42,7 @@ function ensureLayout(frame) {
 const NAV = ["top", "left", "right"];
 const NAV_LABEL = { top: "Top bar", left: "Left menu", right: "Right menu" };
 
-export async function initShell({ appId, footer = {}, theme = true, cursor = true, liveReload = true, defaultShape = "sharp", defaultNav = "top", themeKey = "msclassic.theme" } = {}) {
+export async function initShell({ appId, liveInputs = false, footer = {}, theme = true, cursor = true, liveReload = true, defaultShape = "sharp", defaultNav = "top", themeKey = "msclassic.theme" } = {}) {
   const frame = document.querySelector(".frame");
   if (!frame) return null;
   const reg = await loadApps();
@@ -145,7 +145,17 @@ export async function initShell({ appId, footer = {}, theme = true, cursor = tru
   ctrl.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => setNav(b.dataset.nav)));
   const appsMenu = el("details", "menu apps-menu");
   appsMenu.innerHTML = `<summary class="btn btn--ghost btn--sm" title="MSClassic apps" aria-label="MSClassic apps"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary><div class="menu__list" role="menu">${(reg.apps || []).map((a) => `<a class="app-link" role="menuitem" href="${esc(a.url)}"${a.id === appId ? ' aria-current="page"' : ""}><img src="${esc(a.icon || "")}" alt="" class="app-link__ico" width="24" height="24"><span class="app-link__txt">${esc(a.name)}<small class="muted"> ${esc(a.tagline)}</small></span></a>`).join("")}</div>`;
-  if (actions) { actions.prepend(maker); actions.prepend(view); actions.prepend(ctrl); actions.prepend(dots); actions.append(appsMenu); }
+  // Same header in every app: [brand] [sections] ... [apps] [controls] [status]. Page-specific buttons (import, export...) move into the page.
+  if (actions) {
+    const own = [...actions.children];
+    const pageActions = el("div", "page-actions");
+    own.filter((c) => c.id !== "theme-btn" && !c.querySelector?.("#cursor-size") && !c.matches?.(".cursor-size, .dots, .hdr-controls")).forEach((c) => pageActions.appendChild(c));
+    if (pageActions.children.length) { const sb = document.getElementById("source-bar"); (sb ? sb.before(pageActions) : layout.querySelector(".app-content")?.prepend(pageActions)); }
+    actions.append(ctrl);
+    actions.append(dots);
+    actions.append(appsMenu);
+    const tb0 = document.getElementById("theme-btn"); if (tb0 && actions.contains(tb0)) dots.before(tb0);
+  }
   setCollapsed(collapsed, false);
 
   // cursor size: reuse the app's own slider when it has one, else make one
@@ -168,7 +178,7 @@ export async function initShell({ appId, footer = {}, theme = true, cursor = tru
   if (!themeBtn && actions) {
     themeBtn = el("button", "icon-btn", `<span id="theme-icon" aria-hidden="true">☾</span>`);
     themeBtn.id = "theme-btn"; themeBtn.type = "button";
-    actions.appendChild(themeBtn);
+    (actions.querySelector(".dots") ? actions.querySelector(".dots").before(themeBtn) : actions.appendChild(themeBtn));
   }
   if (theme) initTheme({ button: themeBtn, icon: document.getElementById("theme-icon"), key: themeKey });
   const applyTheme = (t, push = true) => {
@@ -251,6 +261,7 @@ export async function initShell({ appId, footer = {}, theme = true, cursor = tru
 
   initJumpButtons();
   if (liveReload) initLiveReload();
+  if (liveInputs) startLiveInputs();
 
   // ---- settings that follow you across apps: the hub keeps the last choice ----
   hubPrefs(["theme", "nav", "shape", "collapsed", "cursorScale"]).then((p) => {
@@ -262,4 +273,32 @@ export async function initShell({ appId, footer = {}, theme = true, cursor = tru
   }).catch(() => { /* hub off: this app's own choices stay */ });
 
   return { frame, layout, topbar, setNav, setShape };
+}
+
+// Live inputs: a number, search or text box applies shortly after you stop typing (and on the arrows and the wheel),
+// without clicking away. The box keeps its focus and caret when the page redraws around it.
+function startLiveInputs() {
+  let timer = null;
+  const signature = (el) => ({ id: el.id, tag: el.tagName, cls: String(el.className || "").split(" ")[0], data: [...el.attributes].filter((a) => a.name.startsWith("data-")).map((a) => [a.name, a.value]), pos: el.selectionStart ?? null, label: el.getAttribute("aria-label") });
+  const find = (sg) => {
+    if (sg.id) return document.getElementById(sg.id);
+    const list = [...document.querySelectorAll(sg.tag + (sg.cls ? "." + CSS.escape(sg.cls) : ""))].filter((e) => sg.data.every(([n, v]) => e.getAttribute(n) === v));
+    return list[0] || null;
+  };
+  document.addEventListener("input", (e) => {
+    const el = e.target;
+    if (!(el instanceof HTMLInputElement) || !["number", "search", "text"].includes(el.type) || el.closest(".statw") || el.dataset.live === "off" || e.isTrusted === false) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const sg = signature(el);
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+      let tries = 0;
+      const restore = () => {
+        const now = find(sg);
+        if (now && document.activeElement !== now) { now.focus(); try { if (sg.pos != null) now.setSelectionRange(sg.pos, sg.pos); } catch { /* number boxes have no caret */ } }
+        if (++tries < 6) setTimeout(restore, 150);
+      };
+      setTimeout(restore, 60);
+    }, 350);
+  }, true);
 }

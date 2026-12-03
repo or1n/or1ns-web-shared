@@ -15,7 +15,7 @@ export function renderStatWindow(host, { title = "CHARACTER STAT", rows = [], on
     const value = r.input
       ? `<input type="number" data-id="${esc(r.input.id)}" value="${esc(r.input.value)}" min="${esc(r.input.min ?? 0)}" max="${esc(r.input.max ?? 9999)}" step="${esc(r.input.step ?? 1)}" aria-label="${esc(r.label)}">`
       : `<span>${esc(r.value)}</span>`;
-    return `<div class="statw__row"><span class="statw__label statw__label--${esc(r.kind || "pink")}">${esc(r.label)}</span>
+    return `<div class="statw__row"${r.title ? ` title="${esc(r.title)}"` : ""}><span class="statw__label statw__label--${esc(r.kind || "pink")}">${esc(r.label)}</span>
       <span class="statw__value">${value}${r.note ? `<small>${esc(r.note)}</small>` : ""}</span></div>`;
   }).join("");
   host.innerHTML = `<div class="statw" role="group" aria-label="Character stats"><div class="statw__head">${esc(title)}</div><div class="statw__body">${body}</div></div>`;

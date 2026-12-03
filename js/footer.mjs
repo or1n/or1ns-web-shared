@@ -48,7 +48,7 @@ export async function renderFooter(host, config = {}) {
       </section>
     </div>
     <div class="footer__bar">
-      <span>${esc(config.note || "Not affiliated with Nexon. MapleStory is a trademark of Nexon Corporation. Prices are market asks read from the sources above and can change at any time.")}</span>
+      <span>Created by <a href="${esc(maker.github)}" target="_blank" rel="noopener">${esc(maker.name)}</a> · ${esc(config.note || "Not affiliated with Nexon. MapleStory is a trademark of Nexon Corporation. Prices are market asks read from the sources above and can change at any time.")}</span>
       <a href="#" data-jump="top">Back to top ↑</a>
     </div>
   </footer>`;
