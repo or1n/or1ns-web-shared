@@ -1,6 +1,9 @@
 node_modules/
 *.log
-*.tmp
-.DS_Store
-Thumbs.db
-.claude/
+*.db
+*.db-wal
+*.db-shm
+.env
+data/
+private/
+captures/
