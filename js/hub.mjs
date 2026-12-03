@@ -1,0 +1,86 @@
+// Client for the MSClassic hub (apps/hub, port 8770). Every web app uses this to read items, prices and categories,
+// ask the Chrome extension for new data, and show where data came from, so all apps share one database.
+// Works from any local app: the hub allows 127.0.0.1 and localhost origins. GET answers are cached for 30 seconds.
+export const HUB_ORIGIN = "http://127.0.0.1:8770";
+const BASE = (typeof location !== "undefined" && location.port === "8770") ? "" : HUB_ORIGIN;
+const cache = new Map();
+
+/** Absolute URL of something the hub serves (an icon path like /data/icons/cozy/85.png, an API path). */
+export const hubUrl = (path) => (!path ? null : /^https?:/.test(path) ? path : HUB_ORIGIN + path);
+
+async function call(path, { method = "GET", body, ttl = 30000, timeout = 5000 } = {}) {
+  const key = method === "GET" ? path : null;
+  const hit = key && cache.get(key);
+  if (hit && Date.now() - hit.at < ttl) return hit.data;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const resp = await fetch(BASE + path, {
+      method, signal: ctl.signal, cache: "no-store",
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (!resp.ok) {
+      let detail = "";
+      try { detail = (await resp.json()).error || ""; } catch { /* no body */ }
+      throw new Error(`hub answered HTTP ${resp.status} for ${path}${detail ? ": " + detail : ""}`);
+    }
+    const data = await resp.json();
+    if (key) cache.set(key, { at: Date.now(), data });
+    return data;
+  } catch (err) {
+    throw new Error(err.name === "AbortError" ? "the hub did not answer (switch it on in the tray)" : err.message);
+  } finally { clearTimeout(timer); }
+}
+
+export const hub = (path, opts) => call(path, opts);
+export const hubPost = (path, body, opts) => call(path, { ...opts, method: "POST", body });
+export const hubOnline = () => call("/api/version", { ttl: 4000, timeout: 1500 }).then(() => true, () => false);
+
+// ---- reading ----
+const qs = (o) => { const p = new URLSearchParams(); for (const [k, v] of Object.entries(o)) if (v !== undefined && v !== null && v !== "") p.set(k, v); return p.toString(); };
+export const hubItems = ({ category, q, limit = 200 } = {}) => call(`/api/items?${qs({ category, q, limit })}`).then((r) => r.items);
+export const hubItem = (id) => call(`/api/items/${Number(id)}`);
+export const hubPrices = (ids) => call(`/api/prices?ids=${ids.join(",")}`).then((r) => r.prices);
+export const hubCategories = () => call("/api/categories").then((r) => r.categories);
+export const hubLatestScans = () => call("/api/db/latest", { ttl: 15000 }).then((r) => r.scans);
+export const hubOverview = () => call("/api/overview", { ttl: 10000 });
+export const hubEquip = (category) => call(`/api/equip?${qs({ category })}`).then((r) => r.items);
+export const hubItemStats = (names) => call(`/api/item-stats?names=${encodeURIComponent(names.join("|"))}`).then((r) => r.stats);
+/** Newest price per item: { source, category, count, newest, oldest, items: [{ id, name, usual, listed, sold, trend_pct, last_seen, captured_at, icon_url }] } */
+export const hubPriceList = ({ category, source = "cozy.markets", crate, sub } = {}) => call(`/api/prices/list?${qs({ category, source, crate, sub })}`, { ttl: 8000 });
+export const hubSources = () => call("/api/sources").then((r) => r.sources);
+export const hubPrefs = (keys) => call(`/api/prefs?keys=${keys.join(",")}`, { ttl: 0 }).then((r) => r.prefs);
+export const hubSetPref = (key, value) => call("/api/prefs", { method: "POST", body: { key, value } }).catch(() => null);
+
+// ---- the Chrome extension ----
+/** Version of the MSClassic Market Export extension when it runs on this page (it marks the page), else null. */
+export const extensionVersion = () => (typeof document !== "undefined" ? document.documentElement.dataset.mscExtension || null : null);
+
+/**
+ * Ask the extension for new data. The hub stores a job; the extension runs it on the right page of the site
+ * (list pages are read page by page, 100 ms apart, as you would browse them) and reports back.
+ *   spec: { kind: "list-prices", params: { url }, returnUrl }  or  { kind: "items-scan", params: { ids: [...] } }
+ * Opens the site's page in a new tab; resolves with the finished job. onProgress(text) reports progress.
+ */
+export async function getNewData(spec, { onProgress, openWindow = true, timeoutMs = 20 * 60 * 1000 } = {}) {
+  const { job, open_url } = await call("/api/jobs", { method: "POST", body: { ...spec, return_url: spec.returnUrl ?? (typeof location !== "undefined" ? location.href : null), created_by: spec.createdBy ?? "app" } });
+  if (openWindow) window.open(open_url, "_blank", "noopener");
+  const t0 = Date.now();
+  let last = "";
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 2000));
+    const j = (await call(`/api/jobs/${job.id}`, { ttl: 0 })).job;
+    if (j.progress && j.progress !== last) { last = j.progress; onProgress?.(j.progress, j); }
+    if (j.status === "done") return j;
+    if (j.status === "failed") throw new Error(j.result?.error || "the extension could not finish the job");
+    if (Date.now() - t0 > timeoutMs) throw new Error("timed out waiting for the extension");
+  }
+}
+
+/** The page where a job's data comes from, for a "Source" link. */
+export const SOURCE_PAGES = {
+  "cozy.markets": "https://cozy.markets/items",
+  "meso.watch": "https://meso.watch/",
+  "meowdb": "https://meowdb.com/msclassic",
+};

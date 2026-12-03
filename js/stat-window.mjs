@@ -1,0 +1,22 @@
+// Character stat window: coloured labels and cream cells, like the game's Character Stat window.
+//   renderStatWindow(host, { title, rows: [...], onInput(id, value) })
+// A row is one of:
+//   { kind: "pink" | "green" | "blue", label: "LEVEL", value: "50" }                 read only
+//   { kind: "green", label: "LUK", input: { id: "luk", value: 200, min: 0, max: 999 }, note: "+34 gear" }   editable
+//   { kind: "sep" }                                                                  a thin separator
+// CSS: design/maple-ui.css (.statw).
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+export function renderStatWindow(host, { title = "CHARACTER STAT", rows = [], onInput } = {}) {
+  if (!host) return;
+  const body = rows.map((r) => {
+    if (r.kind === "sep") return `<div class="statw__sep"></div>`;
+    const value = r.input
+      ? `<input type="number" data-id="${esc(r.input.id)}" value="${esc(r.input.value)}" min="${esc(r.input.min ?? 0)}" max="${esc(r.input.max ?? 9999)}" step="${esc(r.input.step ?? 1)}" aria-label="${esc(r.label)}">`
+      : `<span>${esc(r.value)}</span>`;
+    return `<div class="statw__row"><span class="statw__label statw__label--${esc(r.kind || "pink")}">${esc(r.label)}</span>
+      <span class="statw__value">${value}${r.note ? `<small>${esc(r.note)}</small>` : ""}</span></div>`;
+  }).join("");
+  host.innerHTML = `<div class="statw" role="group" aria-label="Character stats"><div class="statw__head">${esc(title)}</div><div class="statw__body">${body}</div></div>`;
+  host.querySelectorAll("input[data-id]").forEach((inp) => inp.addEventListener("input", () => onInput?.(inp.dataset.id, Number(inp.value))));
+}
