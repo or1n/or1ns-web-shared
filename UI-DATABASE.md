@@ -1,0 +1,67 @@
+# Shared UI/UX database
+
+The one place for interface parts, their options (variants) and best practice. Every web app in `web-apps/` takes
+its parts from here. An app keeps only what is specific to its data and maths.
+
+## The rule (mandatory)
+
+1. Before writing any UI, check this file. If a part exists, use it. Pass options; do not copy or fork it.
+2. A part that two or more apps could use goes here, not in an app's own CSS or JS. Add it with its variants and an example.
+3. An app's own CSS holds only its own look (for example a theme colour, a unique layout). Its own JS holds its data,
+   maths and server. Maths, prices, data files and formulas never go here.
+4. Changing a default changes every app. Add a new option or variant instead of changing behaviour an app relies on.
+5. Each part lists the apps that use it, so a change can be checked everywhere.
+
+## Layers
+
+| Layer | Files | Holds |
+| --- | --- | --- |
+| Tokens | `design/tokens.css` | colours, type, space, sizes, corners, motion |
+| Themes | `design/themes/*.css` | a family's colours (MapleStory: `maplestory.css`) |
+| Layout | `design/layout.css` | bento grid, tiles (`.tile-surface`), stacks, clusters |
+| Components | `design/components.css` | buttons, fields, tabs, tables, tiles, dialogs, toasts, forms, slots |
+| Behaviour | `js/*.mjs` | tabs, menus, panels, sorting, tooltips, feedback, dialogs, history, drag, charts, cursor, CSV |
+| Server | `node/*.mjs` | safe static serving, JSON bodies, local-only guard, atomic writes |
+
+## Parts, with variants
+
+| Part | Where | Variants / options | Used by |
+| --- | --- | --- | --- |
+| Button | `.btn` | `--primary`, `--ghost`, `--danger`, `--block`, `--sm`, `aria-pressed` | pots, cash, planner |
+| Field | `.field`, `.field__label` | any input inside a label | pots, cash, planner |
+| Form grid | `.form-grid` | auto-fill columns, no breakpoints | planner |
+| Row editor | `.row-edit` | name, amount, button; stacks in narrow containers | planner |
+| Slot grid | `.slot-grid`, `.slot`, `.slot__label`, `.slot-pair` | framed slots (equipment-style); pair of fields | planner |
+| Tabs | `.tabs`, `.tab`, `initTabs(nav, onSelect)` | arrow keys, `selectTab` | pots, cash, planner |
+| Tile | `.tile-surface` + `.tile__head/__body/__foot`, `layout .tile--wide/--span-2` | collapsible via `details.panel` + `CHEV` | all |
+| Table | `.sort-table`, `.tt-sort` (sortable titles) | `aria-sort`; grouped: `tree-table.mjs` | pots, cash, planner |
+| Stat tiles | `.stats > .stat`, `.is-up`, `.is-down` | label, value, note | pots, cash |
+| Text roles | `.text-warn`, `.text-big`, `.tile__sub`, `.muted` | warning, emphasised result | planner |
+| Filters | `.filters`, segmented `.seg` | on/off chips, range control (`ui.mjs`) | pots |
+| Dialog | `dialog.mjs` `ask()` | confirm, prompt, `wide` for charts | cash |
+| Tooltip | `initTooltips()`, `setTip()` | every `title` becomes a tooltip | all |
+| Feedback | `feedback.mjs`: `busy`, `setEnabled`, `flash`, `toast`, `track`, `jobsView` | long jobs, unavailable-but-explained controls | pots, cash |
+| Undo/redo | `history.mjs` `createHistory` | `limit`, `bindKeys` | cash |
+| Drag and drop | `drag.mjs` `initReorder`, `initDropZone` | keyboard Alt+↑/↓ | cash |
+| Chart | `chart.mjs` `renderSeriesChart` | unit, digits, series colour `--c`, dashed | cash |
+| Cursor | `cursor.mjs` `initCursor`, `data-cursor="maplestory"` | theme `maplestory` or `system` | pots, cash, planner |
+| CSV | `csv.mjs` | number parsing (`9.89M`, `−5%`), file reading | pots, cash |
+| Images | `image.mjs` `trimImage` | pad, max, square | cash |
+| Server guard | `node/http.mjs` `guard`, `serveFile`, `readJson` | local only, page header | pots, cash, planner |
+
+## Best practice
+
+- **Semantic HTML first:** real `<button>`, `<label>` around inputs, `<table>` for tables, `<details>` for disclosures.
+- **CSS:** tokens only (no hard-coded colours). Use `var(--space-*)`, `var(--text-*)`. Use container queries, not fixed breakpoints, where a part sits in a tile.
+- **JS:** ES modules, no build step, no dependencies. Guard every `localStorage` and `fetch` call with try/catch. Keep pure maths in its own module with tests (`node --test` style, no DOM).
+- **Accessibility:** visible focus, `aria-sort`, `aria-selected`, `aria-live` for status, reduced motion and high contrast already handled by `components.css`.
+- **Phone width:** 16px gutter, no horizontal page scroll; `.form-grid` and `.slot-grid` reflow by themselves.
+- **Copy:** plain words; say what a control does (tooltips via `title`).
+- **Data:** never in this library. Data and maths live in each app (for example `pots/data/planner-data.json`, `pots/js/planner/math.mjs`), with sources in that app's `CREDITS.md`.
+
+## Adding a part
+
+1. Put the CSS in `design/components.css` under a section header that names the part and its variants.
+2. Put behaviour in `js/` with a one-line header comment and options as a single object argument.
+3. Add a row to the table above with its variants and the apps that use it.
+4. Switch at least one app to it in the same change, so the part is proven.
