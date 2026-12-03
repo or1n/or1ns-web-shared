@@ -259,6 +259,8 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
     renderFooter(host, { appId, ...footer, sources: filled });
   }).catch(() => { /* hub off: no ages */ });
 
+  // order in every app: brand, sections, apps, then the site controls and status at the very bottom
+  { const al = topbar?.querySelector(".app-links"), ac = topbar?.querySelector(".topbar__actions"); if (al && ac) ac.before(al); }
   initJumpButtons();
   if (liveReload) initLiveReload();
   if (liveInputs) startLiveInputs();
