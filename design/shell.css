@@ -203,3 +203,15 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 .frame[data-nav="top"] .topbar { position: sticky; top: 0; z-index: 60; background: var(--panel); }
 .frame[data-collapsed="1"][data-nav] .hdr-controls .seg, .frame[data-collapsed="1"][data-nav] .hdr-controls .cursor-size { display: none; }
 .hdr-controls .cursor-size { display: inline-flex; align-items: center; gap: 4px; } .hdr-controls .cursor-size input[type=range] { width: 5rem; } .hdr-controls .cursor-size output { display: none; }
+
+/* One header layout in every app: apps and controls sit at the bottom of the sidebar */
+.frame[data-nav="left"] .topbar .app-links, .frame[data-nav="right"] .topbar .app-links { margin-top: auto; }
+.frame[data-nav="left"] .topbar__actions, .frame[data-nav="right"] .topbar__actions { margin-top: 0; }
+.page-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-bottom: var(--space-2); }
+.topbar__actions .dots { margin-left: 0; }
+
+/* Tabs that live in the page instead of the header (Potion Market): a small segmented control */
+.inpage-tabs { display: inline-flex; gap: 2px; padding: 3px; border: var(--border-w) solid var(--border); border-radius: var(--radius, 8px); background: var(--panel); margin: var(--space-2) 0; }
+.inpage-tabs .tab { display: inline-flex; align-items: center; gap: 6px; height: 2.1rem; padding: 0 var(--space-3); border: 0; border-radius: calc(var(--radius, 8px) - 2px); }
+.inpage-tabs .tab img { image-rendering: pixelated; }
+.inpage-tabs .tab--icon { padding: 0 .6rem; }
