@@ -1,0 +1,49 @@
+{
+  "apps": [
+    {
+      "id": "sin-builder",
+      "name": "Sin Builder",
+      "title": "MSClassic Sin Builder",
+      "tagline": "Assassin gear, damage and budget",
+      "url": "http://127.0.0.1:8770/sin-builder/",
+      "port": 8770,
+      "glyph": "⚔",
+      "icon": "/shared/assets/app-icons/claw.png"
+    },
+    {
+      "id": "scroll-lab",
+      "name": "Scroll Lab",
+      "title": "MSClassic Scroll Lab",
+      "tagline": "Buy, scroll and resell maths",
+      "url": "http://127.0.0.1:8770/scroll-lab/",
+      "port": 8770,
+      "glyph": "✎",
+      "icon": "/shared/assets/app-icons/scroll.png"
+    },
+    {
+      "id": "potions",
+      "name": "Potion Market",
+      "title": "MSClassic Potion Market",
+      "tagline": "Meso per HP and MP",
+      "url": "http://127.0.0.1:8765/",
+      "port": 8765,
+      "glyph": "⚗",
+      "icon": "/shared/assets/app-icons/potion.png"
+    },
+    {
+      "id": "nx",
+      "name": "NX Portfolio",
+      "title": "MSClassic NX Portfolio",
+      "tagline": "Cash shop items and crates",
+      "url": "http://127.0.0.1:8766/",
+      "port": 8766,
+      "glyph": "✦",
+      "icon": "/shared/assets/app-icons/cash.png"
+    }
+  ],
+  "maker": {
+    "name": "or1n",
+    "github": "https://github.com/or1n"
+  },
+  "hub": "http://127.0.0.1:8770"
+}
