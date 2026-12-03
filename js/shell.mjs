@@ -10,7 +10,7 @@ import { initTheme, initMenus } from "./ui.mjs";
 import { initMapleCursor, bindCursorSize, setCursorScale, cursorScale } from "./cursor.mjs";
 import { renderFooter, initJumpButtons, loadApps } from "./footer.mjs";
 import { initLiveReload } from "./live-reload.mjs";
-import { hubOnline, hubOverview, hubPrefs, hubSetPref, extensionVersion } from "./hub.mjs";
+import { hub, hubOnline, hubOverview, hubPrefs, hubSetPref, extensionVersion } from "./hub.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
@@ -90,7 +90,7 @@ export async function initShell({ appId, footer = {}, theme = true, cursor = tru
   let actions = topbar?.querySelector(".topbar__actions");
   if (topbar && !actions) { actions = el("div", "topbar__actions"); topbar.appendChild(actions); }
   const dots = el("span", "dots");
-  dots.innerHTML = `<span class="dot" id="dot-hub" title="The MSClassic hub (your local database)">Hub</span><span class="dot" id="dot-ext" title="The Chrome extension that reads the markets">Extension</span>`;
+  dots.innerHTML = `<span class="dot" id="dot-hub" title="The MSClassic hub (your local database)">Hub</span><span class="dot" id="dot-ext" title="The Chrome extension that reads the markets">Extension</span><span class="dot dot--warn" id="dot-rate" hidden>Slowed</span>`;
   const view = el("details", "menu view-menu");
   view.innerHTML = `<summary class="btn btn--ghost btn--sm" title="Theme, look, menu position, cursor size">View</summary>
     <div class="menu__list">
@@ -166,6 +166,13 @@ export async function initShell({ appId, footer = {}, theme = true, cursor = tru
     const online = await hubOnline();
     dotHub.className = `dot ${online ? "dot--on" : "dot--off"}`;
     dotHub.title = online ? "The hub is running: data is read from and saved to your local database" : "The hub is off. Switch it on in the tray menu (bottom right of the taskbar).";
+    try {
+      const rl = await hub("/api/rate-limits", { ttl: 0 });
+      const recent = (rl.recent || []).filter((r) => Date.now() - Date.parse(r.at) < 15 * 60000);
+      const dotRate = dots.querySelector("#dot-rate");
+      dotRate.hidden = recent.length === 0;
+      if (recent.length) dotRate.title = `A site asked us to slow down (HTTP 429) ${recent.length} time(s) in the last 15 minutes: ${[...new Set(recent.map((r) => r.host))].join(", ")}. The extension waits and goes slower; nothing is lost.`;
+    } catch { /* hub off */ }
     const v = extensionVersion();
     dotExt.className = `dot ${v ? "dot--on" : "dot--warn"}`;
     dotExt.title = v ? `Chrome extension ${v} is active on this page` : "Extension not detected on this page. Install or enable MSClassic Market Export in Chrome.";

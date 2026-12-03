@@ -22,17 +22,17 @@
   --ms-frame: #8a5526;
   --ms-gold: #c99412;
 }
-/* Dark: a night-time Maple Island. Blue-black surfaces in three steps, one warm orange accent, readable text,
+/* Dark: neutral charcoal in three steps with a cool blue-grey outline (after msclassicfashion.com), one warm orange accent, readable text,
    tinted meaning colours. Not an inverted light theme: different hues, flatter borders, translucent cards. */
 :root[data-theme="dark"] {
-  --bg: #0c1017;
-  --bg-2: #111722;
-  --panel: #161d2a;
-  --panel-2: #1e2736;
-  --border: #2b3649;
-  --fg: #e8edf4;
-  --muted: #98a4b6;
-  --accent: #ffab40;
+  --bg: #151718;
+  --bg-2: #1b1d1e;
+  --panel: #202325;
+  --panel-2: #292d30;
+  --border: #2c394d;
+  --fg: #e6e3de;
+  --muted: #9b968f;
+  --accent: #f0952e;
   --accent-ink: #1a1206;
   --link: #ffc47a;
   --good: #7ee787;
@@ -49,9 +49,9 @@
   --ms-frame: #4a3520;
   --ms-gold: #f7c657;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --accent-bg: rgba(255, 171, 64, 0.16);
+  --accent-bg: rgba(240, 149, 46, 0.16);
 }
-:root[data-theme="dark"] body { background: radial-gradient(ellipse 80% 40% at 50% -5%, rgba(255, 171, 64, 0.08), transparent 70%), linear-gradient(180deg, var(--bg-2), var(--bg) 55%) fixed; }
+:root[data-theme="dark"] body { background: radial-gradient(ellipse 80% 40% at 50% -5%, rgba(240, 149, 46, 0.05), transparent 70%), linear-gradient(180deg, var(--bg-2), var(--bg) 60%) fixed; }
 :root[data-theme="dark"] .tile-surface, :root[data-theme="dark"] .infobar, :root[data-theme="dark"] .source-bar { background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 45%), var(--panel); border-color: var(--border); }
 :root[data-theme="dark"] .topbar { background: var(--bg-2); }
 body { background: radial-gradient(ellipse at top, var(--bg-2), var(--bg) 60%) fixed; }
