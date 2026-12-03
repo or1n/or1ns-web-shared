@@ -215,3 +215,15 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 .inpage-tabs .tab { display: inline-flex; align-items: center; gap: 6px; height: 2.1rem; padding: 0 var(--space-3); border: 0; border-radius: calc(var(--radius, 8px) - 2px); }
 .inpage-tabs .tab img { image-rendering: pixelated; }
 .inpage-tabs .tab--icon { padding: 0 .6rem; }
+
+/* Sidebar: fixed to the window edge, always the full height of the window, never moves when the page scrolls */
+.frame[data-nav="left"] > .app-layout, .frame[data-nav="right"] > .app-layout { display: block; }
+.frame[data-nav="left"] > .app-layout { margin-left: var(--nav-w); }
+.frame[data-nav="right"] > .app-layout { margin-right: var(--nav-w); }
+.frame[data-nav="left"] .topbar, .frame[data-nav="right"] .topbar { position: fixed; top: 0; bottom: 0; height: auto; max-height: none; width: var(--nav-w); box-sizing: border-box; overflow-x: hidden; overflow-y: auto; z-index: 60; }
+.frame[data-nav="left"] .topbar { left: 0; } .frame[data-nav="right"] .topbar { right: 0; }
+.frame[data-nav="left"] #site-footer { margin-left: var(--nav-w); } .frame[data-nav="right"] #site-footer { margin-right: var(--nav-w); }
+@media (max-width: 760px) {
+  .frame[data-nav] > .app-layout { margin-inline: 0 !important; }
+  .frame[data-nav] .topbar { position: static; width: auto; }
+}
