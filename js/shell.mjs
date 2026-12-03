@@ -1,0 +1,201 @@
+// The shell every MSClassic app shares: one header, one View menu, one footer, one way to change settings.
+//   - header position: top (centred), left or right sidebar, chosen by the user, remembered, and shared across apps
+//   - View menu: theme, shape (sharp / soft), menu position, cursor size, auto refresh
+//   - app switcher (apps come from /shared/apps.json) and status dots for the hub and the Chrome extension
+//   - footer inside the frame width (sources with their age), jump buttons, live reload when code changes
+// One call per page, after the page's own markup exists:
+//   await initShell({ appId: "potions", footer: { sources: [...] }, theme: false, cursor: false })
+// An app that already starts its own theme or cursor passes theme: false / cursor: false so nothing starts twice.
+import { initTheme, initMenus } from "./ui.mjs";
+import { initMapleCursor, bindCursorSize, setCursorScale, cursorScale } from "./cursor.mjs";
+import { renderFooter, initJumpButtons, loadApps } from "./footer.mjs";
+import { initLiveReload } from "./live-reload.mjs";
+import { hubOnline, hubOverview, hubPrefs, hubSetPref, extensionVersion } from "./hub.mjs";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+const store = {
+  get(k, d) { try { return localStorage.getItem("msclassic." + k) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("msclassic." + k, v); } catch { /* storage blocked */ } },
+};
+
+// ---- structure: .frame > .app-layout > (.topbar + .app-content), then #site-footer ----
+function ensureLayout(frame) {
+  if (frame.querySelector(":scope > .app-layout")) return frame.querySelector(":scope > .app-layout");
+  const topbar = frame.querySelector(":scope > .topbar");
+  const kids = [...frame.children];
+  const layout = el("div", "app-layout");
+  const content = el("div", "app-content");
+  if (topbar) layout.appendChild(topbar);
+  layout.appendChild(content);
+  for (const k of kids) {
+    if (k === topbar || k.matches("#site-footer, footer.footer")) continue;
+    content.appendChild(k);
+  }
+  frame.querySelectorAll(":scope > footer.footer").forEach((f) => f.remove());
+  let footer = frame.querySelector(":scope > #site-footer");
+  if (!footer) { footer = el("div"); footer.id = "site-footer"; }
+  frame.append(layout, footer);
+  return layout;
+}
+
+const NAV = ["top", "left", "right"];
+const NAV_LABEL = { top: "Top bar", left: "Left menu", right: "Right menu" };
+
+export async function initShell({ appId, footer = {}, theme = true, cursor = true, liveReload = true, defaultShape = "sharp", defaultNav = "top", themeKey = "msclassic.theme" } = {}) {
+  const frame = document.querySelector(".frame");
+  if (!frame) return null;
+  const reg = await loadApps();
+  const layout = ensureLayout(frame);
+  const topbar = layout.querySelector(":scope > .topbar");
+
+  // ---- stored choices ----
+  let nav = store.get("nav", defaultNav);
+  let shape = store.get("shape", defaultShape);
+  let collapsed = store.get("collapsed", "0") === "1";
+  const setCollapsed = (v, push = true) => { collapsed = !!v; frame.dataset.collapsed = collapsed ? "1" : "0"; store.set("collapsed", collapsed ? "1" : "0"); const t = frame.querySelector(".nav-toggle span"); if (t) t.textContent = collapsed ? "»" : "«"; if (push) hubSetPref("collapsed", collapsed ? "1" : "0"); };
+  const setNav = (v, push = true) => { nav = NAV.includes(v) ? v : "top"; frame.dataset.nav = nav; store.set("nav", nav); sync(); if (push) hubSetPref("nav", nav); };
+  const setShape = (v, push = true) => { shape = v === "soft" ? "soft" : "sharp"; document.documentElement.dataset.shape = shape; store.set("shape", shape); sync(); if (push) hubSetPref("shape", shape); };
+  frame.dataset.nav = NAV.includes(nav) ? nav : "top";
+  frame.dataset.collapsed = collapsed ? "1" : "0";
+  document.documentElement.dataset.shape = shape === "soft" ? "soft" : "sharp";
+
+  // ---- header: apps as links with their own item icon, sections with icons, collapse button, maker button ----
+  const here = (reg.apps || []).find((a) => a.id === appId);
+  const brand = topbar?.querySelector(".brand");
+  brand?.querySelector(":scope > div")?.classList.add("brand__text");
+  if (here && document.title.indexOf(here.title) < 0) document.title = here.title;
+  topbar?.querySelectorAll(".tab").forEach((t) => {
+    if (t.querySelector(".tab__ico")) return;
+    const label = t.textContent.trim();
+    t.title = label;
+    t.innerHTML = `<span class="tab__ico" aria-hidden="true">${esc(t.dataset.icon || label.charAt(0))}</span><span class="tab__txt">${esc(label)}</span>`;
+  });
+  if (topbar && !topbar.querySelector(".app-links")) {
+    const nav = el("nav", "app-links");
+    nav.setAttribute("aria-label", "MSClassic apps");
+    nav.innerHTML = `<span class="app-links__label">Apps</span>` + (reg.apps || []).map((a) => `<a class="app-link" href="${esc(a.url)}" title="${esc(a.name)}: ${esc(a.tagline)}"${a.id === appId ? ' aria-current="page"' : ""}><img src="${esc(a.icon || "")}" alt="" class="app-link__ico" width="24" height="24"><span class="app-link__txt">${esc(a.name)}</span></a>`).join("");
+    const tabs = topbar.querySelector(".tabs");
+    if (tabs) tabs.after(nav); else topbar.appendChild(nav);
+  }
+  if (topbar && !topbar.querySelector(".nav-toggle")) {
+    const tg = el("button", "nav-toggle", "<span aria-hidden=\"true\">«</span>");
+    tg.type = "button";
+    tg.setAttribute("aria-label", "Collapse or expand the menu");
+    tg.addEventListener("click", () => setCollapsed(!collapsed));
+    (brand || topbar).appendChild(tg);
+  }
+
+  // ---- header: tools (status dots, View menu) ----
+  let actions = topbar?.querySelector(".topbar__actions");
+  if (topbar && !actions) { actions = el("div", "topbar__actions"); topbar.appendChild(actions); }
+  const dots = el("span", "dots");
+  dots.innerHTML = `<span class="dot" id="dot-hub" title="The MSClassic hub (your local database)">Hub</span><span class="dot" id="dot-ext" title="The Chrome extension that reads the markets">Extension</span>`;
+  const view = el("details", "menu view-menu");
+  view.innerHTML = `<summary class="btn btn--ghost btn--sm" title="Theme, look, menu position, cursor size">View</summary>
+    <div class="menu__list">
+      <div class="view-menu__group"><span class="view-menu__label">Menu position</span>
+        <div class="seg" role="group" aria-label="Menu position">${NAV.map((n) => `<button type="button" class="seg__btn" data-nav="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}</div></div>
+      <div class="view-menu__group"><span class="view-menu__label">Look</span>
+        <div class="seg" role="group" aria-label="Shape"><button type="button" class="seg__btn" data-shape="sharp" aria-pressed="false">Sharp</button><button type="button" class="seg__btn" data-shape="soft" aria-pressed="false">Soft</button></div></div>
+      <div class="view-menu__group" id="vm-theme"><span class="view-menu__label">Theme</span>
+        <div class="seg" role="group" aria-label="Theme"><button type="button" class="seg__btn" data-theme-set="light" aria-pressed="false">Light</button><button type="button" class="seg__btn" data-theme-set="dark" aria-pressed="false">Dark</button></div></div>
+      <div class="view-menu__group" id="vm-cursor"><span class="view-menu__label">Cursor size</span></div>
+      <label class="view-menu__check"><input type="checkbox" id="vm-live"> Refresh the page when the app changes</label>
+    </div>`;
+  const maker = el("a", "btn btn--ghost btn--sm by-maker", `<span aria-hidden="true">★</span> by ${esc((reg.maker || {}).name || "or1n")}`);
+  maker.href = (reg.maker || {}).github || "https://github.com/or1n"; maker.target = "_blank"; maker.rel = "noopener"; maker.title = "Created by or1n: opens GitHub";
+  if (actions) { actions.prepend(maker); actions.prepend(view); actions.prepend(dots); }
+  setCollapsed(collapsed, false);
+
+  // cursor size: reuse the app's own slider when it has one, else make one
+  const group = view.querySelector("#vm-cursor");
+  let slider = document.getElementById("cursor-size");
+  if (slider) group.appendChild(slider.closest("label") || slider);
+  else {
+    const lab = el("label", "cursor-size", `<input id="cursor-size" type="range" min="1" max="3" step="0.1" aria-label="Cursor size"><output id="cursor-size-out" class="small"></output>`);
+    group.appendChild(lab);
+    slider = lab.querySelector("input");
+  }
+  const lab = slider.closest("label");
+  lab?.querySelector("span.small.muted")?.remove();
+  if (cursor) { initMapleCursor(); bindCursorSize(slider, document.getElementById("cursor-size-out")); }
+  slider.addEventListener("change", () => hubSetPref("cursorScale", String(slider.value)));
+
+  // theme: a quick toggle button stays in the header; the View menu has the same choice
+  let themeBtn = document.getElementById("theme-btn");
+  if (!themeBtn && actions) {
+    themeBtn = el("button", "icon-btn", `<span id="theme-icon" aria-hidden="true">☾</span>`);
+    themeBtn.id = "theme-btn"; themeBtn.type = "button";
+    actions.appendChild(themeBtn);
+  }
+  if (theme) initTheme({ button: themeBtn, icon: document.getElementById("theme-icon"), key: themeKey });
+  const applyTheme = (t, push = true) => {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem(themeKey, t); } catch { /* storage blocked */ }
+    const icon = document.getElementById("theme-icon"); if (icon) icon.textContent = t === "dark" ? "☾" : "☀";
+    sync();
+    if (push) hubSetPref("theme", t);
+  };
+  new MutationObserver(() => { const t = document.documentElement.dataset.theme; sync(); if (t) hubSetPref("theme", t); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  // ---- View menu wiring ----
+  const sync = () => {
+    view.querySelectorAll("[data-nav]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.nav === nav)));
+    view.querySelectorAll("[data-shape]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.shape === shape)));
+    const t = document.documentElement.dataset.theme || "dark";
+    view.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)));
+    const sm = view.querySelector("summary"); if (sm) sm.title = `Menu: ${NAV_LABEL[nav]} · ${shape} look · ${t} theme`;
+  };
+  view.addEventListener("click", (e) => {
+    const n = e.target.closest("[data-nav]"), s = e.target.closest("[data-shape]"), t = e.target.closest("[data-theme-set]");
+    if (n) setNav(n.dataset.nav);
+    if (s) setShape(s.dataset.shape);
+    if (t) applyTheme(t.dataset.themeSet);
+  });
+  const liveBox = view.querySelector("#vm-live");
+  liveBox.checked = store.get("livereload", "on") !== "off";
+  try { if (localStorage.getItem("msclassic.livereload") === "off") liveBox.checked = false; } catch { /* storage blocked */ }
+  liveBox.addEventListener("change", () => { const v = liveBox.checked ? "on" : "off"; store.set("livereload", v); try { localStorage.setItem("msclassic.livereload", v === "off" ? "off" : "on"); } catch { /* */ } hubSetPref("livereload", v); });
+  initMenus();
+  sync();
+
+  // ---- status dots ----
+  const dotHub = dots.querySelector("#dot-hub"), dotExt = dots.querySelector("#dot-ext");
+  const paintDots = async () => {
+    const online = await hubOnline();
+    dotHub.className = `dot ${online ? "dot--on" : "dot--off"}`;
+    dotHub.title = online ? "The hub is running: data is read from and saved to your local database" : "The hub is off. Switch it on in the tray menu (bottom right of the taskbar).";
+    const v = extensionVersion();
+    dotExt.className = `dot ${v ? "dot--on" : "dot--warn"}`;
+    dotExt.title = v ? `Chrome extension ${v} is active on this page` : "Extension not detected on this page. Install or enable MSClassic Market Export in Chrome.";
+  };
+  paintDots();
+  setInterval(paintDots, 8000);
+  new MutationObserver(paintDots).observe(document.documentElement, { attributes: true, attributeFilter: ["data-msc-extension"] });
+
+  // ---- footer (sources get their age from the hub) ----
+  const host = document.getElementById("site-footer");
+  const sources = (footer.sources || []).map((s) => ({ ...s }));
+  await renderFooter(host, { appId, ...footer, sources });
+  hubOverview().then((o) => {
+    const cozy = [o.price_points?.newest, o.scans?.newest].filter(Boolean).sort().pop();
+    const ages = { cozy, meowdb: o.cards?.newest };
+    const filled = sources.map((s) => ({ ...s, age: s.ageFrom ? ages[s.ageFrom] || s.age : s.age }));
+    renderFooter(host, { appId, ...footer, sources: filled });
+  }).catch(() => { /* hub off: no ages */ });
+
+  initJumpButtons();
+  if (liveReload) initLiveReload();
+
+  // ---- settings that follow you across apps: the hub keeps the last choice ----
+  hubPrefs(["theme", "nav", "shape", "collapsed", "cursorScale"]).then((p) => {
+    if (p.collapsed && (p.collapsed.value === "1") !== collapsed) setCollapsed(p.collapsed.value === "1", false);
+    if (p.cursorScale && Number(p.cursorScale.value) > 0 && Number(p.cursorScale.value) !== cursorScale()) { const v = setCursorScale(Number(p.cursorScale.value)); slider.value = v; const out = document.getElementById("cursor-size-out"); if (out) out.textContent = Math.round(v * 100) + "%"; }
+    if (p.nav && NAV.includes(p.nav.value) && p.nav.value !== nav) setNav(p.nav.value, false);
+    if (p.shape && p.shape.value !== shape) setShape(p.shape.value, false);
+    if (p.theme && (p.theme.value === "light" || p.theme.value === "dark") && p.theme.value !== document.documentElement.dataset.theme) applyTheme(p.theme.value, false);
+  }).catch(() => { /* hub off: this app's own choices stay */ });
+
+  return { frame, layout, topbar, setNav, setShape };
+}

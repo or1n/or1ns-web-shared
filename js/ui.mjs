@@ -166,3 +166,25 @@ export function rangeControl(host, { id, label, min, max, step, value, unit = ""
   paint();
   return { get value() { return Number(slider.value); }, set(v) { apply(v); } };
 }
+
+/** Header position switch: cycles top → left → right → top and remembers the choice. Needs a .frame[data-nav]. */
+export function initNavSwitch(button, frame = document.querySelector(".frame"), key = "msclassic.nav") {
+  if (!button || !frame) return;
+  const names = { top: "Top bar", left: "Left menu", right: "Right menu" };
+  const order = ["top", "left", "right"];
+  const apply = (v) => {
+    const cur = order.includes(v) ? v : "top";
+    frame.dataset.nav = cur;
+    button.textContent = `Menu: ${names[cur]}`;
+    button.setAttribute("aria-label", `Header position: ${names[cur]}. Click to change.`);
+    button.title = "Change where the menu sits: top, left or right";
+  };
+  let saved = "top";
+  try { saved = localStorage.getItem(key) || "top"; } catch { /* storage blocked */ }
+  apply(saved);
+  button.addEventListener("click", () => {
+    const next = order[(order.indexOf(frame.dataset.nav || "top") + 1) % order.length];
+    apply(next);
+    try { localStorage.setItem(key, next); } catch { /* not saved */ }
+  });
+}
