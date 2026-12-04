@@ -632,3 +632,21 @@ html[data-loading] .activity::before { animation-play-state: running; }
 .sort-table tbody td { height: var(--row-h); }
 .item-icon, .pp-icon { width: var(--icon-md); height: var(--icon-md); object-fit: contain; image-rendering: pixelated; }
 .item-icon--lg { width: var(--icon-lg); height: var(--icon-lg); }
+
+/* ---- patterns shared by every app (an app sets only its own value) ---- */
+/* Views (the screens an app switches between with tabs): hidden until active. An app chooses how its active view lays out with
+   --view-display (block, flex, grid) and --view-gap on :root; defaults are block and no gap. */
+.view { display: none; }
+.view.is-active { display: var(--view-display, block); gap: var(--view-gap, 0); }
+.view.stack { flex-direction: column; }
+/* Cursor size control (View menu and toolbars) */
+.cursor-size { display: inline-flex; align-items: center; gap: 6px; }
+.cursor-size input { width: 72px; }
+.cursor-size output { min-width: 3.2em; text-align: right; }
+/* Key figure boxes */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-2); }
+.kpi { border: var(--border-w) solid var(--border); padding: var(--space-2); }
+.kpi b { display: block; font-size: 1.25rem; }
+.kpi small { color: var(--muted); }
+/* A row of fields that lines up on the bottom edge */
+.form-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; }

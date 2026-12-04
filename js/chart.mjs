@@ -5,6 +5,18 @@ const day = (t) => new Date(t).toLocaleDateString(undefined, { day: "numeric", m
 export const COLORS = ["#4cc38a", "#f2b01e", "#5aa9ff", "#ff7a7a", "#b48cff", "#35d0c7", "#ff9f43", "#e66fbd", "#a3d65c", "#8aa0b8"];
 const when = (t) => new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
+/** A distinct colour for series number i (golden-angle hues): use it when there are more series than COLORS has. */
+export const seriesColor = (i) => `hsl(${Math.round((i * 137.508) % 360)} 70% 58%)`;
+
+/**
+ * The price points of one series as a table under a chart (newest first): { name, color, points: [{ t, y, note }] }.
+ * opts: { format(y) -> text, dateHeader, valueHeader, noteHeader }.
+ */
+export function pointsTable(s, { format = (y) => String(y), dateHeader = "Date", valueHeader = "Price", noteHeader = "Note" } = {}) {
+  const rows = [...s.points].reverse().map((p) => `<tr><td>${esc(new Date(p.t).toLocaleDateString())}</td><td class="num">${esc(format(p.y))}</td><td>${esc(p.note || "")}</td></tr>`).join("");
+  return `<div class="data-table"><h3 class="small"><span style="color:${esc(s.color || "var(--accent)")}">●</span> ${esc(s.name)}: ${s.points.length} points</h3><table class="sort-table"><thead><tr><th>${esc(dateHeader)}</th><th class="num">${esc(valueHeader)}</th><th>${esc(noteHeader)}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
 /** Nice round tick values between lo and hi. */
 function ticks(lo, hi, n = 4) {
   const span = hi - lo || Math.abs(hi) || 1;

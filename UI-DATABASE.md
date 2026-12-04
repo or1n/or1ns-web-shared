@@ -50,7 +50,11 @@ its parts from here. An app keeps only what is specific to its data and maths.
 | Feedback | `feedback.mjs`: `busy`, `setEnabled`, `flash`, `toast`, `track`, `jobsView` | long jobs, unavailable-but-explained controls | pots, cash |
 | Undo/redo | `history.mjs` `createHistory` | `limit`, `bindKeys` | cash |
 | Drag and drop | `drag.mjs` `initReorder`, `initDropZone` | keyboard Alt+↑/↓ | cash |
-| Chart | `chart.mjs` `renderSeriesChart` | unit, digits, series colour `--c`, dashed | cash |
+| Chart | `chart.mjs` `renderSeriesChart` | unit, digits, series colour `--c`, dashed, `dense` (date and value lines with 25% padding), `thin` (hairlines), `off` / `focus` (10% opacity), `onSeriesClick` (clickable legend and dots); helpers `seriesColor`, `pointsTable` | cash, pots |
+| View | `.view` (`components.css`) | `--view-display` (block / flex / grid) and `--view-gap` set by the app on `:root` | cash, pots, sin-builder, scroll-lab |
+| KPI boxes | `.kpis` / `.kpi` | grid of key figures | sin-builder, scroll-lab |
+| Form row | `.form-row` | fields aligned on the bottom edge | sin-builder, scroll-lab |
+| Cursor size | `.cursor-size` | slider + value | cash, pots, View menu |
 | Cursor | `cursor.mjs` `initCursor`, `data-cursor="maplestory"` | theme `maplestory` or `system` | pots, cash, planner |
 | CSV | `csv.mjs` | number parsing (`9.89M`, `−5%`), file reading | pots, cash |
 | Images | `image.mjs` `trimImage` | pad, max, square | cash |
