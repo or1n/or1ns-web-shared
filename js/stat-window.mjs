@@ -12,7 +12,7 @@ export function renderStatWindow(host, { title = "CHARACTER STAT", rows = [], on
   if (!host) return;
   const body = rows.map((r) => {
     if (r.kind === "sep") return `<div class="statw__sep"></div>`;
-    const value = r.input
+    const value = r.html ? r.html : r.input
       ? `<input type="number" data-id="${esc(r.input.id)}" value="${esc(r.input.value)}" min="${esc(r.input.min ?? 0)}" max="${esc(r.input.max ?? 9999)}" step="${esc(r.input.step ?? 1)}" aria-label="${esc(r.label)}">`
       : `<span>${esc(r.value)}</span>`;
     return `<div class="statw__row"${r.title ? ` title="${esc(r.title)}"` : ""}><span class="statw__label statw__label--${esc(r.kind || "pink")}">${esc(r.label)}</span>
