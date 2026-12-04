@@ -16,7 +16,7 @@
 import { genderOk, getGender } from "./gender.mjs";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const meso = (n) => (n == null ? "" : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/, "") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(n));
-const icon = (src) => (src ? `<img class="pp-icon" src="${esc(src)}" alt="" loading="lazy" decoding="async">` : `<span class="pp-icon pp-icon--empty" aria-hidden="true">?</span>`);
+const icon = (src, alt) => (src ? `<img class="pp-icon" src="${esc(src)}"${alt ? ` data-alt="${esc(alt)}"` : ""} alt="" loading="lazy" decoding="async">` : `<span class="pp-icon pp-icon--empty" aria-hidden="true">?</span>`);
 const chips = (stats = []) => stats.slice(0, 4).map((s) => `<span class="stat-chip${s.tone ? " stat-chip--" + esc(s.tone) : ""}"><small>${esc(s.label)}</small>${esc(s.value)}</span>`).join("");
 const NO_LEVEL = new Set(["stars", "pet", "hair", "face", "skin"]);   // categories without a level, job or gender: those controls are greyed out
 
@@ -84,11 +84,12 @@ export function renderPiecePicker(host, o = {}) {
     grid.innerHTML = list.slice(0, limit).map((p) => {
       const on = worn[p.slot]?.id === p.id;
       return `<button type="button" role="option" class="pp-tile${on ? " is-worn" : ""}${p.dim ? " is-dim" : ""}" data-slot="${esc(p.slot)}" data-id="${esc(p.id)}" aria-selected="${on}" title="${esc(p.name)}${p.level != null ? " · Lv " + esc(p.level) : ""}${p.gender ? " · " + p.gender : ""}${p.price != null ? " · " + esc(meso(p.price)) : ""}">
-        ${icon(p.icon)}<span class="pp-tile__name">${esc(p.name)}</span><span class="pp-tile__stats">${p.level != null ? `Lv ${esc(p.level)}` : ""}${(p.stats || []).filter((x) => x.label !== "Slots" && x.label !== "Lv").slice(0, 3).map((x) => ` · ${esc(x.label)} ${esc(x.value)}`).join("")}</span>${p.price != null ? `<span class="pp-tile__price"${p.crafted ? ' title="Cheaper to craft yourself: ingredients at market price plus the crafting fee"' : ""}>${p.crafted ? "⚒ " : ""}${esc(meso(p.price))}</span>` : ""}</button>`;
+        ${icon(p.icon, p.iconAlt)}<span class="pp-tile__name">${esc(p.name)}</span><span class="pp-tile__stats">${p.level != null ? `Lv ${esc(p.level)}` : ""}${(p.stats || []).filter((x) => x.label !== "Slots" && x.label !== "Lv").slice(0, 3).map((x) => ` · ${esc(x.label)} ${esc(x.value)}`).join("")}</span>${p.price != null ? `<span class="pp-tile__price"${p.crafted ? ' title="Cheaper to craft yourself: ingredients at market price plus the crafting fee"' : ""}>${p.crafted ? "⚒ " : ""}${esc(meso(p.price))}</span>` : ""}</button>`;
     }).join("") + (list.length > limit ? `<button type="button" class="btn btn--sm pp-more" data-more>Show ${Math.min(120, list.length - limit)} more (${list.length - limit} left)</button>` : "") || `<p class="empty">No pieces match. Widen the level, gender or job, or press Reset.</p>`;
   };
   const hint = () => { const h = $("#pp-hint"); const room = grid.scrollHeight - grid.clientHeight; const more = room - grid.scrollTop > 4; h.textContent = !room ? "" : more ? "↓ scroll for more pieces" : "↑ end of the list: scroll up for the first pieces"; };
   grid.addEventListener("scroll", hint, { passive: true });
+  grid.addEventListener("error", (e) => { const i = e.target; if (i && i.tagName === "IMG" && i.dataset.alt && i.src !== i.dataset.alt) i.src = i.dataset.alt; }, true);   // a picture that is missing is swapped for its second source
   const baseDraw = drawList;
   drawList = function (r) { baseDraw(r); requestAnimationFrame(hint); };
   drawList();
