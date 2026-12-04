@@ -37,7 +37,7 @@ export const norm = (s) => String(s).replace(/ price$/i, "").trim().toLowerCase(
  * The scroll set for a slot and stat. hubScrolls = items of the hub's Scrolls category ([{ id, name, usual }]),
  * kbRows = knowledge-file scroll rows, custom = { "<slot>.<stat>.<tier>": { price, gain, success } } from the user.
  */
-export function scrollSet({ slot, stat, hubScrolls = [], kbRows = [], custom = {}, facts = {}, market = null }) {
+export function scrollSet({ slot, stat, hubScrolls = [], kbRows = [], custom = {}, facts = {}, market = null, npc = null }) {
   const family = FAMILY[slot]?.[stat];
   const out = [];
   for (const t of TIERS) {
@@ -47,12 +47,16 @@ export function scrollSet({ slot, stat, hubScrolls = [], kbRows = [], custom = {
     const c = custom[id] || {};
     const fact = family ? facts[norm(`${family} Scroll: ${t.label}`)] : null;   // henesys.gg item page: success rate, gain, destroy chance
     const mk = market && hubItem ? scrollPrice(market.get(hubItem.id), hubItem.usual) : null;
-    const price = c.price != null ? c.price : mk ? mk.price : hubItem?.usual ?? kb?.price ?? null;
+    let price = c.price != null ? c.price : mk ? mk.price : hubItem?.usual ?? kb?.price ?? null;
+    // some Lesser scrolls are sold by NPCs, often below the market: the cheaper of the two is used
+    const shop = c.price == null && family && npc ? npc[norm(`${family} Scroll: ${t.label}`)] : null;
+    const useShop = !!shop && (price == null || shop.price < price);
+    if (useShop) price = shop.price;
     const gain = c.gain != null ? c.gain : fact?.gain ?? kb?.gain ?? null;
     const success = c.success != null ? c.success : fact?.success ?? kb?.success ?? t.success;
     out.push({
       id, tier: t.tier, label: `${t.label} ${Math.round(success * 100)}%`, success, gain, price, destroyOnFail: c.destroyOnFail ?? fact?.destroyOnFail ?? t.destroyOnFail,
-      hubId: hubItem?.id ?? null, hubPrice: hubItem?.usual ?? null, marketNote: c.price != null ? "your price" : mk?.note ?? null, available: c.price != null ? true : mk ? mk.available : price != null, listedNow: market && hubItem ? market.get(hubItem.id)?.n ?? null : null, cheapest: market && hubItem ? market.get(hubItem.id)?.min ?? null : null, kbPrice: kb?.price ?? null,
+      hubId: hubItem?.id ?? null, hubPrice: hubItem?.usual ?? null, marketNote: c.price != null ? "your price" : useShop ? `NPC shop: ${shop.shop}, ${shop.town}${shop.rank ? " (" + shop.rank + "+)" : ""}` : mk?.note ?? null, npc: shop ? { price: shop.price, shop: shop.shop, town: shop.town, rank: shop.rank } : null, available: c.price != null ? true : useShop ? true : mk ? mk.available : price != null, listedNow: market && hubItem ? market.get(hubItem.id)?.n ?? null : null, cheapest: market && hubItem ? market.get(hubItem.id)?.min ?? null : null, kbPrice: kb?.price ?? null,
       source: c.price != null || c.gain != null ? "your value" : mk && !mk.available ? "not available: " + mk.note : fact ? "henesys.gg item page" + (hubItem?.usual != null ? " + cozy.markets price" : "") : hubItem?.usual != null ? "hub (cozy.markets usual price)" : kb ? kb.source : "no data yet",
       status: c.price != null || c.gain != null ? "assumption" : fact ? "site data" : hubItem?.usual != null && kb ? "site data" : kb ? kb.status : "unverified",
     });

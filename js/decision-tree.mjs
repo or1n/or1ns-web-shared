@@ -23,7 +23,16 @@ function node(n) {
   const kids = n.ref == null && (n.ok || n.bad) ? `<ul class="dt-branches">${branch("ok", n.ok)}${branch("bad", n.bad)}</ul>` : "";
   return `<div class="dt-node">${card(n)}${kids}</div>`;
 }
-export const decisionTree = (root) => `<div class="dt-scroll"><div class="dt" role="tree">${node(root)}</div></div>`;
+// Cards are numbered in the order they are drawn (down the page, the pass branch before the fail branch), so the numbers never skip or run backwards.
+function renumber(root) {
+  const map = new Map(); let c = 0;
+  const walk = (n) => { if (!n) return; if (n.ref == null && n.n !== undefined && /^[0-9]+$/.test(String(n.n)) && !map.has(String(n.n))) map.set(String(n.n), ++c); if (n.ref == null) { walk(n.ok && n.ok.node); walk(n.bad && n.bad.node); } };
+  walk(root);
+  const apply = (n) => { if (!n) return; if (n.ref != null) { const m = map.get(String(n.ref)); if (m) n.ref = m; return; } const m = map.get(String(n.n)); if (m) n.n = m; apply(n.ok && n.ok.node); apply(n.bad && n.bad.node); };
+  apply(root);
+  return root;
+}
+export const decisionTree = (root) => `<div class="dt-scroll"><div class="dt" role="tree">${node(renumber(root))}</div></div>`;
 
 export const outcomeList = (rows) => `<ul class="outcomes">${rows.map((r) => `<li class="outcome outcome--${esc(r.tone || "sell")}"><span class="outcome__p">${pc(r.p)}</span><span class="outcome__bar" aria-hidden="true"><i style="width:${Math.max(2, Math.min(100, r.p * 100))}%"></i></span><span class="outcome__what"><b>${r.title}</b>${r.note ? `<small>${r.note}</small>` : ""}</span><span class="outcome__value">${r.value ?? ""}</span></li>`).join("")}</ul>`;
 
