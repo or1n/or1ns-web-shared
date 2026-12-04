@@ -54,7 +54,7 @@ export function table({ columns, rows, sort, empty = "Nothing to show." }) {
     if (y == null) return -1;
     return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * dir;
   }) : rows;
-  const head = columns.map((c) => `<th scope="col" class="${c.num ? "num" : ""}" ${c.key === key ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""}><button type="button" class="tt-sort" data-sort="${esc(c.key)}"${c.title ? ` title="${esc(c.title)}"` : ""}>${esc(c.label)}</button></th>`).join("");
+  const head = columns.map((c) => `<th scope="col" class="${c.num ? "num" : ""}" ${c.key === key ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""}><button type="button" class="tt-sort" data-sort="${esc(c.key)}"${c.title ? ` title="${esc(c.title)}"` : ""}>${esc(c.label)}${c.key === key ? `<span class="sort-glyph" aria-hidden="true">${dir > 0 ? " ▲" : " ▼"}</span>` : ""}</button></th>`).join("");
   const body = sorted.map((r) => `<tr>${columns.map((c) => `<td class="${c.num ? "num" : ""}">${c.cell ? c.cell(r) : esc(r[c.key] ?? "")}</td>`).join("")}</tr>`).join("");
   return `<div class="table-wrap"><table class="sort-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
@@ -84,6 +84,10 @@ export function statChips(base = {}, extra = {}) {
   add("M.DEF", base.mdef && `+${base.mdef}`);
   add("Acc", base.acc && `+${base.acc}`);
   add("Avoid", base.avoid && `+${base.avoid}`);
+  add("Speed", base.speed && `+${base.speed}`);
+  add("Jump", base.jump && `+${base.jump}`);
+  add("HP", base.hp && `+${base.hp}`);
+  add("MP", base.mp && `+${base.mp}`);
   if (extra.slots != null) add("Slots", String(extra.slots));
   if (extra.level != null) add("Lv", String(extra.level));
   return out;

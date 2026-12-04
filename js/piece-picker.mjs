@@ -29,6 +29,7 @@ export function renderPiecePicker(host, o = {}) {
   host.innerHTML = `<div class="pp${o.allFirst ? " pp--all-first" : ""}">
     <section class="pp__col pp__worn" aria-label="Worn pieces">
       <header class="pp__head"><span>${esc(o.wornTitle || "Equipment")}</span><span class="pp__count">${wornCount}</span></header>
+      ${o.look ? `<div class="pp-look" role="group" aria-label="Look">${o.look.map((l) => `<button type="button" class="${o.category === l.key ? "is-on" : ""}" data-look="${esc(l.key)}" title="${esc(l.label)}" aria-label="${esc(l.label)}"><img src="${esc(l.icon)}" alt=""></button>`).join("")}</div>` : ""}
       <ul class="pp__rows">${slots.map((s) => {
         const w = worn[s.key];
         return `<li class="pp-row${o.category === s.key ? " is-on" : ""}${w ? "" : " is-empty"}${s.disabled ? " is-disabled" : ""}" data-slot="${esc(s.key)}" tabindex="0" role="button" aria-label="${esc(s.label)}${w ? ": " + esc(w.name) : ": empty"}">
@@ -48,20 +49,21 @@ export function renderPiecePicker(host, o = {}) {
         <select class="pp-cat" aria-label="Category"><option value="all">All</option>${slots.map((s) => `<option value="${esc(s.key)}">${esc(s.label)}</option>`).join("")}${(o.extraCats || []).map((s) => `<option value="${esc(s.key)}">${esc(s.label)}</option>`).join("")}</select>
         <input class="pp-q" type="search" placeholder="Search by name…" aria-label="Search pieces">
       </div>
-      <div class="pp-sorts" role="group" aria-label="Sort"><span class="small muted">Sort</span>${[["level", "Level"], ["name", "Name"], ["price", "Price"]].map(([k, l]) => `<button type="button" class="chip-btn" data-sort="${k}" aria-pressed="false">${l}</button>`).join("")}</div>
+      <div class="pp-sorts" role="group" aria-label="Sort"><span class="small muted">Sort</span>${[["level", "Level"], ["name", "Name"], ["price", "Price"]].map(([k, l]) => `<button type="button" class="chip-btn" data-sort="${k}" data-label="${l}" aria-pressed="false">${l}</button>`).join("")}</div>
       <div class="pp__grid" role="listbox" aria-label="Pieces"></div>
       <div class="pp__hint" id="pp-hint" aria-live="polite"></div>
     </section></div>`;
 
   const $ = (s) => host.querySelector(s);
   const grid = $(".pp__grid"), qi = $(".pp-q");
-  let sortKey = f.sort || "level";
+  let sortKey = f.sort || "level", sortDir = f.sortDir === -1 ? -1 : 1;
+  const GLYPH = { level: ["0–99", "99–0"], name: ["A–Z", "Z–A"], price: ["low–high", "high–low"] };
   const jobsOn = (j) => j === "all" || j === "usable" ? ["Thief", "Any"] : [j];
   host.querySelectorAll(".pp-jobs [data-job]").forEach((b) => { const on = jobsOn(f.job).includes(b.dataset.job); b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); });
-  const markSort = () => host.querySelectorAll(".pp-sorts [data-sort]").forEach((b) => { const on = b.dataset.sort === sortKey; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); }); markSort();
+  const markSort = () => host.querySelectorAll(".pp-sorts [data-sort]").forEach((b) => { const on = b.dataset.sort === sortKey; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); const g = GLYPH[b.dataset.sort]; b.innerHTML = `${esc(b.dataset.label)}${on ? ` <span class="sort-glyph" title="Click again to reverse">${sortDir > 0 ? "▲" : "▼"} ${g[sortDir > 0 ? 0 : 1]}</span>` : ""}`; }); markSort();
   $(".pp-lv1").value = f.lvMin || ""; $(".pp-lv2").value = f.lvMax || ""; $(".pp-cat").value = cat; qi.value = o.query || "";
 
-  const read = () => ({ sort: sortKey, job: (() => { const on = [...host.querySelectorAll(".pp-jobs .is-on")].map((b) => b.dataset.job); return on.length === 2 || !on.length ? "usable" : on[0]; })(), gender: getGender(), lvMin: Number($(".pp-lv1").value) || 0, lvMax: Number($(".pp-lv2").value) || 0 });
+  const read = () => ({ sortDir, sort: sortKey, job: (() => { const on = [...host.querySelectorAll(".pp-jobs .is-on")].map((b) => b.dataset.job); return on.length === 2 || !on.length ? "usable" : on[0]; })(), gender: getGender(), lvMin: Number($(".pp-lv1").value) || 0, lvMax: Number($(".pp-lv2").value) || 0 });
   const jobOk = (p, v) => v.job === "all" || (v.job === "usable" ? p.job == null || p.job === "Thief" || p.job === "Any" : p.job === v.job);
   const lvOk = (p, v) => p.level == null || ((!(v.lvMin > 0) || p.level >= v.lvMin) && (!(v.lvMax > 0) || p.level <= v.lvMax));
   let limit = 120;   // icon tiles are drawn in pages: hundreds of images at once would freeze the page
@@ -72,7 +74,11 @@ export function renderPiecePicker(host, o = {}) {
     $(".pp__filters").hidden = off; $(".pp-sorts").hidden = off;     // nothing to filter or sort by but the name
     $(".pp-lv1").title = $(".pp-lv2").title = off ? "No level for this kind of piece" : "";
     const list = pieces.filter((p) => (cat === "all" || p.slot === cat) && (!q || p.name.toLowerCase().includes(q)) && (p.always || (jobOk(p, v) && lvOk(p, v) && genderOk(p.gender, v.gender))))
-      .sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (a.dim ? 1 : 0) - (b.dim ? 1 : 0) || ((cat === "stars" || (cat === "all" && a.slot === "stars" && b.slot === "stars")) ? (b.rank ?? 0) - (a.rank ?? 0) : (v.sort === "name" || off) ? a.name.localeCompare(b.name, undefined, { numeric: true }) : v.sort === "price" ? (a.price ?? Infinity) - (b.price ?? Infinity) : (a.level ?? 999) - (b.level ?? 999)) || a.name.localeCompare(b.name));
+      .sort((a, b) => {
+        const stars = cat === "stars" || (cat === "all" && a.slot === "stars" && b.slot === "stars");
+        const by = v.sort === "name" || off ? a.name.localeCompare(b.name, undefined, { numeric: true }) : v.sort === "price" ? (a.price ?? Infinity) - (b.price ?? Infinity) : (a.level ?? 999) - (b.level ?? 999);
+        return (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (a.dim ? 1 : 0) - (b.dim ? 1 : 0) || (stars ? (b.rank ?? 0) - (a.rank ?? 0) : by * (v.sortDir || 1)) || a.name.localeCompare(b.name);
+      });
     $("#pp-count").textContent = list.length;
     grid.scrollTop = 0;
     grid.innerHTML = list.slice(0, limit).map((p) => {
@@ -92,11 +98,12 @@ export function renderPiecePicker(host, o = {}) {
   const filtersChanged = () => { drawList(); clearTimeout(t); t = setTimeout(() => o.onFilter?.(read()), 250); };
   host.querySelectorAll(".pp-lv1, .pp-lv2").forEach((x) => { x.addEventListener("input", filtersChanged); x.addEventListener("change", filtersChanged); });
   host.querySelector(".pp-jobs").addEventListener("click", (e) => { const b = e.target.closest("[data-job]"); if (!b) return; b.classList.toggle("is-on"); b.setAttribute("aria-pressed", String(b.classList.contains("is-on"))); filtersChanged(); });
-  host.querySelector(".pp-sorts").addEventListener("click", (e) => { const b = e.target.closest("[data-sort]"); if (!b) return; sortKey = b.dataset.sort; markSort(); filtersChanged(); });
+  host.querySelector(".pp-sorts").addEventListener("click", (e) => { const b = e.target.closest("[data-sort]"); if (!b) return; if (sortKey === b.dataset.sort) sortDir = -sortDir; else { sortKey = b.dataset.sort; sortDir = 1; } markSort(); filtersChanged(); });
   $(".pp-reset").addEventListener("click", () => { host.querySelectorAll(".pp-jobs [data-job]").forEach((b) => { b.classList.add("is-on"); b.setAttribute("aria-pressed", "true"); }); $(".pp-lv1").value = ""; $(".pp-lv2").value = ""; filtersChanged(); });
   $(".pp-cat").addEventListener("change", (e) => { cat = e.target.value; drawList(); o.onCategory?.(cat); });
   qi.addEventListener("input", () => { drawList(); o.onQuery?.(qi.value); });
   grid.addEventListener("click", (e) => { if (e.target.closest("[data-more]")) { limit += 120; drawList(false); return; } const tl = e.target.closest(".pp-tile"); if (tl) o.onWear?.(tl.dataset.slot, tl.dataset.id); });
+  host.querySelector(".pp-look")?.addEventListener("click", (e) => { const b = e.target.closest("[data-look]"); if (b) { o.onSelect?.(b.dataset.look); o.onCategory?.(b.dataset.look); } });
   $(".pp__rows").addEventListener("click", (e) => {
     const x = e.target.closest("[data-clear]"); if (x) { o.onClear?.(x.dataset.clear); return; }
     const r = e.target.closest(".pp-row"); if (r) { if (r.classList.contains("is-disabled")) { o.onEnable?.(r.dataset.slot); return; } o.onSelect?.(r.dataset.slot); o.onCategory?.(r.dataset.slot); }
