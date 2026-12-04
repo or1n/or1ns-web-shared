@@ -26,7 +26,7 @@ export function renderSeriesChart(el, series, opts = {}) {
   if (!all.length) { el.innerHTML = `<p class="empty">${esc(empty)}</p>`; return; }
   const W = 1200, H = 320, pad = { t: 14, r: 24, b: 30, l: 78 };
   const ts = all.map((p) => p.t);
-  let x0 = Math.min(...ts), x1 = Math.max(...ts);
+  let x0 = Number.isFinite(opts.xMin) ? Math.min(opts.xMin, Math.min(...ts)) : Math.min(...ts), x1 = Math.max(...ts, Number.isFinite(opts.xMax) ? opts.xMax : -Infinity);
   if (x0 === x1) { x0 -= 12 * 3600e3; x1 += 12 * 3600e3; }
   const ys = all.map((p) => p.y);
   let lo = Math.min(...ys), hi = Math.max(...ys);
@@ -40,7 +40,7 @@ export function renderSeriesChart(el, series, opts = {}) {
   const fmt = (y) => y.toLocaleString("en-US", { maximumFractionDigits: digits });
   // axis labels are short (850K, 1.2M, 1.15B) so every step has room
   const ax = (y) => (unit !== "meso" ? fmt(y) : Math.abs(y) >= 1e9 ? +(y / 1e9).toFixed(2) + "B" : Math.abs(y) >= 1e6 ? +(y / 1e6).toFixed(2) + "M" : Math.abs(y) >= 1e3 ? +(y / 1e3).toFixed(1) + "K" : String(Math.round(y)));
-  const xTicks = [...new Set(ts)].sort((a, b) => a - b);
+  const xTicks = [...new Set([...ts, ...(Number.isFinite(opts.xMin) ? [x0] : [])])].sort((a, b) => a - b);
   const xShown = xTicks.length <= 6 ? xTicks : xTicks.filter((_, i) => i % Math.ceil(xTicks.length / 6) === 0);
 
   const grid = yt.map((v) => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}" class="grid"/>
