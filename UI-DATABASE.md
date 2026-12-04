@@ -51,6 +51,12 @@ its parts from here. An app keeps only what is specific to its data and maths.
 | Undo/redo | `history.mjs` `createHistory` | `limit`, `bindKeys` | cash |
 | Drag and drop | `drag.mjs` `initReorder`, `initDropZone` | keyboard Alt+↑/↓ | cash |
 | Chart | `chart.mjs` `renderSeriesChart` | unit, digits, series colour `--c`, dashed, `dense` (date and value lines with 25% padding), `thin` (hairlines), `off` / `focus` (10% opacity), `onSeriesClick` (clickable legend and dots); helpers `seriesColor`, `pointsTable` | cash, pots |
+| Badge | `.badge` | colours incl. `--hp --mp --ratio --shop`; `--sm`, `--solid`, `--after`, `--delta` (+ `is-up/is-down`); `.delta.is-good/is-bad` | pots, cash |
+| Rank list | `.rank-list` | `--card` (people), `--row` (items); `.rank-item` states `is-me is-selected is-good` | cash, pots |
+| Eye button | `bento.mjs` `eyeButton` | `size`, `overlay`, state icon, hover tone | pots, scroll-lab |
+| Stepper | `.stepper` (`inputs.mjs`) | `data-stepper="fill sm"`, `--stepper-btn` | all |
+| Table | `.table-wrap > .sort-table` | `--sticky`, `--rows`, `--table-min`, row states | all |
+| Character tile | `.avatar-tile` + `.character-view` | `--round`, `--cv-size`, `--sm/--lg` | sin-builder |
 | View | `.view` (`components.css`) | `--view-display` (block / flex / grid) and `--view-gap` set by the app on `:root` | cash, pots, sin-builder, scroll-lab |
 | KPI boxes | `.kpis` / `.kpi` | grid of key figures | sin-builder, scroll-lab |
 | Form row | `.form-row` | fields aligned on the bottom edge | sin-builder, scroll-lab |
