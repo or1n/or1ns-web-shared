@@ -36,6 +36,13 @@ its parts from here. An app keeps only what is specific to its data and maths.
 | Tile | `.tile-surface` + `.tile__head/__body/__foot`, `layout .tile--wide/--span-2` | collapsible via `details.panel` + `CHEV` | all |
 | Table | `.sort-table`, `.tt-sort` (sortable titles) | `aria-sort`; grouped: `tree-table.mjs` | pots, cash, planner |
 | Stat tiles | `.stats > .stat`, `.is-up`, `.is-down` | label, value, note | pots, cash |
+| Decision tree | `decisionTree(node)` in `js/decision-tree.mjs`, CSS `design/decision.css` | left-to-right "if it passes / if it fails" plan: cards joined by green (pass) and red (fail) lines; tones `action`, `good`, `sell`, `bad`; repeats shown as "same as card N" | scroll-lab |
+| Outcome list | `outcomeList(rows)`, `.outcomes` | every way something can end: probability, bar, what happens, value; tones `good`, `sell`, `bad` | scroll-lab |
+| Step head | `stepHead(n, title, sub)`, `.step-head` | numbered section heading (1, 2, 3) | scroll-lab |
+| KPI block | `kpiBlock(items)`, `.kpis--block` | big value + label, tone `good` / `bad` | scroll-lab |
+| Gender setting | `js/gender.mjs`: `getGender`, `setGender`, `genderOf(gameId)`, `genderOk`, `genderSelect` | one male / female / any choice for every app (shared by origin and the hub pref `gender`); equips are gender-locked, the game id says which | scroll-lab, sin-builder, market extension |
+| Fresh listings | `js/fresh-listings.mjs`: `isFresh`, `preferFresh`, `freshOnly` | buying looks at the last hour, older listings only set prices; merching never falls back | scroll-lab, sin-builder |
+| Piece picker | `js/piece-picker.mjs` | filters (job, gender, level from / to) refresh the list live without losing focus; pieces can be `always` shown (stars, pet equips) or `pin`ned first; level controls grey out for categories without a level | sin-builder |
 | Text roles | `.text-warn`, `.text-big`, `.tile__sub`, `.muted` | warning, emphasised result | planner |
 | Filters | `.filters`, segmented `.seg` | on/off chips, range control (`ui.mjs`) | pots |
 | Dialog | `dialog.mjs` `ask()` | confirm, prompt, `wide` for charts | cash |
