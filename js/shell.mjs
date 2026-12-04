@@ -12,6 +12,8 @@ import { renderFooter, initJumpButtons, loadApps } from "./footer.mjs";
 import { initLiveReload } from "./live-reload.mjs";
 import { enableCollapse } from "./collapse.mjs";
 import { startControls } from "./inputs.mjs";
+import { loading } from "./loading.mjs";
+export { loading };
 import { hub, hubOnline, hubOverview, hubPrefs, hubSetPref, extensionVersion } from "./hub.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -45,6 +47,7 @@ const NAV = ["top", "left", "right"];
 const NAV_LABEL = { top: "Top bar", left: "Left menu", right: "Right menu" };
 
 export async function initShell({ appId, liveInputs = false, footer = {}, theme = true, cursor = true, liveReload = true, defaultShape = "sharp", defaultNav = "top", themeKey = "msclassic.theme" } = {}) {
+  try { loading.start("Starting…"); } catch { /* optional */ }
   const frame = document.querySelector(".frame");
   if (!frame) return null;
   const reg = await loadApps();
@@ -285,6 +288,9 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
 
   try { enableCollapse(); } catch { /* optional */ }
   try { startControls(); } catch { /* optional */ }
+  loading.step("Page ready", 0.35);
+  // An app that loads data after this sets window.__appLoading = true and calls loading.done() when its first draw is finished.
+  if (!window.__appLoading) setTimeout(() => loading.done(), 900);
   return { frame, layout, topbar, setNav, setShape };
 }
 
