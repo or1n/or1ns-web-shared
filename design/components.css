@@ -511,6 +511,16 @@ html[data-loading] .activity::before { animation-play-state: running; }
 .chart .line { fill: none; stroke: var(--c, var(--accent)); stroke-width: 2.5; }
 .chart .dots circle { fill: var(--c, var(--accent)); }
 .chart .is-dashed .line { stroke-dasharray: 6 4; stroke-width: 2; }
+.chart--thin .line { stroke-width: 0.6; }
+.chart--thin .is-dashed .line { stroke-width: 0.6; }
+.chart--thin .grid { stroke-width: 0.25; stroke-dasharray: none; opacity: 0.8; }
+.chart .series { transition: opacity 0.15s; }
+.chart .series.is-dim { opacity: 0.1; }
+.chart .series.is-dim .dots circle { pointer-events: none; }
+.chart .dots circle[data-series] { cursor: pointer; }
+.chart-legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; }
+.chart-legend button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chart-legend .is-off { opacity: 0.35; }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0 0 6px; padding: 0; font-size: 0.8rem; color: var(--muted); }
 .chart-legend .swatch { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--c, var(--accent)); margin-right: 6px; vertical-align: middle; }
 .chart-legend .is-dashed .swatch { border-top-style: dashed; }
