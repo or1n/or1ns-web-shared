@@ -4,6 +4,7 @@
      <link rel="stylesheet" href="/shared/design/themes/maplestory.css">
    Apps add only meaning colours of their own (e.g. HP red, MP blue), never new base colours. */
 :root[data-theme="light"] {
+  --hp: #c42b2b; --mp: #1d64b5;   /* HP and MP: potions, scrolls, stats */
   --bg: #f3e7cf;
   --bg-2: #ead9b8;
   --panel: #fffaf0;
@@ -25,6 +26,7 @@
 /* Dark: neutral charcoal in three steps with a cool blue-grey outline (after msclassicfashion.com), one warm orange accent, readable text,
    tinted meaning colours. Not an inverted light theme: different hues, flatter borders, translucent cards. */
 :root[data-theme="dark"] {
+  --hp: #ff8b82; --mp: #79c0ff;
   --bg: #151718;
   --bg-2: #1b1d1e;
   --panel: #202325;

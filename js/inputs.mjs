@@ -15,6 +15,8 @@ const clampStep = (inp, dir) => {
 function enhanceNumber(inp) {
   inp.dataset.enhanced = "1";
   const wrap = document.createElement("span"); wrap.className = "stepper";
+  // options: data-stepper="fill sm" on the input or on any container around it (fill = full width of its field, sm = compact)
+  for (const o of ((inp.dataset.stepper || (inp.closest("[data-stepper]") || {}).dataset?.stepper || "")).split(" ").filter(Boolean)) wrap.classList.add("stepper--" + o);
   const mk = (txt, dir, label) => { const b = document.createElement("button"); b.type = "button"; b.textContent = txt; b.setAttribute("aria-label", label); b.tabIndex = -1; b.addEventListener("click", () => clampStep(inp, dir)); return b; };
   inp.replaceWith(wrap); wrap.append(mk("−", -1, "Decrease"), inp, mk("+", 1, "Increase"));
 }

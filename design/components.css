@@ -86,6 +86,21 @@ a:hover { text-decoration-thickness: 2px; }
 .badge--event { color: var(--event); }
 /* A badge that explains itself on hover shows the help cursor. */
 .badge:is([title], [data-tip]) { cursor: help; }
+/* Badge options (an app picks them; none changes the default badge): colours, size, style, place */
+.badge--hp { color: var(--hp); }
+.badge--mp { color: var(--mp); }
+.badge--ratio { color: var(--ratio); }
+.badge--shop { color: var(--shop); }
+.badge--sm { padding: 0 0.35rem; font-size: 0.68rem; line-height: 1.5; }
+.badge--solid { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); text-align: center; justify-content: center; min-width: 2.2rem; }
+.badge--after { margin-left: var(--space-2); vertical-align: middle; }
+.badge--delta { min-width: 3.6rem; justify-content: flex-end; border-color: transparent; background: var(--panel-2); color: var(--fg); font-variant-numeric: tabular-nums; font-weight: 600; }
+.badge--delta.is-up { background: var(--good-bg); }
+.badge--delta.is-down { background: var(--bad-bg); }
+/* A bare coloured change figure (no box): .delta.is-good / .is-bad */
+.delta { font-weight: 800; font-variant-numeric: tabular-nums; }
+.delta.is-good { color: var(--good); }
+.delta.is-bad { color: var(--bad); }
 
 /* ---- Fields ------------------------------------------------------------ */
 .field { display: grid; gap: var(--space-1); min-width: 0; }
@@ -650,3 +665,72 @@ html[data-loading] .activity::before { animation-play-state: running; }
 .kpi small { color: var(--muted); }
 /* A row of fields that lines up on the bottom edge */
 .form-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; }
+
+/* ---- Rank list: entries in an order (a leaderboard, a best-first ranking). One markup, two variants:
+   .rank-list--card  a tall card per entry: position badge, picture, name, value   (profiles, people)
+   .rank-list--row   a compact clickable row: icon, name, text, value               (items)
+   Entry: .rank-item (a <li> or a <button>) holding .rank-pos .rank-who/.rank-main .rank-val; states .is-me .is-selected .is-good.
+   Colours of the 1st to 3rd place come from --medal-1..3 (tokens). ---- */
+:root { --medal-1: #e7b416; --medal-2: #c9ced6; --medal-3: #c98a4b; }
+.rank-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
+.rank-board { border: var(--border-w) solid var(--border); background: var(--panel-2); padding: var(--space-3); }
+.rank-board__title { margin: 0 0 var(--space-2); font-size: var(--text-md); color: var(--accent); }
+.rank-head { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: var(--space-3) 0; }
+.rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.rank-item { position: relative; display: grid; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); width: 100%; box-sizing: border-box; text-align: left; color: inherit; font: inherit; background: var(--panel); border: var(--border-w) solid var(--border); transition: border-color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease), transform var(--dur-hover) var(--ease); }
+.rank-item.is-me { border-color: var(--accent); }
+.rank-item.is-good { background: var(--good-bg); }
+.rank-list--card .rank-item { grid-template-columns: 144px 1fr; }
+.rank-list--card .avatar { width: 144px; height: 144px; border-radius: 0; background: var(--panel-2); font-size: 3rem; }
+.rank-list--card .rank-pos { position: absolute; left: 6px; top: 6px; }
+.rank-list--row .rank-item { grid-template-columns: var(--row-icon, 52px) 1fr auto; border-left: 4px solid var(--medal-1); padding: var(--space-2) var(--space-3); cursor: pointer; }
+.rank-list--row .rank-item:hover, .rank-list--row .rank-item.is-selected { border-color: var(--accent); background: color-mix(in srgb, var(--panel), var(--accent) 6%); }
+.rank-list--row .rank-item:hover { transform: translateX(2px); }
+.rank-list--row .rank-item:active { background: var(--panel-2); transform: none; }
+.rank-list--row .rank-item:focus-visible { outline: var(--focus-w) solid var(--accent); outline-offset: 2px; }
+.rank-list--row .rank-item.is-good { background: var(--good-bg); }
+.rank-pos { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; font-weight: 800; background: var(--bg-2); }
+.rank-pos--1 { background: var(--medal-1); color: #3b2410; }
+.rank-pos--2 { background: var(--medal-2); color: #2a2e35; }
+.rank-pos--3 { background: var(--medal-3); color: #2d1a08; }
+.rank-who, .rank-main { display: grid; gap: 2px; min-width: 0; }
+.rank-who .strong { font-size: 1.25rem; }
+.rank-name { font-weight: 700; }
+.rank-desc, .rank-meta { color: var(--muted); font-size: 0.84rem; }
+.rank-val { font-variant-numeric: tabular-nums; }
+.rank-list--card .rank-val { font-size: 1.15rem; font-weight: 700; }
+.rank-list--row .rank-val { text-align: right; }
+.rank-val .big { font-size: 1.15rem; font-weight: 800; }
+.rank-item.is-good .rank-val .big { color: var(--good); font-weight: 900; }
+
+/* ---- Eye (hide / show) button: bento.mjs eyeButton(). Sizes --sm --md --lg; --overlay sits in its parent's corner and shows on hover or focus. ---- */
+.eye-btn { --eye-size: 2.125rem; display: inline-grid; place-items: center; flex: 0 0 auto; width: var(--eye-size); height: var(--eye-size); padding: 0; cursor: pointer; color: var(--muted); background: var(--panel-2); border: var(--border-w) solid var(--border); transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease), transform var(--dur-press) var(--ease), opacity var(--dur-hover) var(--ease); }
+.eye-btn svg { width: 56%; height: 56%; display: block; }
+.eye-btn--sm { --eye-size: 1.5rem; }
+.eye-btn--lg { --eye-size: 2.75rem; }
+.eye-btn:hover { color: var(--bad); border-color: var(--bad); background: var(--bad-bg); }
+.eye-btn.is-hidden { color: color-mix(in srgb, var(--muted) 70%, transparent); border-style: dashed; }
+.eye-btn.is-hidden:hover { color: var(--good); border-color: var(--good); background: var(--good-bg); border-style: solid; }
+.eye-btn:active { transform: scale(0.92); }
+.eye-btn:focus-visible { outline: var(--focus-w) solid var(--accent); outline-offset: 2px; }
+.eye-btn--overlay { position: absolute; top: 2px; right: 2px; opacity: 0; background: color-mix(in srgb, var(--panel) 85%, transparent); }
+:hover > .eye-btn--overlay, .eye-btn--overlay:focus-visible, .eye-btn--overlay.is-hidden { opacity: 1; }
+@media (hover: none) { .eye-btn--overlay { opacity: 1; } }
+
+.data-table th.num .tt-sort { margin-left: auto; }
+.data-table tr[draggable="true"] { cursor: grab; }
+.data-table tr[draggable="true"]:hover > td { background: var(--panel-2); }
+.data-table tr.is-owned > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* ---- Character tile: a picture of a character (pixel art) on a soft glow, from the Sin Builder. One part, options:
+   .avatar-tile            the framed tile (square corners, like every tile)
+   .avatar-tile--round     round frame (profile pictures)
+   .character-view         the character image inside it; size with --cv-size (default 170px), or .character-view--sm / --lg
+   .avatar-row             the row that holds the image and anything next to it
+   (.avatar is the small round profile picture; see above) ---- */
+.avatar-tile { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-3); overflow: visible; background: radial-gradient(circle at 50% 55%, var(--accent-bg, rgba(240, 149, 46, 0.15)), transparent 65%), var(--panel); }
+.avatar-tile--round { border-radius: 50%; overflow: hidden; aspect-ratio: 1; align-content: center; }
+.avatar-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.character-view { width: auto; height: var(--cv-size, 170px); min-width: 96px; image-rendering: pixelated; object-fit: contain; transition: opacity var(--dur-enter) var(--ease); }
+.character-view--sm { --cv-size: 72px; min-width: 0; }
+.character-view--lg { --cv-size: 240px; }
