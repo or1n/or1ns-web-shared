@@ -1,20 +1,35 @@
-# MSClassic shared UI/UX library
+# Shared UI and UX
 
-One design system, one shell and one set of helpers used by every web app in this workspace
-(Sin Builder, Scroll Lab, Potion Market, NX Portfolio, and later the personal apps).
+> One design system, one shell and one set of helpers used by every web app: tokens, components, forms, tables, loading screen, shell, game formulas.
 
-## What is in here
-| Folder | What | Language |
-| --- | --- | --- |
-| `design/` | Tokens, layout, components, MapleStory theme (light and dark), shell (sidebar, header, footer), Maple UI parts (item icon, stat chips, equip and stat windows), cursors | CSS |
-| `js/` | Shell (`shell.mjs`), hub client, source bar, footer, bento helpers (tables, tiles), equip and stat windows, cursor, live reload | JavaScript (ES modules, no build step) |
-| `node/` | Small server helpers: static files, security headers, JSON bodies, build token | Node.js |
-| `assets/` | App icons (item sprites) | PNG |
-| `apps.json` | The list of apps for the sidebar (name, address, icon) | JSON |
-| `UI-DATABASE.md` | Rule: every UI part comes from here, with options | Markdown |
+Part of [or1n's web hub](https://github.com/or1n/or1ns-web-hub) · repo `or1ns-web-hub-shared` · library
 
-## How apps use it
-Each app serves this folder at `/shared/` and links `design/*.css` and `js/shell.mjs`. Theme, menu position, collapsed menu and cursor size are universal: stored in the local hub (`/api/prefs`) and in the browser, read by every app.
+## What it does
 
-## History
-The commit list is the build-up of the system: tokens first, then layout and components, theme, shell, helpers, windows, and the sidebar. Private data never lives here (see `.gitignore`).
+- `design/` tokens, layout, components, forms (styled inputs, steppers, sliders, dropdowns), decision-tree and loading styles, the MapleStory theme, cursors.
+- `js/` the shell (`shell.mjs`: sidebar, header, footer, loading screen), the controls layer (`inputs.mjs`: steppers, sliders, wheel support), `pickers.mjs` (styled dropdowns), tables and tiles (`bento.mjs`), piece picker, decision tree, hub client.
+- `js/game-formulas.mjs` and `js/game-tables.mjs`: MapleStory Classic combat, EXP, growth, citizenship, spawn and pet maths, with tests in `node/`.
+- `apps.json` the list of apps shown in every header (Sin Builder, Scroll Lab, Potion Market, NX Portfolio, Wiki).
+
+## Built with
+
+HTML, CSS and JavaScript (ES modules, no build step); Node.js for the tests.
+
+## Related repos
+
+| Repo | Relation |
+| --- | --- |
+| [or1ns-web-hub](https://github.com/or1n/or1ns-web-hub) | umbrella: links every repo as a submodule |
+| [or1ns-web-hub-msclassic-hub](https://github.com/or1n/or1ns-web-hub-msclassic-hub) | uses this repo |
+| [or1ns-web-hub-msclassic-sin-builder](https://github.com/or1n/or1ns-web-hub-msclassic-sin-builder) | uses this repo |
+| [or1ns-web-hub-msclassic-scroll-lab](https://github.com/or1n/or1ns-web-hub-msclassic-scroll-lab) | uses this repo |
+| [or1ns-web-hub-msclassic-nx-portfolio](https://github.com/or1n/or1ns-web-hub-msclassic-nx-portfolio) | uses this repo |
+| [or1ns-web-hub-msclassic-potions](https://github.com/or1n/or1ns-web-hub-msclassic-potions) | uses this repo |
+
+## Data and privacy
+
+This repo holds methods (code, algorithms, parsers, tests) and game data. Personal data (saved profiles, holdings, databases, raw captures of other sites) stays on the PC and is never committed.
+
+## Saving changes
+
+From the umbrella repo: `node scripts/sync.mjs "what changed"` checks only the changed files, runs the tests (`node node/game-formulas.test.mjs && node node/game-tables.test.mjs`), refuses private-looking files, commits and pushes.
