@@ -37,16 +37,11 @@ shared/
 
 ## Start a new app in 5 minutes
 
-1. **Page** (`index.html`). Link the design in this order, your own CSS last:
+1. **Page** (`index.html`). One link brings the whole design (tokens, layout, components, MapleStory theme with light and dark colours, shell, game windows, decision trees, forms); your own CSS last:
 
 ```html
-<link rel="stylesheet" href="/shared/design/tokens.css">
-<link rel="stylesheet" href="/shared/design/layout.css">
-<link rel="stylesheet" href="/shared/design/components.css">
-<link rel="stylesheet" href="/shared/design/themes/maplestory.css">
-<link rel="stylesheet" href="/shared/design/shell.css">
-<!-- only if used: maple-ui.css (game windows), decision.css (decision trees), forms.css -->
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="/shared/design/ui.css">   <!-- the whole shared design, same order for every app -->
+<link rel="stylesheet" href="css/app.css">      <!-- your own look, last -->
 ```
 
 Markup: a `.frame` with a header (`<header class="topbar">` holding `<nav id="tabs">`), your views
@@ -77,6 +72,20 @@ An app tunes the library from its own CSS, without overriding rules:
 | `--c` | colour of a chart series and its legend swatch (set per series) | `var(--accent)` |
 | `--accent`, `--bg`, `--panel` ... | any token in `tokens.css`, to give one app its own colour | the theme |
 | `--tile-min`, `--frame-max`, `--control-h` | tile width, page width, control height | see `tokens.css` |
+
+## Parts with options (the same in every app)
+
+| Part | Markup | Options |
+| --- | --- | --- |
+| Badge / tag / pill | `<span class="badge badge--good">` | colours `--good --warn --bad --info --muted --event --hp --mp --ratio --shop`; `--sm` small; `--solid` filled; `--after` sits after a name; `--delta` + `is-up` / `is-down` for a percentage; `.delta.is-good / .is-bad` for a bare coloured figure |
+| Rank list | `<ol class="rank-list rank-list--card">` / `<div class="rank-list rank-list--row">` with `.rank-item` entries | `--card` tall card with picture and medal (people), `--row` compact clickable row (items); entry states `is-me` `is-selected` `is-good`; medals `--medal-1..3`; parts `.rank-pos .rank-who .rank-main .rank-name .rank-desc .rank-val` |
+| Eye (hide / show) button | `eyeButton({ hidden, label, attrs, size, overlay })` from `bento.mjs` | the icon shows the state (eye = shown); `size` sm / md / lg; `overlay` puts it in the corner of its parent and shows it on hover or focus; hover turns red (hide) or green (show); keyboard focus ring; `aria-pressed` |
+| Stepper (− / +) | any `<input type="number">` becomes one (`inputs.mjs`) | `data-stepper="fill sm"` on the input or any container: `fill` full width of its field, `sm` compact; `--stepper-btn` button width; `.is-changing` tints the number while it changes |
+| Table | `<div class="table-wrap"><table class="sort-table">` | `sort-table--sticky` (columns `col-icon col-name col-action` stay in view), `--rows` one-line icon-height rows, `--table-min` minimum width (the wrap scrolls); rows `is-new` `is-owned` `is-missing`, `td.is-good`, `tr[draggable]`; sort headers with ▲ / ▼; numbers `.num` right-aligned |
+| Character tile | `<section class="avatar-tile"><img class="character-view">` | `--round` frame; `--cv-size` or `character-view--sm / --lg`; `.avatar` is the small round profile picture |
+| Chart | `renderSeriesChart` | see *Charts* |
+
+A page never grows sideways because of a wide table: grid items shrink (`min-width: 0`) and the table scrolls inside its `.table-wrap`.
 
 ## The parts
 
