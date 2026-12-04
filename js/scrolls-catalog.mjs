@@ -30,13 +30,14 @@ export const LAB_STATS = ["watk", "critDmg", "critRate", "luk", "dex", "int", "s
 export const SIN_STATS = ["watk", "critDmg", "critRate", "luk", "dex", "acc", "jump"];
 export const statsFor = (slot, mode = "lab") => Object.keys(FAMILY[slot] || {}).filter((k) => (mode === "sin" ? SIN_STATS : LAB_STATS).includes(k));
 
+import { scrollPrice } from "./scroll-market.mjs";
 export const norm = (s) => String(s).replace(/ price$/i, "").trim().toLowerCase();
 
 /**
  * The scroll set for a slot and stat. hubScrolls = items of the hub's Scrolls category ([{ id, name, usual }]),
  * kbRows = knowledge-file scroll rows, custom = { "<slot>.<stat>.<tier>": { price, gain, success } } from the user.
  */
-export function scrollSet({ slot, stat, hubScrolls = [], kbRows = [], custom = {}, facts = {} }) {
+export function scrollSet({ slot, stat, hubScrolls = [], kbRows = [], custom = {}, facts = {}, market = null }) {
   const family = FAMILY[slot]?.[stat];
   const out = [];
   for (const t of TIERS) {
@@ -45,13 +46,14 @@ export function scrollSet({ slot, stat, hubScrolls = [], kbRows = [], custom = {
     const hubItem = family ? hubScrolls.find((h) => norm(h.name) === norm(`${family} Scroll: ${t.label}`)) : null;
     const c = custom[id] || {};
     const fact = family ? facts[norm(`${family} Scroll: ${t.label}`)] : null;   // henesys.gg item page: success rate, gain, destroy chance
-    const price = c.price != null ? c.price : hubItem?.usual ?? kb?.price ?? null;
+    const mk = market && hubItem ? scrollPrice(market.get(hubItem.id), hubItem.usual) : null;
+    const price = c.price != null ? c.price : mk ? mk.price : hubItem?.usual ?? kb?.price ?? null;
     const gain = c.gain != null ? c.gain : fact?.gain ?? kb?.gain ?? null;
     const success = c.success != null ? c.success : fact?.success ?? kb?.success ?? t.success;
     out.push({
       id, tier: t.tier, label: `${t.label} ${Math.round(success * 100)}%`, success, gain, price, destroyOnFail: c.destroyOnFail ?? fact?.destroyOnFail ?? t.destroyOnFail,
-      hubId: hubItem?.id ?? null, hubPrice: hubItem?.usual ?? null, kbPrice: kb?.price ?? null,
-      source: c.price != null || c.gain != null ? "your value" : fact ? "henesys.gg item page" + (hubItem?.usual != null ? " + cozy.markets price" : "") : hubItem?.usual != null ? "hub (cozy.markets usual price)" : kb ? kb.source : "no data yet",
+      hubId: hubItem?.id ?? null, hubPrice: hubItem?.usual ?? null, marketNote: c.price != null ? "your price" : mk?.note ?? null, available: c.price != null ? true : mk ? mk.available : price != null, listedNow: market && hubItem ? market.get(hubItem.id)?.n ?? null : null, cheapest: market && hubItem ? market.get(hubItem.id)?.min ?? null : null, kbPrice: kb?.price ?? null,
+      source: c.price != null || c.gain != null ? "your value" : mk && !mk.available ? "not available: " + mk.note : fact ? "henesys.gg item page" + (hubItem?.usual != null ? " + cozy.markets price" : "") : hubItem?.usual != null ? "hub (cozy.markets usual price)" : kb ? kb.source : "no data yet",
       status: c.price != null || c.gain != null ? "assumption" : fact ? "site data" : hubItem?.usual != null && kb ? "site data" : kb ? kb.status : "unverified",
     });
   }
