@@ -69,16 +69,16 @@ export function renderPiecePicker(host, o = {}) {
     if (resetLimit) limit = 120;
     const v = read(), q = qi.value.trim().toLowerCase();
     const off = NO_LEVEL.has(cat);                                // stars and pet equips have no level, job or gender
-    for (const s of [".pp-lv1", ".pp-lv2"]) { $(s).disabled = off; $(s).closest(".field").classList.toggle("is-off", off); }
+    $(".pp__filters").hidden = off; $(".pp-sorts").hidden = off;     // nothing to filter or sort by but the name
     $(".pp-lv1").title = $(".pp-lv2").title = off ? "No level for this kind of piece" : "";
     const list = pieces.filter((p) => (cat === "all" || p.slot === cat) && (!q || p.name.toLowerCase().includes(q)) && (p.always || (jobOk(p, v) && lvOk(p, v) && genderOk(p.gender, v.gender))))
-      .sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (a.dim ? 1 : 0) - (b.dim ? 1 : 0) || (v.sort === "name" ? a.name.localeCompare(b.name) : v.sort === "price" ? (a.price ?? Infinity) - (b.price ?? Infinity) : (a.level ?? 999) - (b.level ?? 999)) || a.name.localeCompare(b.name));
+      .sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (a.dim ? 1 : 0) - (b.dim ? 1 : 0) || ((cat === "stars" || (cat === "all" && a.slot === "stars" && b.slot === "stars")) ? (b.rank ?? 0) - (a.rank ?? 0) : (v.sort === "name" || off) ? a.name.localeCompare(b.name, undefined, { numeric: true }) : v.sort === "price" ? (a.price ?? Infinity) - (b.price ?? Infinity) : (a.level ?? 999) - (b.level ?? 999)) || a.name.localeCompare(b.name));
     $("#pp-count").textContent = list.length;
     grid.scrollTop = 0;
     grid.innerHTML = list.slice(0, limit).map((p) => {
       const on = worn[p.slot]?.id === p.id;
       return `<button type="button" role="option" class="pp-tile${on ? " is-worn" : ""}${p.dim ? " is-dim" : ""}" data-slot="${esc(p.slot)}" data-id="${esc(p.id)}" aria-selected="${on}" title="${esc(p.name)}${p.level != null ? " · Lv " + esc(p.level) : ""}${p.gender ? " · " + p.gender : ""}${p.price != null ? " · " + esc(meso(p.price)) : ""}">
-        ${icon(p.icon)}<span class="pp-tile__name">${esc(p.name)}</span>${p.price != null ? `<span class="pp-tile__price">${esc(meso(p.price))}</span>` : ""}</button>`;
+        ${icon(p.icon)}<span class="pp-tile__name">${esc(p.name)}</span><span class="pp-tile__stats">${p.level != null ? `Lv ${esc(p.level)}` : ""}${(p.stats || []).filter((x) => x.label !== "Slots" && x.label !== "Lv").slice(0, 3).map((x) => ` · ${esc(x.label)} ${esc(x.value)}`).join("")}</span>${p.price != null ? `<span class="pp-tile__price">${esc(meso(p.price))}</span>` : ""}</button>`;
     }).join("") + (list.length > limit ? `<button type="button" class="btn btn--sm pp-more" data-more>Show ${Math.min(120, list.length - limit)} more (${list.length - limit} left)</button>` : "") || `<p class="empty">No pieces match. Widen the level, gender or job, or press Reset.</p>`;
   };
   const hint = () => { const h = $("#pp-hint"); const room = grid.scrollHeight - grid.clientHeight; const more = room - grid.scrollTop > 4; h.textContent = !room ? "" : more ? "↓ scroll for more pieces" : "↑ end of the list: scroll up for the first pieces"; };

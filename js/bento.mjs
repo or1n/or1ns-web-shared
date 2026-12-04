@@ -77,6 +77,7 @@ export function statChips(base = {}, extra = {}) {
   add("LUK", base.luk && `+${base.luk}`, "good");
   add("DEX", base.dex && `+${base.dex}`, "good");
   add("STR", base.str && `+${base.str}`);
+  add("INT", base.int && `+${base.int}`);
   add("Crit", base.critRate && `+${(base.critRate * 100).toFixed(0)}%`, "good");
   add("Crit dmg", base.critDmg && `+${(base.critDmg * 100).toFixed(0)}%`, "good");
   add("W.DEF", base.wdef && `+${base.wdef}`);

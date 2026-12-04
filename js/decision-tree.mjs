@@ -13,7 +13,7 @@ const pc = (p) => (p >= 0.995 ? "100%" : p < 0.0005 ? "<0.1%" : (p * 100).toFixe
 
 function card(n) {
   if (n.ref != null) return `<a class="dt-card dt-card--ref" href="#dt-${esc(n.ref)}" data-ref="${esc(n.ref)}" title="Same situation as card ${esc(n.ref)}">↩ same as <b>${esc(n.ref)}</b>${n.head ? `<small>${esc(n.head)}</small>` : ""}</a>`;
-  return `<div class="dt-card dt-card--${esc(n.tone || "action")}" id="dt-${esc(n.n)}"><header class="dt-card__head"><span class="dt-num">${esc(n.n)}</span><b>${n.head}</b>${n.prob != null && n.prob < 0.995 ? `<span class="dt-prob" title="How often you get to this card">${pc(n.prob)} of tries</span>` : ""}</header><div class="dt-card__body">${n.body || ""}</div></div>`;
+  return `<div class="dt-card dt-card--${esc(n.tone || "action")}" id="dt-${esc(n.n)}"><header class="dt-card__head"><span class="dt-num">${esc(n.n)}</span>${n.prob != null && n.prob < 0.995 ? `<span class="dt-prob" title="How often you get to this card">${pc(n.prob)}</span>` : ""}</header><b class="dt-state">${String(n.head).replace(", ", "<br>")}</b><div class="dt-card__body">${n.body || ""}</div></div>`;
 }
 function branch(kind, b) {
   if (!b) return "";

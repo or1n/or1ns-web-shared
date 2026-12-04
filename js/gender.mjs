@@ -5,7 +5,7 @@ const MALE = new Set([1040, 1050, 1060]), FEMALE = new Set([1041, 1051, 1061]);
 export const GENDERS = [["any", "Any gender"], ["male", "Male"], ["female", "Female"]];
 export const genderOf = (gameId) => { const p = Math.floor(Number(gameId) / 1000); return MALE.has(p) ? "male" : FEMALE.has(p) ? "female" : null; };
 const KEY = "msc.gender";
-export function getGender() { try { const g = localStorage.getItem(KEY); return g === "male" || g === "female" ? g : "any"; } catch { return "any"; } }
+export function getGender() { try { const g = localStorage.getItem(KEY); return g === "female" ? "female" : "male"; } catch { return "male"; } }   // one of the two: a character is male or female
 export function setGender(g) {
   try { localStorage.setItem(KEY, g); } catch { /* storage blocked */ }
   try { fetch("http://127.0.0.1:8770/api/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "gender", value: g }) }).catch(() => {}); } catch { /* hub off */ }
