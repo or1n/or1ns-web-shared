@@ -610,3 +610,15 @@ html[data-loading] .activity::before { animation-play-state: running; }
 .slot-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); }
 .text-warn { color: var(--warn); }
 .text-big { font-size: var(--text-lg); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ---- Units you can see: a coin before every price and a clock before every age, so no number is just a number ---- */
+:root { --ico-meso: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23f2b01e' stroke='%23a56a00' stroke-width='1.2'/%3E%3Ccircle cx='8' cy='8' r='4.2' fill='none' stroke='%23a56a00' stroke-width='1'/%3E%3C/svg%3E"); --ico-time: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239aa4b2' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6.2'/%3E%3Cpath d='M8 4.5V8l2.4 1.6'/%3E%3C/svg%3E"); }
+.pp-price::before, .pp-tile__price::before, .listing-info__price::before, .meso-val::before, .sort-table td.is-meso::before { content: ""; display: inline-block; width: .95em; height: .95em; margin-right: .3em; vertical-align: -.12em; background: var(--ico-meso) center / contain no-repeat; }
+.age::before, .time-val::before, .sort-table td.is-time::before { content: ""; display: inline-block; width: .95em; height: .95em; margin-right: .3em; vertical-align: -.12em; background: var(--ico-time) center / contain no-repeat; }
+
+/* ---- Base sizes so every row, button and box lines up ---- */
+:root { --control-h: 2.25rem; --row-h: 2.5rem; --btn-h: 2.25rem; --btn-h-sm: 1.9rem; --icon-sm: 1.5rem; --icon-md: 2rem; --icon-lg: 2.75rem; }
+.btn { min-height: var(--btn-h); } .btn--sm { min-height: var(--btn-h-sm); }
+.sort-table tbody td { height: var(--row-h); }
+.item-icon, .pp-icon { width: var(--icon-md); height: var(--icon-md); object-fit: contain; image-rendering: pixelated; }
+.item-icon--lg { width: var(--icon-lg); height: var(--icon-lg); }
