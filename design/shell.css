@@ -262,3 +262,12 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 .source-bar__age b, .source-bar__window b { font-weight: 800; }
 .source-bar__window { padding: 0 var(--space-2); border: var(--border-w) solid var(--border); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .source-bar__main { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
+
+/* ---- Loading screen (js/loading.mjs): 50% grey blur over the page, ring with the percentage in the middle ---- */
+.loading-veil { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; background: rgb(128 128 128 / .5); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); cursor: progress; transition: opacity .25s ease; }
+.loading-veil.is-done { opacity: 0; pointer-events: none; }
+.loading-box { position: relative; display: grid; place-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-5, 1.5rem); background: var(--panel); border: var(--border-w) solid var(--accent); box-shadow: 0 12px 40px rgb(0 0 0 / .5); min-width: 11rem; }
+.loading-box svg { display: block; }
+.loading-track { fill: none; stroke: var(--panel-2); stroke-width: 7; } .loading-fill { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }
+.loading-pct { position: absolute; top: calc(var(--space-4) + 48px - .7em); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.loading-label { color: var(--muted); font-size: var(--text-sm, .85rem); text-align: center; }

@@ -39,6 +39,16 @@
       "port": 8766,
       "glyph": "✦",
       "icon": "/shared/assets/app-icons/nx.png"
+    },
+    {
+      "id": "wiki",
+      "name": "Wiki",
+      "title": "MSClassic Wiki",
+      "tagline": "Every item, formula and guide",
+      "url": "http://127.0.0.1:8770/hub/",
+      "port": 8770,
+      "glyph": "📖",
+      "icon": "/shared/assets/app-icons/tab-items.png"
     }
   ],
   "maker": {
