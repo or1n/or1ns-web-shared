@@ -16,3 +16,10 @@ assert.ok(h(0) >= h(50) && h(50) >= h(200)); assert.ok(h(50, 200) >= h(50, 100))
 const d = (def) => damageTaken({ mobAttack: 500, def, playerLevel: 50 });
 assert.ok(d(0) > d(300) && d(300) > d(3000)); assert.equal(damageTaken({ mobAttack: 1, def: 5000, playerLevel: 50 }), 1);
 console.log("game-formulas: all passed");
+import { baseAccuracy, starRetrieval, starCostPerHour, expectedGain, successes } from "../js/game-formulas.mjs";
+assert.equal(baseAccuracy(30, 50, 132), Math.floor((36 + 100 + 79.2) * 0.25 + 15));
+assert.equal(starRetrieval(20), 0.25); assert.equal(starCostPerHour(1800, 0.25, 0.4), 1080);                // guide: Wolbi 1,080 mesos an hour
+assert.equal(starCostPerHour(1800, 0.25, 1.0), 2700);                                                       // Hwabi 2,700
+assert.equal(expectedGain("intermediate"), 1.2); assert.equal(expectedGain("intermediate", true), 9); assert.equal(expectedGain("lesser", true), 10);
+assert.ok(Math.abs(successes(7, 7, 0.6) - 0.02799) < 1e-5); assert.ok(Math.abs(successes(7, 5, 0.6) - 0.26127) < 1e-4);
+console.log("guide formulas: passed");

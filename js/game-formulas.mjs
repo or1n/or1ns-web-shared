@@ -60,3 +60,22 @@ export const PICKUP_BOX = { left: 25, right: 25, up: 60, down: 30 };
 export const eyeOfAmazon = (lv) => (lv > 0 ? 45 + 5 * lv : 0);
 export const keenEyes = (lv) => (lv <= 0 ? 0 : lv >= 15 ? 200 : 40 + 10 * lv);
 export const attackRange = { spell: 300, bow: (lv) => 300 + eyeOfAmazon(lv), claw: (lv) => 200 + keenEyes(lv) };
+
+// ---- Accuracy (Assassin guide, meowdb) ----
+/** Base ACC = floor((1.2 DEX + 2 Level + 0.6 LUK) x 0.25 + 15); total adds direct Accuracy and Nimble Body (+15 at max). */
+export const baseAccuracy = (dex, level, luk) => Math.floor((1.2 * dex + 2 * level + 0.6 * luk) * 0.25 + 15);
+export const totalAccuracy = ({ dex, level, luk, direct = 0, nimbleBody = 0 }) => baseAccuracy(dex, level, luk) + direct + nimbleBody;
+
+// ---- Throwing stars ----
+/** Chance Claw Mastery returns a thrown star: 5% at Lv1, 9% at Lv5, 25% at Lv20 (guide values). */
+export const starRetrieval = (lv) => ({ 0: 0, 1: 0.05, 5: 0.09, 20: 0.25 })[lv] ?? (lv <= 0 ? 0 : lv < 5 ? 0.05 + (lv - 1) * 0.01 : 0.09 + ((lv - 5) / 15) * 0.16);
+/** Stars lost an hour: 2 stars per cast, castsPerHour casts, minus those retrieved; times the NPC recharge price per star. */
+export const starsLostPerHour = (castsPerHour, retrieval) => castsPerHour * 2 * (1 - retrieval);
+export const starCostPerHour = (castsPerHour, retrieval, mesoPerStar) => starsLostPerHour(castsPerHour, retrieval) * mesoPerStar;
+
+// ---- Scrolling (Complete Scrolling Guide) ----
+export const SCROLL_TIERS = { lesser: { p: 1, gain: 1, hp: 10 }, intermediate: { p: 0.6, gain: 2, hp: 15 }, greater: { p: 0.1, gain: 3, hp: 20 }, chaos: { p: 0.1, gain: 4, hp: 25, destroy: 0.5 } };
+export const expectedGain = (tier, hpFamily = false) => SCROLL_TIERS[tier].p * (hpFamily ? SCROLL_TIERS[tier].hp : SCROLL_TIERS[tier].gain);
+const choose = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return r; };
+/** P(exactly k successes in n attempts at success chance p). */
+export const successes = (n, k, p) => choose(n, k) * p ** k * (1 - p) ** (n - k);
