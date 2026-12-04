@@ -16,6 +16,7 @@ function ensure() {
   clearTimeout(timer); timer = setTimeout(() => loading.done(), 15000);
 }
 function paint() {
+  if (!el || !ring) { raf = 0; return; }   // the veil was removed while a frame was still queued
   shown += (value - shown) * 0.25; if (Math.abs(value - shown) < 0.003) shown = value;
   ring.style.strokeDashoffset = String(C * (1 - shown)); const p = Math.round(shown * 100); pctEl.textContent = p + "%"; el.setAttribute("aria-valuenow", String(p));
   raf = shown === value ? 0 : (document.hidden ? (shown = value, 0) : requestAnimationFrame(paint));
