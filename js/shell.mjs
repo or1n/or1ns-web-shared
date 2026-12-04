@@ -11,6 +11,7 @@ import { initMapleCursor, bindCursorSize, setCursorScale, cursorScale } from "./
 import { renderFooter, initJumpButtons, loadApps } from "./footer.mjs";
 import { initLiveReload } from "./live-reload.mjs";
 import { enableCollapse } from "./collapse.mjs";
+import { startControls } from "./inputs.mjs";
 import { hub, hubOnline, hubOverview, hubPrefs, hubSetPref, extensionVersion } from "./hub.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -283,6 +284,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   }).catch(() => { /* hub off: this app's own choices stay */ });
 
   try { enableCollapse(); } catch { /* optional */ }
+  try { startControls(); } catch { /* optional */ }
   return { frame, layout, topbar, setNav, setShape };
 }
 
