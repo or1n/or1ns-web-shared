@@ -1,0 +1,11 @@
+/* The whole shared design in one link, the same order for every app:
+     <link rel="stylesheet" href="/shared/design/ui.css">  then the app's own css.
+   Changing any file below changes every app. Colours come from tokens.css and themes/maplestory.css (light and dark). */
+@import url("tokens.css");
+@import url("layout.css");
+@import url("components.css");
+@import url("themes/maplestory.css");
+@import url("shell.css");
+@import url("maple-ui.css");
+@import url("decision.css");
+@import url("forms.css");

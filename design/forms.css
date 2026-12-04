@@ -5,9 +5,9 @@
 .field select:focus-visible, .field input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 var(--focus-w, 2px) color-mix(in srgb, var(--accent) 45%, transparent); }
 .stepper { display: inline-grid; grid-template-columns: auto minmax(3.5rem, 1fr) auto; align-items: stretch; border: var(--border-w) solid var(--border); background: var(--panel-2); }
 .stepper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 var(--focus-w, 2px) color-mix(in srgb, var(--accent) 45%, transparent); }
-.stepper input[type="number"] { border: 0 !important; box-shadow: none !important; text-align: center; width: 100%; appearance: textfield; -moz-appearance: textfield; background: transparent; }
-.stepper input[type="number"]::-webkit-outer-spin-button, .stepper input[type="number"]::-webkit-inner-spin-button { appearance: none; margin: 0; }
-.stepper button { width: 2.25rem; border: 0; background: transparent; color: var(--fg); font-size: 1.1rem; cursor: pointer; transition: background var(--dur-hover) var(--ease); }
+.stepper input { border: 0 !important; box-shadow: none !important; text-align: center; width: 100%; appearance: textfield; -moz-appearance: textfield; background: transparent; }
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.stepper button { width: var(--stepper-btn, 2.25rem); border: 0; background: transparent; color: var(--fg); font-size: 1.1rem; cursor: pointer; transition: background var(--dur-hover) var(--ease); }
 .stepper button:hover { background: color-mix(in srgb, transparent, var(--fg) var(--state-hover, 9%)); }
 .stepper button:active { background: color-mix(in srgb, transparent, var(--fg) var(--state-press, 17%)); }
 .slider { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; }
@@ -56,3 +56,29 @@ input::placeholder { color: var(--muted); opacity: .8; }
 
 /* Every sortable header and sort chip shows its direction: ▲ ascending (A–Z, 0–99), ▼ descending (Z–A, 99–0); click again to reverse. */
 .sort-glyph { color: var(--accent); font-size: .8em; margin-left: .15em; white-space: nowrap; }
+/* Stepper options (an app picks them): --fill takes the full width of its field, --sm is the compact size; --stepper-btn sets the button width.
+   .is-changing (set while a wheel or a held button is changing the value) tints the number; the app removes it when it saves. */
+.stepper--fill { display: grid; grid-template-columns: var(--stepper-btn, 2.25rem) minmax(0, 1fr) var(--stepper-btn, 2.25rem); width: 100%; min-width: 0; box-sizing: border-box; }
+.stepper--sm { --stepper-btn: 1.7rem; }
+.stepper input { padding: 0 2px; }
+.stepper.is-changing input { color: var(--accent); }
+
+/* ---- Table options (the table every app uses: <div class="table-wrap"><table class="sort-table">) ----
+   --table-min       the table never gets narrower than this (the wrap scrolls instead):  .sort-table { --table-min: 900px }
+   --sticky          icon column, name column and last (action) column stay in view when it scrolls: use th/td classes col-icon, col-name, col-action
+   --rows            one-line rows as tall as an icon (item lists)
+   rows              .is-new (new row flashes), .is-owned (accent edge), .is-missing (dimmed), td.is-good (green), tr[draggable] (grab cursor) ---- */
+.sort-table { min-width: var(--table-min, 0); }
+.sort-table th.num .tt-sort { margin-left: auto; }
+.sort-table tr[draggable="true"] { cursor: grab; }
+.sort-table tr[draggable="true"]:hover > td { background: var(--panel-2); }
+.sort-table tr.is-new > td { animation: row-new 1.6s var(--ease-out); }
+@keyframes row-new { from { background: color-mix(in srgb, var(--accent) 35%, transparent); } }
+.sort-table tr.is-owned > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.sort-table tr.is-missing td { color: color-mix(in srgb, var(--fg), var(--panel) 30%); }
+.sort-table td.is-good { font-weight: 900; color: var(--good) !important; background: var(--good-bg) !important; }
+.sort-table--rows td { height: var(--row-icon); padding-top: 0; padding-bottom: 0; white-space: nowrap; vertical-align: middle; }
+.sort-table--sticky :is(th, td).col-icon { width: 52px; min-width: 52px; position: sticky; left: 0; z-index: 1; background: var(--panel); }
+.sort-table--sticky :is(th, td).col-name { min-width: 130px; position: sticky; left: 52px; z-index: 1; background: var(--panel); box-shadow: 1px 0 0 var(--border); }
+.sort-table--sticky :is(th, td).col-action { width: 56px; text-align: center; position: sticky; right: 0; z-index: 1; background: var(--panel); box-shadow: -1px 0 0 var(--border); }
+.sort-table--sticky thead :is(th.col-icon, th.col-name, th.col-action) { z-index: 3; background: var(--panel-2); }
