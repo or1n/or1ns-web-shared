@@ -10,6 +10,7 @@ import { initTheme, initMenus } from "./ui.mjs";
 import { initMapleCursor, bindCursorSize, setCursorScale, cursorScale } from "./cursor.mjs";
 import { renderFooter, initJumpButtons, loadApps } from "./footer.mjs";
 import { initLiveReload } from "./live-reload.mjs";
+import { enableCollapse } from "./collapse.mjs";
 import { hub, hubOnline, hubOverview, hubPrefs, hubSetPref, extensionVersion } from "./hub.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -64,6 +65,13 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   const here = (reg.apps || []).find((a) => a.id === appId);
   const brand = topbar?.querySelector(".brand");
   brand?.querySelector(":scope > div")?.classList.add("brand__text");
+  // Same title block in every app: row 1 "MSClassic" (the game), row 2 the app's own name, then a description that always keeps two lines of room.
+  const h1 = brand?.querySelector("h1");
+  if (h1 && !brand.querySelector(".brand__game")) {
+    h1.textContent = h1.textContent.replace(/^MSClassics+/i, "").trim();
+    const g = document.createElement("span"); g.className = "brand__game"; g.textContent = "MSClassic"; h1.before(g);
+    if (!brand.querySelector(".brand__sub")) { const p = document.createElement("p"); p.className = "brand__sub"; h1.after(p); }
+  }
   if (here && document.title.indexOf(here.title) < 0) document.title = here.title;
   topbar?.querySelectorAll(".tab").forEach((t) => {
     if (t.querySelector(".tab__ico")) return;
@@ -274,6 +282,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
     if (p.theme && (p.theme.value === "light" || p.theme.value === "dark") && p.theme.value !== document.documentElement.dataset.theme) applyTheme(p.theme.value, false);
   }).catch(() => { /* hub off: this app's own choices stay */ });
 
+  try { enableCollapse(); } catch { /* optional */ }
   return { frame, layout, topbar, setNav, setShape };
 }
 
