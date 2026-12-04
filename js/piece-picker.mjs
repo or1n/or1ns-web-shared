@@ -16,7 +16,7 @@
 import { genderOk, getGender } from "./gender.mjs";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const meso = (n) => (n == null ? "" : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/, "") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(n));
-const icon = (src) => (src ? `<img class="pp-icon" src="${esc(src)}" alt="" loading="lazy">` : `<span class="pp-icon pp-icon--empty" aria-hidden="true">?</span>`);
+const icon = (src) => (src ? `<img class="pp-icon" src="${esc(src)}" alt="" loading="lazy" decoding="async">` : `<span class="pp-icon pp-icon--empty" aria-hidden="true">?</span>`);
 const chips = (stats = []) => stats.slice(0, 4).map((s) => `<span class="stat-chip${s.tone ? " stat-chip--" + esc(s.tone) : ""}"><small>${esc(s.label)}</small>${esc(s.value)}</span>`).join("");
 const NO_LEVEL = new Set(["stars", "pet", "hair", "face", "skin"]);   // categories without a level, job or gender: those controls are greyed out
 
