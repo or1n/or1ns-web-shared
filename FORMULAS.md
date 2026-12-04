@@ -6,7 +6,7 @@ Raw captures stay in the private `data/` folder; only the maths is in the repo.
 ## Formulas in code
 Avoidability and monster hit chance, shield/claw guard, damage taken (incl. resist, Bless, Meso Guard), fall damage, knockback airtime,
 animation time and attack speed tiers, one-minute damage and long-run DPS, walk/climb speed, ranges, accuracy, star retrieval and star cost per hour, scroll tiers and success odds.
-Not yet in code: leveling tables, spawns, pets (pages saved; to be turned into tables).
+Also in `js/game-tables.mjs`: EXP table and party EXP, death loss, meso piles, HP/MP, AP/SP, citizenship discounts, crafting levels, spawn capacity and kills per hour, pet levels, lifespan and feeding. Tests: `node/game-tables.test.mjs`.
 
 ## Assassin guide (Lv 30-70)
 - Accuracy: Base ACC = floor((1.2 DEX + 2 Level + 0.6 LUK) x 0.25 + 15); level counts more than DEX; a miss still costs 2 stars and 16 MP.
