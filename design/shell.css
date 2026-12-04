@@ -227,3 +227,7 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
   .frame[data-nav] > .app-layout { margin-inline: 0 !important; }
   .frame[data-nav] .topbar { position: static; width: auto; }
 }
+
+/* eye icons are outlines, never a filled blob */
+.eye, .inpage-tabs svg, .pick-eye svg { fill: none !important; stroke: currentColor !important; }
+.inpage-tabs svg circle, .eye circle { fill: none !important; }
