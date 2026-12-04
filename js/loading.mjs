@@ -18,7 +18,7 @@ function ensure() {
 function paint() {
   shown += (value - shown) * 0.25; if (Math.abs(value - shown) < 0.003) shown = value;
   ring.style.strokeDashoffset = String(C * (1 - shown)); const p = Math.round(shown * 100); pctEl.textContent = p + "%"; el.setAttribute("aria-valuenow", String(p));
-  raf = shown === value ? 0 : requestAnimationFrame(paint);
+  raf = shown === value ? 0 : (document.hidden ? (shown = value, 0) : requestAnimationFrame(paint));
 }
 export const loading = {
   start(label = "Loading…") { ensure(); value = shown = 0; labelEl.textContent = label; if (!raf) raf = requestAnimationFrame(paint); },
