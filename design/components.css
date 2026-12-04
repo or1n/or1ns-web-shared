@@ -312,6 +312,8 @@ summary.disclose--inline { display: inline-flex; }
    under it. Top lines leave the group's frame in charge on every side, whatever sits above or below it.
    The header's bottom line has the frame's colour, so a group at the very top is framed the same way. */
 /* --tt-indent: where a group's name starts (after its arrow), so lines under the name can line up with it. */
+.tree-table.sort-table { min-width: var(--table-min, 1200px); table-layout: fixed; }   /* column widths come from the colgroup */
+.tree-table tbody tr:nth-child(even) { background: none; }
 .tree-table { --tt-frame: var(--muted); --tt-chev: 1.6rem; --tt-indent: calc(var(--tt-chev) + var(--space-2)); }
 .tree-table > thead th { border-bottom-color: var(--tt-frame); }
 .tree-table > tbody > tr > td { border-bottom: 0; border-top: var(--border-w) solid var(--border); }

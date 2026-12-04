@@ -65,3 +65,4 @@ html { scrollbar-gutter: stable; }
 
 /* grid items may shrink below their content: a wide table scrolls inside its wrap, the page never grows sideways */
 .app-content > *, .frame > main { min-width: 0; }
+.stack > * { min-width: 0; }

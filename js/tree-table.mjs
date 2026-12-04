@@ -44,8 +44,10 @@ function headHtml(columns, sort) {
  * The whole table.
  * tree, open (Set of open ids), columns [{ key, label, width, cls, tip }], sort { column, dir },
  * cell(column, item, { level }) and groupCell(column, node, { level, open }) return each cell's HTML.
+ * tableClass: extra table options, e.g. "sort-table--rows" (one-line icon-height rows) or "sort-table--sticky".
+ * It is the shared table (table-wrap > sort-table, forms.css) with the tree rules of components.css (.tree-table) on top.
  */
-export function treeTableHtml({ tree, open, columns, sort, cell, groupCell, label = "Table" }) {
+export function treeTableHtml({ tree, open, columns, sort, cell, groupCell, label = "Table", tableClass = "" }) {
   const body = tree.map((top) => {
     const isGroup = !!top.children;
     const cls = `tt-block${isGroup ? " tt-block--group" : ""}${isGroup && open.has(top.id) ? " is-open" : ""}`;
@@ -61,7 +63,7 @@ export function treeTableHtml({ tree, open, columns, sort, cell, groupCell, labe
     }).join("");
     return `<tbody class="${cls}" data-block="${esc(top.id)}">${rows}</tbody>`;
   }).join("");
-  return `<div class="data-table"><table class="tree-table" aria-label="${esc(label)}">
+  return `<div class="table-wrap"><table class="sort-table tree-table${tableClass ? " " + esc(tableClass) : ""}" aria-label="${esc(label)}">
     <colgroup>${columns.map((c) => `<col style="width:${esc(c.width || "auto")}">`).join("")}</colgroup>
     <thead><tr>${headHtml(columns, sort)}</tr></thead>${body}</table></div>`;
 }
