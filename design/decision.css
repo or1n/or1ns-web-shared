@@ -2,7 +2,7 @@
 .dt-scroll { overflow-x: auto; padding-bottom: var(--space-2); }
 .dt { --dt-line: var(--border); --dt-ok: var(--good); --dt-bad: var(--bad); display: inline-block; min-width: 100%; font-size: var(--text-xs); }
 .dt-node { display: flex; align-items: center; }
-.dt-card { flex: none; width: 9.6rem; border: var(--border-w) solid var(--border); background: var(--panel-2); padding: var(--space-2); display: grid; gap: var(--space-1); }
+.dt-card { flex: none; width: 7.4rem; border: var(--border-w) solid var(--border); background: var(--panel-2); padding: var(--space-2); display: grid; gap: var(--space-1); }
 .dt-card__head { display: flex; align-items: center; gap: var(--space-2); }
 .dt-card__head b { flex: 1; min-width: 0; }
 .dt-card__body { display: grid; gap: var(--space-1); }
@@ -50,3 +50,5 @@
 /* a lone branch (a scroll that cannot fail) is one clean green line */
 .dt-branches:has(> .dt-branch:only-child)::before { border-color: var(--dt-ok); }
 .dt-prob { font-size: .65rem; }
+
+.dt-card__head { justify-content: space-between; } .dt-state { line-height: 1.25; font-size: var(--text-xs); } .dt-card__body { font-size: var(--text-xs); }
