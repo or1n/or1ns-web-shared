@@ -72,3 +72,6 @@ its parts from here. An app keeps only what is specific to its data and maths.
 2. Put behaviour in `js/` with a one-line header comment and options as a single object argument.
 3. Add a row to the table above with its variants and the apps that use it.
 4. Switch at least one app to it in the same change, so the part is proven.
+
+## Sorting (mandatory)
+Every table header and every sort chip toggles ascending / descending when clicked again and shows the direction with a glyph (▲ / ▼, plus A–Z, 0–99 on chips). Tables use `table()` + `bindSort()` from `js/bento.mjs`; lists use the piece picker's sort chips. No filter that only orders rows is a dropdown.

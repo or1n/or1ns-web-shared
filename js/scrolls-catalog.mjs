@@ -27,7 +27,7 @@ export const STAT_LABEL = { watk: "W.ATK", luk: "LUK", dex: "DEX", str: "STR", i
 // Which scroll stats matter. Scroll Lab (merching) looks at attack, crit, the four stats, accuracy, speed and jump;
 // the Sin Builder only at what a thief builds on: LUK, DEX, accuracy (to hit), crit rate, crit damage, weapon attack, and jump on shoes.
 export const LAB_STATS = ["watk", "critDmg", "critRate", "luk", "dex", "int", "str", "acc", "speed", "jump"];
-export const SIN_STATS = ["watk", "critDmg", "critRate", "luk", "dex", "acc", "jump"];
+export const SIN_STATS = ["watk", "critDmg", "critRate", "luk", "dex", "acc", "jump", "speed", "avoid"];
 export const statsFor = (slot, mode = "lab") => Object.keys(FAMILY[slot] || {}).filter((k) => (mode === "sin" ? SIN_STATS : LAB_STATS).includes(k));
 
 import { scrollPrice } from "./scroll-market.mjs";

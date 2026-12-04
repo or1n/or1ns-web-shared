@@ -53,3 +53,6 @@ input::placeholder { color: var(--muted); opacity: .8; }
 .pick-btn::after { border-width: 0 2px 2px 0; border-style: solid; border-color: var(--muted); width: .42rem; height: .42rem; transform: translateY(-2px) rotate(45deg); background: none; opacity: 1; border-top-width: 0; border-left-width: 0; }
 .pick-pop { border-color: var(--accent); box-shadow: 0 10px 30px rgb(0 0 0 / .45); }
 .pick-opt { padding: .4rem var(--space-3); } .pick-opt:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+
+/* Every sortable header and sort chip shows its direction: ▲ ascending (A–Z, 0–99), ▼ descending (Z–A, 99–0); click again to reverse. */
+.sort-glyph { color: var(--accent); font-size: .8em; margin-left: .15em; white-space: nowrap; }
