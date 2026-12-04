@@ -39,8 +39,9 @@ export function mountSourceBar(host, opts) {
       <div class="source-bar__main">
         <span class="source-bar__label">${esc(label)}</span>
         <a href="${esc(source.url)}" target="_blank" rel="noopener" title="Open this source">${esc(source.name)}</a>
-        <span class="source-bar__age ${age.level}" title="${info?.capturedAt ? esc(new Date(info.capturedAt).toLocaleString("en-GB")) : ""}">${info ? "read " + esc(age.text) : "no data yet"}</span>
-        ${info?.count != null ? `<span>${esc(Number(info.count).toLocaleString("en-US"))} items</span>` : ""}
+        <span class="source-bar__age ${age.level}" title="${info?.capturedAt ? esc(new Date(info.capturedAt).toLocaleString("en-GB")) : ""}">${info ? "read <b>" + esc(age.text.replace(/ ago$/, "")) + "</b> ago" : "no data yet"}</span>
+        ${info?.count != null ? `<span><b>${esc(Number(info.count).toLocaleString("en-US"))}</b> ${esc(info.unit || "items")}</span>` : ""}
+        ${info?.window ? `<span class="source-bar__window" title="The data covers this period">window <b>${esc(String(info.window).replace(/^listings of the last /i, "").replace(/ hours?$/i, "H").replace(/ minutes?$/i, " min"))}</b></span>` : ""}
         ${info?.note ? `<span class="muted">${esc(info.note)}</span>` : ""}
       </div>
       <div class="source-bar__actions">
