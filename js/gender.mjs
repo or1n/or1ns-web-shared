@@ -1,0 +1,15 @@
+// Equipment can be gender-locked (a male Dark Shadow top is not the female one). One setting for every app: it lives in this browser
+// (all apps share an origin) and in the hub's preferences, so the Chrome extension on cozy.markets reads the same one.
+// The game id of an equip says who can wear it: tops 1040 / 1041, overalls 1050 / 1051 and bottoms 1060 / 1061 are male / female.
+const MALE = new Set([1040, 1050, 1060]), FEMALE = new Set([1041, 1051, 1061]);
+export const GENDERS = [["any", "Any gender"], ["male", "Male"], ["female", "Female"]];
+export const genderOf = (gameId) => { const p = Math.floor(Number(gameId) / 1000); return MALE.has(p) ? "male" : FEMALE.has(p) ? "female" : null; };
+const KEY = "msc.gender";
+export function getGender() { try { const g = localStorage.getItem(KEY); return g === "male" || g === "female" ? g : "any"; } catch { return "any"; } }
+export function setGender(g) {
+  try { localStorage.setItem(KEY, g); } catch { /* storage blocked */ }
+  try { fetch("http://127.0.0.1:8770/api/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "gender", value: g }) }).catch(() => {}); } catch { /* hub off */ }
+}
+/** true when the piece may be worn by `want` (unisex pieces and unknown ones always pass). */
+export const genderOk = (pieceGender, want = getGender()) => want === "any" || !pieceGender || pieceGender === want;
+export const genderSelect = (id, value = getGender(), label = "Gender") => `<label class="field"><span class="field__label">${label}</span><select id="${id}" aria-label="${label}">${GENDERS.map(([v, l]) => `<option value="${v}"${v === value ? " selected" : ""}>${l}</option>`).join("")}</select></label>`;
