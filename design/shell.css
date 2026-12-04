@@ -253,7 +253,7 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 .frame[data-collapsed="1"][data-nav] .brand__game { display: none; }
 
 /* closed tiles shrink to their header, even inside a grid row; tiles in the same stack always have the same gap */
-.tile-surface.is-collapsed { align-self: start; }
+.tile-surface.is-collapsed { align-self: start; width: 100%; box-sizing: border-box; min-width: 0; }   /* keeps its full width: only the body folds away */
 .tiles, #planner, #lab { display: grid; gap: var(--space-4); align-content: start; }
 .tile-surface { --tile-pad: var(--space-4); }
 .tile-surface > .tile__head { padding: var(--space-3) var(--tile-pad); }
