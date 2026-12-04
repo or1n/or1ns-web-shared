@@ -82,10 +82,13 @@ An app tunes the library from its own CSS, without overriding rules:
 | Eye (hide / show) button | `eyeButton({ hidden, label, attrs, size, overlay })` from `bento.mjs` | the icon shows the state (eye = shown); `size` sm / md / lg; `overlay` puts it in the corner of its parent and shows it on hover or focus; hover turns red (hide) or green (show); keyboard focus ring; `aria-pressed` |
 | Stepper (− / +) | any `<input type="number">` becomes one (`inputs.mjs`) | `data-stepper="fill sm"` on the input or any container: `fill` full width of its field, `sm` compact; `--stepper-btn` button width; `.is-changing` tints the number while it changes |
 | Table | `<div class="table-wrap"><table class="sort-table">` | `sort-table--sticky` (columns `col-icon col-name col-action` stay in view), `--rows` one-line icon-height rows, `--table-min` minimum width (the wrap scrolls); rows `is-new` `is-owned` `is-missing`, `td.is-good`, `tr[draggable]`; sort headers with ▲ / ▼; numbers `.num` right-aligned |
+| Grouped table | `treeTableHtml({ tree, open, columns, sort, cell, groupCell, tableClass })` | the same table as above plus the tree rules; groups are one `<tbody>` each with an open / close toggle; `tableClass` passes table options such as `sort-table--rows` |
 | Character tile | `<section class="avatar-tile"><img class="character-view">` | `--round` frame; `--cv-size` or `character-view--sm / --lg`; `.avatar` is the small round profile picture |
 | Chart | `renderSeriesChart` | see *Charts* |
 
 A page never grows sideways because of a wide table: grid items shrink (`min-width: 0`) and the table scrolls inside its `.table-wrap`.
+
+Newest wins: when two versions of a part existed, the Sin Builder's is the reference and the other apps were moved onto it (stepper, table, character tile). Light and dark colours come only from the theme; an app never sets base colours.
 
 ## The parts
 
@@ -96,6 +99,7 @@ A page never grows sideways because of a wide table: grid items shrink (`min-wid
   states `--state-hover --state-press --focus-w`; colours `--bg --bg-2 --panel --panel-2 --border --fg --muted --accent --accent-ink --link`;
   status `--good --warn --bad --info` (each with `-bg`); game colours `--event --shop --ratio --money`; `--shadow --shadow-pop`.
   Light and dark are two sets of the same names: use the names, never raw colours.
+- **Bundle**: `ui.css` imports everything below in the right order. Apps with their own neutral theme (app inventory, planner, CV, invoices) link `tokens.css`, `layout.css`, `components.css` and `forms.css` instead and get the same parts in their own colours. `forms.css` holds styled inputs, steppers, sliders, dropdowns and the table.
 - **Layout**: `.frame`, the bento grid, `.tile-surface` with `.tile__head` / `.tile__body`, `.stack`, `.cluster`.
 - **Components** (`components.css`): `.btn` (`--primary --ghost --danger --block --sm`), `.icon-btn`, `.field` + `.input`,
   `.seg` / `.seg__btn` (segmented control, `aria-pressed`), tabs, `.badge` (`--good --warn --bad --info --muted`),

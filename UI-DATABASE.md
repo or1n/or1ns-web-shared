@@ -1,87 +1,133 @@
 # Shared UI/UX database
 
 The one place for interface parts, their options (variants) and best practice. Every web app in `web-apps/` takes
-its parts from here. An app keeps only what is specific to its data and maths.
+its parts from here. An app keeps only what is specific to its data and maths. How to start an app and how every
+module is called: [`README.md`](README.md).
 
 ## The rule (mandatory)
 
 1. Before writing any UI, check this file. If a part exists, use it. Pass options; do not copy or fork it.
 2. A part that two or more apps could use goes here, not in an app's own CSS or JS. Add it with its variants and an example.
-3. An app's own CSS holds only its own look (for example a theme colour, a unique layout). Its own JS holds its data,
-   maths and server. Maths, prices, data files and formulas never go here.
+3. An app's own CSS holds only its own look (a layout choice, a value such as `--view-display`, a colour of its own).
+   Its own JS holds its data, maths and server. Maths, prices, data files and formulas never go here.
 4. Changing a default changes every app. Add a new option or variant instead of changing behaviour an app relies on.
 5. Each part lists the apps that use it, so a change can be checked everywhere.
+6. Newest wins: when two versions of a part exist, the Sin Builder's is the reference; the others are moved onto it.
 
 ## Layers
 
 | Layer | Files | Holds |
 | --- | --- | --- |
-| Tokens | `design/tokens.css` | colours, type, space, sizes, corners, motion |
-| Themes | `design/themes/*.css` | a family's colours (MapleStory: `maplestory.css`) |
-| Layout | `design/layout.css` | bento grid, tiles (`.tile-surface`), stacks, clusters |
-| Components | `design/components.css` | buttons, fields, tabs, tables, tiles, dialogs, toasts, forms, slots |
-| Behaviour | `js/*.mjs` | tabs, menus, panels, sorting, tooltips, feedback, dialogs, history, drag, charts, cursor, CSV |
+| Bundle | `design/ui.css` | the whole design in one link, in the right order (MapleStory apps: Wiki, Sin Builder, Scroll Lab, Potion Market, NX Portfolio) |
+| Tokens | `design/tokens.css` | colours (light and dark), type, space, sizes, corners, motion |
+| Themes | `design/themes/maplestory.css` | the MapleStory colours, light and dark, incl. `--hp` `--mp` |
+| Layout | `design/layout.css` | page frame, bento grid, tiles (`.tile-surface`), stacks, clusters; grid items may shrink so a page never grows sideways |
+| Components | `design/components.css` | buttons, fields, tabs, tiles, badges, rank lists, eye button, avatars, charts, views, KPIs, dialogs, toasts |
+| Forms and tables | `design/forms.css` | styled inputs, steppers, sliders, dropdowns, the table (`.table-wrap > .sort-table`) and its options |
+| Shell | `design/shell.css` | header, View menu, app switcher, footer |
+| Game windows | `design/maple-ui.css` | equipment window, stat window, pixel item icons |
+| Plans | `design/decision.css` | decision trees, outcome bars, KPI blocks |
+| Behaviour | `js/*.mjs` | tabs, menus, panels, sorting, tooltips, feedback, dialogs, history, drag, charts, cursor, CSV, hub client |
 | Server | `node/*.mjs` | safe static serving, JSON bodies, local-only guard, atomic writes |
+
+Apps with their own neutral theme (app inventory, planner, CV, invoices) link `tokens.css`, `layout.css`, `components.css`
+and `forms.css` instead of `ui.css`, and so get the same parts in their own colours.
 
 ## Parts, with variants
 
+### Page and layout
+
 | Part | Where | Variants / options | Used by |
 | --- | --- | --- | --- |
-| Button | `.btn` | `--primary`, `--ghost`, `--danger`, `--block`, `--sm`, `aria-pressed` | pots, cash, planner |
-| Field | `.field`, `.field__label` | any input inside a label | pots, cash, planner |
+| View | `.view` | an app sets `--view-display` (block / flex / grid) and `--view-gap` on `:root` | pots, cash, sin-builder, scroll-lab |
+| Tile | `.tile-surface` + `.tile__head/__body/__foot`, `.tile--wide/--span-2` | collapsible via `details.panel` + `CHEV`, `collapse.mjs` | all |
+| Stat tiles | `.stats > .stat`, `.is-up`, `.is-down` | label, value, note | pots, cash |
+| KPI boxes | `.kpis` / `.kpi` | grid of key figures | sin-builder, scroll-lab |
+| Form row | `.form-row` | fields aligned on the bottom edge | sin-builder, scroll-lab |
 | Form grid | `.form-grid` | auto-fill columns, no breakpoints | planner |
 | Row editor | `.row-edit` | name, amount, button; stacks in narrow containers | planner |
 | Slot grid | `.slot-grid`, `.slot`, `.slot__label`, `.slot-pair` | framed slots (equipment-style); pair of fields | planner |
-| Tabs | `.tabs`, `.tab`, `initTabs(nav, onSelect)` | arrow keys, `selectTab` | pots, cash, planner |
-| Tile | `.tile-surface` + `.tile__head/__body/__foot`, `layout .tile--wide/--span-2` | collapsible via `details.panel` + `CHEV` | all |
-| Table | `.sort-table`, `.tt-sort` (sortable titles) | `aria-sort`; grouped: `tree-table.mjs` | pots, cash, planner |
-| Stat tiles | `.stats > .stat`, `.is-up`, `.is-down` | label, value, note | pots, cash |
-| Decision tree | `decisionTree(node)` in `js/decision-tree.mjs`, CSS `design/decision.css` | left-to-right "if it passes / if it fails" plan: cards joined by green (pass) and red (fail) lines; tones `action`, `good`, `sell`, `bad`; repeats shown as "same as card N" | scroll-lab |
-| Outcome list | `outcomeList(rows)`, `.outcomes` | every way something can end: probability, bar, what happens, value; tones `good`, `sell`, `bad` | scroll-lab |
-| Step head | `stepHead(n, title, sub)`, `.step-head` | numbered section heading (1, 2, 3) | scroll-lab |
-| KPI block | `kpiBlock(items)`, `.kpis--block` | big value + label, tone `good` / `bad` | scroll-lab |
-| Gender setting | `js/gender.mjs`: `getGender`, `setGender`, `genderOf(gameId)`, `genderOk`, `genderSelect` | one male / female / any choice for every app (shared by origin and the hub pref `gender`); equips are gender-locked, the game id says which | scroll-lab, sin-builder, market extension |
-| Fresh listings | `js/fresh-listings.mjs`: `isFresh`, `preferFresh`, `freshOnly` | buying looks at the last hour, older listings only set prices; merching never falls back | scroll-lab, sin-builder |
-| Piece picker | `js/piece-picker.mjs` | filters (job, gender, level from / to) refresh the list live without losing focus; pieces can be `always` shown (stars, pet equips) or `pin`ned first; level controls grey out for categories without a level | sin-builder |
 | Text roles | `.text-warn`, `.text-big`, `.tile__sub`, `.muted` | warning, emphasised result | planner |
-| Filters | `.filters`, segmented `.seg` | on/off chips, range control (`ui.mjs`) | pots |
-| Dialog | `dialog.mjs` `ask()` | confirm, prompt, `wide` for charts | cash |
+| Footer | `footer.mjs` `renderFooter` | sources with age, app list, credits | all |
+
+### Controls
+
+| Part | Where | Variants / options | Used by |
+| --- | --- | --- | --- |
+| Button | `.btn` | `--primary`, `--ghost`, `--danger`, `--block`, `--sm`, `aria-pressed` | all |
+| Icon button | `.icon-btn`, `.icon-btn--soft` | soft style, disabled with reason | pots, cash |
+| Eye (hide / show) button | `bento.mjs` `eyeButton` | `size` sm / md / lg, `overlay` (corner of its parent), icon shows the state, hover red / green, focus ring, `aria-pressed` | pots, scroll-lab |
+| Field | `.field`, `.field__label` | any input inside a label | all |
+| Stepper (− / +) | `.stepper` (made by `inputs.mjs`) | `data-stepper="fill sm"` on the input or a container; `--stepper-btn`; `.is-changing` | all |
+| Slider, dropdown, date | `inputs.mjs`, `pickers.mjs` | page-drawn so the theme cursor stays visible; wheel works; `data-native` opts out | all |
+| Tabs | `.tabs`, `.tab`, `initTabs(nav, onSelect)` | arrow keys, `selectTab` | all |
+| Segmented / filters | `.seg`, `.seg__btn`, `.filters` | on/off chips, range control (`ui.mjs`) | pots, cash, scroll-lab |
+| Badge / tag / pill | `.badge` | colours `--good --warn --bad --info --muted --event --hp --mp --ratio --shop`; `--sm`, `--solid`, `--after`, `--delta` (+ `is-up` / `is-down`); `.delta.is-good / .is-bad` | pots, cash, sin-builder |
+| Cursor size | `.cursor-size` | slider + value | View menu, cash, pots |
+
+### Data display
+
+| Part | Where | Variants / options | Used by |
+| --- | --- | --- | --- |
+| Table | `.table-wrap > .sort-table` (`forms.css`) | `sort-table--sticky` (`col-icon col-name col-action`), `--rows` (icon-height one-line rows), `--table-min`; row states `is-new is-owned is-missing`, `td.is-good`, `tr[draggable]`; sortable titles `.tt-sort` with ▲ / ▼, `aria-sort`; numbers `.num` | all |
+| Grouped table | `tree-table.mjs` `treeTableHtml` | the same table plus tree rules (`.tree-table`); `tableClass` passes table options (for example `sort-table--rows`); groups are one `<tbody>` each, open / close toggle | cash, app inventory |
+| Table + cards | `kit.mjs` `dataView` | one data source, CSS picks table or cards | planner |
+| Rank list | `.rank-list` + `.rank-item` | `--card` (people: picture, medal), `--row` (items: icon, clickable); states `is-me is-selected is-good`; medals `--medal-1..3` | cash, pots |
+| Chart | `chart.mjs` `renderSeriesChart` | `unit`, `digits`, `xMin/xMax`, `dots`, `dense` (date and value lines, 25% padding), `thin` (hairlines), `off` / `focus` (10% opacity), `onSeriesClick`; helpers `seriesColor`, `pointsTable` | cash, pots |
+| Character tile | `.avatar-tile` + `.character-view` | `--round`, `--cv-size`, `character-view--sm / --lg`; `.avatar` is the small round profile picture | sin-builder, cash |
+| Source bar | `source-bar.mjs` `mountSourceBar` | where data came from, its age, get new data through the extension | pots, cash, sin-builder |
+| Listing info | `listing-info.mjs` | how long ago, channel, room, seller | scroll-lab, sin-builder |
+
+### Plans and game windows
+
+| Part | Where | Variants / options | Used by |
+| --- | --- | --- | --- |
+| Decision tree | `decisionTree(node)`, `decision.css` | left-to-right pass / fail plan; tones `action`, `good`, `sell`, `bad`; repeats shown as "same as card N" | scroll-lab |
+| Outcome list | `outcomeList(rows)`, `.outcomes` | every way something can end: probability, bar, what happens, value | scroll-lab |
+| Step head | `stepHead(n, title, sub)` | numbered section heading | scroll-lab |
+| KPI block | `kpiBlock(items)`, `.kpis--block` | big value + label, tone `good` / `bad` | scroll-lab |
+| Equipment window | `equip-window.mjs` | slots, picker per slot, price, stats | sin-builder |
+| Stat window | `stat-window.mjs` | coloured labels, cream cells, editable rows | sin-builder |
+| Piece picker | `piece-picker.mjs` | filters refresh live; `always` / `pin` pieces | sin-builder |
+| Gender setting | `gender.mjs` | one male / female / any choice for every app (also the hub pref `gender`) | scroll-lab, sin-builder, extension |
+| Fresh listings | `fresh-listings.mjs` | buying looks at the last hour; older listings only set prices | scroll-lab, sin-builder |
+
+### Behaviour
+
+| Part | Where | Variants / options | Used by |
+| --- | --- | --- | --- |
+| Shell | `shell.mjs` `initShell` | header, View menu, app switcher, footer, controls, cursor, loading, live reload | all |
+| Dialog | `dialog.mjs` `ask()` | confirm, prompt, `wide` for charts | cash, sin-builder |
 | Tooltip | `initTooltips()`, `setTip()` | every `title` becomes a tooltip | all |
 | Feedback | `feedback.mjs`: `busy`, `setEnabled`, `flash`, `toast`, `track`, `jobsView` | long jobs, unavailable-but-explained controls | pots, cash |
-| Undo/redo | `history.mjs` `createHistory` | `limit`, `bindKeys` | cash |
+| Undo / redo | `history.mjs` `createHistory` | `limit`, `bindKeys` | cash |
 | Drag and drop | `drag.mjs` `initReorder`, `initDropZone` | keyboard Alt+↑/↓ | cash |
-| Chart | `chart.mjs` `renderSeriesChart` | unit, digits, series colour `--c`, dashed, `dense` (date and value lines with 25% padding), `thin` (hairlines), `off` / `focus` (10% opacity), `onSeriesClick` (clickable legend and dots); helpers `seriesColor`, `pointsTable` | cash, pots |
-| Badge | `.badge` | colours incl. `--hp --mp --ratio --shop`; `--sm`, `--solid`, `--after`, `--delta` (+ `is-up/is-down`); `.delta.is-good/is-bad` | pots, cash |
-| Rank list | `.rank-list` | `--card` (people), `--row` (items); `.rank-item` states `is-me is-selected is-good` | cash, pots |
-| Eye button | `bento.mjs` `eyeButton` | `size`, `overlay`, state icon, hover tone | pots, scroll-lab |
-| Stepper | `.stepper` (`inputs.mjs`) | `data-stepper="fill sm"`, `--stepper-btn` | all |
-| Table | `.table-wrap > .sort-table` | `--sticky`, `--rows`, `--table-min`, row states | all |
-| Character tile | `.avatar-tile` + `.character-view` | `--round`, `--cv-size`, `--sm/--lg` | sin-builder |
-| View | `.view` (`components.css`) | `--view-display` (block / flex / grid) and `--view-gap` set by the app on `:root` | cash, pots, sin-builder, scroll-lab |
-| KPI boxes | `.kpis` / `.kpi` | grid of key figures | sin-builder, scroll-lab |
-| Form row | `.form-row` | fields aligned on the bottom edge | sin-builder, scroll-lab |
-| Cursor size | `.cursor-size` | slider + value | cash, pots, View menu |
-| Cursor | `cursor.mjs` `initCursor`, `data-cursor="maplestory"` | theme `maplestory` or `system` | pots, cash, planner |
+| Cursor | `cursor.mjs` `initCursor` | theme `maplestory` or `system` | all |
+| Loading screen | `loading.mjs` | ring with %, step label, never traps the page | all |
 | CSV | `csv.mjs` | number parsing (`9.89M`, `−5%`), file reading | pots, cash |
-| Images | `image.mjs` `trimImage` | pad, max, square | cash |
+| Images | `image.mjs` `trimImage` | pad, max | cash |
+| Hub client | `hub.mjs` | items, prices, prefs, ask the extension | all MapleStory apps |
 | Server guard | `node/http.mjs` `guard`, `serveFile`, `readJson` | local only, page header | pots, cash, planner |
 
 ## Best practice
 
 - **Semantic HTML first:** real `<button>`, `<label>` around inputs, `<table>` for tables, `<details>` for disclosures.
-- **CSS:** tokens only (no hard-coded colours). Use `var(--space-*)`, `var(--text-*)`. Use container queries, not fixed breakpoints, where a part sits in a tile.
+- **CSS:** tokens only (no hard-coded colours). Use `var(--space-*)`, `var(--text-*)`. Colours for light and dark live in the theme, never in an app.
 - **JS:** ES modules, no build step, no dependencies. Guard every `localStorage` and `fetch` call with try/catch. Keep pure maths in its own module with tests (`node --test` style, no DOM).
-- **Accessibility:** visible focus, `aria-sort`, `aria-selected`, `aria-live` for status, reduced motion and high contrast already handled by `components.css`.
-- **Phone width:** 16px gutter, no horizontal page scroll; `.form-grid` and `.slot-grid` reflow by themselves.
+- **Feedback:** every control answers: hover, pressed, keyboard focus ring, busy, done, error. Use `feedback.mjs` for actions.
+- **Accessibility:** visible focus, `aria-sort`, `aria-pressed`, `aria-live` for status, reduced motion and high contrast already handled by `components.css`.
+- **Fluid layout:** a wide table scrolls inside its `.table-wrap`; the page never scrolls sideways. 16px gutter on phones.
 - **Copy:** plain words; say what a control does (tooltips via `title`).
-- **Data:** never in this library. Data and maths live in each app (for example `pots/data/planner-data.json`, `pots/js/planner/math.mjs`), with sources in that app's `CREDITS.md`.
+- **Data:** never in this library. Data and maths live in each app, with sources in that app's `CREDITS.md`.
 
 ## Adding a part
 
-1. Put the CSS in `design/components.css` under a section header that names the part and its variants.
+1. Put the CSS in `design/components.css` (or `forms.css` for form and table parts) under a section header that names the part and its variants.
 2. Put behaviour in `js/` with a one-line header comment and options as a single object argument.
-3. Add a row to the table above with its variants and the apps that use it.
-4. Switch at least one app to it in the same change, so the part is proven.
+3. Add a row to the table above with its variants and the apps that use it, and describe the options in `README.md`.
+4. Switch at least one app to it in the same change, so the part is proven; remove the app's own copy.
+5. A new file under `design/` is added to `design/ui.css`, in order.
 
 ## Sorting (mandatory)
+
 Every table header and every sort chip toggles ascending / descending when clicked again and shows the direction with a glyph (▲ / ▼, plus A–Z, 0–99 on chips). Tables use `table()` + `bindSort()` from `js/bento.mjs`; lists use the piece picker's sort chips. No filter that only orders rows is a dropdown.
