@@ -56,6 +56,7 @@ export function scrollSet({ slot, stat, hubScrolls = [], kbRows = [], custom = {
     const success = c.success != null ? c.success : fact?.success ?? kb?.success ?? t.success;
     out.push({
       id, tier: t.tier, label: `${t.label} ${Math.round(success * 100)}%`, success, gain, price, destroyOnFail: c.destroyOnFail ?? fact?.destroyOnFail ?? t.destroyOnFail,
+      book: c.price == null && !useShop && market && hubItem ? market.get(hubItem.id)?.book ?? null : null,   // the asks behind a market price: a big order walks up it
       hubId: hubItem?.id ?? null, hubPrice: hubItem?.usual ?? null, marketNote: c.price != null ? "your price" : useShop ? `NPC shop: ${shop.shop}, ${shop.town}${shop.rank ? " (" + shop.rank + "+)" : ""}` : mk?.note ?? null, npc: shop ? { price: shop.price, shop: shop.shop, town: shop.town, rank: shop.rank } : null, available: c.price != null ? true : useShop ? true : mk ? mk.available : price != null, listedNow: market && hubItem ? market.get(hubItem.id)?.n ?? null : null, cheapest: market && hubItem ? market.get(hubItem.id)?.min ?? null : null, kbPrice: kb?.price ?? null,
       source: c.price != null || c.gain != null ? "your value" : mk && !mk.available ? "not available: " + mk.note : fact ? "henesys.gg item page" + (hubItem?.usual != null ? " + cozy.markets price" : "") : hubItem?.usual != null ? "hub (cozy.markets usual price)" : kb ? kb.source : "no data yet",
       status: c.price != null || c.gain != null ? "assumption" : fact ? "site data" : hubItem?.usual != null && kb ? "site data" : kb ? kb.status : "unverified",

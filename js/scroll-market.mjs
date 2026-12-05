@@ -24,7 +24,7 @@ export async function scrollMarket(hubScrolls, { ttl = 60000, concurrency = 6 } 
         const scanAt = d.scan?.captured_at ?? null;
         const scanAgeMin = scanAt ? (Date.now() - Date.parse(scanAt)) / 60000 : Infinity;
         const state = !d.scan ? "unscanned" : scanAgeMin > DAY_MIN ? "old" : rows.length ? "listed" : "none";
-        out.set(h.id, { state, windowH, n: rows.length, min: prices.length ? Math.min(...prices) : null, price: prices.length >= 3 ? Math.round(quantile(prices, 0.2)) : prices.length ? Math.min(...prices) : null, usual: h.usual ?? null, scanAt, newest: rows.map((l) => l.listed_at).sort().pop() ?? null });
+        out.set(h.id, { state, windowH, book: rows.map((l) => ({ price: l.price, stock: Math.max(1, l.stock || 1) })).sort((a, b) => a.price - b.price).slice(0, 80), n: rows.length, min: prices.length ? Math.min(...prices) : null, price: prices.length >= 3 ? Math.round(quantile(prices, 0.2)) : prices.length ? Math.min(...prices) : null, usual: h.usual ?? null, scanAt, newest: rows.map((l) => l.listed_at).sort().pop() ?? null });
       } catch { out.set(h.id, { state: "unscanned", n: 0, min: null, price: null, usual: h.usual ?? null, scanAt: null, newest: null }); }
     }
   }));
