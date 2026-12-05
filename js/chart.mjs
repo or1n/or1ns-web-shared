@@ -44,7 +44,7 @@ function dateTicks(x0, x1, plotW, hourLabels) {
  * series: [{ key, name, cls, points: [{ t, y, note }] }]; opts: { unit, digits, empty }
  * Series keep their colour by cls (an app class that sets --c).
  * Options: dense (a date line and label as often as they fit, with 25% padding, and more value lines), thin (hairline lines),
- * off (Set of series keys drawn at 10% opacity), focus (a series key: the others drawn at 10%), onSeriesClick(key) (legend entries and dots become clickable).
+ * xLabel(t) (your own x-axis text, e.g. "day 5" when x is not a date), off (Set of series keys drawn at 10% opacity), focus (a series key: the others drawn at 10%), onSeriesClick(key) (legend entries and dots become clickable).
  */
 export function renderSeriesChart(el, series, opts = {}) {
   const { unit = "", digits = 2, empty = "No history yet. Import a CSV to start a price history." } = opts;
@@ -69,7 +69,7 @@ export function renderSeriesChart(el, series, opts = {}) {
   const xTicks = [...new Set([...ts, ...(Number.isFinite(opts.xMin) ? [x0] : [])])].sort((a, b) => a - b);
   let xShown = xTicks.length <= 6 ? xTicks : xTicks.filter((_, i) => i % Math.ceil(xTicks.length / 6) === 0), hourLabels = false;
   if (opts.dense) { const dt = dateTicks(x0, x1, W - pad.l - pad.r, (x1 - x0) < 4 * DAY); xShown = dt.out; hourLabels = dt.hours; }
-  const label = (t) => (hourLabels ? when(t) : day(t));
+  const label = opts.xLabel || ((t) => (hourLabels ? when(t) : day(t)));
 
   const grid = yt.map((v) => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}" class="grid"/>
     <text x="${pad.l - 8}" y="${(sy(v) + 4).toFixed(1)}" class="tick" text-anchor="end">${ax(v)}</text>`).join("");
