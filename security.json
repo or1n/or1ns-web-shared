@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "trustProxy": [],
+  "page": { "burst": 80, "perMinute": 240 },
+  "api": { "burst": 40, "perMinute": 90 },
+  "writeApi": { "burst": 10, "perMinute": 20 },
+  "strikesToBlock": 5,
+  "blockMinutes": 30,
+  "allowEmptyAgent": false
+}

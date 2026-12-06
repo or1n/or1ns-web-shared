@@ -1,0 +1,96 @@
+// One guard for every app server: privacy headers, robots, bot refusal and a human-pace rate limit for anyone who is not the host.
+// Use at the top of a request handler:   if (shield(req, res)) return;     (true = the request was answered)
+// Settings live in shared/security.json (edit and restart) or the env var MSC_SECURITY (JSON), so they can change when this moves to a NAS.
+//
+// The host (this PC, a loopback address) is never limited. Anyone else gets: a robots.txt that disallows everything, "noindex" headers,
+// no known scraper or script user agents, and a token bucket per address (a human browsing makes a few requests a second in bursts,
+// a scraper makes hundreds). Going over earns a 429 with Retry-After, and repeated offences a timed block.
+import { readFileSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const DEFAULTS = {
+  enabled: true,
+  // the host may be a reverse proxy later: list its address here and the real client comes from X-Forwarded-For
+  trustProxy: [],
+  // human pace: a page load fires 20-40 requests at once (scripts, styles, data), then little. Tune per kind of request.
+  page: { burst: 80, perMinute: 240 },     // everything that is not /api
+  api: { burst: 40, perMinute: 90 },       // /api/* from a non-host address
+  writeApi: { burst: 10, perMinute: 20 },  // POST / PUT / DELETE
+  strikesToBlock: 5, blockMinutes: 30,
+  blockAgents: ["curl", "wget", "python-requests", "python-urllib", "scrapy", "httpx", "aiohttp", "go-http-client", "okhttp", "java/", "libwww", "node-fetch", "axios", "headlesschrome", "phantomjs", "puppeteer", "playwright", "selenium", "httrack", "semrush", "ahrefs", "mj12bot", "dotbot", "petalbot", "bytespider", "gptbot", "ccbot", "claudebot", "anthropic-ai", "perplexitybot", "amazonbot"],
+  allowEmptyAgent: false,
+  csp: "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' http://127.0.0.1:* http://localhost:* https:; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+};
+
+function loadConfig() {
+  let c = { ...DEFAULTS };
+  for (const f of [join(HERE, "..", "security.json")]) if (existsSync(f)) { try { c = { ...c, ...JSON.parse(readFileSync(f, "utf8")) }; } catch { /* keep defaults */ } }
+  if (process.env.MSC_SECURITY) { try { c = { ...c, ...JSON.parse(process.env.MSC_SECURITY) }; } catch { /* ignore */ } }
+  return c;
+}
+export const config = loadConfig();
+
+const ROBOTS = "User-agent: *\nDisallow: /\n\n# no crawling, no indexing, no archiving\n";
+const buckets = new Map();      // address -> { tokens, at, strikes, blockedUntil }
+const LOOPBACK = /^(::1|127\.\d+\.\d+\.\d+|::ffff:127\.\d+\.\d+\.\d+)$/;
+
+export const isHost = (addr) => LOOPBACK.test(addr || "");
+export function clientAddress(req) {
+  const a = req.socket?.remoteAddress || "";
+  if (config.trustProxy.includes(a)) { const x = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim(); if (x) return x; }
+  return a;
+}
+
+/** Take one token from the address's bucket for this kind of request. Returns seconds to wait, or 0 when allowed. */
+export function take(addr, kind, now = Date.now()) {
+  const rule = config[kind] || config.page;
+  let b = buckets.get(addr);
+  if (!b) buckets.set(addr, b = { tokens: {}, at: {}, strikes: 0, blockedUntil: 0 });
+  if (b.blockedUntil > now) return Math.ceil((b.blockedUntil - now) / 1000);
+  const rate = rule.perMinute / 60000;
+  const had = b.tokens[kind] ?? rule.burst, last = b.at[kind] ?? now;
+  const tokens = Math.min(rule.burst, had + (now - last) * rate);
+  b.at[kind] = now;
+  if (tokens < 1) {
+    b.tokens[kind] = tokens; b.strikes++;
+    if (b.strikes >= config.strikesToBlock) { b.blockedUntil = now + config.blockMinutes * 60000; b.strikes = 0; return config.blockMinutes * 60; }
+    return Math.ceil((1 - tokens) / rate / 1000) || 1;
+  }
+  b.tokens[kind] = tokens - 1; if (b.strikes > 0 && tokens > rule.burst / 2) b.strikes--;
+  return 0;
+}
+setInterval(() => { const cut = Date.now() - 3600e3; for (const [k, b] of buckets) if (!(b.blockedUntil > Date.now()) && Math.max(0, ...Object.values(b.at)) < cut) buckets.delete(k); }, 600e3).unref();
+
+export const agentBlocked = (ua) => { const u = String(ua || "").toLowerCase(); return u ? config.blockAgents.some((x) => u.includes(x)) : !config.allowEmptyAgent; };
+
+/** Headers every response should carry. */
+export const privacyHeaders = () => ({
+  "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "no-referrer",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+  "Cross-Origin-Opener-Policy": "same-origin",
+  "Cross-Origin-Resource-Policy": "same-site",
+  "Content-Security-Policy": config.csp,
+});
+
+/**
+ * Call first in a request handler. Sets the privacy headers on the response (so later writeHead calls keep them), answers /robots.txt,
+ * and for a non-host address refuses scraper agents and over-fast clients. Returns true when it has answered.
+ */
+export function shield(req, res) {
+  if (!config.enabled) return false;
+  for (const [k, v] of Object.entries(privacyHeaders())) { try { res.setHeader(k, v); } catch { /* already sent */ } }
+  const url = req.url || "/", path = url.split("?")[0];
+  if (path === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }); res.end(ROBOTS); return true; }
+  const addr = clientAddress(req);
+  if (isHost(addr)) return false;
+  if (agentBlocked(req.headers["user-agent"])) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Automated access is not allowed.\n"); return true; }
+  const kind = req.method !== "GET" && req.method !== "HEAD" ? "writeApi" : path.startsWith("/api/") ? "api" : "page";
+  const wait = take(addr, kind);
+  if (wait) { res.writeHead(429, { "Content-Type": "text/plain; charset=utf-8", "Retry-After": String(wait) }); res.end("Too many requests. Slow down.\n"); return true; }
+  return false;
+}

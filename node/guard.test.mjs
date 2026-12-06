@@ -1,0 +1,23 @@
+import assert from "node:assert/strict";
+import { take, agentBlocked, isHost, privacyHeaders, config } from "./guard.mjs";
+
+assert.ok(isHost("127.0.0.1") && isHost("::1") && isHost("::ffff:127.0.0.1"));
+assert.ok(!isHost("192.168.1.20"));
+assert.ok(agentBlocked("python-requests/2.31") && agentBlocked("Mozilla/5.0 HeadlessChrome") && agentBlocked(""));
+assert.ok(!agentBlocked("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36"));
+
+// a human burst passes, a flood is refused, and waiting refills
+const t0 = 1_000_000;
+let ok = 0; for (let i = 0; i < config.api.burst; i++) if (!take("10.0.0.1", "api", t0)) ok++;
+assert.equal(ok, config.api.burst);
+assert.ok(take("10.0.0.1", "api", t0) > 0, "the next request in the same instant waits");
+assert.equal(take("10.0.0.1", "api", t0 + 60000), 0, "a minute later it is allowed again");
+// other addresses are not affected
+assert.equal(take("10.0.0.2", "api", t0), 0);
+// repeated offences block for a while
+let wait = 0; for (let i = 0; i < 60; i++) wait = take("10.0.0.3", "writeApi", t0) || wait;
+assert.ok(wait >= 1);
+for (let i = 0; i < 30; i++) take("10.0.0.3", "writeApi", t0);
+assert.ok(take("10.0.0.3", "page", t0 + 1000) > 0, "blocked address is refused on every kind of request");
+assert.ok(privacyHeaders()["X-Robots-Tag"].includes("noindex"));
+console.log("guard tests passed");
