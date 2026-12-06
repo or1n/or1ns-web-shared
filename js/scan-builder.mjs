@@ -41,7 +41,7 @@ function draw() {
   host.innerHTML = `<div class="sb-chips" style="margin-bottom:.6rem">${PRESETS.map(([n], i) => `<button class="btn btn--ghost btn--sm" type="button" data-preset="${i}">${esc(n)}</button>`).join("")}
       <span class="seg" role="group"><button type="button" class="seg__btn${scrolls ? " is-active" : ""}" data-scope="scrolls">Scrolls</button><button type="button" class="seg__btn${scrolls ? "" : " is-active"}" data-scope="equips">Equipment</button></span></div>
     <div class="sb-grid">
-      ${Object.entries(GEAR).map(([g, list]) => `<div class="sb-card"><h4>${esc(g)}</h4><div class="sb-chips">${list.map(([l, w]) => `<label><input type="checkbox" data-pick="gear" value="${esc(l + "|" + w)}"${S.gear.includes(l + "|" + w) ? " checked" : ""}>${esc(l)}</label>`).join("")}</div></div>`).join("")}
+      ${Object.entries(GEAR).map(([g, list]) => `<div class="sb-card"><h4 class="sb-grp" data-grp="${esc(g)}" title="Click the title to select the whole category (click again to clear it)" role="button" tabindex="0">${esc(g)}</h4><div class="sb-chips">${list.map(([l, w]) => `<label><input type="checkbox" data-pick="gear" value="${esc(l + "|" + w)}"${S.gear.includes(l + "|" + w) ? " checked" : ""}>${esc(l)}</label>`).join("")}</div></div>`).join("")}
       ${scrolls ? Object.entries(STATS).map(([g, list]) => `<div class="sb-card"><h4>Stat: ${esc(g)}</h4><div class="sb-chips">${chips("stats", list, S.stats)}</div></div>`).join("") + `<div class="sb-card"><h4>Scroll tier</h4><div class="sb-chips">${chips("tiers", TIERS, S.tiers)}</div></div>` : `<div class="sb-card"><h4>Class and level</h4><div class="filters"><label class="field"><span class="field__label">Class</span><select id="sb-job">${JOBS.map(([k, l]) => `<option value="${k}"${S.job === k ? " selected" : ""}>${l}</option>`).join("")}</select></label><label class="field"><span class="field__label">Level from</span><input id="sb-lv1" type="number" min="0" max="200" value="${S.lvMin || ""}" style="width:5rem"></label><label class="field"><span class="field__label">to</span><input id="sb-lv2" type="number" min="0" max="200" value="${S.lvMax || ""}" style="width:5rem"></label></div></div>`}
     </div>
     <p class="small muted" style="margin:.6rem 0 0">${ok ? `<strong>${fmt(total)}</strong> match${total === 1 ? "es" : ""}. Nothing ticked = all of that kind.` : esc(plan?.error || "Counting…")}</p>
@@ -50,6 +50,7 @@ function draw() {
       ${actionBtn("listings", "2. Listings and sales", "cozy.markets: scanned in the last day", ok ? total - plan.scan_stale : 0, total, !ok || !total)}
       ${actionBtn("prices", "3. Price list", "cozy.markets: one list per type", ok ? total - plan.never_scanned : 0, total, !ok || !total)}
       ${actionBtn("meso", "4. meso.watch per item", "listings and daily history of each item, one at a time (about 1 a second)", ok ? total - plan.no_game_id : 0, ok ? total - plan.no_game_id : 0, !ok || !total)}
+      <button class="btn btn--primary btn--sm" type="button" data-go="all" title="Runs 1, 2 and 4 at the same time" ${!ok || !total ? "disabled" : ""}>Run 1, 2 and 4 together</button>
       <a class="sb-btn" href="https://meso.watch/items" target="_blank" rel="noopener"><strong>5. meso.watch table</strong><span>Open it; the extension reads the table you see</span><small>the whole price list at once</small></a>
     </div>
     <label class="small" style="display:inline-flex;gap:.4rem;margin-top:.6rem"><input type="checkbox" id="sb-redo"${S.redo ? " checked" : ""}> Also redo what is already done</label>
@@ -65,9 +66,10 @@ const progress = (label, t0, offset, total) => (txt) => {
   say(`${label}: ${Math.round((n / total) * 100)}% (${n} of ${total})${n > 1 ? `, ${rate.toFixed(1)}/s, about ${left < 90 ? left + " s" : Math.round(left / 60) + " min"} left` : ""}`, (n / total) * 100);
 };
 
+const running = new Set();   // kinds running now: history, listings and meso.watch may run at the same time
 async function go(kind) {
-  if (busy) { say("A scan is already running."); return; }
-  const items = plan.items, day = Date.now() - 24 * 3600e3; busy = kind; runInfo = { pct: 0, text: "starting" };
+  if (running.has(kind)) { say("This scan is already running."); return; }
+  const items = plan.items, day = Date.now() - 24 * 3600e3; running.add(kind); busy = kind; runInfo = { pct: 0, text: "starting" };
   try {
     if (kind === "history") {
       const ids = items.filter((i) => i.meowdb_id && (S.redo || !i.history_days)).map((i) => i.meowdb_id);
@@ -94,7 +96,7 @@ async function go(kind) {
       for (const u of urls) { await getNewData({ kind: "list-prices", params: { url: u } }, { onProgress: (t) => say(`Prices, list ${k + 1} of ${urls.length}: ${t}`, (k / urls.length) * 100) }); k++; }
       say(`Price lists read: ${urls.length}.`, 100);
     }
-  } catch (e) { say(e.message); } finally { busy = null; await refresh(); }
+  } catch (e) { say(e.message); } finally { running.delete(kind); busy = [...running][0] ?? null; await refresh(); }
 }
 
 export function mountScanBuilder(el) {
@@ -109,7 +111,8 @@ export function mountScanBuilder(el) {
   el.addEventListener("click", (e) => {
     const sc = e.target.closest("[data-scope]"); if (sc) { S.scope = sc.dataset.scope; save(); refresh(); return; }
     const p = e.target.closest("[data-preset]"); if (p) { const [, v] = PRESETS[+p.dataset.preset]; S.scope = v.scope; S.gear = (v.groups || []).flatMap((g) => GEAR[g].map((x) => x[0] + "|" + x[1])); S.stats = v.stats || []; S.tiers = v.tiers || []; save(); refresh(); return; }
-    const g = e.target.closest("[data-go]"); if (g && !g.disabled) go(g.dataset.go);
+    const gt = e.target.closest("[data-grp]"); if (gt) { const list = (GEAR[gt.dataset.grp] || []).map(([l, w]) => l + "|" + w); const all = list.every((x) => S.gear.includes(x)); S.gear = all ? S.gear.filter((x) => !list.includes(x)) : [...new Set([...S.gear, ...list])]; save(); refresh(); return; }
+    const g = e.target.closest("[data-go]"); if (g && !g.disabled) { if (g.dataset.go === "all") { go("history"); go("listings"); go("meso"); } else go(g.dataset.go); }
   });
   draw(); refresh();
 }

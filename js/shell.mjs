@@ -159,10 +159,11 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
       <button type="button" role="menuitemradio" data-nav="top" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16"/>')} On top</button>
       <button type="button" role="menuitemradio" data-nav="left" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14"/>')} On the left</button>
       <button type="button" role="menuitemradio" data-nav="right" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M13 3v14"/>')} On the right</button>
-      <hr><button type="button" role="menuitemcheckbox" data-arrange aria-pressed="false">${ico('<rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="2" y="11" width="16" height="7" rx="1"/>')} Arrange blocks</button></div></details>
+</div></details>
+    <button type="button" class="btn btn--ghost btn--sm hdr-arrange" title="Arrange: drag and resize the blocks of this page (the layout is remembered)" aria-label="Arrange blocks" aria-pressed="false">${ico('<rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="2" y="11" width="16" height="7" rx="1"/>')}<span>Arrange</span></button>
     <button type="button" class="seg__btn hdr-shape" title="Corners: sharp or round" aria-label="Switch between sharp and round corners">${ico('<rect class="sq" x="3" y="3" width="14" height="14" rx="1"/>')}</button>`;
-  try { if (localStorage.getItem("bento.arrange") === "1") ctrl.querySelector("[data-arrange]")?.setAttribute("aria-pressed", "true"); } catch { /* ignore */ }
-  ctrl.querySelector("[data-arrange]")?.addEventListener("click", (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(on)); window.dispatchEvent(new CustomEvent("msc-arrange", { detail: { on } })); ctrl.querySelector(".layout-menu")?.removeAttribute("open"); });
+  try { if (localStorage.getItem("bento.arrange") === "1") ctrl.querySelector(".hdr-arrange")?.setAttribute("aria-pressed", "true"); } catch { /* ignore */ }
+  ctrl.querySelector(".hdr-arrange")?.addEventListener("click", (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(on)); try { localStorage.setItem("bento.arrange", on ? "1" : "0"); } catch { /* ignore */ } window.dispatchEvent(new CustomEvent("msc-arrange", { detail: { on } })); });
   ctrl.querySelector(".hdr-shape").addEventListener("click", () => setShape(shape === "soft" ? "sharp" : "soft"));
   ctrl.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => setNav(b.dataset.nav)));
   const appsMenu = el("details", "menu apps-menu");
