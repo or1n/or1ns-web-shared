@@ -96,20 +96,17 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
 }
 
 /**
- * Every app gets arrangeable blocks with no code of its own: call once (the shell does). In every `.view`, any element that holds two or more
- * `.tile-surface` blocks becomes a bento grid (blocks start full width, so nothing changes until the user arranges). Views drawn later are picked up.
+ * Arrangeable blocks for the places an app names (initShell({ arrange: ["#view-build"] })): each named element becomes a bento grid when it holds two or
+ * more `.tile-surface` blocks. Opt-in on purpose: a row of small stat cards or a framed window must not be turned into columns by a guess.
+ * Blocks start full width, so nothing moves until the user arranges. Views drawn later are picked up.
  */
-export function autoBento(appId, root = document.body) {
+export function autoBento(appId, selectors = [], root = document.body) {
+  if (!selectors.length) return;
   const scan = () => {
-    for (const view of root.querySelectorAll(".view")) {
-      const spots = [view, ...view.querySelectorAll(":scope > *, :scope > * > *")];
-      for (const c of spots) {
-        if (c.dataset.bentoOn || c.closest(".bento-grid") && c !== view && c.closest(".bento-grid") !== c) continue;
-        const tiles = [...c.children].filter((x) => x.classList?.contains("tile-surface"));
-        if (tiles.length < 2) continue;
-        const where = c === view ? "" : "." + (c.id || String(c.className).split(" ")[0] || "stack");
-        makeBento(c, { key: appId + "." + (view.id || "view") + where, cols: 2, defSpan: 2, blockSel: ".tile-surface", watch: true });
-      }
+    for (const sel of selectors) for (const c of root.querySelectorAll(sel)) {
+      if (c.dataset.bentoOn) continue;
+      if ([...c.children].filter((x) => x.classList?.contains("tile-surface")).length < 2) continue;
+      makeBento(c, { key: appId + "." + (c.id || sel.replace(/[^a-z0-9]+/gi, "-")), cols: 2, defSpan: 2, blockSel: ".tile-surface", watch: true });
     }
   };
   let t = 0; const later = () => { clearTimeout(t); t = setTimeout(scan, 250); };

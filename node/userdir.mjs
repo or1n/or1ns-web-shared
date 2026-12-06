@@ -7,7 +7,7 @@
 //                 Point root at a NAS share later (\\nas\share\userdata): nothing else changes.
 // First start: files from the app's old folder (legacy) are COPIED in, never moved or deleted.
 import { existsSync, mkdirSync, cpSync, readFileSync, writeFileSync, statSync, readdirSync } from "node:fs";
-import { join, dirname, basename } from "node:path";
+import { join, dirname, basename, resolve } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 
@@ -15,7 +15,16 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const CONF = join(HERE, "..", "storage.json");
 const DEFAULT_MIRROR = join(HERE, "..", "..", "..", "userdata");   // work-files\userdata, next to the web-apps folder
 
-export const suiteRoot = (suite) => join(process.env.MSC_DATA_ROOT || process.env.LOCALAPPDATA || join(homedir(), ".local", "share"), suite);
+// Where your data lives. For now this PC is also the server, so local and server are ONE folder: work-files/userdata (next to web-apps).
+// Both functions still exist: change "local.root" in shared/storage.json to put local data elsewhere (for example %LOCALAPPDATA%), and turn the
+// server copy on to mirror it to "mirror.root" (a NAS share later). MSC_DATA_ROOT overrides the local root.
+const OLD_LOCAL = () => process.env.LOCALAPPDATA || join(homedir(), ".local", "share");
+export function readLocalRoot() {
+  if (process.env.MSC_DATA_ROOT) return process.env.MSC_DATA_ROOT;
+  try { const j = JSON.parse(readFileSync(CONF, "utf8")); if (j.local?.root) return j.local.root; } catch { /* default */ }
+  return DEFAULT_MIRROR;
+}
+export const suiteRoot = (suite) => join(readLocalRoot(), suite);
 
 export function readStorageConfig() {
   let c = { mirror: { enabled: false, root: DEFAULT_MIRROR } };
@@ -35,6 +44,9 @@ export function userDataDir({ suite, app, legacy = [] }) {
   const dir = join(suiteRoot(suite), app);
   const fresh = !existsSync(dir);
   mkdirSync(dir, { recursive: true });
+  // data kept in the earlier location (AppData) is copied into the new folder once
+  const oldAppData = join(OLD_LOCAL(), suite, app);
+  if (fresh && oldAppData !== dir && existsSync(oldAppData)) { try { cpSync(oldAppData, dir, { recursive: true, force: false, errorOnExist: false }); } catch { /* start empty */ } }
   if (fresh) for (const from of [].concat(legacy)) {
     try { if (existsSync(from)) { const dest = statSync(from).isDirectory() && basename(from) === "data" ? dir : join(dir, basename(from)); cpSync(from, dest, { recursive: true, force: false, errorOnExist: false }); } } catch { /* the app then starts empty */ }
   }
@@ -55,6 +67,7 @@ export function mirrorNow({ suite, app, dir }) {
   const c = readStorageConfig();
   if (!c.mirror.enabled) return { ok: false, error: "The server copy is off." };
   const to = join(c.mirror.root, suite, app), counter = { n: 0 };
+  if (resolve(to) === resolve(dir)) return { ok: true, copied: 0, to, note: "local and server folder are the same: nothing to copy" };
   try { copyChanged(dir, to, counter); return { ok: true, copied: counter.n, to }; } catch (e) { return { ok: false, error: e.message }; }
 }
 /** Copy back from the server folder (files that are newer there), for a second PC or after a reinstall. */

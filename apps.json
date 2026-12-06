@@ -63,7 +63,8 @@
       "url": "http://127.0.0.1:8770/compass/",
       "port": 8770,
       "glyph": "◎",
-      "suite": "msclassic"
+      "suite": "msclassic",
+      "icon": "/shared/assets/app-icons/compass.png"
     },
     {
       "id": "planner",
