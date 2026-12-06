@@ -23,17 +23,6 @@
       "suite": "msclassic"
     },
     {
-      "id": "potions",
-      "name": "Potion Market",
-      "title": "MSClassic Potion Market",
-      "tagline": "Meso per HP and MP",
-      "url": "http://127.0.0.1:8765/",
-      "port": 8765,
-      "glyph": "⚗",
-      "icon": "/shared/assets/app-icons/potion.png",
-      "suite": "msclassic"
-    },
-    {
       "id": "nx",
       "name": "NX Portfolio",
       "title": "MSClassic NX Portfolio",
@@ -42,17 +31,6 @@
       "port": 8766,
       "glyph": "✦",
       "icon": "/shared/assets/app-icons/nx.png",
-      "suite": "msclassic"
-    },
-    {
-      "id": "wiki",
-      "name": "Wiki",
-      "title": "MSClassic Wiki",
-      "tagline": "Every item, formula and guide",
-      "url": "http://127.0.0.1:8770/hub/",
-      "port": 8770,
-      "glyph": "📖",
-      "icon": "/shared/assets/app-icons/tab-items.png",
       "suite": "msclassic"
     },
     {
@@ -65,6 +43,28 @@
       "glyph": "◎",
       "suite": "msclassic",
       "icon": "/shared/assets/app-icons/compass.png"
+    },
+    {
+      "id": "potions",
+      "name": "Potion Market",
+      "title": "MSClassic Potion Market",
+      "tagline": "Meso per HP and MP",
+      "url": "http://127.0.0.1:8765/",
+      "port": 8765,
+      "glyph": "⚗",
+      "icon": "/shared/assets/app-icons/potion.png",
+      "suite": "msclassic"
+    },
+    {
+      "id": "wiki",
+      "name": "Wiki",
+      "title": "MSClassic Wiki",
+      "tagline": "Every item, formula and guide",
+      "url": "http://127.0.0.1:8770/hub/",
+      "port": 8770,
+      "glyph": "📖",
+      "icon": "/shared/assets/app-icons/tab-items.png",
+      "suite": "msclassic"
     },
     {
       "id": "planner",
