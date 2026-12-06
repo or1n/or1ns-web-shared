@@ -47,8 +47,8 @@ function ensureLayout(frame) {
 const NAV = ["top", "left", "right"];
 const NAV_LABEL = { top: "Top bar", left: "Left menu", right: "Right menu" };
 
-export async function initShell({ appId, liveInputs = false, footer = {}, theme = true, cursor = true, liveReload = true, defaultShape = "sharp", defaultNav = "top", themeKey = "msclassic.theme", bento = true } = {}) {
-  if (bento) autoBento(appId);   // blocks (tiles) in every view can be moved and resized by the user: one shared mechanism for every app
+export async function initShell({ appId, liveInputs = false, footer = {}, theme = true, cursor = true, liveReload = true, defaultShape = "sharp", defaultNav = "top", themeKey = "msclassic.theme", arrange = [] } = {}) {
+  autoBento(appId, arrange);   // blocks (tiles) in every view can be moved and resized by the user: one shared mechanism for every app
   try { loading.start("Starting…"); } catch { /* optional */ }
   const frame = document.querySelector(".frame");
   if (!frame) return null;
