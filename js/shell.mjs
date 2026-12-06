@@ -6,6 +6,7 @@
 // One call per page, after the page's own markup exists:
 //   await initShell({ appId: "potions", footer: { sources: [...] }, theme: false, cursor: false })
 // An app that already starts its own theme or cursor passes theme: false / cursor: false so nothing starts twice.
+import { autoBento } from "./bento-layout.mjs";
 import { initTheme, initMenus } from "./ui.mjs";
 import { initMapleCursor, bindCursorSize, setCursorScale, cursorScale } from "./cursor.mjs";
 import { renderFooter, initJumpButtons, loadApps } from "./footer.mjs";
@@ -46,7 +47,8 @@ function ensureLayout(frame) {
 const NAV = ["top", "left", "right"];
 const NAV_LABEL = { top: "Top bar", left: "Left menu", right: "Right menu" };
 
-export async function initShell({ appId, liveInputs = false, footer = {}, theme = true, cursor = true, liveReload = true, defaultShape = "sharp", defaultNav = "top", themeKey = "msclassic.theme" } = {}) {
+export async function initShell({ appId, liveInputs = false, footer = {}, theme = true, cursor = true, liveReload = true, defaultShape = "sharp", defaultNav = "top", themeKey = "msclassic.theme", bento = true } = {}) {
+  if (bento) autoBento(appId);   // blocks (tiles) in every view can be moved and resized by the user: one shared mechanism for every app
   try { loading.start("Starting…"); } catch { /* optional */ }
   const frame = document.querySelector(".frame");
   if (!frame) return null;
