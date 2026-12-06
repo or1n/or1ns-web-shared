@@ -56,6 +56,17 @@
       "suite": "msclassic"
     },
     {
+      "id": "buffs",
+      "name": "Buff Watch",
+      "title": "MSClassic Buff Watch",
+      "tagline": "Buff and cooldown timers from your screen",
+      "url": "http://127.0.0.1:8770/hub/timers.html",
+      "port": 8770,
+      "glyph": "⏱",
+      "icon": "/shared/assets/app-icons/tab-items.png",
+      "suite": "msclassic"
+    },
+    {
       "id": "wiki",
       "name": "Wiki",
       "title": "MSClassic Wiki",
