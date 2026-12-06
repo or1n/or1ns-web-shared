@@ -240,3 +240,8 @@ From the umbrella repo: `node scripts/sync.mjs "what changed"` checks only the c
 - **Math panel** (`js/math-logic.mjs`): `addMathPanel({ render })` puts "Math and logic" at the bottom of an app; the content comes from the hub (`hub/formulas/math/*.mjs`) so every app and the Wiki show the same.
 - **Scan builder** (`js/scan-builder.mjs`): grouped chips for gear, stat and scroll tier; buttons that show how much is already done; progress with percent, rate and time left.
 - **One data folder**: `node/userdir.mjs` now puts data in `work-files/userdata/<Suite>/<app>` (local and server are the same folder for now; the Storage dialog and `storage.json` keep both functions for a NAS later).
+
+## What changed (December 2026)
+- Header: Arrange is its own button; Layout keeps menu position only. The app order comes only from `apps.json` (the header no longer keeps a dragged order).
+- Tables: one scroll menu per long table (Top, Up, Down, Bottom) instead of two bars; sortable headers show an orange sort arrow.
+- Scan builder: click a category title to select it; "Run 1, 2 and 4 together" runs the three jobs at once.
