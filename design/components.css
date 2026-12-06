@@ -367,7 +367,7 @@ summary.disclose--inline { display: inline-flex; }
 .tt-toggle:focus-visible, .tt-sort:focus-visible { outline: var(--focus-w) solid var(--accent); outline-offset: 2px; }
 /* Column titles are buttons: hover shows that they sort (a faint double arrow); the sorted column shows its direction. */
 .tt-sort { all: unset; display: inline-flex; align-items: baseline; gap: 0.35em; cursor: pointer; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; transition: color var(--dur-hover) var(--ease); }
-.tt-sort::after { content: "\2195"; flex: 0 0 auto; opacity: 0; color: var(--muted); transition: opacity var(--dur-hover) var(--ease); }
+.tt-sort::after { content: "\2195"; flex: 0 0 auto; opacity: .85; color: var(--accent); font-weight: 700; transition: opacity var(--dur-hover) var(--ease); }
 .tt-sort:is(:hover, :focus-visible) { color: var(--fg); }
 .tt-sort:is(:hover, :focus-visible)::after { opacity: 0.8; }
 .tree-table th:is([aria-sort="ascending"], [aria-sort="descending"]) { color: var(--fg); }
