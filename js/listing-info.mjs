@@ -1,6 +1,6 @@
 // Where to find a listing: how long ago, channel, room, map, who sells it and the shop name. One format for every app.
 import { esc, ago } from "./bento.mjs";
-export const whereText = (l = {}) => [l.channel != null ? "Ch " + l.channel : null, l.room != null ? "Room " + l.room : null, l.map_name].filter(Boolean).join(" · ");
+export const whereText = (l = {}) => [l.channel != null ? "Ch " + l.channel : null, l.room != null ? "Room " + l.room : null, /^free market\s*<\d+>$/i.test(String(l.map_name || "").trim()) ? null : l.map_name].filter(Boolean).join(" · ");
 /** Three short lines (time, place, seller and shop); empty when nothing is known. */
 export function listingInfo(l, { price = true } = {}) {
   if (!l) return "";
