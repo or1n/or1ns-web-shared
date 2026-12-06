@@ -39,15 +39,15 @@ export function mountSuiteBar({ appId, header = null } = {}) {
   bar.querySelector("[data-storage]").addEventListener("click", () => storageDialog(header));
 }
 
-async function call(path, header, body) {
+async function call(path, header, body, base = "") {
   const h = { "Content-Type": "application/json" }; if (header) h[header[0]] = header[1];
-  const r = await fetch(path, { method: body === undefined ? "GET" : "POST", headers: h, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
+  const r = await fetch(base + path, { method: body === undefined ? "GET" : "POST", headers: h, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
   return r.json();
 }
 
 /** The Storage dialog: your data lives on this PC; you may also copy it to the server folder (and pull it back). */
-export async function storageDialog(header = null) {
-  let s; try { s = await call("/api/storage", header); } catch { alert("This app's server did not answer."); return; }
+export async function storageDialog(header = null, base = "") {
+  let s; try { s = await call("/api/storage", header, undefined, base); } catch { alert("This app's server did not answer."); return; }
   let d = document.querySelector("dialog.suite-dialog"); d?.remove();
   d = document.createElement("dialog"); d.className = "suite-dialog";
   const draw = (msg = "") => {
@@ -59,9 +59,9 @@ export async function storageDialog(header = null) {
       <div class="row"><button type="button" id="sd-save">Save setting</button><button type="button" id="sd-sync">Copy to server now</button><button type="button" id="sd-pull">Get from server</button><button type="button" id="sd-close">Close</button></div>
       <p id="sd-msg" role="status">${esc(msg)}</p>`;
     d.querySelector("#sd-close").onclick = () => d.close();
-    d.querySelector("#sd-save").onclick = async () => { const r = await call("/api/storage", header, { mirror: { enabled: d.querySelector("#sd-on").checked, root: d.querySelector("#sd-root").value } }); s.mirror = r.mirror; draw("Saved."); };
-    d.querySelector("#sd-sync").onclick = async () => { const r = await call("/api/storage/sync", header, {}); draw(r.ok ? `Copied ${r.copied} file(s) to ${r.to}.` : r.error); };
-    d.querySelector("#sd-pull").onclick = async () => { const r = await call("/api/storage/pull", header, {}); draw(r.ok ? `Got ${r.copied} file(s). Reload the page to see them.` : r.error); };
+    d.querySelector("#sd-save").onclick = async () => { const r = await call("/api/storage", header, { mirror: { enabled: d.querySelector("#sd-on").checked, root: d.querySelector("#sd-root").value } }, base); s.mirror = r.mirror; draw("Saved."); };
+    d.querySelector("#sd-sync").onclick = async () => { const r = await call("/api/storage/sync", header, {}, base); draw(r.ok ? `Copied ${r.copied} file(s) to ${r.to}.` : r.error); };
+    d.querySelector("#sd-pull").onclick = async () => { const r = await call("/api/storage/pull", header, {}, base); draw(r.ok ? `Got ${r.copied} file(s). Reload the page to see them.` : r.error); };
   };
   document.body.appendChild(d); draw(); d.showModal();
 }
