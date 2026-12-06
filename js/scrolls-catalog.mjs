@@ -13,7 +13,12 @@ export const TIERS = [
 // The hub's scroll item name before ": <Tier>", per slot and stat.
 export const FAMILY = {
   claw: { watk: "Claw Attack" },
-  gloves: { watk: "Gloves Attack", acc: "Gloves Accuracy", critRate: "Gloves Crit. Rate" },
+  dagger: { watk: "Dagger Attack" }, bow: { watk: "Bow Attack" }, crossbow: { watk: "Crossbow Attack" }, spear: { watk: "Spear Attack" }, polearm: { watk: "Polearm Attack" },
+  ohsword: { watk: "One-Handed Sword Attack" }, ohaxe: { watk: "One-Handed Axe Attack" }, ohblunt: { watk: "One-Handed Blunt Weapon Attack" },
+  thsword: { watk: "Two-handed Sword Attack" }, thaxe: { watk: "Two-handed Axe Attack" }, thblunt: { watk: "Two-handed Blunt Weapon Attack" },
+  wand: { matk: "Wand Magic Attack" }, staff: { matk: "Staff Magic Attack" },
+  shield: { acc: "Shield Accuracy", wdef: "Shield DEF" },
+  gloves: { watk: "Gloves Attack", matk: "Gloves Magic Attack", acc: "Gloves Accuracy", critRate: "Gloves Crit. Rate" },
   cape: { dex: "Cape DEX", luk: "Cape LUK", str: "Cape STR", int: "Cape INT", acc: "Cape Accuracy", wdef: "Cape Weapon Def.", mdef: "Cape Magic Def." },
   earring: { dex: "Earring DEX", luk: "Earring LUK", str: "Earring STR", int: "Earring INT", critDmg: "Earring Crit. Damage", avoid: "Earring Evasion" },
   hat: { acc: "Hat Accuracy", hp: "Hat HP", mp: "Hat MP" },
@@ -23,10 +28,10 @@ export const FAMILY = {
   shoes: { avoid: "Shoes Evasion", jump: "Shoes Jump", speed: "Shoes Speed" },
   pet: { jump: "Pet Equip Jump", speed: "Pet Equip Speed" },
 };
-export const STAT_LABEL = { watk: "W.ATK", luk: "LUK", dex: "DEX", str: "STR", int: "INT", critRate: "Crit rate", critDmg: "Crit damage", acc: "Accuracy", avoid: "Avoid", wdef: "W.DEF", mdef: "M.DEF", hp: "HP", mp: "MP", jump: "Jump", speed: "Speed" };
+export const STAT_LABEL = { watk: "W.ATK", matk: "M.ATK", luk: "LUK", dex: "DEX", str: "STR", int: "INT", critRate: "Crit rate", critDmg: "Crit damage", acc: "Accuracy", avoid: "Avoid", wdef: "W.DEF", mdef: "M.DEF", hp: "HP", mp: "MP", jump: "Jump", speed: "Speed" };
 // Which scroll stats matter. Scroll Lab (merching) looks at attack, crit, the four stats, accuracy, speed and jump;
 // the Sin Builder only at what a thief builds on: LUK, DEX, accuracy (to hit), crit rate, crit damage, weapon attack, and jump on shoes.
-export const LAB_STATS = ["watk", "critDmg", "critRate", "luk", "dex", "int", "str", "acc", "speed", "jump"];
+export const LAB_STATS = ["watk", "matk", "critDmg", "critRate", "luk", "dex", "int", "str", "acc", "speed", "jump"];
 export const SIN_STATS = ["watk", "critDmg", "critRate", "luk", "dex", "acc", "jump", "speed", "avoid"];
 export const statsFor = (slot, mode = "lab") => Object.keys(FAMILY[slot] || {}).filter((k) => (mode === "sin" ? SIN_STATS : LAB_STATS).includes(k));
 

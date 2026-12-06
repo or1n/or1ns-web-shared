@@ -1,0 +1,15 @@
+/* Arrangeable tiles (shared/js/bento-layout.mjs): a grid of separate blocks the user can reorder and resize without breaking any of them. */
+.bento-grid { display: grid; grid-template-columns: repeat(var(--bento-cols, 3), minmax(0, 1fr)); gap: var(--space-3, 1rem); align-items: start; }
+.bento-grid > * { min-width: 0; }
+@media (max-width: 900px) { .bento-grid { --bento-cols: 2; } .bento-grid > * { grid-column: span min(var(--bento-span, 1), 2) !important; } }
+@media (max-width: 560px) { .bento-grid { --bento-cols: 1; } .bento-grid > * { grid-column: span 1 !important; } }
+.bento-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: var(--space-2, .75rem); }
+.bento-handle { display: none; position: absolute; top: .4rem; right: .5rem; z-index: 2; gap: .25rem; align-items: center; }
+.bento-handle button { border: 1px solid var(--border, #8886); background: var(--surface, Canvas); color: inherit; border-radius: 6px; padding: .1rem .45rem; cursor: grab; font: inherit; line-height: 1.4; }
+.bento-handle button:hover { background: color-mix(in srgb, currentColor 10%, var(--surface, Canvas)); }
+.bento-handle button:focus-visible { outline: 2px solid var(--accent, Highlight); outline-offset: 2px; }
+.bento-edit > * { position: relative; outline: 1px dashed color-mix(in srgb, currentColor 35%, transparent); outline-offset: 4px; }
+.bento-edit > * > .bento-handle { display: inline-flex; }
+.bento-dragging { opacity: .45; }
+.bento-over { outline: 2px solid var(--accent, Highlight) !important; }
+@media (prefers-reduced-motion: no-preference) { .bento-grid > * { transition: opacity .15s, outline-color .15s; } }
