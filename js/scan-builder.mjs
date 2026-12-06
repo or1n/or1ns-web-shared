@@ -49,7 +49,8 @@ function draw() {
       ${actionBtn("history", "1. Full history on meowdb", "meowdb: back to launch (sign in on meowdb, Windia)", ok ? total - plan.no_history - plan.no_meowdb_page : 0, ok ? total - plan.no_meowdb_page : 0, !ok || !total)}
       ${actionBtn("listings", "2. Listings and sales", "cozy.markets: scanned in the last day", ok ? total - plan.scan_stale : 0, total, !ok || !total)}
       ${actionBtn("prices", "3. Price list", "cozy.markets: one list per type", ok ? total - plan.never_scanned : 0, total, !ok || !total)}
-      <a class="sb-btn" href="https://meso.watch/items" target="_blank" rel="noopener"><strong>4. meso.watch table</strong><span>Open it; the extension reads the table you see</span><small>meso.watch asks not to be crawled, so nothing else is requested</small></a>
+      ${actionBtn("meso", "4. meso.watch per item", "listings and daily history of each item, one at a time (about 1 a second)", ok ? total - plan.no_game_id : 0, ok ? total - plan.no_game_id : 0, !ok || !total)}
+      <a class="sb-btn" href="https://meso.watch/items" target="_blank" rel="noopener"><strong>5. meso.watch table</strong><span>Open it; the extension reads the table you see</span><small>the whole price list at once</small></a>
     </div>
     <label class="small" style="display:inline-flex;gap:.4rem;margin-top:.6rem"><input type="checkbox" id="sb-redo"${S.redo ? " checked" : ""}> Also redo what is already done</label>
     <p id="sb-msg" class="small" role="status" style="min-height:1.4em"></p>`;
@@ -80,6 +81,12 @@ async function go(kind) {
       let n = 0, listings = 0, asked = 0; const t0 = Date.now();
       for (const part of chunks(ids, 40)) { const j = await getNewData({ kind: "items-scan", params: { ids: part, window_seconds: 86400 } }, { onProgress: progress("Listings", t0, asked, ids.length) }); n += j.result?.count || 0; listings += j.result?.listings || 0; asked += part.length; }
       say(`Scanned ${n} items, ${fmt(listings)} listings saved.`, 100);
+    } else if (kind === "meso") {
+      const ids = items.filter((i) => i.game_id).map((i) => i.game_id);
+      if (!ids.length) { say("No item here has a game id yet: run the meowdb card scan first."); return; }
+      let done = 0, asked = 0; const t0 = Date.now();
+      for (const part of chunks(ids, 150)) { const j = await getNewData({ kind: "mesowatch-scan", params: { game_ids: part, history: true } }, { onProgress: progress("meso.watch", t0, asked, ids.length) }); done += j.result?.count || 0; asked += part.length; }
+      say(`meso.watch: ${done} of ${ids.length} items read.`, 100);
     } else {
       const subs = S.scope === "scrolls" ? null : (pick().length ? pick() : Object.values(GEAR).flat().map((g) => g[2]));
       const urls = S.scope === "scrolls" ? ["https://cozy.markets/items?cat=Use&sub=Scroll"] : subs.map((sub) => `https://cozy.markets/items?cat=Equip&sub=${encodeURIComponent(sub)}${S.job !== "all" ? "&job=" + S.job : ""}${S.lvMax ? "&lvl=" + S.lvMax : ""}`);

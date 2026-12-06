@@ -24,3 +24,7 @@
 .bento-map__b { padding: .3rem .4rem; border-radius: 5px; font-size: .72rem; line-height: 1.2; background: color-mix(in srgb, currentColor 14%, transparent); border: 1px solid transparent; cursor: grab; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background .12s, border-color .12s; }
 .bento-map__b:hover { background: color-mix(in srgb, currentColor 22%, transparent); }
 .bento-map__b.is-active { background: var(--accent, #e8912d); color: var(--accent-ink, #1a1206); border-color: var(--accent, #e8912d); }
+
+/* arranging is switched on from the header's Layout menu: the bar only shows its reset and hint then */
+.bento-bar [data-act="edit"] { display: none; }
+.bento-bar:not(.is-on) { display: none; }

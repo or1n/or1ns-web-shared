@@ -74,6 +74,11 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
     if (b.dataset.act === "edit") { const on = !container.classList.contains("bento-edit"); container.classList.toggle("bento-edit", on); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Done arranging" : "Arrange blocks"; bar.querySelector('[data-act="reset"]').hidden = !on; bar.querySelector("[data-hint]").hidden = !on; }
     else { state = arrange(ids(), {}, { cols, limits: limits() }); try { localStorage.removeItem(store); } catch { /* ignore */ } save?.(null); paint(); }
   });
+  // the header's Layout menu arranges every grid of the page at once, and the state is remembered between visits
+  const ARR_KEY = "bento.arrange";
+  const setEdit = (on) => { container.classList.toggle("bento-edit", on); const eb = bar.querySelector('[data-act="edit"]'); eb?.setAttribute("aria-pressed", String(on)); if (eb) eb.textContent = on ? "Done arranging" : "Arrange blocks"; bar.querySelector('[data-act="reset"]').hidden = !on; bar.querySelector("[data-hint]").hidden = !on; bar.classList.toggle("is-on", on); drawMap(); };
+  try { if (localStorage.getItem(ARR_KEY) === "1") setEdit(true); } catch { /* ignore */ }
+  addEventListener("msc-arrange", (e) => { setEdit(!!e.detail?.on); try { localStorage.setItem(ARR_KEY, e.detail?.on ? "1" : "0"); } catch { /* ignore */ } });
   const idOf = (el) => el.closest("[data-bento-id]")?.dataset.bentoId;
   const apply = (next, say) => { state = next; paint(); persist(); if (say) live.textContent = say; };
   container.addEventListener("click", (e) => {
