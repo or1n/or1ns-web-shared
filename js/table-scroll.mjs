@@ -20,27 +20,31 @@ function setup(wrap) {
   if (wrap.dataset.ts) return; wrap.dataset.ts = "1";
   const frame = document.createElement("div"); frame.className = "table-frame";
   wrap.before(frame);
-  const up = document.createElement("button"), down = document.createElement("button");
-  up.type = down.type = "button"; up.className = "tw-hint tw-hint--up"; down.className = "tw-hint tw-hint--down";
-  up.setAttribute("aria-label", "Scroll the table up"); down.setAttribute("aria-label", "Scroll the table down");
-  frame.append(wrap, up, down);   // bars sit above and below in the layout (CSS order), never over the data
+  // one menu per table (was two bars): the button says which rows you see and opens Top, Up, Down, Bottom
+  const menu = document.createElement("details"); menu.className = "tw-menu";
+  menu.innerHTML = `<summary class="tw-hint" aria-label="Scroll this table"></summary><div class="tw-menu__list" role="menu"><button type="button" data-go="top" role="menuitem">Top of the table</button><button type="button" data-go="up" role="menuitem">One page up</button><button type="button" data-go="down" role="menuitem">One page down</button><button type="button" data-go="bottom" role="menuitem">Bottom of the table</button></div>`;
+  const up = menu.querySelector("summary"), down = up;   // one control; the update below writes its label
+  frame.append(wrap, menu);   // the menu sits below the table, never over the data
   const rows = () => wrap.querySelectorAll("tbody tr");
   const update = () => {
     steady(wrap);
     const can = wrap.scrollHeight > wrap.clientHeight + 4, top = wrap.scrollTop <= 1, bottom = wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 2;
     frame.classList.toggle("is-scrollable", can); frame.classList.toggle("at-top", top); frame.classList.toggle("at-bottom", bottom);
+    menu.hidden = !can;
     if (!can) return;
     const r = rows(), total = r.length; let first = 0, last = 0;
     if (total) { const t0 = wrap.getBoundingClientRect().top, b0 = wrap.getBoundingClientRect().bottom; const head = wrap.querySelector("thead")?.getBoundingClientRect().height || 0; r.forEach((tr, i) => { const q = tr.getBoundingClientRect(); if (q.bottom > t0 + head + 2 && q.top < b0 - 2) { if (!first) first = i + 1; last = i + 1; } }); }
-    up.classList.toggle("is-end", top); down.classList.toggle("is-end", bottom);
-    up.textContent = top ? "Start of table" : "▲ show more above";
-    down.textContent = bottom ? "End of table" : "▼ show more below" + (total && last ? ` (rows ${first} to ${last} of ${total})` : "");
+    up.classList.toggle("is-end", top && bottom);
+    up.textContent = (total && last ? `Rows ${first} to ${last} of ${total}` : "Rows") + (top ? " · at the top" : bottom ? " · at the bottom" : "") + " ▾";
   };
   wrap.addEventListener("scroll", update, { passive: true });
   new ResizeObserver(update).observe(wrap);
   new MutationObserver(update).observe(wrap, { childList: true, subtree: true });
-  up.addEventListener("click", () => wrap.scrollBy({ top: -wrap.clientHeight * 0.8, behavior: "smooth" }));
-  down.addEventListener("click", () => wrap.scrollBy({ top: wrap.clientHeight * 0.8, behavior: "smooth" }));
+  menu.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-go]"); if (!b) return; menu.open = false;
+    const go = { top: () => wrap.scrollTo({ top: 0, behavior: "smooth" }), bottom: () => wrap.scrollTo({ top: wrap.scrollHeight, behavior: "smooth" }), up: () => wrap.scrollBy({ top: -wrap.clientHeight * 0.8, behavior: "smooth" }), down: () => wrap.scrollBy({ top: wrap.clientHeight * 0.8, behavior: "smooth" }) }[b.dataset.go];
+    go && go();
+  });
   // at an end the wheel does not move the page on; it bumps
   wrap.addEventListener("wheel", (e) => {
     const can = wrap.scrollHeight > wrap.clientHeight + 4; if (!can) return;
