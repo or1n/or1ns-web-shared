@@ -233,3 +233,10 @@ From the umbrella repo: `node scripts/sync.mjs "what changed"` checks only the c
 | Security | `node/guard.mjs`, `security.json`, `SECURITY.md` | `shield(req, res)` first in every server: privacy headers, `robots.txt`, scraper refusal, human-pace rate limits for anyone but the host. |
 | Math and logic | `js/math-logic.mjs`, `design/math.css` | `mathLogicHtml({ intro, sections })` writes equations with live values; `addMathTab({ render })` adds the tab to any app. |
 | Arrangeable blocks | `js/bento-layout.mjs`, `design/bento.css` | `makeBento(container, { key, cols })`: drag handle or arrow keys to move, + and - to resize, never under a block's minimum; layout saved per user. |
+
+
+## Added in December 2026 (second round)
+- **Arrangeable blocks** (`js/bento-layout.mjs`): pointer drag (mouse, touch, pen) with the page scrolling at its edges, a corner map of the layout with block names, up/down/left/right buttons, + and - for width, keyboard moves, animated reordering. An app opts in with `initShell({ arrange: ["#view-build"] })`; blocks are `.tile-surface` children.
+- **Math panel** (`js/math-logic.mjs`): `addMathPanel({ render })` puts "Math and logic" at the bottom of an app; the content comes from the hub (`hub/formulas/math/*.mjs`) so every app and the Wiki show the same.
+- **Scan builder** (`js/scan-builder.mjs`): grouped chips for gear, stat and scroll tier; buttons that show how much is already done; progress with percent, rate and time left.
+- **One data folder**: `node/userdir.mjs` now puts data in `work-files/userdata/<Suite>/<app>` (local and server are the same folder for now; the Storage dialog and `storage.json` keep both functions for a NAS later).
