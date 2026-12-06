@@ -94,16 +94,16 @@ input::placeholder { color: var(--muted); opacity: .8; }
 .stepper > input { min-width: 0; box-sizing: border-box; }
 .stepper button { flex: none; }
 
-/* ---- Scroll feedback for tables (js/table-scroll.mjs) ---- */
-.table-frame { position: relative; min-width: 0; }
-.tw-hint { display: none; position: absolute; left: 50%; transform: translateX(-50%); z-index: 5; border: 1px solid var(--border, #8886); background: color-mix(in srgb, var(--panel, var(--surface, Canvas)) 94%, transparent); color: inherit; font: inherit; font-size: .72rem; padding: .1rem .7rem; border-radius: 99px; cursor: pointer; box-shadow: 0 2px 8px #0005; backdrop-filter: blur(4px); white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; transition: opacity .2s, transform .2s; }
-.tw-hint--up { top: 2.3rem; } .tw-hint--down { bottom: .4rem; }
+/* ---- Scroll feedback for tables (js/table-scroll.mjs): a bar ABOVE and a bar BELOW the table (in the layout, never over the rows), the same menu in both ---- */
+.table-frame { display: flex; flex-direction: column; min-width: 0; gap: 0; }
+.table-frame > .table-wrap { order: 2; }
+.tw-hint { display: none; order: 1; width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid var(--border, #8884); background: color-mix(in srgb, currentColor 5%, transparent); color: inherit; font: inherit; font-size: .75rem; padding: .35rem .75rem; cursor: pointer; text-align: center; transition: background .15s, opacity .2s; }
+.tw-hint--down { order: 3; border-bottom: 0; border-top: 1px solid var(--border, #8884); }
+.tw-hint:hover:not(.is-end) { background: color-mix(in srgb, var(--accent, #e8912d) 18%, transparent); }
 .table-frame.is-scrollable .tw-hint { display: block; }
-.table-frame.at-top .tw-hint--up, .table-frame.at-bottom .tw-hint--down { opacity: .45; cursor: default; }
-.table-frame.is-scrollable:not(.at-bottom)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.2rem; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--panel, Canvas) 85%, transparent)); }
-.table-frame.is-scrollable:not(.at-top)::before { content: ""; position: absolute; left: 0; right: 0; top: 2rem; height: 1.2rem; pointer-events: none; z-index: 3; background: linear-gradient(color-mix(in srgb, #000 22%, transparent), transparent); }
-@keyframes tw-bump-top { 40% { transform: translateY(7px); } }
-@keyframes tw-bump-bottom { 40% { transform: translateY(-7px); } }
+.table-frame.at-top .tw-hint--up, .table-frame.at-bottom .tw-hint--down { opacity: .55; cursor: default; }
+@keyframes tw-bump-top { 40% { transform: translateY(6px); } }
+@keyframes tw-bump-bottom { 40% { transform: translateY(-6px); } }
 .table-frame.bump-top > .table-wrap { animation: tw-bump-top .26s ease; }
 .table-frame.bump-bottom > .table-wrap { animation: tw-bump-bottom .26s ease; }
 .table-frame.bump-top .tw-hint--up, .table-frame.bump-bottom .tw-hint--down { opacity: 1; background: var(--accent, #e8912d); color: var(--accent-ink, #1a1206); }

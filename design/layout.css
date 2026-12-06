@@ -66,3 +66,7 @@ html { scrollbar-gutter: stable; }
 /* grid items may shrink below their content: a wide table scrolls inside its wrap, the page never grows sideways */
 .app-content > *, .frame > main { min-width: 0; }
 .stack > * { min-width: 0; }
+
+/* ---- Steady layout: the page keeps room for its scrollbar (no sideways jump when a redraw makes the page shorter or longer) and keeps what you are looking at in place ---- */
+html { scrollbar-gutter: stable; overflow-anchor: auto; }
+.table-wrap table { min-width: 100%; }
