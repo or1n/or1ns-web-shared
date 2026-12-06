@@ -131,3 +131,10 @@ and `forms.css` instead of `ui.css`, and so get the same parts in their own colo
 ## Sorting (mandatory)
 
 Every table header and every sort chip toggles ascending / descending when clicked again and shows the direction with a glyph (▲ / ▼, plus A–Z, 0–99 on chips). Tables use `table()` + `bindSort()` from `js/bento.mjs`; lists use the piece picker's sort chips. No filter that only orders rows is a dropdown.
+
+## Added parts
+
+- **math-logic** (`js/math-logic.mjs`): options `intro`, `sections[{ title, open, items[{ name, formula, note, live[[label, value]] }] }]`. `addMathTab({ render, label, icon })` adds a "Math and logic" tab to a tabbed or one-page app.
+- **bento-layout** (`js/bento-layout.mjs`): options `key`, `cols`, `barHost`, `save`, `load`; per block `data-bento-id`, `data-bento-min`, `data-bento-max`, `data-bento-def`.
+- **suite-bar** (`js/suite-bar.mjs`): `mountSuiteBar({ appId, header })` or the `?app=&header=` query on the script URL.
+- **chart** option `xLabel(t)` for charts whose x is not a date.
