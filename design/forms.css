@@ -108,3 +108,12 @@ input::placeholder { color: var(--muted); opacity: .8; }
 .table-frame.bump-bottom > .table-wrap { animation: tw-bump-bottom .26s ease; }
 .table-frame.bump-top .tw-hint--up, .table-frame.bump-bottom .tw-hint--down { opacity: 1; background: var(--accent, #e8912d); color: var(--accent-ink, #1a1206); }
 @media (prefers-reduced-motion: reduce) { .table-frame.bump-top > .table-wrap, .table-frame.bump-bottom > .table-wrap { animation: none; } }
+
+/* one scroll menu per scrolling table (replaces the two bars): shows the rows you see, opens Top / Up / Down / Bottom */
+.table-frame .tw-menu { order: 3; position: relative; display: block; }
+.table-frame .tw-menu[hidden] { display: none; }
+.table-frame .tw-menu > summary.tw-hint { display: block; list-style: none; cursor: pointer; text-align: center; padding: .25rem .5rem; font-size: .8rem; }
+.table-frame .tw-menu > summary.tw-hint::-webkit-details-marker { display: none; }
+.table-frame .tw-menu__list { position: absolute; left: 0; bottom: 100%; z-index: 20; display: grid; min-width: 14rem; background: var(--panel, Canvas); color: var(--fg, CanvasText); border: 1px solid var(--border, #8884); border-radius: 8px; box-shadow: 0 6px 18px #0004; padding: .25rem; }
+.table-frame .tw-menu__list button { all: unset; cursor: pointer; padding: .35rem .6rem; border-radius: 6px; font-size: .85rem; }
+.table-frame .tw-menu__list button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
