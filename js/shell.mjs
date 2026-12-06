@@ -7,6 +7,7 @@
 //   await initShell({ appId: "potions", footer: { sources: [...] }, theme: false, cursor: false })
 // An app that already starts its own theme or cursor passes theme: false / cursor: false so nothing starts twice.
 import { autoBento } from "./bento-layout.mjs";
+import { initTableScroll } from "./table-scroll.mjs";
 import { initTheme, initMenus } from "./ui.mjs";
 import { initMapleCursor, bindCursorSize, setCursorScale, cursorScale } from "./cursor.mjs";
 import { renderFooter, initJumpButtons, loadApps } from "./footer.mjs";
@@ -48,7 +49,8 @@ const NAV = ["top", "left", "right"];
 const NAV_LABEL = { top: "Top bar", left: "Left menu", right: "Right menu" };
 
 export async function initShell({ appId, liveInputs = false, footer = {}, theme = true, cursor = true, liveReload = true, defaultShape = "sharp", defaultNav = "top", themeKey = "msclassic.theme", arrange = [] } = {}) {
-  autoBento(appId, arrange);   // blocks (tiles) in every view can be moved and resized by the user: one shared mechanism for every app
+  autoBento(appId, arrange);
+  try { initTableScroll(); } catch { /* hints are optional */ }   // every scrolling table says there is more, and when it ends   // blocks (tiles) in every view can be moved and resized by the user: one shared mechanism for every app
   try { loading.start("Starting…"); } catch { /* optional */ }
   const frame = document.querySelector(".frame");
   if (!frame) return null;
@@ -151,11 +153,15 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   // compact controls: menu position (3 icons), shape (square or round), cursor size (small slider); theme button is added below
   const ico = (d) => `<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${d}</svg>`;
   const ctrl = el("div", "hdr-controls");
-  ctrl.innerHTML = `<span class="seg" role="group" aria-label="Menu position">
-      <button type="button" class="seg__btn" data-nav="top" title="Menu on top" aria-label="Menu on top" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16"/>')}</button>
-      <button type="button" class="seg__btn" data-nav="left" title="Menu on the left" aria-label="Menu on the left" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14"/>')}</button>
-      <button type="button" class="seg__btn" data-nav="right" title="Menu on the right" aria-label="Menu on the right" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M13 3v14"/>')}</button></span>
+  ctrl.innerHTML = `<details class="menu layout-menu"><summary class="btn btn--ghost btn--sm" title="Layout: where the menu sits, and arranging the blocks" aria-label="Layout">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14"/>')}<span class="layout-menu__t">Layout</span></summary><div class="menu__list" role="menu">
+      <p class="menu__h">Menu position</p>
+      <button type="button" role="menuitemradio" data-nav="top" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16"/>')} On top</button>
+      <button type="button" role="menuitemradio" data-nav="left" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14"/>')} On the left</button>
+      <button type="button" role="menuitemradio" data-nav="right" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M13 3v14"/>')} On the right</button>
+      <hr><button type="button" role="menuitemcheckbox" data-arrange aria-pressed="false">${ico('<rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="2" y="11" width="16" height="7" rx="1"/>')} Arrange blocks</button></div></details>
     <button type="button" class="seg__btn hdr-shape" title="Corners: sharp or round" aria-label="Switch between sharp and round corners">${ico('<rect class="sq" x="3" y="3" width="14" height="14" rx="1"/>')}</button>`;
+  try { if (localStorage.getItem("bento.arrange") === "1") ctrl.querySelector("[data-arrange]")?.setAttribute("aria-pressed", "true"); } catch { /* ignore */ }
+  ctrl.querySelector("[data-arrange]")?.addEventListener("click", (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(on)); window.dispatchEvent(new CustomEvent("msc-arrange", { detail: { on } })); ctrl.querySelector(".layout-menu")?.removeAttribute("open"); });
   ctrl.querySelector(".hdr-shape").addEventListener("click", () => setShape(shape === "soft" ? "sharp" : "soft"));
   ctrl.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => setNav(b.dataset.nav)));
   const appsMenu = el("details", "menu apps-menu");
@@ -196,6 +202,16 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
     (actions.querySelector(".dots") ? actions.querySelector(".dots").before(themeBtn) : actions.appendChild(themeBtn));
   }
   if (theme) initTheme({ button: themeBtn, icon: document.getElementById("theme-icon"), key: themeKey });
+  // the header controls are three fixed rows in every app: buttons, cursor size, status lights (they do not move around between apps)
+  try {
+    const row = (cls) => { const r = el("div", "hdr-row " + cls); return r; };
+    const r1 = row("hdr-row--buttons"), r2 = row("hdr-row--cursor"), r3 = row("hdr-row--status");
+    ctrl.querySelectorAll(":scope > .layout-menu, :scope > .hdr-shape").forEach((x) => r1.appendChild(x));
+    if (themeBtn) r1.appendChild(themeBtn);
+    const cur = ctrl.querySelector(".cursor-size"); if (cur) r2.appendChild(cur);
+    r3.appendChild(dots);
+    ctrl.append(r1, r2, r3);
+  } catch { /* the old layout still works */ }
   const applyTheme = (t, push = true) => {
     document.documentElement.dataset.theme = t;
     try { localStorage.setItem(themeKey, t); } catch { /* storage blocked */ }

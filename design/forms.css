@@ -93,3 +93,18 @@ input::placeholder { color: var(--muted); opacity: .8; }
 .stepper { box-sizing: border-box; max-width: 100%; min-width: calc(2 * var(--stepper-btn, 2.25rem) + 2.4rem); overflow: hidden; }
 .stepper > input { min-width: 0; box-sizing: border-box; }
 .stepper button { flex: none; }
+
+/* ---- Scroll feedback for tables (js/table-scroll.mjs) ---- */
+.table-frame { position: relative; min-width: 0; }
+.tw-hint { display: none; position: absolute; left: 50%; transform: translateX(-50%); z-index: 5; border: 1px solid var(--border, #8886); background: color-mix(in srgb, var(--panel, var(--surface, Canvas)) 94%, transparent); color: inherit; font: inherit; font-size: .72rem; padding: .1rem .7rem; border-radius: 99px; cursor: pointer; box-shadow: 0 2px 8px #0005; backdrop-filter: blur(4px); white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis; transition: opacity .2s, transform .2s; }
+.tw-hint--up { top: 2.3rem; } .tw-hint--down { bottom: .4rem; }
+.table-frame.is-scrollable .tw-hint { display: block; }
+.table-frame.at-top .tw-hint--up, .table-frame.at-bottom .tw-hint--down { opacity: .45; cursor: default; }
+.table-frame.is-scrollable:not(.at-bottom)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2.2rem; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--panel, Canvas) 85%, transparent)); }
+.table-frame.is-scrollable:not(.at-top)::before { content: ""; position: absolute; left: 0; right: 0; top: 2rem; height: 1.2rem; pointer-events: none; z-index: 3; background: linear-gradient(color-mix(in srgb, #000 22%, transparent), transparent); }
+@keyframes tw-bump-top { 40% { transform: translateY(7px); } }
+@keyframes tw-bump-bottom { 40% { transform: translateY(-7px); } }
+.table-frame.bump-top > .table-wrap { animation: tw-bump-top .26s ease; }
+.table-frame.bump-bottom > .table-wrap { animation: tw-bump-bottom .26s ease; }
+.table-frame.bump-top .tw-hint--up, .table-frame.bump-bottom .tw-hint--down { opacity: 1; background: var(--accent, #e8912d); color: var(--accent-ink, #1a1206); }
+@media (prefers-reduced-motion: reduce) { .table-frame.bump-top > .table-wrap, .table-frame.bump-bottom > .table-wrap { animation: none; } }

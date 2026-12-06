@@ -271,3 +271,15 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 .loading-track { fill: none; stroke: var(--panel-2); stroke-width: 7; } .loading-fill { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }
 .loading-pct { position: absolute; top: calc(var(--space-4) + 48px - .7em); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 .loading-label { color: var(--muted); font-size: var(--text-sm, .85rem); text-align: center; }
+
+/* header controls: three fixed rows (buttons, cursor size, status lights), the same in every app */
+.hdr-controls { display: grid; gap: .45rem; justify-items: start; }
+.hdr-row { display: flex; align-items: center; gap: var(--space-2, .5rem); flex-wrap: wrap; }
+.hdr-row--cursor .cursor-size { display: inline-flex !important; }
+.layout-menu > summary { display: inline-flex; align-items: center; gap: .35rem; list-style: none; cursor: pointer; }
+.layout-menu .menu__list button { display: flex; align-items: center; gap: .5rem; width: 100%; text-align: left; background: transparent; border: 0; color: inherit; padding: .35rem .6rem; cursor: pointer; font: inherit; }
+.layout-menu .menu__list button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.layout-menu .menu__list button[aria-pressed="true"] { background: var(--accent, #e8912d); color: var(--accent-ink, #1a1206); }
+.layout-menu .menu__h { margin: .2rem .6rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; opacity: .65; }
+.layout-menu .menu__list hr { border: 0; border-top: 1px solid var(--border, #8884); margin: .25rem 0; }
+.frame[data-collapsed="1"][data-nav] .layout-menu__t { display: none; }
