@@ -1,74 +1,108 @@
-// Scan builder: choose scrolls or equipment (type, class, level, stat, tier), see what the hub already has for each, and start the extension.
-// Used by the Wiki's Data page. Needs the hub (/api/scan-plan) and the extension for the jobs.
+// Scan builder: choose scrolls or equipment (grouped like MapleStory), see how much of it the hub already holds, and start the extension.
+// Used by the Wiki's Data page. Needs the hub (/api/scan-plan) and the Chrome extension for the jobs. The choice is remembered.
 import { hub, getNewData } from "/shared/js/hub.mjs";
-import { esc, fmt } from "/shared/js/bento.mjs";
-// ---------- scan builder: pick what to scan, see what the hub already has, start the extension ----------
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString("en-US") : "—");
 const $ = (s, r = document) => r.querySelector(s);
-const SB = { scope: "scrolls", subs: new Set(), stats: new Set(), tiers: new Set(), job: "all", lvMin: 30, lvMax: 60, plan: null, busy: false };
-const SB_SLOTS = ["Claw", "Dagger", "Bow", "Crossbow", "Spear", "Polearm", "One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Two-handed Sword", "Two-handed Axe", "Two-handed Blunt Weapon", "Wand", "Staff", "Shield", "Gloves", "Cape", "Earring", "Hat", "Topwear", "Bottomwear", "Overall", "Shoes", "Pet Equip"];
-const SB_EQUIP = ["Claw", "Dagger", "Bow", "Crossbow", "Polearm", "Spear", "Wand", "Staff", "One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Two-Handed Sword", "Two-Handed Axe", "Two-Handed Blunt Weapon", "Shield", "Hat", "Top", "Bottom", "Overall", "Shoes", "Gloves", "Cape", "Earring"];
-const SB_STATS = [["watk", "Weapon attack"], ["matk", "Magic attack"], ["critRate", "Crit rate"], ["critDmg", "Crit damage"], ["luk", "LUK"], ["dex", "DEX"], ["str", "STR"], ["int", "INT"], ["acc", "Accuracy"], ["avoid", "Avoid"], ["speed", "Speed"], ["jump", "Jump"], ["hp", "HP"], ["mp", "MP"], ["wdef", "Defence"]];
-const SB_TIERS = ["Lesser", "Intermediate", "Greater", "Chaos"];
-const SB_PRESETS = [["All scrolls", { scope: "scrolls" }], ["Weapon scrolls", { scope: "scrolls", subs: ["Claw", "Dagger", "Bow", "Crossbow", "Spear", "Polearm", "One-Handed Sword", "One-Handed Axe", "One-Handed Blunt Weapon", "Two-handed Sword", "Two-handed Axe", "Two-handed Blunt Weapon", "Wand", "Staff"] }], ["Crit scrolls", { scope: "scrolls", stats: ["critRate", "critDmg"] }], ["Shoes, capes, gloves, earrings, hats", { scope: "scrolls", subs: ["Shoes", "Cape", "Gloves", "Earring", "Hat"] }], ["All equipment Lv 30 to 60", { scope: "equips" }]];
-const sbQuery = () => { const q = new URLSearchParams({ scope: SB.scope }); if (SB.subs.size) q.set("subs", [...SB.subs].join(",")); if (SB.scope === "scrolls") { if (SB.stats.size) q.set("stats", [...SB.stats].join(",")); if (SB.tiers.size) q.set("tiers", [...SB.tiers].join(",")); } else { q.set("job", SB.job); if (SB.lvMin) q.set("lvMin", SB.lvMin); if (SB.lvMax) q.set("lvMax", SB.lvMax); } return q.toString(); };
+const KEY = "scanbuilder.v1";
+
+// [label, word in the scroll's name, equipment sub category on cozy.markets]
+const GEAR = {
+  "One-handed weapons": [["Sword", "One-Handed Sword", "One-Handed Sword"], ["Axe", "One-Handed Axe", "One-Handed Axe"], ["Blunt", "One-Handed Blunt Weapon", "One-Handed Blunt Weapon"], ["Dagger", "Dagger", "Dagger"], ["Wand", "Wand", "Wand"]],
+  "Two-handed weapons": [["Sword", "Two-handed Sword", "Two-Handed Sword"], ["Axe", "Two-handed Axe", "Two-Handed Axe"], ["Blunt", "Two-handed Blunt Weapon", "Two-Handed Blunt Weapon"], ["Spear", "Spear", "Spear"], ["Polearm", "Polearm", "Polearm"], ["Staff", "Staff", "Staff"]],
+  "Ranged and claws": [["Bow", "Bow", "Bow"], ["Crossbow", "Crossbow", "Crossbow"], ["Claw", "Claw", "Claw"]],
+  "Armour": [["Hat", "Hat", "Hat"], ["Top", "Topwear", "Top"], ["Bottom", "Bottomwear", "Bottom"], ["Overall", "Overall Armor", "Overall"], ["Shoes", "Shoes", "Shoes"], ["Gloves", "Gloves", "Gloves"], ["Cape", "Cape", "Cape"], ["Shield", "Shield", "Shield"]],
+  "Accessories": [["Earring", "Earring", "Earring"], ["Pet gear", "Pet Equip", "Pet Equip"]],
+};
+const STATS = { "Attack": [["watk", "Weapon attack"], ["matk", "Magic attack"]], "Critical": [["critRate", "Crit rate"], ["critDmg", "Crit damage"]], "Main stats": [["str", "STR"], ["dex", "DEX"], ["int", "INT"], ["luk", "LUK"]], "Other": [["acc", "Accuracy"], ["avoid", "Avoid"], ["speed", "Speed"], ["jump", "Jump"], ["hp", "HP"], ["mp", "MP"], ["wdef", "Defence"]] };
+const TIERS = [["Lesser", "Lesser 100%"], ["Intermediate", "Intermediate 60%"], ["Greater", "Greater 10%"], ["Chaos", "Chaos 10%"]];
+const JOBS = [["all", "All classes"], ["Warrior", "Warrior"], ["Mage", "Magician"], ["Bowman", "Bowman"], ["Thief", "Thief"], ["Pirate", "Pirate"]];
+const PRESETS = [["All scrolls", { scope: "scrolls" }], ["Weapon scrolls", { scope: "scrolls", groups: ["One-handed weapons", "Two-handed weapons", "Ranged and claws"] }], ["Crit scrolls", { scope: "scrolls", stats: ["critRate", "critDmg"] }], ["Gear for Lv 30 to 60", { scope: "equips" }]];
+
+let S = { scope: "scrolls", gear: [], stats: [], tiers: [], job: "all", lvMin: 30, lvMax: 60, redo: false };
+try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { /* defaults */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
+let plan = null, busy = null, host = null, runInfo = { pct: 0, text: "" };
+
+const pick = () => { const rows = Object.values(GEAR).flat().filter((g) => S.gear.includes(g[0] + "|" + g[1])); return S.scope === "scrolls" ? rows.map((g) => g[1]) : rows.map((g) => g[2]); };
+const query = () => { const q = new URLSearchParams({ scope: S.scope }), subs = pick(); if (subs.length) q.set("subs", subs.join(",")); if (S.scope === "scrolls") { if (S.stats.length) q.set("stats", S.stats.join(",")); if (S.tiers.length) q.set("tiers", S.tiers.join(",")); } else { q.set("job", S.job); if (S.lvMin) q.set("lvMin", S.lvMin); if (S.lvMax) q.set("lvMax", S.lvMax); } return q.toString(); };
 const chunks = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
-async function sbRefresh() { try { SB.plan = await hub("/api/scan-plan?" + sbQuery(), { ttl: 0 }); } catch (e) { SB.plan = { error: e.message }; } sbDraw(); }
-function sbDraw() {
-  const host = $("#sb"); if (!host) return;
-  const box = (name, vals, labelOf = (x) => x) => vals.map((v) => { const k = Array.isArray(v) ? v[0] : v, l = Array.isArray(v) ? v[1] : labelOf(v); return `<label class="chk"><input type="checkbox" data-sb="${name}" value="${esc(k)}"${SB[name].has(k) ? " checked" : ""}> ${esc(l)}</label>`; }).join(" ");
-  const pl = SB.plan, no = pl && !pl.error;
-  host.innerHTML = `<div class="filters">${SB_PRESETS.map(([n], i) => `<button class="btn btn--ghost btn--sm" type="button" data-preset="${i}">${esc(n)}</button>`).join("")}</div>
-    <div class="filters"><label class="field"><span class="field__label">What</span><select id="sb-scope"><option value="scrolls"${SB.scope === "scrolls" ? " selected" : ""}>Scrolls</option><option value="equips"${SB.scope === "equips" ? " selected" : ""}>Equipment</option></select></label>
-      ${SB.scope === "equips" ? `<label class="field"><span class="field__label">Class</span><select id="sb-job">${[["all", "All classes"], ["Warrior", "Warrior"], ["Mage", "Magician"], ["Bowman", "Bowman"], ["Thief", "Thief"], ["Pirate", "Pirate"]].map(([k, l]) => `<option value="${k}"${SB.job === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
-      <label class="field"><span class="field__label">Level from</span><input id="sb-lv1" type="number" min="0" max="200" value="${SB.lvMin || ""}"></label><label class="field"><span class="field__label">to</span><input id="sb-lv2" type="number" min="0" max="200" value="${SB.lvMax || ""}"></label>` : ""}</div>
-    <p class="small"><strong>${SB.scope === "scrolls" ? "For which gear (empty = all)" : "Equipment type (empty = all)"}</strong><br>${box("subs", SB.scope === "scrolls" ? SB_SLOTS : SB_EQUIP)}</p>
-    ${SB.scope === "scrolls" ? `<p class="small"><strong>Stat (empty = all)</strong><br>${box("stats", SB_STATS)}</p><p class="small"><strong>Scroll tier (empty = all)</strong><br>${box("tiers", SB_TIERS)}</p>` : ""}
-    <div class="stat-chips">${no ? `<span class="stat-chip"><small>matches</small>${fmt(pl.total)}</span><span class="stat-chip ${pl.no_history ? "stat-chip--warn" : "stat-chip--good"}"><small>without meowdb history</small>${fmt(pl.no_history)}</span><span class="stat-chip"><small>listings older than a day or never scanned</small>${fmt(pl.scan_stale)}</span><span class="stat-chip"><small>no meowdb page known</small>${fmt(pl.no_meowdb_page)}</span>` : `<span class="muted small">${esc(pl?.error || "Counting…")}</span>`}</div>
-    <div class="filters"><button class="btn" type="button" data-go="history"${no && pl.total ? "" : " disabled"}>1. History on meowdb (back to launch)</button><button class="btn" type="button" data-go="listings"${no && pl.total ? "" : " disabled"}>2. Listings and sales on cozy.markets</button><button class="btn" type="button" data-go="prices"${no && pl.total ? "" : " disabled"}>3. Price list on cozy.markets</button><a class="btn btn--ghost" href="https://meso.watch/items" target="_blank" rel="noopener">4. meso.watch: open its price table</a></div>
-    <label class="chk small"><input type="checkbox" id="sb-all"> Also redo the ones that already have data</label>
-    <p id="sb-msg" class="small muted" role="status"></p>
-    <p class="small muted">The extension runs the job in the tab it opens: step 1 needs you signed in on meowdb (Windia), steps 2 and 3 run on cozy.markets. meowdb is used for the long history only; the current prices and listings come from cozy.markets and meso.watch. meso.watch forbids crawling, so its table is read from the page you open (everything loads at once; nothing else is requested).</p>`;
+const chips = (name, list, sel) => list.map(([k, l]) => `<label><input type="checkbox" data-pick="${name}" value="${esc(k)}"${sel.includes(k) ? " checked" : ""}>${esc(l)}</label>`).join("");
+
+async function refresh() { try { plan = await hub("/api/scan-plan?" + query(), { ttl: 0 }); } catch (e) { plan = { error: e.message }; } draw(); }
+
+function actionBtn(kind, title, sub, have, total, disabled) {
+  const p = total ? Math.round((have / total) * 100) : 0, running = busy === kind, w = running ? runInfo.pct : p;
+  return `<button type="button" class="sb-btn" data-go="${kind}"${disabled ? " disabled" : ""}><span class="sb-btn__fill" style="width:${w}%"></span><strong>${esc(title)}</strong><span class="sb-btn__t">${running ? esc(runInfo.text) : total ? `${fmt(have)} of ${fmt(total)} done (${p}%)` : "nothing matches yet"}</span><small>${esc(sub)}</small></button>`;
 }
-async function sbGo(kind) {
-  const msg = $("#sb-msg"), say = (t) => { msg.textContent = t; };
-  if (SB.busy) { say("A scan is already running."); return; } SB.busy = true;
-  const redo = $("#sb-all")?.checked, items = SB.plan.items;
+function draw() {
+  if (!host) return; const ok = plan && !plan.error, total = ok ? plan.total : 0, scrolls = S.scope === "scrolls";
+  host.innerHTML = `<div class="sb-chips" style="margin-bottom:.6rem">${PRESETS.map(([n], i) => `<button class="btn btn--ghost btn--sm" type="button" data-preset="${i}">${esc(n)}</button>`).join("")}
+      <span class="seg" role="group"><button type="button" class="seg__btn${scrolls ? " is-active" : ""}" data-scope="scrolls">Scrolls</button><button type="button" class="seg__btn${scrolls ? "" : " is-active"}" data-scope="equips">Equipment</button></span></div>
+    <div class="sb-grid">
+      ${Object.entries(GEAR).map(([g, list]) => `<div class="sb-card"><h4>${esc(g)}</h4><div class="sb-chips">${list.map(([l, w]) => `<label><input type="checkbox" data-pick="gear" value="${esc(l + "|" + w)}"${S.gear.includes(l + "|" + w) ? " checked" : ""}>${esc(l)}</label>`).join("")}</div></div>`).join("")}
+      ${scrolls ? Object.entries(STATS).map(([g, list]) => `<div class="sb-card"><h4>Stat: ${esc(g)}</h4><div class="sb-chips">${chips("stats", list, S.stats)}</div></div>`).join("") + `<div class="sb-card"><h4>Scroll tier</h4><div class="sb-chips">${chips("tiers", TIERS, S.tiers)}</div></div>` : `<div class="sb-card"><h4>Class and level</h4><div class="filters"><label class="field"><span class="field__label">Class</span><select id="sb-job">${JOBS.map(([k, l]) => `<option value="${k}"${S.job === k ? " selected" : ""}>${l}</option>`).join("")}</select></label><label class="field"><span class="field__label">Level from</span><input id="sb-lv1" type="number" min="0" max="200" value="${S.lvMin || ""}" style="width:5rem"></label><label class="field"><span class="field__label">to</span><input id="sb-lv2" type="number" min="0" max="200" value="${S.lvMax || ""}" style="width:5rem"></label></div></div>`}
+    </div>
+    <p class="small muted" style="margin:.6rem 0 0">${ok ? `<strong>${fmt(total)}</strong> match${total === 1 ? "es" : ""}. Nothing ticked = all of that kind.` : esc(plan?.error || "Counting…")}</p>
+    <div class="sb-actions" style="margin-top:.6rem">
+      ${actionBtn("history", "1. Full history on meowdb", "meowdb: back to launch (sign in on meowdb, Windia)", ok ? total - plan.no_history - plan.no_meowdb_page : 0, ok ? total - plan.no_meowdb_page : 0, !ok || !total)}
+      ${actionBtn("listings", "2. Listings and sales", "cozy.markets: scanned in the last day", ok ? total - plan.scan_stale : 0, total, !ok || !total)}
+      ${actionBtn("prices", "3. Price list", "cozy.markets: one list per type", ok ? total - plan.never_scanned : 0, total, !ok || !total)}
+      <a class="sb-btn" href="https://meso.watch/items" target="_blank" rel="noopener"><strong>4. meso.watch table</strong><span>Open it; the extension reads the table you see</span><small>meso.watch asks not to be crawled, so nothing else is requested</small></a>
+    </div>
+    <label class="small" style="display:inline-flex;gap:.4rem;margin-top:.6rem"><input type="checkbox" id="sb-redo"${S.redo ? " checked" : ""}> Also redo what is already done</label>
+    <p id="sb-msg" class="small" role="status" style="min-height:1.4em"></p>`;
+}
+const say = (t, pct = null) => {
+  const m = $("#sb-msg"); if (m) m.textContent = t; runInfo.text = t;
+  if (pct != null) { runInfo.pct = pct; const f = $(`[data-go="${busy}"] .sb-btn__fill`); if (f) f.style.width = pct + "%"; const s = $(`[data-go="${busy}"] .sb-btn__t`); if (s) s.textContent = t; }
+};
+const progress = (label, t0, offset, total) => (txt) => {
+  const m = /(\d[\d,]*)\s+of\s+(\d[\d,]*)/i.exec(txt); if (!m) { say(`${label}: ${txt}`); return; }
+  const n = +m[1].replace(/,/g, "") + offset, el = (Date.now() - t0) / 1000, rate = n / Math.max(1, el), left = rate > 0 ? Math.round((total - n) / rate) : 0;
+  say(`${label}: ${Math.round((n / total) * 100)}% (${n} of ${total})${n > 1 ? `, ${rate.toFixed(1)}/s, about ${left < 90 ? left + " s" : Math.round(left / 60) + " min"} left` : ""}`, (n / total) * 100);
+};
+
+async function go(kind) {
+  if (busy) { say("A scan is already running."); return; }
+  const items = plan.items, day = Date.now() - 24 * 3600e3; busy = kind; runInfo = { pct: 0, text: "starting" };
   try {
     if (kind === "history") {
-      const ids = items.filter((i) => i.meowdb_id && (redo || !i.history_days)).map((i) => i.meowdb_id);
+      const ids = items.filter((i) => i.meowdb_id && (S.redo || !i.history_days)).map((i) => i.meowdb_id);
       if (!ids.length) { say("Nothing to do: every match already has history."); return; }
-      let done = 0;
-      for (const part of chunks(ids, 300)) { const j = await getNewData({ kind: "history-scan", params: { meowdb_ids: part } }, { onProgress: (t) => say(`History: ${t} (batch of ${part.length}, ${done} done)`) }); done += j.result?.count || 0; }
-      say(`History filed for ${done} of ${ids.length} items.`);
+      let done = 0, asked = 0; const t0 = Date.now();
+      for (const part of chunks(ids, 300)) { const j = await getNewData({ kind: "history-scan", params: { meowdb_ids: part } }, { onProgress: progress("History", t0, asked, ids.length) }); done += j.result?.count || 0; asked += part.length; }
+      say(`History filed for ${done} of ${ids.length} items.`, 100);
     } else if (kind === "listings") {
-      const day = Date.now() - 24 * 3600e3, ids = items.filter((i) => redo || !i.last_scan || Date.parse(i.last_scan) < day).map((i) => i.id);
+      const ids = items.filter((i) => S.redo || !i.last_scan || Date.parse(i.last_scan) < day).map((i) => i.id);
       if (!ids.length) { say("Nothing to do: every match was scanned in the last day."); return; }
-      let n = 0, listings = 0;
-      for (const part of chunks(ids, 40)) { const j = await getNewData({ kind: "items-scan", params: { ids: part, window_seconds: 86400 } }, { onProgress: (t) => say(`Listings: ${t} (${n} of ${ids.length} done)`) }); n += j.result?.count || 0; listings += j.result?.listings || 0; }
-      say(`Scanned ${n} items, ${fmt(listings)} listings saved.`);
-    } else if (kind === "prices") {
-      const urls = SB.scope === "scrolls" ? ["https://cozy.markets/items?cat=Use&sub=Scroll"] : (SB.subs.size ? [...SB.subs] : SB_EQUIP).map((sub) => `https://cozy.markets/items?cat=Equip&sub=${encodeURIComponent(sub)}${SB.job !== "all" ? "&job=" + SB.job : ""}${SB.lvMax ? "&lvl=" + SB.lvMax : ""}`);
-      let n = 0;
-      for (const u of urls) { const j = await getNewData({ kind: "list-prices", params: { url: u } }, { onProgress: (t) => say(`Prices: ${t} (${++n - 1} of ${urls.length} lists done)`) }); }
-      say(`Price lists read: ${urls.length}.`);
+      let n = 0, listings = 0, asked = 0; const t0 = Date.now();
+      for (const part of chunks(ids, 40)) { const j = await getNewData({ kind: "items-scan", params: { ids: part, window_seconds: 86400 } }, { onProgress: progress("Listings", t0, asked, ids.length) }); n += j.result?.count || 0; listings += j.result?.listings || 0; asked += part.length; }
+      say(`Scanned ${n} items, ${fmt(listings)} listings saved.`, 100);
+    } else {
+      const subs = S.scope === "scrolls" ? null : (pick().length ? pick() : Object.values(GEAR).flat().map((g) => g[2]));
+      const urls = S.scope === "scrolls" ? ["https://cozy.markets/items?cat=Use&sub=Scroll"] : subs.map((sub) => `https://cozy.markets/items?cat=Equip&sub=${encodeURIComponent(sub)}${S.job !== "all" ? "&job=" + S.job : ""}${S.lvMax ? "&lvl=" + S.lvMax : ""}`);
+      let k = 0;
+      for (const u of urls) { await getNewData({ kind: "list-prices", params: { url: u } }, { onProgress: (t) => say(`Prices, list ${k + 1} of ${urls.length}: ${t}`, (k / urls.length) * 100) }); k++; }
+      say(`Price lists read: ${urls.length}.`, 100);
     }
-    await sbRefresh();
-  } catch (e) { say(e.message); } finally { SB.busy = false; }
+  } catch (e) { say(e.message); } finally { busy = null; await refresh(); }
 }
-function sbBind() {
-  const host = $("#sb"); if (!host) return;
-  host.addEventListener("change", (e) => {
+
+export function mountScanBuilder(el) {
+  host = el;
+  el.addEventListener("change", (e) => {
     const t = e.target;
-    if (t.dataset.sb) { t.checked ? SB[t.dataset.sb].add(t.value) : SB[t.dataset.sb].delete(t.value); sbRefresh(); }
-    else if (t.id === "sb-scope") { SB.scope = t.value; SB.subs.clear(); SB.stats.clear(); SB.tiers.clear(); sbRefresh(); }
-    else if (t.id === "sb-job") { SB.job = t.value; sbRefresh(); } else if (t.id === "sb-lv1") { SB.lvMin = Number(t.value) || 0; sbRefresh(); } else if (t.id === "sb-lv2") { SB.lvMax = Number(t.value) || 0; sbRefresh(); }
+    if (t.dataset.pick) { const k = t.dataset.pick; S[k] = t.checked ? [...new Set([...S[k], t.value])] : S[k].filter((x) => x !== t.value); }
+    else if (t.id === "sb-job") S.job = t.value; else if (t.id === "sb-lv1") S.lvMin = Number(t.value) || 0; else if (t.id === "sb-lv2") S.lvMax = Number(t.value) || 0;
+    else if (t.id === "sb-redo") { S.redo = t.checked; save(); return; } else return;
+    save(); refresh();
   });
-  host.addEventListener("click", (e) => {
-    const p = e.target.closest("[data-preset]"); if (p) { const [, v] = SB_PRESETS[Number(p.dataset.preset)]; SB.scope = v.scope; SB.subs = new Set(v.subs || []); SB.stats = new Set(v.stats || []); SB.tiers = new Set(v.tiers || []); sbRefresh(); return; }
-    const g = e.target.closest("[data-go]"); if (g) sbGo(g.dataset.go);
+  el.addEventListener("click", (e) => {
+    const sc = e.target.closest("[data-scope]"); if (sc) { S.scope = sc.dataset.scope; save(); refresh(); return; }
+    const p = e.target.closest("[data-preset]"); if (p) { const [, v] = PRESETS[+p.dataset.preset]; S.scope = v.scope; S.gear = (v.groups || []).flatMap((g) => GEAR[g].map((x) => x[0] + "|" + x[1])); S.stats = v.stats || []; S.tiers = v.tiers || []; save(); refresh(); return; }
+    const g = e.target.closest("[data-go]"); if (g && !g.disabled) go(g.dataset.go);
   });
-  sbDraw(); sbRefresh();
+  draw(); refresh();
 }
-
-
-export function mountScanBuilder(host) { host.innerHTML = '<div id="sb"></div>'; sbBind(); }

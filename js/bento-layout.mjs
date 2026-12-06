@@ -52,7 +52,7 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   const addHandles = () => blocks().forEach((b) => {
     if (b.querySelector(":scope > .bento-handle")) return;
     const h = document.createElement("div"); h.className = "bento-handle";
-    h.innerHTML = `<button type="button" class="bento-move" draggable="true" aria-label="Move this block: drag, or use the arrow keys" title="Drag to move (arrow keys also work)">⠿</button><button type="button" data-w="-1" aria-label="Narrower" title="Narrower">−</button><button type="button" data-w="1" aria-label="Wider" title="Wider">+</button>`;
+    h.innerHTML = `<button type="button" data-m="-1" aria-label="Move earlier" title="Move up / left">↑</button><button type="button" data-m="1" aria-label="Move later" title="Move down / right">↓</button><button type="button" class="bento-move" aria-label="Move this block: drag, or focus and use the arrow keys" title="Drag to move (arrow keys also work)">⠿</button><button type="button" data-w="-1" aria-label="Narrower" title="Narrower">−</button><button type="button" data-w="1" aria-label="Wider" title="Wider">+</button>`;
     b.prepend(h);
   });
   let applying = false;
@@ -74,6 +74,7 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   const idOf = (el) => el.closest("[data-bento-id]")?.dataset.bentoId;
   const apply = (next, say) => { state = next; paint(); persist(); if (say) live.textContent = say; };
   container.addEventListener("click", (e) => {
+    const mv = e.target.closest("button[data-m]"); if (mv && container.contains(mv)) { const id = idOf(mv), before = rects(); const order = move(state.order, id, Number(mv.dataset.m)); state = { ...state, order }; paint(); persist(); flip(before); drawMap(); return; }
     const w = e.target.closest("button[data-w]"); if (!w || !container.contains(w)) return;
     const id = idOf(w); apply({ ...state, span: resize(state.span, id, Number(w.dataset.w), { cols, limits: limits() }) }, `Width ${state.span[id]} of ${cols}`);
   });
@@ -84,14 +85,53 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
     else if (e.key === "+" || e.key === "=") { e.preventDefault(); apply({ ...state, span: resize(state.span, id, 1, { cols, limits: limits() }) }); }
     else if (e.key === "-") { e.preventDefault(); apply({ ...state, span: resize(state.span, id, -1, { cols, limits: limits() }) }); }
   });
-  let dragging = null;
-  container.addEventListener("dragstart", (e) => { const m = e.target.closest(".bento-move"); if (!m) return; dragging = idOf(m); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragging); container.querySelector(`[data-bento-id="${CSS.escape(dragging)}"]`)?.classList.add("bento-dragging"); });
-  container.addEventListener("dragover", (e) => { if (!dragging) return; e.preventDefault(); const t = e.target.closest("[data-bento-id]"); container.querySelectorAll(".bento-over").forEach((x) => x.classList.remove("bento-over")); if (t && t.dataset.bentoId !== dragging) t.classList.add("bento-over"); });
-  container.addEventListener("drop", (e) => {
-    if (!dragging) return; e.preventDefault();
-    const t = e.target.closest("[data-bento-id]"); if (t && t.dataset.bentoId !== dragging) { const order = state.order.filter((i) => i !== dragging), at = order.indexOf(t.dataset.bentoId); order.splice(at + (state.order.indexOf(dragging) < state.order.indexOf(t.dataset.bentoId) ? 1 : 0), 0, dragging); apply({ ...state, order }); }
+  // ---- dragging: pointer based (mouse, touch, pen). The block follows the pointer, the others slide to make room (FLIP animation), the page scrolls
+  // when you reach its top or bottom edge, and a small map in the corner shows the whole layout with every block's name. ----
+  const rects = () => new Map(blocks().map((x) => [x.dataset.bentoId, x.getBoundingClientRect()]));
+  const flip = (before) => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; for (const x of blocks()) { const o = before.get(x.dataset.bentoId), n = x.getBoundingClientRect(); if (!o || (o.left === n.left && o.top === n.top)) continue; x.animate([{ transform: `translate(${o.left - n.left}px, ${o.top - n.top}px)` }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.2,.8,.2,1)" }); } };
+  const reorder = (id, toIndex) => { const order = state.order.filter((i) => i !== id); order.splice(Math.max(0, Math.min(order.length, toIndex)), 0, id); if (order.join() === state.order.join()) return; const before = rects(); state = { ...state, order }; paint(); persist(); flip(before); drawMap(); };
+  const nameOf = (x) => (x.querySelector(".tile__title, h2, h3")?.textContent || x.dataset.bentoId).trim().slice(0, 28);
+  let map = null;
+  function drawMap(activeId = null) {
+    if (!container.classList.contains("bento-edit") && !activeId) { map?.remove(); map = null; return; }
+    if (!map) { map = document.createElement("div"); map.className = "bento-map"; map.setAttribute("aria-hidden", "true"); document.body.appendChild(map); }
+    const by = new Map(blocks().map((x) => [x.dataset.bentoId, x]));
+    map.style.setProperty("--cols", cols);
+    map.innerHTML = `<div class="bento-map__t">Layout</div><div class="bento-map__g">${state.order.map((id) => `<div class="bento-map__b${id === activeId ? " is-active" : ""}" data-map="${esc(id)}" style="grid-column:span ${state.span[id] || 1}">${esc(nameOf(by.get(id)))}</div>`).join("")}</div>`;
+  }
+  let drag = null, raf = 0;
+  const hit = (x, y) => { let best = null, bd = Infinity; for (const el of blocks()) { if (el.dataset.bentoId === drag.id) continue; const r = el.getBoundingClientRect(); if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return el; const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (d < bd) { bd = d; best = el; } } return best; };
+  const tick = () => { if (!drag) return; const edge = 90, y = drag.y; let v = 0; if (y < edge) v = -Math.ceil((edge - y) / 6); else if (y > innerHeight - edge) v = Math.ceil((y - (innerHeight - edge)) / 6); if (v) { scrollBy(0, v); moveDrag(); } raf = requestAnimationFrame(tick); };
+  function moveDrag() {
+    const el = container.querySelector(`[data-bento-id="${CSS.escape(drag.id)}"]`); if (!el) return;
+    el.style.transform = `translate(${drag.x - drag.sx}px, ${drag.y - drag.sy + (scrollY - drag.sc)}px)`;
+    const t = hit(drag.x, drag.y); container.querySelectorAll(".bento-over").forEach((n) => n.classList.remove("bento-over"));
+    if (t) { t.classList.add("bento-over"); const r = t.getBoundingClientRect(), after = drag.y > r.top + r.height / 2 || (drag.x > r.left + r.width / 2 && drag.y > r.top); drag.target = { id: t.dataset.bentoId, after }; } else drag.target = null;
+  }
+  container.addEventListener("pointerdown", (e) => {
+    const m = e.target.closest(".bento-move"); if (!m || e.button) return; e.preventDefault();
+    const id = idOf(m), el = m.closest("[data-bento-id]"), r = el.getBoundingClientRect();
+    drag = { id, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, sc: scrollY, target: null }; try { m.setPointerCapture(e.pointerId); } catch { /* synthetic or already released */ }
+    el.classList.add("bento-dragging"); document.documentElement.classList.add("bento-grabbing"); drawMap(id); raf = requestAnimationFrame(tick);
   });
-  container.addEventListener("dragend", () => { dragging = null; container.querySelectorAll(".bento-dragging,.bento-over").forEach((x) => x.classList.remove("bento-dragging", "bento-over")); });
+  container.addEventListener("pointermove", (e) => { if (!drag) return; drag.x = e.clientX; drag.y = e.clientY; moveDrag(); });
+  const endDrag = (cancel) => {
+    if (!drag) return; cancelAnimationFrame(raf);
+    const el = container.querySelector(`[data-bento-id="${CSS.escape(drag.id)}"]`); if (el) { el.classList.remove("bento-dragging"); el.style.transform = ""; }
+    container.querySelectorAll(".bento-over").forEach((n) => n.classList.remove("bento-over")); document.documentElement.classList.remove("bento-grabbing");
+    if (!cancel && drag.target) { const ti = state.order.indexOf(drag.target.id), fi = state.order.indexOf(drag.id); reorder(drag.id, drag.target.after ? (fi < ti ? ti : ti + 1) : (fi < ti ? ti - 1 : ti)); }
+    drag = null; drawMap();
+  };
+  container.addEventListener("pointerup", () => endDrag(false)); container.addEventListener("pointercancel", () => endDrag(true));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && drag) endDrag(true); });
+  // the map is also a quick way to rearrange: drag a name over another
+  document.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest?.(".bento-map__b"); if (!b || !map) return; e.preventDefault(); const id = b.dataset.map;
+    const mv = (ev) => { const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.(".bento-map__b"); if (t && t.dataset.map !== id) { reorder(id, state.order.indexOf(t.dataset.map)); drawMap(id); } };
+    const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); drawMap(); };
+    addEventListener("pointermove", mv); addEventListener("pointerup", up);
+  });
+  const editObs = new MutationObserver(() => drawMap()); editObs.observe(container, { attributes: true, attributeFilter: ["class"] });
   return { get state() { return state; }, refresh };
 }
 
