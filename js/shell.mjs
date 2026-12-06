@@ -129,7 +129,8 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
     container.addEventListener("dragend", () => { drag?.classList.remove("is-dragging"); items().forEach((i) => i.classList.remove("drop-before", "drop-after")); container.classList.remove("is-sorting"); drag = null; });
   };
   sortable(topbar?.querySelector(".tabs"), ".tab", (t) => t.dataset.view || t.id || t.textContent.trim(), "order.tabs." + appId);
-  sortable(topbar?.querySelector(".app-links"), ".app-link", (a) => a.getAttribute("href"), "order.apps");
+  // the app order is fixed for every app (shared/apps.json); an order dragged in an older version is dropped here, so all apps match
+  try { localStorage.removeItem("msclassic.order.apps"); } catch { /* storage blocked */ }
 
   // ---- header: tools (status dots, View menu) ----
   let actions = topbar?.querySelector(".topbar__actions");
