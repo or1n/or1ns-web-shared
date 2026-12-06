@@ -1,4 +1,4 @@
-// A slim menu bar for the Personal suite apps (Planner, Resume Builder, Invoices and Quotes, Wie Betaalt Wat): links to each app, and a Storage
+// A slim menu bar for the Personal suite apps (Planner, Resume Builder, Invoices and Quotes, Reiskas): links to each app, and a Storage
 // button (where your data lives, and the optional copy to the server folder). It follows the page's own light/dark colours, or the system's.
 //
 //   import { mountSuiteBar } from "/shared/js/suite-bar.mjs";
@@ -9,7 +9,7 @@ export const PERSONAL = [
   { id: "planner", name: "Planner", glyph: "✔", url: "http://127.0.0.1:8780/" },
   { id: "resume", name: "Resume Builder", glyph: "✎", url: "http://127.0.0.1:8771/" },
   { id: "invoices", name: "Invoices and Quotes", glyph: "€", url: "http://127.0.0.1:8772/" },
-  { id: "splitter", name: "Wie Betaalt Wat", glyph: "⇄", url: "http://127.0.0.1:8773/" },
+  { id: "reiskas", name: "Reiskas", glyph: "⇄", url: "http://127.0.0.1:8773/" },
 ];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 

@@ -228,7 +228,7 @@ From the umbrella repo: `node scripts/sync.mjs "what changed"` checks only the c
 | Part | File | What it does |
 | --- | --- | --- |
 | Suites | `apps.json` (`suite`, `suites`) | Each app belongs to `msclassic` or `personal`; the header menu and footer list only the apps of the current suite. |
-| Personal menu bar | `js/suite-bar.mjs` | A slim bar for the personal apps (Planner, Resume, Invoices, Wie Betaalt Wat) with a Storage dialog. Load with `<script type="module" src="/shared/js/suite-bar.mjs?app=resume&header=x-cv-app">`. |
+| Personal menu bar | `js/suite-bar.mjs` | A slim bar for the personal apps (Planner, Resume, Invoices, Reiskas) with a Storage dialog. Load with `<script type="module" src="/shared/js/suite-bar.mjs?app=resume&header=x-cv-app">`. |
 | Per-user data | `node/userdir.mjs`, `storage.json` | Data lives in `%LOCALAPPDATA%\<Suite>\<app>` (override: `MSC_DATA_ROOT`). Optional copy to a server folder (now `work-files\userdata`, later a NAS share): set `mirror.enabled` and `mirror.root`, or use the Storage dialog. Old folders are copied from, never moved. |
 | Security | `node/guard.mjs`, `security.json`, `SECURITY.md` | `shield(req, res)` first in every server: privacy headers, `robots.txt`, scraper refusal, human-pace rate limits for anyone but the host. |
 | Math and logic | `js/math-logic.mjs`, `design/math.css` | `mathLogicHtml({ intro, sections })` writes equations with live values; `addMathTab({ render })` adds the tab to any app. |

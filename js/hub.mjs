@@ -67,10 +67,10 @@ export async function getNewData(spec, { onProgress, openWindow = true, timeoutM
   const { job, open_url } = await call("/api/jobs", { method: "POST", body: { ...spec, return_url: spec.returnUrl ?? (typeof location !== "undefined" ? location.href : null), created_by: spec.createdBy ?? "app" } });
   if (openWindow) window.open(open_url, "_blank", "noopener");
   const t0 = Date.now();
-  let last = "";
+  let last = "", fails = 0;
   for (;;) {
     await new Promise((r) => setTimeout(r, 2000));
-    const j = (await call(`/api/jobs/${job.id}`, { ttl: 0 })).job;
+    let j; try { j = (await call(`/api/jobs/${job.id}`, { ttl: 0 })).job; fails = 0; } catch (e) { if (++fails > 8) throw new Error("lost contact with the hub: " + e.message); continue; }   // a hub restart or a hiccup must not fail a running job
     if (j.progress && j.progress !== last) { last = j.progress; onProgress?.(j.progress, j); }
     if (j.status === "done") return j;
     if (j.status === "failed") throw new Error(j.result?.error || "the extension could not finish the job");
