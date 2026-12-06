@@ -19,7 +19,8 @@ export function addMathPanel({ render, label = "Math and logic" } = {}) {
   const main = document.querySelector("main") || document.querySelector(".frame"); if (!main) return;
   const sec = document.createElement("section"); sec.id = "math-panel"; sec.className = "tile-surface math-panel";
   sec.innerHTML = `<details><summary class="tile__title">${esc(label)} <span class="muted small">the equations and rules behind every number here, with live values</span></summary><div class="math-panel__body"><p class="muted small">Loading…</p></div></details>`;
-  main.appendChild(sec);
+  // in an app with arrangeable blocks the panel is one of them, so it can be moved like the rest
+  (main.querySelector(".bento-grid") || main).appendChild(sec);
   const d = sec.querySelector("details"), body = sec.querySelector(".math-panel__body");
   const draw = () => Promise.resolve(render()).then((html) => { body.innerHTML = html; }).catch((e) => { body.innerHTML = `<p class="empty">Could not load: ${esc(e.message)}</p>`; });
   d.addEventListener("toggle", () => { if (d.open) draw(); });

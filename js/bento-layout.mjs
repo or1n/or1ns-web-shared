@@ -30,12 +30,15 @@ const slug = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").re
  * options: key (storage name), cols (default 3), barHost, save(state|null), load() -> state, blockSel (CSS selector of the blocks; default every child),
  * defSpan (starting width in columns; default each block's data-bento-def or its minimum), watch (re-read the blocks when the container's children change).
  */
-export function makeBento(container, { key, cols = 3, barHost = null, save = null, load = null, blockSel = null, defSpan = 0, watch = false } = {}) {
+export function makeBento(container, { key, cols = 3, barHost = null, save = null, load = null, blockSel = null, defSpan = 0, watch = false, flatten = [] } = {}) {
   if (!container || container.dataset.bentoOn) return null;
   container.dataset.bentoOn = "1";
   const store = "bento." + key;
   const isBlock = (c) => !c.classList.contains("bento-bar") && (!blockSel || c.matches(blockSel));
-  const blocks = () => [...container.children].filter(isBlock);
+  // flatten: wrappers inside the container whose own blocks take part as if they were direct children (display: contents). Blocks are never moved in the
+  // DOM: their place is set with CSS order, so a view that redraws a wrapper's content (the Sin Builder planner) does not lose or duplicate anything.
+  const wrappers = () => flatten.flatMap((sel) => [...container.querySelectorAll(":scope > " + sel)]);
+  const blocks = () => { const w = wrappers(); w.forEach((x) => { x.style.display = "contents"; }); return [...container.children, ...w.flatMap((x) => [...x.children])].filter(isBlock); };
   const assign = () => { const used = new Set(); blocks().forEach((b, i) => { if (!b.dataset.bentoId) { let id = slug(b.querySelector(".tile__title, h2, h3")?.textContent) || "b" + i; while (used.has(id)) id += "-"; b.dataset.bentoId = id; } used.add(b.dataset.bentoId); }); };
   assign();
   const ids = () => blocks().map((b) => b.dataset.bentoId);
@@ -46,7 +49,7 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   const persist = () => { try { localStorage.setItem(store, JSON.stringify(state)); } catch { /* private mode */ } save?.(state); };
   const paint = () => {
     const by = new Map(blocks().map((b) => [b.dataset.bentoId, b]));
-    for (const id of state.order) { const el = by.get(id); if (!el) continue; container.appendChild(el); el.style.gridColumn = `span ${state.span[id]}`; el.style.setProperty("--bento-span", state.span[id]); }
+    for (const id of state.order) { const el = by.get(id); if (!el) continue; el.style.order = String(state.order.indexOf(id)); el.style.gridColumn = `span ${state.span[id]}`; el.style.setProperty("--bento-span", state.span[id]); }
     if (blockSel) [...container.children].filter((c) => !isBlock(c) && !c.classList.contains("bento-bar")).forEach((c) => { c.style.gridColumn = "1 / -1"; });
   };
   const addHandles = () => blocks().forEach((b) => {
@@ -59,7 +62,7 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   const refresh = () => { if (applying) return; applying = true; try { assign(); state = arrange(ids(), state, { cols, limits: limits() }); addHandles(); paint(); } finally { setTimeout(() => { applying = false; }, 0); } };
   refresh();
   if (load) Promise.resolve(load()).then((remote) => { if (remote && (remote.order || remote.span)) { state = arrange(ids(), remote, { cols, limits: limits() }); paint(); } }).catch(() => {});
-  if (watch) { let t = 0; new MutationObserver(() => { if (applying) return; clearTimeout(t); t = setTimeout(refresh, 120); }).observe(container, { childList: true }); }
+  if (watch) { let t = 0; new MutationObserver(() => { if (applying) return; clearTimeout(t); t = setTimeout(refresh, 120); }).observe(container, { childList: true, subtree: flatten.length > 0 }); }
 
   // toolbar
   const bar = document.createElement("div"); bar.className = "bento-bar";
@@ -142,11 +145,13 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
  */
 export function autoBento(appId, selectors = [], root = document.body) {
   if (!selectors.length) return;
+  const specs = selectors.map((x) => (typeof x === "string" ? { at: x } : x));
   const scan = () => {
-    for (const sel of selectors) for (const c of root.querySelectorAll(sel)) {
+    for (const sp of specs) for (const c of root.querySelectorAll(sp.at)) {
       if (c.dataset.bentoOn) continue;
-      if ([...c.children].filter((x) => x.classList?.contains("tile-surface")).length < 2) continue;
-      makeBento(c, { key: appId + "." + (c.id || sel.replace(/[^a-z0-9]+/gi, "-")), cols: 2, defSpan: 2, blockSel: ".tile-surface", watch: true });
+      const block = sp.block || ".tile-surface", count = [...c.children, ...(sp.flatten || []).flatMap((w) => [...c.querySelectorAll(":scope > " + w)].flatMap((x) => [...x.children]))].filter((x) => x.matches?.(block)).length;
+      if (count < 2) continue;
+      makeBento(c, { key: appId + "." + (c.id || sp.at.replace(/[^a-z0-9]+/gi, "-")), cols: 2, defSpan: 2, blockSel: block, watch: true, flatten: sp.flatten || [] });
     }
   };
   let t = 0; const later = () => { clearTimeout(t); t = setTimeout(scan, 250); };

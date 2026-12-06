@@ -97,10 +97,10 @@
       "suite": "personal"
     },
     {
-      "id": "splitter",
-      "name": "Wie Betaalt Wat",
-      "title": "Wie Betaalt Wat",
-      "tagline": "Split costs, any currency",
+      "id": "reiskas",
+      "name": "Reiskas",
+      "title": "Reiskas",
+      "tagline": "Trip and event costs, split fairly",
       "url": "http://127.0.0.1:8773/",
       "port": 8773,
       "glyph": "⇄",
