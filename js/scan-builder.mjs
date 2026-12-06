@@ -17,7 +17,7 @@ const GEAR = {
 };
 const STATS = { "Attack": [["watk", "Weapon attack"], ["matk", "Magic attack"]], "Critical": [["critRate", "Crit rate"], ["critDmg", "Crit damage"]], "Main stats": [["str", "STR"], ["dex", "DEX"], ["int", "INT"], ["luk", "LUK"]], "Other": [["acc", "Accuracy"], ["avoid", "Avoid"], ["speed", "Speed"], ["jump", "Jump"], ["hp", "HP"], ["mp", "MP"], ["wdef", "Defence"]] };
 const TIERS = [["Lesser", "Lesser 100%"], ["Intermediate", "Intermediate 60%"], ["Greater", "Greater 10%"], ["Chaos", "Chaos 10%"]];
-const JOBS = [["all", "All classes"], ["Warrior", "Warrior"], ["Mage", "Magician"], ["Bowman", "Bowman"], ["Thief", "Thief"], ["Pirate", "Pirate"]];
+const JOBS = [["all", "All classes"], ["Warrior", "Warrior"], ["Mage", "Mage"], ["Bowman", "Bowman"], ["Thief", "Thief"]];   // Pirate is not out yet
 const PRESETS = [["All scrolls", { scope: "scrolls" }], ["Weapon scrolls", { scope: "scrolls", groups: ["One-handed weapons", "Two-handed weapons", "Ranged and claws"] }], ["Crit scrolls", { scope: "scrolls", stats: ["critRate", "critDmg"] }], ["Gear for Lv 30 to 60", { scope: "equips" }]];
 
 let S = { scope: "scrolls", gear: [], stats: [], tiers: [], job: "all", lvMin: 30, lvMax: 60, redo: false };
