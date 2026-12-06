@@ -8,7 +8,8 @@
       "url": "http://127.0.0.1:8770/sin-builder/",
       "port": 8770,
       "glyph": "⚔",
-      "icon": "/shared/assets/app-icons/claw.png"
+      "icon": "/shared/assets/app-icons/claw.png",
+      "suite": "msclassic"
     },
     {
       "id": "scroll-lab",
@@ -18,7 +19,8 @@
       "url": "http://127.0.0.1:8770/scroll-lab/",
       "port": 8770,
       "glyph": "✎",
-      "icon": "/shared/assets/app-icons/scroll.png"
+      "icon": "/shared/assets/app-icons/scroll.png",
+      "suite": "msclassic"
     },
     {
       "id": "potions",
@@ -28,7 +30,8 @@
       "url": "http://127.0.0.1:8765/",
       "port": 8765,
       "glyph": "⚗",
-      "icon": "/shared/assets/app-icons/potion.png"
+      "icon": "/shared/assets/app-icons/potion.png",
+      "suite": "msclassic"
     },
     {
       "id": "nx",
@@ -38,7 +41,8 @@
       "url": "http://127.0.0.1:8766/",
       "port": 8766,
       "glyph": "✦",
-      "icon": "/shared/assets/app-icons/nx.png"
+      "icon": "/shared/assets/app-icons/nx.png",
+      "suite": "msclassic"
     },
     {
       "id": "wiki",
@@ -48,12 +52,73 @@
       "url": "http://127.0.0.1:8770/hub/",
       "port": 8770,
       "glyph": "📖",
-      "icon": "/shared/assets/app-icons/tab-items.png"
+      "icon": "/shared/assets/app-icons/tab-items.png",
+      "suite": "msclassic"
+    },
+    {
+      "id": "market-compass",
+      "name": "Market Compass",
+      "title": "MSClassic Market Compass",
+      "tagline": "Inflation, timing, what to hold",
+      "url": "http://127.0.0.1:8770/compass/",
+      "port": 8770,
+      "glyph": "◎",
+      "suite": "msclassic"
+    },
+    {
+      "id": "planner",
+      "name": "Planner",
+      "title": "Personal Planner",
+      "tagline": "Tasks, lists and calendar",
+      "url": "http://127.0.0.1:8780/",
+      "port": 8780,
+      "glyph": "✔",
+      "suite": "personal"
+    },
+    {
+      "id": "resume",
+      "name": "Resume Builder",
+      "title": "Resume Builder",
+      "tagline": "CV in one or more pages",
+      "url": "http://127.0.0.1:8771/",
+      "port": 8771,
+      "glyph": "✎",
+      "suite": "personal"
+    },
+    {
+      "id": "invoices",
+      "name": "Invoices and Quotes",
+      "title": "Factuur en Offerte",
+      "tagline": "Factuur and offerte builder",
+      "url": "http://127.0.0.1:8772/",
+      "port": 8772,
+      "glyph": "€",
+      "suite": "personal"
+    },
+    {
+      "id": "splitter",
+      "name": "Wie Betaalt Wat",
+      "title": "Wie Betaalt Wat",
+      "tagline": "Split costs, any currency",
+      "url": "http://127.0.0.1:8773/",
+      "port": 8773,
+      "glyph": "⇄",
+      "suite": "personal"
     }
   ],
   "maker": {
     "name": "or1n",
     "github": "https://github.com/or1n"
   },
-  "hub": "http://127.0.0.1:8770"
+  "hub": "http://127.0.0.1:8770",
+  "suites": {
+    "msclassic": {
+      "label": "MSClassic",
+      "game": "MSClassic"
+    },
+    "personal": {
+      "label": "Personal",
+      "game": "Personal"
+    }
+  }
 }

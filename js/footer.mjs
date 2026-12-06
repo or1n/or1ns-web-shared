@@ -33,7 +33,8 @@ export async function renderFooter(host, config = {}) {
     const age = s.age ? ageOf(s.age) : null;
     return `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>${s.used ? ` · ${esc(s.used)}` : ""}${age ? `<span class="age age--${age.level}" title="Newest data from this source in the hub">${esc(age.text)}</span>` : ""}</li>`;
   }).join("");
-  const apps = (reg.apps || []).map((a) => a.id === config.appId
+  const mySuite = ((reg.apps || []).find((a) => a.id === config.appId)?.suite) || "msclassic";
+  const apps = (reg.apps || []).filter((a) => (a.suite || "msclassic") === mySuite).map((a) => a.id === config.appId
     ? `<li><span class="is-here" aria-current="page"><span class="footer__glyph">${esc(a.glyph)}</span>${esc(a.name)}<small>${esc(a.tagline)} · you are here</small></span></li>`
     : `<li><a href="${esc(a.url)}"><span class="footer__glyph">${esc(a.glyph)}</span>${esc(a.name)}<small>${esc(a.tagline)}</small></a></li>`).join("");
   host.innerHTML = `<footer class="footer">
