@@ -142,9 +142,11 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   if (topbar && !actions) { actions = el("div", "topbar__actions"); topbar.appendChild(actions); }
   const dots = el("span", "dots");
   // the personal suite has no hub or extension: its status row holds the language switch and the storage button instead
-  const personal = here?.suite === "personal"; personalSuite = personal;
+  // every suite except MSClassic (Personal, Monoframe) works without the hub; only Personal has the Storage button
+  const personal = !!here?.suite && here.suite !== "msclassic"; personalSuite = personal;
+  const storage = here?.suite === "personal";
   if (personal) {
-    const drawPersonal = () => { const nl = getPref("lang") === "nl"; dots.innerHTML = `<button type="button" class="btn btn--ghost btn--sm" data-lang-toggle title="${nl ? "Taal: Nederlands (klik voor Engels)" : "Language: English (click for Dutch)"}"><b>${nl ? "NL" : "EN"}</b><span class="muted">${nl ? "EN" : "NL"}</span></button><button type="button" class="btn btn--ghost btn--sm" data-storage title="${nl ? "Waar je gegevens staan" : "Where your data is saved"}">${nl ? "Opslag" : "Storage"}</button>`; };
+    const drawPersonal = () => { const nl = getPref("lang") === "nl"; dots.innerHTML = `<button type="button" class="btn btn--ghost btn--sm" data-lang-toggle title="${nl ? "Taal: Nederlands (klik voor Engels)" : "Language: English (click for Dutch)"}"><b>${nl ? "NL" : "EN"}</b><span class="muted">${nl ? "EN" : "NL"}</span></button>` + (storage ? `<button type="button" class="btn btn--ghost btn--sm" data-storage title="${nl ? "Waar je gegevens staan" : "Where your data is saved"}">${nl ? "Opslag" : "Storage"}</button>` : ""); };
     drawPersonal(); addEventListener("suite:prefs", drawPersonal);
     dots.addEventListener("click", async (e) => {
       if (e.target.closest("[data-lang-toggle]")) setPref("lang", getPref("lang") === "nl" ? "en" : "nl");
