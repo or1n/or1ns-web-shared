@@ -16,7 +16,11 @@ import { enableCollapse } from "./collapse.mjs";
 import { startControls } from "./inputs.mjs";
 import { loading } from "./loading.mjs";
 export { loading };
-import { hub, hubOnline, hubOverview, hubPrefs, hubSetPref, extensionVersion } from "./hub.mjs";
+import { hub, hubOnline, hubOverview, hubPrefs, hubSetPref as hubSetPrefRaw, extensionVersion } from "./hub.mjs";
+import { getPref, setPref } from "./suite-prefs.mjs";
+// the personal apps keep their choices in their own (shared) origin, never in the MSClassic hub
+let personalSuite = false;
+const hubSetPref = (k, v) => (personalSuite ? undefined : hubSetPrefRaw(k, v));
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
@@ -91,7 +95,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   if (topbar && !topbar.querySelector(".app-links")) {
     const nav = el("nav", "app-links");
     nav.setAttribute("aria-label", "MSClassic apps");
-    nav.innerHTML = `<span class="app-links__label">Apps</span>` + suiteApps.map((a) => `<a class="app-link" href="${esc(a.url)}" title="${esc(a.name)}: ${esc(a.tagline)}"${a.id === appId ? ' aria-current="page"' : ""}><img src="${esc(a.icon || "")}" alt="" class="app-link__ico" width="24" height="24"><span class="app-link__txt">${esc(a.name)}</span></a>`).join("");
+    nav.innerHTML = `<span class="app-links__label">Apps</span>` + suiteApps.map((a) => `<a class="app-link" href="${esc(a.url)}" title="${esc(a.name)}: ${esc(a.tagline)}"${a.id === appId ? ' aria-current="page"' : ""}>${a.icon ? `<img src="${esc(a.icon)}" alt="" class="app-link__ico" width="24" height="24">` : `<span class="app-link__ico app-link__glyph" aria-hidden="true">${esc(a.glyph || a.name[0])}</span>`}<span class="app-link__txt">${esc(a.name)}</span></a>`).join("");
     const tabs = topbar.querySelector(".tabs");
     if (tabs) tabs.after(nav); else topbar.appendChild(nav);
   }
@@ -136,7 +140,16 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   let actions = topbar?.querySelector(".topbar__actions");
   if (topbar && !actions) { actions = el("div", "topbar__actions"); topbar.appendChild(actions); }
   const dots = el("span", "dots");
-  dots.innerHTML = `<span class="dot" id="dot-hub" title="The MSClassic hub (your local database)">Hub</span><span class="dot" id="dot-ext" title="The Chrome extension that reads the markets">Extension</span><span class="dot dot--warn" id="dot-rate" hidden>Slowed</span>`;
+  // the personal suite has no hub or extension: its status row holds the language switch and the storage button instead
+  const personal = here?.suite === "personal"; personalSuite = personal;
+  if (personal) {
+    const drawPersonal = () => { const nl = getPref("lang") === "nl"; dots.innerHTML = `<button type="button" class="btn btn--ghost btn--sm" data-lang-toggle title="${nl ? "Taal: Nederlands (klik voor Engels)" : "Language: English (click for Dutch)"}"><b>${nl ? "NL" : "EN"}</b><span class="muted">${nl ? "EN" : "NL"}</span></button><button type="button" class="btn btn--ghost btn--sm" data-storage title="${nl ? "Waar je gegevens staan" : "Where your data is saved"}">${nl ? "Opslag" : "Storage"}</button>`; };
+    drawPersonal(); addEventListener("suite:prefs", drawPersonal);
+    dots.addEventListener("click", async (e) => {
+      if (e.target.closest("[data-lang-toggle]")) setPref("lang", getPref("lang") === "nl" ? "en" : "nl");
+      if (e.target.closest("[data-storage]")) (await import("./suite-bar.mjs")).storageDialog(here.header ? [here.header, "1"] : null);
+    });
+  } else dots.innerHTML = `<span class="dot" id="dot-hub" title="The MSClassic hub (your local database)">Hub</span><span class="dot" id="dot-ext" title="The Chrome extension that reads the markets">Extension</span><span class="dot dot--warn" id="dot-rate" hidden>Slowed</span>`;
   const view = el("details", "menu view-menu");
   view.innerHTML = `<summary class="btn btn--ghost btn--sm" title="More settings: theme, auto refresh" aria-label="More settings">⚙</summary>
     <div class="menu__list">
@@ -167,7 +180,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   ctrl.querySelector(".hdr-shape").addEventListener("click", () => setShape(shape === "soft" ? "sharp" : "soft"));
   ctrl.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => setNav(b.dataset.nav)));
   const appsMenu = el("details", "menu apps-menu");
-  appsMenu.innerHTML = `<summary class="btn btn--ghost btn--sm" title="MSClassic apps" aria-label="MSClassic apps"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary><div class="menu__list" role="menu">${suiteApps.map((a) => `<a class="app-link" role="menuitem" href="${esc(a.url)}"${a.id === appId ? ' aria-current="page"' : ""}><img src="${esc(a.icon || "")}" alt="" class="app-link__ico" width="24" height="24"><span class="app-link__txt">${esc(a.name)}<small class="muted"> ${esc(a.tagline)}</small></span></a>`).join("")}</div>`;
+  appsMenu.innerHTML = `<summary class="btn btn--ghost btn--sm" title="MSClassic apps" aria-label="MSClassic apps"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary><div class="menu__list" role="menu">${suiteApps.map((a) => `<a class="app-link" role="menuitem" href="${esc(a.url)}"${a.id === appId ? ' aria-current="page"' : ""}>${a.icon ? `<img src="${esc(a.icon)}" alt="" class="app-link__ico" width="24" height="24">` : `<span class="app-link__ico app-link__glyph" aria-hidden="true">${esc(a.glyph || a.name[0])}</span>`}<span class="app-link__txt">${esc(a.name)}<small class="muted"> ${esc(a.tagline)}</small></span></a>`).join("")}</div>`;
   // Same header in every app: [brand] [sections] ... [apps] [controls] [status]. Page-specific buttons (import, export...) move into the page.
   if (actions) {
     const own = [...actions.children];
@@ -277,15 +290,17 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
     dotExt.className = `dot ${v ? "dot--on" : "dot--warn"}`;
     dotExt.title = v ? `Chrome extension ${v} is active on this page` : "Extension not detected on this page. Install or enable MSClassic Market Export in Chrome.";
   };
-  paintDots();
-  setInterval(paintDots, 8000);
-  new MutationObserver(paintDots).observe(document.documentElement, { attributes: true, attributeFilter: ["data-msc-extension"] });
+  if (!personal) {
+    paintDots();
+    setInterval(paintDots, 8000);
+    new MutationObserver(paintDots).observe(document.documentElement, { attributes: true, attributeFilter: ["data-msc-extension"] });
+  }
 
   // ---- footer (sources get their age from the hub) ----
   const host = document.getElementById("site-footer");
   const sources = (footer.sources || []).map((s) => ({ ...s }));
-  await renderFooter(host, { appId, ...footer, sources });
-  hubOverview().then((o) => {
+  if (!personal) await renderFooter(host, { appId, ...footer, sources });
+  if (!personal) hubOverview().then((o) => {
     const cozy = [o.price_points?.newest, o.scans?.newest].filter(Boolean).sort().pop();
     const ages = { cozy, meowdb: o.cards?.newest };
     const filled = sources.map((s) => ({ ...s, age: s.ageFrom ? ages[s.ageFrom] || s.age : s.age }));
@@ -299,7 +314,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   if (liveInputs) startLiveInputs();
 
   // ---- settings that follow you across apps: the hub keeps the last choice ----
-  hubPrefs(["theme", "nav", "shape", "collapsed", "cursorScale"]).then((p) => {
+  if (!personal) hubPrefs(["theme", "nav", "shape", "collapsed", "cursorScale"]).then((p) => {
     if (p.collapsed && (p.collapsed.value === "1") !== collapsed) setCollapsed(p.collapsed.value === "1", false);
     if (p.cursorScale && Number(p.cursorScale.value) > 0 && Number(p.cursorScale.value) !== cursorScale()) { const v = setCursorScale(Number(p.cursorScale.value)); slider.value = v; const out = document.getElementById("cursor-size-out"); if (out) out.textContent = Math.round(v * 100) + "%"; }
     if (p.nav && NAV.includes(p.nav.value) && p.nav.value !== nav) setNav(p.nav.value, false);

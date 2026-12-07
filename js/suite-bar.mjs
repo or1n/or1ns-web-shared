@@ -6,10 +6,10 @@
 //
 // The apps are listed here on purpose: the personal pages are served by their own small servers, which do not serve /shared/apps.json.
 export const PERSONAL = [
-  { id: "planner", name: "Planner", glyph: "✔", url: "http://127.0.0.1:8780/" },
-  { id: "resume", name: "Resume Builder", glyph: "✎", url: "http://127.0.0.1:8771/" },
-  { id: "invoices", name: "Invoices and Quotes", glyph: "€", url: "http://127.0.0.1:8772/" },
-  { id: "reiskas", name: "Reiskas", glyph: "⇄", url: "http://127.0.0.1:8773/" },
+  { id: "planner", name: "Planner", glyph: "✔", url: "http://127.0.0.1:8780/planner/" },
+  { id: "resume", name: "Resume Builder", glyph: "✎", url: "http://127.0.0.1:8780/resume/" },
+  { id: "invoices", name: "Invoices and Quotes", glyph: "€", url: "http://127.0.0.1:8780/invoices/" },
+  { id: "reiskas", name: "Expense Splitter", glyph: "⇄", url: "http://127.0.0.1:8780/splitter/" },
 ];
 import { getPref, setPref, applyPrefs, tr } from "./suite-prefs.mjs";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -89,5 +89,18 @@ export async function storageDialog(header = null, base = "") {
 // Auto-mount when loaded as <script type="module" src="/shared/js/suite-bar.mjs?app=resume&header=x-cv-app"> (works under a strict CSP: no inline script).
 {
   const q = new URL(import.meta.url).searchParams;
-  if (q.get("app")) { const go = () => mountSuiteBar({ appId: q.get("app"), header: q.get("header") ? [q.get("header"), "1"] : null }); if (document.body) go(); else addEventListener("DOMContentLoaded", go); }
+  // the personal apps get the same header as MSClassic (shell.mjs): menu on top / left / right, arrange blocks, corners, cursor size, theme,
+  // plus the language switch and Storage; only the colours of the personal profile differ. The old slim bar is the fallback.
+  if (q.get("app")) {
+    const appId = q.get("app"), header = q.get("header") ? [q.get("header"), "1"] : null;
+    const go = async () => {
+      try {
+        const { initShell } = await import("./shell.mjs");
+        document.documentElement.dataset.suite = "personal";
+        const ownTheme = !!document.getElementById("btn-theme") || !!document.getElementById("theme-btn");
+        if (!await initShell({ appId, theme: !ownTheme, liveReload: false, arrange: [".app-content", "main"] })) mountSuiteBar({ appId, header });
+      } catch { mountSuiteBar({ appId, header }); }
+    };
+    if (document.readyState !== "loading") go(); else addEventListener("DOMContentLoaded", go);
+  }
 }
