@@ -8,6 +8,7 @@
 // An app that already starts its own theme or cursor passes theme: false / cursor: false so nothing starts twice.
 import { autoBento } from "./bento-layout.mjs";
 import { initTableScroll } from "./table-scroll.mjs";
+import { mountReportBug } from "./report-bug.mjs";
 import { initTheme, initMenus } from "./ui.mjs";
 import { initMapleCursor, bindCursorSize, setCursorScale, cursorScale } from "./cursor.mjs";
 import { renderFooter, initJumpButtons, loadApps } from "./footer.mjs";
@@ -54,6 +55,7 @@ const NAV_LABEL = { top: "Top bar", left: "Left menu", right: "Right menu" };
 
 export async function initShell({ appId, liveInputs = false, footer = {}, theme = true, cursor = true, liveReload = true, defaultShape = "sharp", defaultNav = "top", themeKey = "msclassic.theme", arrange = [] } = {}) {
   autoBento(appId, arrange);
+  try { mountReportBug(appId); } catch { /* optional */ }
   try { initTableScroll(); } catch { /* hints are optional */ }   // every scrolling table says there is more, and when it ends   // blocks (tiles) in every view can be moved and resized by the user: one shared mechanism for every app
   try { loading.start("Starting…"); } catch { /* optional */ }
   const frame = document.querySelector(".frame");

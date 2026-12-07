@@ -74,6 +74,7 @@ public sealed class TrayHost : IDisposable
             var dir = new DirectoryInfo(cfg.Root); while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "userdata"))) dir = dir.Parent;
             var d = Path.Combine(dir?.FullName ?? cfg.Root, "userdata", name); Directory.CreateDirectory(d); Open(d); }));
         m.Items.Add(Item("Open logs folder", Symbol.Folder, () => { Directory.CreateDirectory(logDir); Open(logDir); }));
+        m.Items.Add(Item("Report bug", Symbol.Mail, () => Open("https://github.com/or1n/" + (cfg.Suite == "personal" ? "or1ns-web-personal-tray" : cfg.Suite == "monoframe" ? "or1ns-web-monoframe" : "or1ns-web-msclassic-tray") + "/issues/new?labels=bug")));
         m.Items.Add(new MenuFlyoutSeparator());
         m.Items.Add(Item("Quit", Symbol.Cancel, () => { Dispose(); Application.Current.Exit(); }));
         return m;

@@ -12,6 +12,7 @@ export const PERSONAL = [
   { id: "reiskas", name: "Expense Splitter", glyph: "⇄", url: "http://127.0.0.1:8780/splitter/" },
 ];
 import { getPref, setPref, applyPrefs, tr } from "./suite-prefs.mjs";
+import { mountReportBug } from "./report-bug.mjs";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const CSS = `
@@ -39,6 +40,7 @@ const T = {
 export function mountSuiteBar({ appId, header = null } = {}) {
   if (document.querySelector(".suite-bar")) return;
   applyPrefs();
+  mountReportBug(appId);
   const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
   const bar = document.createElement("nav"); bar.className = "suite-bar"; bar.setAttribute("aria-label", "Personal apps");
   const draw = () => {
@@ -102,6 +104,7 @@ export async function storageDialog(header = null, base = "") {
       const b = document.createElement("button"); b.type = "button"; b.className = "btn btn--ghost btn--sm theme-toggle";
       b.innerHTML = '<span id="theme-icon" aria-hidden="true">☾</span>';
       host.appendChild(b);
+      mountReportBug(q.get("app"));
       initTheme({ button: b, icon: b.firstChild, key: (q.get("suite") || "site") + ".theme" });
     };
     if (document.readyState !== "loading") go(); else addEventListener("DOMContentLoaded", go);
