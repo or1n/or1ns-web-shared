@@ -80,42 +80,46 @@
     {
       "id": "planner",
       "name": "Planner",
-      "title": "Personal Planner",
+      "title": "Planner",
       "tagline": "Tasks, lists and calendar",
-      "url": "http://127.0.0.1:8780/",
+      "url": "http://127.0.0.1:8780/planner/",
       "port": 8780,
       "glyph": "✔",
-      "suite": "personal"
+      "suite": "personal",
+      "header": "x-planner-app"
     },
     {
       "id": "resume",
       "name": "Resume Builder",
       "title": "Resume Builder",
       "tagline": "CV in one or more pages",
-      "url": "http://127.0.0.1:8771/",
-      "port": 8771,
+      "url": "http://127.0.0.1:8780/resume/",
+      "port": 8780,
       "glyph": "✎",
-      "suite": "personal"
+      "suite": "personal",
+      "header": "x-cv-app"
     },
     {
       "id": "invoices",
       "name": "Invoices and Quotes",
-      "title": "Factuur en Offerte",
-      "tagline": "Factuur and offerte builder",
-      "url": "http://127.0.0.1:8772/",
-      "port": 8772,
+      "title": "Invoices and Quotes",
+      "tagline": "Invoices and quotes, ready to send",
+      "url": "http://127.0.0.1:8780/invoices/",
+      "port": 8780,
       "glyph": "€",
-      "suite": "personal"
+      "suite": "personal",
+      "header": "x-invoices-app"
     },
     {
       "id": "reiskas",
-      "name": "Reiskas",
-      "title": "Reiskas",
+      "name": "Expense Splitter",
+      "title": "Expense Splitter",
       "tagline": "Trip and event costs, split fairly",
-      "url": "http://127.0.0.1:8773/",
-      "port": 8773,
+      "url": "http://127.0.0.1:8780/splitter/",
+      "port": 8780,
       "glyph": "⇄",
-      "suite": "personal"
+      "suite": "personal",
+      "header": "x-reiskas-app"
     }
   ],
   "maker": {
