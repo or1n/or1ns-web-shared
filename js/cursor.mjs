@@ -192,6 +192,8 @@ export async function initCursor(options = {}) {
   document.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") { el.hidden = true; shown = false; return; }
     x = e.clientX; y = e.clientY; over = e.target; shown = true; lastEvent = e;
+    // a dialog that closed may still hold the cursor (it then stays invisible): move it back out
+    const ph = el.parentNode; if (!el.isConnected || (ph?.tagName === "DIALOG" && !ph.open)) (([...document.querySelectorAll("dialog[open]")].pop()) || document.body).appendChild(el);
     decide();
     place();
   }, { passive: true });
@@ -242,6 +244,9 @@ export async function initCursor(options = {}) {
     if (el.parentNode !== h) h.appendChild(el);
     if (shown) decide();
   }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["aria-busy", "aria-disabled", "disabled", "data-loading", "open"] });
+
+  // also when a dialog closes without its open attribute being seen (close() from script)
+  document.addEventListener("close", () => { const h = host(); if (el.parentNode !== h) h.appendChild(el); if (shown) decide(); }, true);
 
   el.hidden = true;
   setState("point");
