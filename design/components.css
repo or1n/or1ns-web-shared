@@ -250,8 +250,6 @@ summary.disclose--inline { display: inline-flex; }
 .data-table th { position: sticky; top: 0; z-index: 1; background: var(--panel-2); color: var(--muted); font-size: var(--text-xs); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; height: auto; }
 .data-table th[data-sort] { cursor: pointer; user-select: none; transition: color var(--dur-hover) var(--ease); }
 .data-table th[data-sort]:hover { color: var(--fg); }
-.data-table th[aria-sort="ascending"]::after { content: " \25B2"; color: var(--accent); }
-.data-table th[aria-sort="descending"]::after { content: " \25BC"; color: var(--accent); }
 /* The row under the pointer is lifted a little, so the eye keeps its place across a wide row. */
 .data-table tbody tr:hover > td { background: color-mix(in srgb, var(--panel), var(--fg) 4%); }
 .data-table .num { text-align: right; font-variant-numeric: tabular-nums; }
