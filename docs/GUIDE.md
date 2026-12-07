@@ -216,11 +216,11 @@ HTML, CSS and JavaScript (ES modules, no build step); Node.js for the tests.
 | Repo | Relation |
 | --- | --- |
 | [or1ns-web-hub](https://github.com/or1n/or1ns-web-hub) | umbrella: links every repo as a submodule |
-| [or1ns-web-hub-msclassic-wiki](https://github.com/or1n/or1ns-web-hub-msclassic-wiki) | uses this repo |
-| [or1ns-web-hub-msclassic-sin-builder](https://github.com/or1n/or1ns-web-hub-msclassic-sin-builder) | uses this repo |
-| [or1ns-web-hub-msclassic-scroll-lab](https://github.com/or1n/or1ns-web-hub-msclassic-scroll-lab) | uses this repo |
-| [or1ns-web-hub-msclassic-nx-portfolio](https://github.com/or1n/or1ns-web-hub-msclassic-nx-portfolio) | uses this repo |
-| [or1ns-web-hub-msclassic-potions](https://github.com/or1n/or1ns-web-hub-msclassic-potions) | uses this repo |
+| [or1ns-web-msclassic-hub](https://github.com/or1n/or1ns-web-msclassic-hub) | uses this repo |
+| [or1ns-web-msclassic-sin-builder](https://github.com/or1n/or1ns-web-msclassic-sin-builder) | uses this repo |
+| [or1ns-web-msclassic-scroll-lab](https://github.com/or1n/or1ns-web-msclassic-scroll-lab) | uses this repo |
+| [or1ns-web-msclassic-nx-portfolio](https://github.com/or1n/or1ns-web-msclassic-nx-portfolio) | uses this repo |
+| [or1ns-web-msclassic-potions](https://github.com/or1n/or1ns-web-msclassic-potions) | uses this repo |
 
 ## Thanks and credits
 Open source. This project takes no credit for any dataset: it only gathers what players can already see, to help players and to learn. Thanks to [cozy.markets](https://cozy.markets/), [meso.watch](https://meso.watch/), [meowdb](https://meowdb.com/msclassic), [msclassicfashion.com](https://msclassicfashion.com/), [maplestory.io](https://maplestory.io/), [kerning.gg](https://kerning.gg/), [henesys.gg](https://henesys.gg/) and [OSMLib](https://osmlib.com/), and to Nexon for MapleStory.
