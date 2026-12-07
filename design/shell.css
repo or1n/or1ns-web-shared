@@ -287,3 +287,6 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 /* Plain website look (data-shell="minimal" on <html>, or class frame--flat): the header has no background, border or shadow; one page colour. */
 [data-shell="minimal"] .topbar, .frame--flat .topbar { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
 [data-shell="minimal"] body, [data-shell="minimal"] .frame { background: var(--bg); }
+[data-shell="minimal"] .frame { display: block; }
+[data-shell="minimal"] .topbar { position: static; display: flex; flex-direction: row; align-items: center; justify-content: space-between; width: auto; height: auto; padding: var(--space-3, .75rem) var(--space-4, 1rem); }
+[data-shell="minimal"] .frame > *, [data-shell="minimal"] main { background: transparent; }
