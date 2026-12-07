@@ -1,6 +1,14 @@
 # Shared UI and UX
 
-> **How this is made:** I am a software developer (or1n). I build and learn in the open, and I use Claude (Anthropic) as a coding assistant: for drafting, reviewing and explaining code. I write, test and decide on every change myself. This is stated openly, not hidden.
+<!-- shared:begin -->
+> **How this is made.** I'm a software developer (or1n). I build and learn in the open and use AI coding assistants, mainly Claude (Anthropic), to draft, review and explain code. I design, test and decide every change myself. This is stated openly.
+<!-- shared:end -->
+
+<!-- credits:begin -->
+## Thanks and credits
+
+Open source, and no credit is taken for any dataset. The apps only gather what players can already see, to help players and to learn. Data and art belong to their makers: [cozy.markets](https://cozy.markets/), meso.watch, [meowdb](https://meowdb.com/msclassic), msclassicfashion.com, [maplestory.io](https://maplestory.io/), kerning.gg, henesys.gg, [OSMLib](https://osmlib.com/), and MapleStory by Nexon. Thank you.
+<!-- credits:end -->
 
 > One library for the look and the behaviour of every web app: colours, type, spacing, buttons, inputs, sliders, tables, rows, columns, cells, charts, dialogs, tooltips, cursors, headers, menus, footers, loading screens, feedback, drag and drop, undo, pickers and the MapleStory game windows. No game logic: that lives with each app.
 
@@ -235,7 +243,6 @@ From the umbrella repo: `node scripts/sync.mjs "what changed"` checks only the c
 | Security | `node/guard.mjs`, `security.json`, `SECURITY.md` | `shield(req, res)` first in every server: privacy headers, `robots.txt`, scraper refusal, human-pace rate limits for anyone but the host. |
 | Math and logic | `js/math-logic.mjs`, `design/math.css` | `mathLogicHtml({ intro, sections })` writes equations with live values; `addMathTab({ render })` adds the tab to any app. |
 | Arrangeable blocks | `js/bento-layout.mjs`, `design/bento.css` | `makeBento(container, { key, cols })`: drag handle or arrow keys to move, + and - to resize, never under a block's minimum; layout saved per user. |
-
 
 ## Added in December 2026 (second round)
 - **Arrangeable blocks** (`js/bento-layout.mjs`): pointer drag (mouse, touch, pen) with the page scrolling at its edges, a corner map of the layout with block names, up/down/left/right buttons, + and - for width, keyboard moves, animated reordering. An app opts in with `initShell({ arrange: ["#view-build"] })`; blocks are `.tile-surface` children.
