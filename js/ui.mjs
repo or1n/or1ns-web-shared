@@ -1,4 +1,5 @@
 // Shared UI helpers used by every web app: theme toggle, tabs, menus, range controls, escaping.
+import { getPref, setPref } from "./suite-prefs.mjs";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -14,10 +15,10 @@ export function initTheme({ button, icon, key = "theme" }) {
       button.dataset.tip = `${next} (now ${t})`;
     }
     try { localStorage.setItem(key, t); } catch { /* storage blocked */ }
+    if (getPref("theme") !== t) setPref("theme", t);      // the same choice in every app of the suite
   };
-  let start = "dark";
-  try { start = localStorage.getItem(key) || "dark"; } catch { /* storage blocked */ }
-  apply(start);
+  apply(getPref("theme"));
+  addEventListener("suite:prefs", () => { if (getPref("theme") !== document.documentElement.dataset.theme || icon) apply(getPref("theme")); });
   button?.addEventListener("click", () => apply(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
 }
 
