@@ -11,11 +11,12 @@ export const PERSONAL = [
   { id: "invoices", name: "Invoices and Quotes", glyph: "€", url: "http://127.0.0.1:8772/" },
   { id: "reiskas", name: "Reiskas", glyph: "⇄", url: "http://127.0.0.1:8773/" },
 ];
+import { getPref, setPref, applyPrefs, tr } from "./suite-prefs.mjs";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const CSS = `
-.suite-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;padding:.35rem .75rem;font:14px/1.3 system-ui,"Segoe UI",sans-serif;
-  background:var(--surface,Canvas);color:var(--text,CanvasText);border-bottom:1px solid var(--border,color-mix(in srgb,CanvasText 18%,transparent));}
+.suite-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;padding:.4rem .9rem;font:14px/1.3 system-ui,"Segoe UI",sans-serif;
+  background:color-mix(in srgb,var(--surface,Canvas) 82%,transparent);backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 1px 12px rgba(0,0,0,.18);color:var(--text,CanvasText);border-bottom:1px solid var(--border,color-mix(in srgb,CanvasText 18%,transparent));}
 .suite-bar__label{font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.72rem;opacity:.65;margin-right:.25rem}
 .suite-bar a,.suite-bar button{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .65rem;border-radius:999px;border:1px solid transparent;background:transparent;color:inherit;text-decoration:none;cursor:pointer;font:inherit;transition:background .15s,border-color .15s,transform .1s}
 .suite-bar a:hover,.suite-bar button:hover{background:color-mix(in srgb,currentColor 10%,transparent);border-color:color-mix(in srgb,currentColor 25%,transparent)}
@@ -30,13 +31,32 @@ dialog.suite-dialog label{display:grid;gap:.2rem;margin:.5rem 0} dialog.suite-di
 dialog.suite-dialog .row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
 `;
 
+// The bar's own words in both languages; each app translates its own page (it listens for the "suite:prefs" event).
+const T = {
+  en: { label: "Personal", planner: "Planner", resume: "Resume Builder", invoices: "Invoices and Quotes", reiskas: "Expense Splitter", storage: "Storage", storageTip: "Where your data is saved", dark: "Dark", light: "Light", themeTip: "Light or dark, the same in every app", langTip: "Language of the apps: English or Dutch" },
+  nl: { label: "Persoonlijk", planner: "Planner", resume: "Cv-bouwer", invoices: "Facturen en offertes", reiskas: "Kosten delen", storage: "Opslag", storageTip: "Waar je gegevens staan", dark: "Donker", light: "Licht", themeTip: "Licht of donker, in elke app hetzelfde", langTip: "Taal van de apps: Engels of Nederlands" },
+};
 export function mountSuiteBar({ appId, header = null } = {}) {
   if (document.querySelector(".suite-bar")) return;
+  applyPrefs();
   const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
   const bar = document.createElement("nav"); bar.className = "suite-bar"; bar.setAttribute("aria-label", "Personal apps");
-  bar.innerHTML = `<span class="suite-bar__label">Personal</span>` + PERSONAL.map((a) => `<a href="${esc(a.url)}"${a.id === appId ? ' aria-current="page"' : ""}><span aria-hidden="true">${esc(a.glyph)}</span>${esc(a.name)}</a>`).join("") + `<span class="suite-bar__space"></span><button type="button" data-storage title="Where your data is saved">Storage</button>`;
+  const draw = () => {
+    const t = (k) => tr(T, k), dark = getPref("theme") !== "light", nl = getPref("lang") === "nl";
+    bar.innerHTML = `<span class="suite-bar__label">${esc(t("label"))}</span>` + PERSONAL.map((a) => `<a href="${esc(a.url)}"${a.id === appId ? ' aria-current="page"' : ""}><span aria-hidden="true">${esc(a.glyph)}</span>${esc(t(a.id))}</a>`).join("")
+      + `<span class="suite-bar__space"></span>`
+      + `<button type="button" data-lang-toggle title="${esc(t("langTip"))}" aria-label="${esc(t("langTip"))}"><b>${nl ? "NL" : "EN"}</b><span aria-hidden="true" style="opacity:.55">${nl ? "EN" : "NL"}</span></button>`
+      + `<button type="button" data-theme-toggle title="${esc(t("themeTip"))}" aria-pressed="${dark}"><span aria-hidden="true">${dark ? "☾" : "☀"}</span>${esc(t(dark ? "dark" : "light"))}</button>`
+      + `<button type="button" data-storage title="${esc(t("storageTip"))}">${esc(t("storage"))}</button>`;
+  };
+  draw();
   document.body.prepend(bar);
-  bar.querySelector("[data-storage]").addEventListener("click", () => storageDialog(header));
+  bar.addEventListener("click", (e) => {
+    if (e.target.closest("[data-storage]")) storageDialog(header);
+    else if (e.target.closest("[data-theme-toggle]")) setPref("theme", getPref("theme") === "light" ? "dark" : "light");
+    else if (e.target.closest("[data-lang-toggle]")) setPref("lang", getPref("lang") === "nl" ? "en" : "nl");
+  });
+  addEventListener("suite:prefs", draw);
 }
 
 async function call(path, header, body, base = "") {
