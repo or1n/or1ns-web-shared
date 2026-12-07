@@ -91,7 +91,21 @@ export async function storageDialog(header = null, base = "") {
   const q = new URL(import.meta.url).searchParams;
   // the personal apps get the same header as MSClassic (shell.mjs): menu on top / left / right, arrange blocks, corners, cursor size, theme,
   // plus the language switch and Storage; only the colours of the personal profile differ. The old slim bar is the fallback.
-  if (q.get("app")) {
+  // shell=minimal: a plain website. Only a light / dark switch in the header, no app menu, layout, language or storage.
+  //   <script type="module" src="/shared/js/suite-bar.mjs?app=monoframe&suite=monoframe&shell=minimal">
+  if (q.get("app") && q.get("shell") === "minimal") {
+    const go = async () => {
+      const { initTheme } = await import("./ui.mjs");
+      document.documentElement.dataset.suite = q.get("suite") || "personal";
+      document.documentElement.dataset.shell = "minimal";
+      const host = document.querySelector(".topbar__actions") || document.querySelector("header") || document.body;
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn btn--ghost btn--sm theme-toggle";
+      b.innerHTML = '<span id="theme-icon" aria-hidden="true">☾</span>';
+      host.appendChild(b);
+      initTheme({ button: b, icon: b.firstChild, key: (q.get("suite") || "site") + ".theme" });
+    };
+    if (document.readyState !== "loading") go(); else addEventListener("DOMContentLoaded", go);
+  } else if (q.get("app")) {
     const appId = q.get("app"), header = q.get("header") ? [q.get("header"), "1"] : null;
     const go = async () => {
       try {

@@ -283,3 +283,7 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 .layout-menu .menu__h { margin: .2rem .6rem; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; opacity: .65; }
 .layout-menu .menu__list hr { border: 0; border-top: 1px solid var(--border, #8884); margin: .25rem 0; }
 .frame[data-collapsed="1"][data-nav] .layout-menu__t { display: none; }
+
+/* Plain website look (data-shell="minimal" on <html>, or class frame--flat): the header has no background, border or shadow; one page colour. */
+[data-shell="minimal"] .topbar, .frame--flat .topbar { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
+[data-shell="minimal"] body, [data-shell="minimal"] .frame { background: var(--bg); }
