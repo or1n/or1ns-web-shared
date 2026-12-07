@@ -30,7 +30,7 @@ public sealed class TrayConfig
             if (s.TryGetProperty("pages", out var pg)) foreach (var x in pg.EnumerateArray()) pages.Add(new PageDef(x.GetProperty("name").GetString() ?? "", x.GetProperty("url").GetString() ?? ""));
         }
         var label = doc.RootElement.TryGetProperty("label", out var l) ? l.GetString() ?? "" : "";
-        return new TrayConfig { Suite = suite, Label = label.Length > 0 ? label : suite == "personal" ? "Personal" : "MSClassic", Root = root, Servers = servers, Pages = pages };
+        return new TrayConfig { Suite = suite, Label = label.Length > 0 ? label : suite == "personal" ? "Personal" : suite == "monoframe" ? "Monoframe" : "MSClassic", Root = root, Servers = servers, Pages = pages };
     }
 
     /// <summary>Env MSC_TRAY_CONFIG_DIR, else config-dir.txt next to the exe (written by publish.ps1), else walk up to web-apps and use the suite's tray folder.</summary>
@@ -40,7 +40,7 @@ public sealed class TrayConfig
         if (!string.IsNullOrEmpty(env) && File.Exists(Path.Combine(env, "config.json"))) return env;
         var note = Path.Combine(AppContext.BaseDirectory, "config-dir.txt");
         if (File.Exists(note)) { var p = File.ReadAllText(note).Trim(); if (File.Exists(Path.Combine(p, "config.json"))) return p; }
-        var rel = suite == "personal" ? Path.Combine("personal", "tray") : Path.Combine("msclassic", "apps", "tray");
+        var rel = suite == "personal" ? Path.Combine("personal", "tray") : suite == "monoframe" ? Path.Combine("monoframe", "tray") : Path.Combine("msclassic", "apps", "tray");
         for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
         {
             var a = Path.Combine(d.FullName, rel, "config.json"); if (File.Exists(a)) return Path.GetDirectoryName(a)!;

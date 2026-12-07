@@ -26,7 +26,7 @@ public sealed class TrayHost : IDisposable
         // No library menu: a left or right click shows our own native menu exactly at the pointer (NativeMenu.cs)
         var show = new Cmd(() => { if (menu != null) NativeMenu.Show(owner, menu); });
         icon = new TaskbarIcon { ToolTipText = cfg.Label, NoLeftClickDelay = true, LeftClickCommand = show, RightClickCommand = show };
-        var ico = Path.Combine(AppContext.BaseDirectory, "Assets", cfg.Suite == "personal" ? "personal.ico" : "msclassic.ico");
+        var ico = Path.Combine(AppContext.BaseDirectory, "Assets", cfg.Suite + ".ico");   // msclassic.ico, personal.ico, monoframe.ico
         if (File.Exists(ico)) icon.Icon = new System.Drawing.Icon(ico);
         ApplyMenuTheme(); menu = BuildMenu();
         icon.ForceCreate();
@@ -68,7 +68,11 @@ public sealed class TrayHost : IDisposable
         ToggleMenuFlyoutItem? auto = null;
         auto = new ToggleMenuFlyoutItem { Text = "Start with Windows", IsChecked = AutoStart, Command = new Cmd(() => { AutoStart = !AutoStart; if (auto != null) auto.IsChecked = AutoStart; }) };
         m.Items.Add(auto);
-        m.Items.Add(Item("Open my data folder", Symbol.Folder, () => { var d = Path.GetFullPath(Path.Combine(cfg.Root, "..", "..", "..", "..", "userdata", cfg.Suite == "personal" ? "PersonalSuite" : "MSClassicSuite")); Directory.CreateDirectory(d); Open(d); }));
+        m.Items.Add(Item("Open my data folder", Symbol.Folder, () => {
+            // userdata sits next to web-apps: walk up from the settings folder until it is found
+            var name = cfg.Suite == "personal" ? "PersonalSuite" : cfg.Suite == "monoframe" ? "Monoframe" : "MSClassicSuite";
+            var dir = new DirectoryInfo(cfg.Root); while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "userdata"))) dir = dir.Parent;
+            var d = Path.Combine(dir?.FullName ?? cfg.Root, "userdata", name); Directory.CreateDirectory(d); Open(d); }));
         m.Items.Add(Item("Open logs folder", Symbol.Folder, () => { Directory.CreateDirectory(logDir); Open(logDir); }));
         m.Items.Add(new MenuFlyoutSeparator());
         m.Items.Add(Item("Quit", Symbol.Cancel, () => { Dispose(); Application.Current.Exit(); }));

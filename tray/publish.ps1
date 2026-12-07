@@ -6,17 +6,18 @@
 #   .\publish.ps1 -BuildOnly  build into dist\ only
 # A file built on this PC carries no "downloaded from the internet" mark, so SmartScreen does not check it.
 #   .\publish.ps1 -Only personal   build and install one tray (the other keeps running)
-param([switch]$BuildOnly, [ValidateSet("", "msclassic", "personal")][string]$Only = "")
+param([switch]$BuildOnly, [ValidateSet("", "msclassic", "personal", "monoframe")][string]$Only = "")
 $ErrorActionPreference = "Stop"
 $here = $PSScriptRoot
 $webApps = (Resolve-Path "$here\..\..").Path   # this file is web-apps\shared\tray\publish.ps1; each suite's settings live in its own repo
-$cfgDirs = @{ msclassic = (Join-Path $webApps "msclassic\apps\tray"); personal = (Join-Path $webApps "personal\tray") }
+$cfgDirs = @{ msclassic = (Join-Path $webApps "msclassic\apps\tray"); personal = (Join-Path $webApps "personal\tray"); monoframe = (Join-Path $webApps "monoframe\tray") }
 $programs = [Environment]::GetFolderPath("Programs")
 $run = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
 $sh = New-Object -ComObject WScript.Shell
 $trays = @(
   @{ Name = "MSClassic Tray"; Suite = "msclassic"; Exe = "MSClassicTray"; Folder = "MSClassicTray"; Icon = "msclassic.ico"; Extra = @() },
-  @{ Name = "Personal Tray"; Suite = "personal"; Exe = "PersonalTray"; Folder = "PersonalTray"; Icon = "personal.ico"; Extra = @("-p:TraySuite=personal") }
+  @{ Name = "Personal Tray"; Suite = "personal"; Exe = "PersonalTray"; Folder = "PersonalTray"; Icon = "personal.ico"; Extra = @("-p:TraySuite=personal") },
+  @{ Name = "Monoframe Tray"; Suite = "monoframe"; Exe = "MonoframeTray"; Folder = "MonoframeTray"; Icon = "monoframe.ico"; Extra = @("-p:TraySuite=monoframe") }
 )
 foreach ($t in $trays) {
   if ($Only -and $t.Suite -ne $Only) { continue }
