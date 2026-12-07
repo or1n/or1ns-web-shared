@@ -21,7 +21,7 @@ const DEFAULTS = {
   strikesToBlock: 5, blockMinutes: 30,
   blockAgents: ["curl", "wget", "python-requests", "python-urllib", "scrapy", "httpx", "aiohttp", "go-http-client", "okhttp", "java/", "libwww", "node-fetch", "axios", "headlesschrome", "phantomjs", "puppeteer", "playwright", "selenium", "httrack", "semrush", "ahrefs", "mj12bot", "dotbot", "petalbot", "bytespider", "gptbot", "ccbot", "claudebot", "anthropic-ai", "perplexitybot", "amazonbot"],
   allowEmptyAgent: false,
-  csp: "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' http://127.0.0.1:* http://localhost:* https:; script-src 'self' 'unsafe-inline' http://127.0.0.1:8770; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  csp: "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' http://127.0.0.1:* http://localhost:* https:; script-src 'self' 'unsafe-inline' http://127.0.0.1:8770; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
 };
 
 function loadConfig() {
@@ -69,7 +69,7 @@ export const agentBlocked = (ua) => { const u = String(ua || "").toLowerCase(); 
 export const privacyHeaders = () => ({
   "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex",
   "X-Content-Type-Options": "nosniff",
-  "X-Frame-Options": "DENY",
+  "X-Frame-Options": "SAMEORIGIN",
   "Referrer-Policy": "no-referrer",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
   "Cross-Origin-Opener-Policy": "same-origin",
