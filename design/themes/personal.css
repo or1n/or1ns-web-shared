@@ -1,0 +1,52 @@
+/* Personal theme: one colour profile for every personal app (Planner, Resume Builder, Invoices and Quotes, Expense Splitter).
+   Same tokens as the MapleStory theme, other colours: cool slate with one teal accent. Loaded by ui-personal.css. */
+:root[data-theme="light"] {
+  --bg: #eef1f4;
+  --bg-2: #e3e8ee;
+  --panel: #ffffff;
+  --panel-2: #f4f6f9;
+  --border: #cfd7e1;
+  --fg: #1c232c;
+  --muted: #5c6878;
+  --accent: #0f8f80;
+  --accent-ink: #ffffff;
+  --accent-bg: rgba(15, 143, 128, 0.12);
+  --link: #0b7166;
+  --good: #2f7a3b;
+  --bad: #b53a2a;
+  --ms-head-1: #1aa392;
+  --ms-head-2: #0f8073;
+  --ms-head-ink: #ffffff;
+  --ms-frame: #9fb0c3;
+  --ms-gold: #b58a12;
+}
+:root[data-theme="dark"] {
+  --bg: #12151a;
+  --bg-2: #171b21;
+  --panel: #1d2229;
+  --panel-2: #252b33;
+  --border: #2d3846;
+  --fg: #e3e8ee;
+  --muted: #95a0ae;
+  --accent: #5fd4c4;
+  --accent-ink: #06201c;
+  --accent-bg: rgba(95, 212, 196, 0.14);
+  --link: #8fe6da;
+  --good: #7ee787;
+  --good-bg: rgba(63, 185, 80, 0.16);
+  --warn: #e3b341;
+  --warn-bg: rgba(210, 153, 34, 0.16);
+  --bad: #ff8b82;
+  --bad-bg: rgba(248, 81, 73, 0.16);
+  --info: #79c0ff;
+  --info-bg: rgba(56, 139, 253, 0.16);
+  --ms-head-1: #1f9e8f;
+  --ms-head-2: #13786c;
+  --ms-head-ink: #effffc;
+  --ms-frame: #2d3846;
+  --ms-gold: #f7c657;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+:root[data-theme="dark"] body { background: radial-gradient(ellipse 80% 40% at 50% -5%, rgba(95, 212, 196, 0.05), transparent 70%), linear-gradient(180deg, var(--bg-2), var(--bg) 60%) fixed; }
+:root[data-theme="dark"] .topbar { background: var(--bg-2); }
+body { background: radial-gradient(ellipse at top, var(--bg-2), var(--bg) 60%) fixed; }

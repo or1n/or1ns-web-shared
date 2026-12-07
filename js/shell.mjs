@@ -75,6 +75,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
 
   // ---- header: apps as links with their own item icon, sections with icons, collapse button, maker button ----
   const here = (reg.apps || []).find((a) => a.id === appId);
+  const suiteLabel = reg.suites?.[here?.suite || "msclassic"]?.label || "MSClassic";
   const suiteApps = (reg.apps || []).filter((a) => (a.suite || "msclassic") === (here?.suite || "msclassic"));   // each suite lists only its own apps
   const brand = topbar?.querySelector(".brand");
   brand?.querySelector(":scope > div")?.classList.add("brand__text");
@@ -82,7 +83,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   const h1 = brand?.querySelector("h1");
   if (h1 && !brand.querySelector(".brand__game")) {
     h1.textContent = h1.textContent.replace(/^MSClassics+/i, "").trim();
-    const g = document.createElement("span"); g.className = "brand__game"; g.textContent = reg.suites?.[here?.suite]?.game || "MSClassic"; h1.before(g);
+    const g = document.createElement("span"); g.className = "brand__game"; g.textContent = reg.suites?.[here?.suite || "msclassic"]?.game || suiteLabel; h1.before(g);
     if (!brand.querySelector(".brand__sub")) { const p = document.createElement("p"); p.className = "brand__sub"; h1.after(p); }
   }
   if (here && document.title.indexOf(here.title) < 0) document.title = here.title;
@@ -94,7 +95,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   });
   if (topbar && !topbar.querySelector(".app-links")) {
     const nav = el("nav", "app-links");
-    nav.setAttribute("aria-label", "MSClassic apps");
+    nav.setAttribute("aria-label", `${suiteLabel} apps`);
     nav.innerHTML = `<span class="app-links__label">Apps</span>` + suiteApps.map((a) => `<a class="app-link" href="${esc(a.url)}" title="${esc(a.name)}: ${esc(a.tagline)}"${a.id === appId ? ' aria-current="page"' : ""}>${a.icon ? `<img src="${esc(a.icon)}" alt="" class="app-link__ico" width="24" height="24">` : `<span class="app-link__ico app-link__glyph" aria-hidden="true">${esc(a.glyph || a.name[0])}</span>`}<span class="app-link__txt">${esc(a.name)}</span></a>`).join("");
     const tabs = topbar.querySelector(".tabs");
     if (tabs) tabs.after(nav); else topbar.appendChild(nav);
@@ -180,7 +181,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   ctrl.querySelector(".hdr-shape").addEventListener("click", () => setShape(shape === "soft" ? "sharp" : "soft"));
   ctrl.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => setNav(b.dataset.nav)));
   const appsMenu = el("details", "menu apps-menu");
-  appsMenu.innerHTML = `<summary class="btn btn--ghost btn--sm" title="MSClassic apps" aria-label="MSClassic apps"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary><div class="menu__list" role="menu">${suiteApps.map((a) => `<a class="app-link" role="menuitem" href="${esc(a.url)}"${a.id === appId ? ' aria-current="page"' : ""}>${a.icon ? `<img src="${esc(a.icon)}" alt="" class="app-link__ico" width="24" height="24">` : `<span class="app-link__ico app-link__glyph" aria-hidden="true">${esc(a.glyph || a.name[0])}</span>`}<span class="app-link__txt">${esc(a.name)}<small class="muted"> ${esc(a.tagline)}</small></span></a>`).join("")}</div>`;
+  appsMenu.innerHTML = `<summary class="btn btn--ghost btn--sm" title="${esc(suiteLabel)} apps" aria-label="${esc(suiteLabel)} apps"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary><div class="menu__list" role="menu">${suiteApps.map((a) => `<a class="app-link" role="menuitem" href="${esc(a.url)}"${a.id === appId ? ' aria-current="page"' : ""}>${a.icon ? `<img src="${esc(a.icon)}" alt="" class="app-link__ico" width="24" height="24">` : `<span class="app-link__ico app-link__glyph" aria-hidden="true">${esc(a.glyph || a.name[0])}</span>`}<span class="app-link__txt">${esc(a.name)}<small class="muted"> ${esc(a.tagline)}</small></span></a>`).join("")}</div>`;
   // Same header in every app: [brand] [sections] ... [apps] [controls] [status]. Page-specific buttons (import, export...) move into the page.
   if (actions) {
     const own = [...actions.children];
