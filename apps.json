@@ -42,7 +42,7 @@
       "port": 8770,
       "glyph": "◎",
       "suite": "msclassic",
-      "icon": "/shared/assets/app-icons/compass.png"
+      "icon": "/shared/assets/app-icons/tab-market.png"
     },
     {
       "id": "potions",
@@ -63,7 +63,7 @@
       "url": "http://127.0.0.1:8770/hub/timers.html",
       "port": 8770,
       "glyph": "⏱",
-      "icon": "/shared/assets/app-icons/tab-items.png",
+      "icon": "/shared/assets/app-icons/buff.png",
       "suite": "msclassic"
     },
     {
@@ -74,7 +74,7 @@
       "url": "http://127.0.0.1:8770/hub/",
       "port": 8770,
       "glyph": "📖",
-      "icon": "/shared/assets/app-icons/tab-items.png",
+      "icon": "/shared/assets/app-icons/wiki.png",
       "suite": "msclassic"
     },
     {
