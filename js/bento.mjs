@@ -2,7 +2,11 @@
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const fmt = (n, d = 0) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: d }) : "—");
 /** 1,250,000 → "1.25M", 450,000 → "450K": the way prices are spoken in the game. */
+export const MESO_SYMBOL = "🪙";   // every meso amount in every MSClassic app starts with this
 export function meso(n) {
+  return MESO_SYMBOL + " " + mesoText(n);
+}
+function mesoText(n) {
   if (!(typeof n === "number" && Number.isFinite(n))) return "—";
   const a = Math.abs(n);
   if (a >= 1e9) return (n / 1e9).toFixed(2).replace(/\.?0+$/, "") + "B";
