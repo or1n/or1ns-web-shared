@@ -40,5 +40,5 @@ foreach ($t in $trays) {
 if (-not $BuildOnly) {
   $old = Join-Path ([Environment]::GetFolderPath("Startup")) "MSClassic Tray.lnk"
   if (Test-Path $old) { Remove-Item $old -Force; "Removed the old PowerShell tray's startup shortcut." }
-  "Start menu: 'MSClassic Tray' and 'Personal Tray'. Both start with Windows."
+  "Start menu: 'MSClassic Tray', 'Personal Tray' and 'Monoframe Tray'. Each starts with Windows."
 }
