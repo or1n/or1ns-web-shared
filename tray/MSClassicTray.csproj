@@ -29,6 +29,13 @@
     <DefineConstants>$(DefineConstants);PERSONAL_TRAY</DefineConstants>
     <BaseIntermediateOutputPath>obj\personal\</BaseIntermediateOutputPath>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(TraySuite)' == 'monoframe'">
+    <AssemblyName>MonoframeTray</AssemblyName>
+    <ApplicationIcon>Assets\monoframe.ico</ApplicationIcon>
+    <Product>Monoframe Tray</Product>
+    <DefineConstants>$(DefineConstants);MONOFRAME_TRAY</DefineConstants>
+    <BaseIntermediateOutputPath>obj\monoframe\</BaseIntermediateOutputPath>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250108002" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1742" />
