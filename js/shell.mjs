@@ -164,6 +164,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
         <div class="seg" role="group" aria-label="Theme"><button type="button" class="seg__btn" data-theme-set="light" aria-pressed="false">Light</button><button type="button" class="seg__btn" data-theme-set="dark" aria-pressed="false">Dark</button></div></div>
       <div class="view-menu__group" id="vm-cursor"><span class="view-menu__label">Cursor size</span></div>
       <label class="view-menu__check"><input type="checkbox" id="vm-live"> Refresh the page when the app changes</label>
+      <label class="view-menu__check" title="Off: graphs are drawn as plain lines (hovering still shows each value)"><input type="checkbox" id="vm-dots"> Dots on graph lines</label>
     </div>`;
   const maker = el("a", "btn btn--ghost btn--sm by-maker", `<span aria-hidden="true">★</span> by ${esc((reg.maker || {}).name || "or1n")}`);
   maker.href = (reg.maker || {}).github || "https://github.com/or1n"; maker.target = "_blank"; maker.rel = "noopener"; maker.title = "Created by or1n: opens GitHub";
@@ -255,6 +256,10 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
     if (s) setShape(s.dataset.shape);
     if (t) applyTheme(t.dataset.themeSet);
   });
+  const dotsBox = view.querySelector("#vm-dots");
+  try { dotsBox.checked = localStorage.getItem("ui.chartDots") === "on"; } catch { /* storage blocked */ }
+  dotsBox.addEventListener("change", () => { try { localStorage.setItem("ui.chartDots", dotsBox.checked ? "on" : "off"); } catch { /* */ } document.documentElement.dataset.chartDots = dotsBox.checked ? "on" : "off"; });
+  document.documentElement.dataset.chartDots = dotsBox.checked ? "on" : "off";
   const liveBox = view.querySelector("#vm-live");
   liveBox.checked = store.get("livereload", "on") !== "off";
   try { if (localStorage.getItem("msclassic.livereload") === "off") liveBox.checked = false; } catch { /* storage blocked */ }

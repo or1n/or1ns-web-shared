@@ -525,6 +525,8 @@ html[data-loading] .activity::before { animation-play-state: running; }
 .chart .tick { fill: var(--muted); font-size: 12px; }
 .chart .line { fill: none; stroke: var(--c, var(--accent)); stroke-width: 2.5; }
 .chart .dots circle { fill: var(--c, var(--accent)); }
+/* Graphs are plain lines unless "Dots on graph lines" is ticked in the view menu; the dots stay as invisible hover targets for their values. */
+html:not([data-chart-dots="on"]) .chart .dots circle, html:not([data-chart-dots="on"]) svg circle.dot { fill-opacity: 0; stroke-opacity: 0; }
 .chart .is-dashed .line { stroke-dasharray: 6 4; stroke-width: 2; }
 .chart--thin .line { stroke-width: 0.6; }
 .chart--thin .is-dashed .line { stroke-width: 0.6; }
