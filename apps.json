@@ -120,6 +120,16 @@
       "glyph": "⇄",
       "suite": "personal",
       "header": "x-reiskas-app"
+    },
+    {
+      "id": "monoframe",
+      "name": "Monoframe",
+      "title": "Monoframe",
+      "tagline": "Design and photography",
+      "url": "http://127.0.0.1:8790/",
+      "port": 8790,
+      "glyph": "◼",
+      "suite": "monoframe"
     }
   ],
   "maker": {
@@ -135,6 +145,10 @@
     "personal": {
       "label": "Personal",
       "game": "Personal"
+    },
+    "monoframe": {
+      "label": "Monoframe",
+      "game": "Studio"
     }
   }
 }

@@ -96,7 +96,7 @@ export async function storageDialog(header = null, base = "") {
     const go = async () => {
       try {
         const { initShell } = await import("./shell.mjs");
-        document.documentElement.dataset.suite = "personal";
+        document.documentElement.dataset.suite = q.get("suite") || "personal";
         const ownTheme = !!document.getElementById("btn-theme") || !!document.getElementById("theme-btn");
         if (!await initShell({ appId, theme: !ownTheme, liveReload: false, arrange: [".app-content", "main"] })) mountSuiteBar({ appId, header });
       } catch { mountSuiteBar({ appId, header }); }
