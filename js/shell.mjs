@@ -55,7 +55,6 @@ const NAV_LABEL = { top: "Top bar", left: "Left menu", right: "Right menu" };
 
 export async function initShell({ appId, liveInputs = false, footer = {}, theme = true, cursor = true, liveReload = true, defaultShape = "sharp", defaultNav = "top", themeKey = "msclassic.theme", arrange = [] } = {}) {
   autoBento(appId, arrange);
-  try { mountReportBug(appId); } catch { /* optional */ }
   try { initTableScroll(); } catch { /* hints are optional */ }   // every scrolling table says there is more, and when it ends   // blocks (tiles) in every view can be moved and resized by the user: one shared mechanism for every app
   try { loading.start("Starting…"); } catch { /* optional */ }
   const frame = document.querySelector(".frame");
@@ -142,6 +141,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   // ---- header: tools (status dots, View menu) ----
   let actions = topbar?.querySelector(".topbar__actions");
   if (topbar && !actions) { actions = el("div", "topbar__actions"); topbar.appendChild(actions); }
+  queueMicrotask(() => { try { mountReportBug(appId, actions || null); } catch { /* optional */ } });   // first in the header tools, after they are drawn
   const dots = el("span", "dots");
   // the personal suite has no hub or extension: its status row holds the language switch and the storage button instead
   // every suite except MSClassic (Personal, Monoframe) works without the hub; only Personal has the Storage button

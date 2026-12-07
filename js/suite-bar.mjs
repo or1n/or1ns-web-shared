@@ -104,7 +104,7 @@ export async function storageDialog(header = null, base = "") {
       const b = document.createElement("button"); b.type = "button"; b.className = "btn btn--ghost btn--sm theme-toggle";
       b.innerHTML = '<span id="theme-icon" aria-hidden="true">☾</span>';
       host.appendChild(b);
-      mountReportBug(q.get("app"));
+      mountReportBug(q.get("app"), host);
       initTheme({ button: b, icon: b.firstChild, key: (q.get("suite") || "site") + ".theme" });
     };
     if (document.readyState !== "loading") go(); else addEventListener("DOMContentLoaded", go);
