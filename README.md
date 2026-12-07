@@ -1,5 +1,7 @@
 # Shared UI and UX
 
+> **How this is made:** I am a software developer (or1n). I build and learn in the open, and I use Claude (Anthropic) as a coding assistant: for drafting, reviewing and explaining code. I write, test and decide on every change myself. This is stated openly, not hidden.
+
 > One library for the look and the behaviour of every web app: colours, type, spacing, buttons, inputs, sliders, tables, rows, columns, cells, charts, dialogs, tooltips, cursors, headers, menus, footers, loading screens, feedback, drag and drop, undo, pickers and the MapleStory game windows. No game logic: that lives with each app.
 
 Part of [or1n's web hub](https://github.com/or1n/or1ns-web-hub) · repo `or1ns-web-hub-shared` · library
