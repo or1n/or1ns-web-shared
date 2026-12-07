@@ -1,0 +1,11 @@
+/* The whole shared design for the personal apps: the same files as ui.css, with the Personal colours instead of the MapleStory ones.
+     <link rel="stylesheet" href="/shared/design/ui-personal.css">  then the app's own css. */
+@import url("tokens.css");
+@import url("layout.css");
+@import url("components.css");
+@import url("themes/personal.css");
+@import url("shell.css");
+@import url("decision.css");
+@import url("forms.css");
+@import url("math.css");
+@import url("bento.css");
