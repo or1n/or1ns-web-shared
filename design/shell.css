@@ -290,3 +290,4 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 [data-shell="minimal"] .frame { display: block; }
 [data-shell="minimal"] .topbar { position: static; display: flex; flex-direction: row; align-items: center; justify-content: space-between; width: auto; height: auto; padding: var(--space-3, .75rem) var(--space-4, 1rem); }
 [data-shell="minimal"] .frame > *, [data-shell="minimal"] main { background: transparent; }
+html[data-shell="minimal"] .topbar { background: transparent !important; border: 0 !important; box-shadow: none !important; }
