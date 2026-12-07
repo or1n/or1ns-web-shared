@@ -62,7 +62,8 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   const refresh = () => { if (applying) return; applying = true; try { assign(); state = arrange(ids(), state, { cols, limits: limits() }); addHandles(); paint(); } finally { setTimeout(() => { applying = false; }, 0); } };
   refresh();
   if (load) Promise.resolve(load()).then((remote) => { if (remote && (remote.order || remote.span)) { state = arrange(ids(), remote, { cols, limits: limits() }); paint(); } }).catch(() => {});
-  if (watch) { let t = 0; new MutationObserver(() => { if (applying) return; clearTimeout(t); t = setTimeout(refresh, 120); }).observe(container, { childList: true, subtree: flatten.length > 0 }); }
+  // Redrawn blocks get their saved place and width in the same task, before the browser paints: a redraw never shows them narrow for a moment.
+  if (watch) new MutationObserver(() => { if (!applying) refresh(); }).observe(container, { childList: true, subtree: flatten.length > 0 });
 
   // toolbar
   const bar = document.createElement("div"); bar.className = "bento-bar";
