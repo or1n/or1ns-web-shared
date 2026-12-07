@@ -1,0 +1,43 @@
+# Builds the two trays as two separate programs and installs both for the current user (no admin prompt, nothing in Program Files):
+#   MSClassicTray  -> %LOCALAPPDATA%\Programs\MSClassicTray\MSClassicTray.exe   (the MSClassic apps, MapleStory icon)
+#   PersonalTray   -> %LOCALAPPDATA%\Programs\PersonalTray\PersonalTray.exe     (planner, resume, invoices, Reiskas, compass icon)
+# Each gets a Start menu shortcut (type its name in Start search) and starts with Windows. Only the look and the code base are shared.
+#   .\publish.ps1             build and install both
+#   .\publish.ps1 -BuildOnly  build into dist\ only
+# A file built on this PC carries no "downloaded from the internet" mark, so SmartScreen does not check it.
+#   .\publish.ps1 -Only personal   build and install one tray (the other keeps running)
+param([switch]$BuildOnly, [ValidateSet("", "msclassic", "personal")][string]$Only = "")
+$ErrorActionPreference = "Stop"
+$here = $PSScriptRoot
+$webApps = (Resolve-Path "$here\..\..").Path   # this file is web-apps\shared\tray\publish.ps1; each suite's settings live in its own repo
+$cfgDirs = @{ msclassic = (Join-Path $webApps "msclassic\apps\tray"); personal = (Join-Path $webApps "personal\tray") }
+$programs = [Environment]::GetFolderPath("Programs")
+$run = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+$sh = New-Object -ComObject WScript.Shell
+$trays = @(
+  @{ Name = "MSClassic Tray"; Suite = "msclassic"; Exe = "MSClassicTray"; Folder = "MSClassicTray"; Icon = "msclassic.ico"; Extra = @() },
+  @{ Name = "Personal Tray"; Suite = "personal"; Exe = "PersonalTray"; Folder = "PersonalTray"; Icon = "personal.ico"; Extra = @("-p:TraySuite=personal") }
+)
+foreach ($t in $trays) {
+  if ($Only -and $t.Suite -ne $Only) { continue }
+  $out = Join-Path $here ("dist\" + $t.Suite)
+  dotnet publish "$here\MSClassicTray.csproj" -c Release -r win-x64 -p:Platform=x64 @($t.Extra) -o $out | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "build failed for $($t.Name)" }
+  if ($BuildOnly) { "Built: $out\$($t.Exe).exe"; continue }
+  $dest = Join-Path $env:LOCALAPPDATA ("Programs\" + $t.Folder)
+  Get-Process $t.Exe -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dest*" } | Stop-Process -Force
+  Start-Sleep 1
+  New-Item -ItemType Directory -Force $dest | Out-Null
+  Copy-Item "$out\*" $dest -Recurse -Force
+  Set-Content -Path (Join-Path $dest "config-dir.txt") -Value $cfgDirs[$t.Suite] -Encoding ascii
+  $exe = Join-Path $dest ($t.Exe + ".exe")
+  $l = $sh.CreateShortcut((Join-Path $programs ($t.Name + ".lnk")))
+  $l.TargetPath = $exe; $l.Arguments = "--suite " + $t.Suite; $l.WorkingDirectory = $dest; $l.IconLocation = (Join-Path $dest ("Assets\" + $t.Icon)); $l.Description = $t.Name + ": starts and stops the local apps"; $l.Save()
+  Set-ItemProperty -Path $run -Name ($t.Folder) -Value ('"' + $exe + '" --suite ' + $t.Suite)
+  "Installed $($t.Name) to $dest"
+}
+if (-not $BuildOnly) {
+  $old = Join-Path ([Environment]::GetFolderPath("Startup")) "MSClassic Tray.lnk"
+  if (Test-Path $old) { Remove-Item $old -Force; "Removed the old PowerShell tray's startup shortcut." }
+  "Start menu: 'MSClassic Tray' and 'Personal Tray'. Both start with Windows."
+}
