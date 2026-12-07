@@ -12,7 +12,7 @@ Open source, and no credit is taken for any dataset. The apps only gather what p
 
 > One library for the look and the behaviour of every web app: colours, type, spacing, buttons, inputs, sliders, tables, rows, columns, cells, charts, dialogs, tooltips, cursors, headers, menus, footers, loading screens, feedback, drag and drop, undo, pickers and the MapleStory game windows. No game logic: that lives with each app.
 
-Part of [or1n's web hub](https://github.com/or1n/or1ns-web-hub) · repo `or1ns-web-hub-shared` · library
+Part of [or1n's web hub](https://github.com/or1n/or1ns-web-hub) · repo `or1ns-web-shared` · library
 
 ## The one rule
 
