@@ -46,7 +46,7 @@ export const statusChip = (status) => chip(status, status === "workbook" || stat
  * A sortable table. columns: [{ key, label, num?, cell?(row) -> html, value?(row) -> sortable, title? }].
  * Returns the HTML; call bindSort(host, state, redraw) once to make the headers work.
  */
-export function table({ columns, rows, sort, empty = "Nothing to show." }) {
+export function table({ columns, rows, sort, empty = "Nothing to show.", filters: withFilters = true }) {
   if (!rows.length) return `<p class="empty">${esc(empty)}</p>`;
   const key = sort?.key, dir = sort?.dir ?? 1;
   const col = columns.find((c) => c.key === key);
@@ -59,11 +59,44 @@ export function table({ columns, rows, sort, empty = "Nothing to show." }) {
     return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * dir;
   }) : rows;
   const head = columns.map((c) => `<th scope="col" class="${c.num ? "num" : ""}" ${c.key === key ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""}><button type="button" class="tt-sort" data-sort="${esc(c.key)}"${c.title ? ` title="${esc(c.title)}"` : ""}>${esc(c.label)}${c.key === key ? `<span class="sort-glyph" aria-hidden="true">${dir > 0 ? " ▲" : " ▼"}</span>` : ""}</button></th>`).join("");
-  const body = sorted.map((r) => `<tr>${columns.map((c) => `<td class="${c.num ? "num" : ""}">${c.cell ? c.cell(r) : esc(r[c.key] ?? "")}</td>`).join("")}</tr>`).join("");
-  return `<div class="table-wrap"><table class="sort-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  // every cell carries its sort value, so a table nobody bound still sorts in the page (see autoSort below)
+  const sv = (c, r) => { const v = c.value ? c.value(r) : r[c.key]; return v == null || (typeof v === "object") ? "" : String(v); };
+  const body = sorted.map((r) => `<tr>${columns.map((c) => `<td class="${c.num ? "num" : ""}" data-v="${esc(sv(c, r))}">${c.cell ? c.cell(r) : esc(r[c.key] ?? "")}</td>`).join("")}</tr>`).join("");
+  // filters: a text box, and a pick list for each column with a few repeating values (class, town, kind…)
+  const picks = rows.length >= 8 ? columns.map((c, i) => { const vals = [...new Set(rows.map((r) => sv(c, r)).filter(Boolean))]; return vals.length >= 2 && vals.length <= 15 && vals.length < rows.length && !c.num ? `<label class="field tt-pick"><span class="field__label">${esc(c.label)}</span><select data-col="${i}"><option value="">All</option>${vals.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map((v) => `<option>${esc(v)}</option>`).join("")}</select></label>` : ""; }).join("") : "";
+  const filters = withFilters && rows.length >= 8 ? `<div class="filters tt-filters"><label class="field"><span class="field__label">Filter rows</span><input type="search" class="tt-q" placeholder="Type to filter"></label>${picks}<span class="small muted tt-count"></span></div>` : "";
+  return `${filters}<div class="table-wrap"><table class="sort-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+// Tables nobody bound with bindSort still sort (by the data-v of each cell) and filter, in the page itself.
+if (typeof document !== "undefined" && !globalThis.__ttAuto) {
+  globalThis.__ttAuto = true;
+  const num = (s) => (s !== "" && Number.isFinite(Number(s)) ? Number(s) : null);
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.(".tt-sort"); if (!b || b.closest("[data-sort-bound]")) return;
+    const th = b.closest("th"), tb = th?.closest("table"); if (!tb || !tb.tBodies[0]) return;
+    const i = [...th.parentNode.children].indexOf(th), dir = th.getAttribute("aria-sort") === "ascending" ? -1 : 1;
+    const rows = [...tb.tBodies[0].rows];
+    rows.sort((a, c) => { const x = a.cells[i]?.dataset.v ?? a.cells[i]?.textContent ?? "", y = c.cells[i]?.dataset.v ?? c.cells[i]?.textContent ?? ""; if (x === "" && y !== "") return 1; if (y === "" && x !== "") return -1; const nx = num(x), ny = num(y); return (nx != null && ny != null ? nx - ny : String(x).localeCompare(String(y), undefined, { numeric: true })) * dir; });
+    tb.tBodies[0].append(...rows);
+    th.parentNode.querySelectorAll("th").forEach((h) => { h.removeAttribute("aria-sort"); h.querySelector(".sort-glyph")?.remove(); });
+    th.setAttribute("aria-sort", dir > 0 ? "ascending" : "descending");
+    b.insertAdjacentHTML("beforeend", `<span class="sort-glyph" aria-hidden="true">${dir > 0 ? " ▲" : " ▼"}</span>`);
+  });
+  document.addEventListener("input", (e) => {
+    const box = e.target.closest?.(".tt-filters"); if (!box) return;
+    const tb = box.nextElementSibling?.querySelector("table"); if (!tb?.tBodies[0]) return;
+    const q = (box.querySelector(".tt-q")?.value || "").trim().toLowerCase();
+    const picks = [...box.querySelectorAll("select[data-col]")].filter((s) => s.value).map((s) => [Number(s.dataset.col), s.value]);
+    let n = 0;
+    for (const r of tb.tBodies[0].rows) { const ok = (!q || r.textContent.toLowerCase().includes(q)) && picks.every(([i, v]) => r.cells[i]?.dataset.v === v); r.hidden = !ok; if (ok) n++; }
+    const c = box.querySelector(".tt-count"); if (c) c.textContent = q || picks.length ? `${n} of ${tb.tBodies[0].rows.length} rows` : "";
+  });
+  document.addEventListener("change", (e) => { if (e.target.closest?.(".tt-filters select")) e.target.dispatchEvent(new Event("input", { bubbles: true })); });
 }
 /** Click on a header cycles ascending → descending. state = { key, dir }. */
 export function bindSort(host, state, redraw) {
+  host.dataset.sortBound = "1";
   host.addEventListener("click", (e) => {
     const b = e.target.closest(".tt-sort");
     if (!b || !host.contains(b)) return;
