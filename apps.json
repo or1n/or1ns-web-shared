@@ -35,14 +35,14 @@
     },
     {
       "id": "market-compass",
-      "name": "Market Compass",
-      "title": "MSClassic Market Compass",
+      "name": "Market",
+      "title": "MSClassic Market",
       "tagline": "Inflation, timing, what to hold",
       "url": "http://127.0.0.1:8770/compass/",
       "port": 8770,
       "glyph": "◎",
       "suite": "msclassic",
-      "icon": "/shared/assets/app-icons/tab-market.png"
+      "icon": "/shared/assets/app-icons/market.png"
     },
     {
       "id": "potions",
