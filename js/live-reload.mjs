@@ -4,7 +4,15 @@
 export function initLiveReload({ interval = 1500, path = "/__build" } = {}) {
   try { if (localStorage.getItem("msclassic.livereload") === "off") return; } catch { /* storage blocked */ }
   let token = null, wasDown = false, misses = 0;
+  // a page busy with something a reload would end (Buff Watch while it watches a screen share) sets window.__holdReload:
+  // the update then waits, with a note, until the page says it is free
+  let held = null;
   const reload = () => {
+    if (window.__holdReload?.()) {
+      if (!held) { held = document.createElement("div"); held.textContent = "An update is ready: it loads when you stop sharing"; held.style.cssText = "position:fixed;right:12px;bottom:12px;z-index:99999;padding:6px 12px;border-radius:8px;background:#1b1f2a;color:#fff;font:12px system-ui;box-shadow:0 2px 10px #0006;opacity:.85"; document.body.appendChild(held); }
+      const wait = setInterval(() => { if (!window.__holdReload?.()) { clearInterval(wait); location.reload(); } }, 1000);
+      return "held";
+    }
     const note = document.createElement("div");
     note.textContent = "Updated, refreshing…";
     note.style.cssText = "position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99999;padding:6px 14px;border-radius:8px;background:#1b1f2a;color:#fff;font:13px system-ui;box-shadow:0 2px 10px #0006";
@@ -17,7 +25,7 @@ export function initLiveReload({ interval = 1500, path = "/__build" } = {}) {
       if (!resp.ok) throw new Error(String(resp.status));
       const t = (await resp.json()).token;
       misses = 0;
-      if (token && t !== token) return reload();
+      if (token && t !== token && !held) return reload();
       if (wasDown && token === t) wasDown = false;
       token = t;
     } catch {
