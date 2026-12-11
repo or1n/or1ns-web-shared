@@ -753,5 +753,11 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 .icon-toggle:hover, .icon-toggle:focus-visible { opacity: .85; filter: none; }
 .icon-toggle[aria-pressed="true"] { opacity: 1; filter: none; border-color: var(--accent, #3a8); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #3a8) 35%, transparent); }
 .icon-toggle--sm { inline-size: 2rem; block-size: 2rem; }
-.skill-row { display: grid; grid-template-columns: 2rem 1fr 4.5rem; gap: var(--space-2); align-items: center; }
+.skill-row { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; min-inline-size: 0; padding-block: 2px; }
+.skill-row__text { min-inline-size: 0; overflow-wrap: anywhere; }
+.skill-row input { inline-size: 2.6rem; min-inline-size: 0; box-sizing: border-box; text-align: center; }
+.skill-row .stepper { display: inline-flex; max-inline-size: 100%; }
+.skill-col, .buff-col { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }   /* groups (a job, a kind of buff) get room between them */
+.buff-col > .field { margin: 0; }
+.skill-head { margin: 0 0 var(--space-1); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); justify-content: space-between; }
 .skill-row img { inline-size: 2rem; block-size: 2rem; image-rendering: pixelated; }
