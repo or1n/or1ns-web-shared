@@ -33,18 +33,23 @@ public sealed class TrayConfig
         return new TrayConfig { Suite = suite, Label = label.Length > 0 ? label : suite == "personal" ? "Personal" : suite == "monoframe" ? "Monoframe" : "MSClassic", Root = root, Servers = servers, Pages = pages };
     }
 
-    /// <summary>Env MSC_TRAY_CONFIG_DIR, else config-dir.txt next to the exe (written by publish.ps1), else walk up to web-apps and use the suite's tray folder.</summary>
+    /// <summary>config-dir.txt next to the exe (written by publish.ps1), else env MSC_TRAY_CONFIG_DIR_&lt;SUITE&gt; (one per suite: a single
+    /// shared variable once made every tray load the MSClassic menu), else walk up to web-apps and use the suite's tray folder.
+    /// Every candidate must be THIS suite's folder (it ends in the suite's own path), so one suite can never load another's config.</summary>
     static string FindRoot(string suite)
     {
-        var env = Environment.GetEnvironmentVariable("MSC_TRAY_CONFIG_DIR");
-        if (!string.IsNullOrEmpty(env) && File.Exists(Path.Combine(env, "config.json"))) return env;
-        var note = Path.Combine(AppContext.BaseDirectory, "config-dir.txt");
-        if (File.Exists(note)) { var p = File.ReadAllText(note).Trim(); if (File.Exists(Path.Combine(p, "config.json"))) return p; }
         var rel = suite == "personal" ? Path.Combine("personal", "tray") : suite == "monoframe" ? Path.Combine("monoframe", "tray") : Path.Combine("msclassic", "apps", "tray");
+        bool Mine(string? dir) => !string.IsNullOrEmpty(dir) && File.Exists(Path.Combine(dir, "config.json"))
+            && Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar).EndsWith(Path.DirectorySeparatorChar + rel, StringComparison.OrdinalIgnoreCase);
+        var note = Path.Combine(AppContext.BaseDirectory, "config-dir.txt");
+        if (File.Exists(note)) { var p = File.ReadAllText(note).Trim(); if (Mine(p)) return p; }
+        var env = Environment.GetEnvironmentVariable("MSC_TRAY_CONFIG_DIR_" + suite.ToUpperInvariant());
+        if (Mine(env)) return env!;
         for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
         {
-            var a = Path.Combine(d.FullName, rel, "config.json"); if (File.Exists(a)) return Path.GetDirectoryName(a)!;
+            var a = Path.Combine(d.FullName, "web-apps", rel); if (Mine(a)) return a;
+            a = Path.Combine(d.FullName, rel); if (Mine(a)) return a;
         }
-        throw new FileNotFoundException($"The {suite} tray's config.json was not found. Set MSC_TRAY_CONFIG_DIR to the folder that holds it.");
+        throw new FileNotFoundException($"The {suite} tray's config.json was not found. Set MSC_TRAY_CONFIG_DIR_{suite.ToUpperInvariant()} to the folder that holds it.");
     }
 }
