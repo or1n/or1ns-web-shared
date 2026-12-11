@@ -56,7 +56,8 @@ export function mountSourceBar(host, opts) {
     busy = true;
     await draw("Opening the source page…");
     try {
-      const done = await getNewData(job, { onProgress: (t) => draw(t) });
+      const done = await getNewData(typeof job === "function" ? await job() : job, {   // job can be worked out at the click (which items to scan)
+        onProgress: (t) => draw(t) });
       busy = false;
       await draw(`Done: ${done.result?.count ?? "new"} items saved.`, "is-good");
       onUpdated?.(done.result);
