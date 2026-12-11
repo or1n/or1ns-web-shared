@@ -3,6 +3,8 @@ export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&a
 export const fmt = (n, d = 0) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: d }) : "—");
 /** 1,250,000 → "1.25M", 450,000 → "450K": the way prices are spoken in the game. */
 export const MESO_SYMBOL = "🪙";   // every meso amount in every MSClassic app starts with this
+/** An NX rate given as mesos per NX, shown as NX per 1,000 mesos: "1.85 NX / 🪙1K". */
+export const nxPer1k = (mesoPerNx) => (Number.isFinite(mesoPerNx) && mesoPerNx > 0 ? `${(1000 / mesoPerNx).toLocaleString("en-US", { maximumFractionDigits: 2 })} NX / 🪙1K` : "—");
 export function meso(n) {
   return MESO_SYMBOL + " " + mesoText(n);
 }
