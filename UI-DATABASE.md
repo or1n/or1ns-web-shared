@@ -140,3 +140,16 @@ Every table header and every sort chip toggles ascending / descending when click
 - **bento-layout** (`js/bento-layout.mjs`): options `key`, `cols`, `barHost`, `save`, `load`; per block `data-bento-id`, `data-bento-min`, `data-bento-max`, `data-bento-def`.
 - **suite-bar** (`js/suite-bar.mjs`): `mountSuiteBar({ appId, header })` or the `?app=&header=` query on the script URL.
 - **chart** option `xLabel(t)` for charts whose x is not a date.
+
+## Skill build (character skills)
+
+| Piece | Where | Rules | Used by |
+|---|---|---|---|
+| Skill build table | `js/skill-build.mjs` (`loadSkillBuild`, `skillBuildHtml`, `bindSkillBuild`, `fitLevels`, `buffSeconds`), `design/components.css` `.skill-build`, `.skill-col`, `.skill-row` | Data only from the hub `/api/skill-build?job&level` (job line, SP per job, max levels, icons, buff seconds per level). Levels are kept by skill name. A level box can never go above the skill's max or the job's SP left (limits from hub `formulas/jobs.mjs`). One column per job of the line (Beginner, 1st, 2nd, …), "SP used of total" in each head. | sin-builder, buff-watch |
+
+### Layout rules for character pages
+- The character comes first: name, level, job and its skill build sit at the top of the column they belong to, before anything that depends on them.
+- Lists that depend on the character (buffs to add, gear it can wear) only show what that character can use, grouped per job of its line, and already know the level and length from the skill build.
+- What the user already picked (the preset's buffs) comes after the list to pick from.
+- Pick lists use big clickable icon tiles (`.cand` in a `.cgrid`) with the name and the key number (length, level) under the icon; picked tiles are outlined, ones already added are greyed out.
+- Tables that must show every column use `table({ fit: true })` with two-line cells: the main value on top, its context (date, "x days ago", status chip) on a second line in `small.muted`.
