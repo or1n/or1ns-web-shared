@@ -15,7 +15,7 @@ export async function scrollMarket(hubScrolls, { ttl = 60000, concurrency = 6 } 
   try {
     const all = (await hub("/api/scroll-prices", { ttl })).prices || {};
     const out = new Map();
-    for (const h of hubScrolls) { const x = all[h.id]; if (x) out.set(h.id, { state: x.state, source: x.source, windowH: x.source === "sales" ? 72 : Math.ceil(x.ageH ?? 24), book: x.book || null, n: x.n, min: x.min ?? null, price: x.price, usual: x.usual ?? h.usual ?? null, scanAt: x.scanAt, newest: x.at, ageH: x.ageH }); }
+    for (const h of hubScrolls) { const x = all[h.id]; if (x) out.set(h.id, { state: x.state, source: x.source, windowH: x.source === "sales" ? 72 : Math.ceil(x.ageH ?? 24), book: x.book || null, n: x.n, min: x.min ?? null, price: x.price, usual: x.usual ?? h.usual ?? null, scanAt: x.scanAt, newest: x.at, ageH: x.ageH, median: x.median ?? null, gap: !!x.gap, available: x.available, sold7: x.sold7, sold30: x.sold30 }); }
     if (out.size) return out;
   } catch { /* an older hub: read each scroll's listings below */ }
   const out = new Map();
@@ -43,6 +43,9 @@ export function scrollPrice(m, usual) {
   if (!m) return { price: usual ?? null, note: usual != null ? "usual sold price (no listing data)" : "no data", available: usual != null };
   if (m.state === "listed") return { price: m.price, note: `cheapest end of ${m.n} listing${m.n === 1 ? "" : "s"} in the last ${m.windowH ?? 24} h (lowest ${m.min})`, available: true };
   if (m.state === "sold") return { price: m.price, note: `median of ${m.n} sales in the last 72 h (newest ${Math.round(m.ageH ?? 0)} h ago); nobody lists it in a fresh scan`, available: true };
+  // not readily available (hub rule: fresh asks from 3+ sellers or 3+ sales in 3 days): its price is shown, it is not planned with
+  if (m.available === false && (m.source === "snapshot" || m.source === "usual")) return { price: null, seen: m.price, note: `not readily available: ${m.sold30 ?? 0} sold in 30 days${m.source === "snapshot" ? `, ${m.n} listed ${Math.round(m.ageH ?? 0)} h ago from ${m.min} (median ${m.median})` : `, last usual price ${m.price}`}${m.gap ? "; the listing scan saved none of them" : ""}`, available: false };
+  if (m.source === "snapshot") return { price: m.price, note: `cheap end (p25) of ${m.n} listings the site's list page counted ${Math.round(m.ageH ?? 0)} h ago (lowest ${m.min}, median ${m.median})`, available: true, stale: true };
   if (m.state === "none") return { price: null, note: `nobody lists it right now${m.usual != null ? ` (it last sold around ${m.usual.toLocaleString("en-US")})` : ""}`, available: false };
   return { price: m.usual ?? null, note: (m.state === "old" ? "usual sold price: the scan is older than a day" : "usual sold price: not scanned yet") + (m.ageH != null && Number.isFinite(m.ageH) ? `, price list ${Math.round(m.ageH)} h old` : ""), available: m.usual != null };
 }

@@ -153,3 +153,9 @@ Every table header and every sort chip toggles ascending / descending when click
 - What the user already picked (the preset's buffs) comes after the list to pick from.
 - Pick lists use big clickable icon tiles (`.cand` in a `.cgrid`) with the name and the key number (length, level) under the icon; picked tiles are outlined, ones already added are greyed out.
 - Tables that must show every column use `table({ fit: true })` with two-line cells: the main value on top, its context (date, "x days ago", status chip) on a second line in `small.muted`.
+
+## Series toggles (chart lines on/off)
+
+| Piece | Where | Rules | Used by |
+|---|---|---|---|
+| Series toggle | `design/components.css` `.series-toggles > button.chip-toggle[style="--series:<colour>"][aria-pressed]` | One chip per line, in the line's colour. On: swatch filled, coloured outline and glow, check mark. Off: faded, dashed, struck through. "All" and "None" buttons after them. The chosen set is remembered. | market |
