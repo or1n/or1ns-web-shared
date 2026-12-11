@@ -48,7 +48,7 @@ export const statusChip = (status) => chip(status, status === "workbook" || stat
  * A sortable table. columns: [{ key, label, num?, cell?(row) -> html, value?(row) -> sortable, title? }].
  * Returns the HTML; call bindSort(host, state, redraw) once to make the headers work.
  */
-export function table({ columns, rows, sort, empty = "Nothing to show.", filters: withFilters = true, fit = false }) {   // fit: headers and cells wrap so every column fits the width (use two-line cells: value<br><small>detail</small>)
+export function table({ columns, rows, sort, empty = "Nothing to show.", filters: withFilters = true, fit = true }) {   // fit: headers and cells wrap so every column fits the width (use two-line cells: value<br><small>detail</small>)
   if (!rows.length) return `<p class="empty">${esc(empty)}</p>`;
   const key = sort?.key, dir = sort?.dir ?? 1;
   const col = columns.find((c) => c.key === key);

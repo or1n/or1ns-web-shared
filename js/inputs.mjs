@@ -14,6 +14,9 @@ const clampStep = (inp, dir) => {
 
 function enhanceNumber(inp) {
   inp.dataset.enhanced = "1";
+  // one set of buttons only: a box that already sits in a stepper, or next to its own − / + buttons, is left alone
+  const sib = [inp.previousElementSibling, inp.nextElementSibling];
+  if (inp.closest(".stepper, [data-no-stepper]") || sib.some((x) => x?.tagName === "BUTTON" && /^[−+\-]$/.test(x.textContent.trim()))) return;
   const wrap = document.createElement("span"); wrap.className = "stepper";
   // options: data-stepper="fill sm" on the input or on any container around it (fill = full width of its field, sm = compact)
   for (const o of ((inp.dataset.stepper || (inp.closest("[data-stepper]") || {}).dataset?.stepper || "")).split(" ").filter(Boolean)) wrap.classList.add("stepper--" + o);
