@@ -772,5 +772,23 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 .skill-head { margin: 0 0 var(--space-1); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); justify-content: space-between; }
 .skill-row img { inline-size: 2rem; block-size: 2rem; image-rendering: pixelated; }
 
+/* Skill cards: big icon, name under it, a small level box with − and +, then the max (like the Add buffs tiles) */
+.skill-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--space-2); }
+.skill-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-2) 4px; border: 1px solid var(--border, #8884); border-radius: 8px; text-align: center; min-inline-size: 0; opacity: .7; }
+.skill-card.is-set { opacity: 1; border-color: var(--accent, #3a8); }
+.skill-card.is-flash { box-shadow: 0 0 0 3px var(--accent, #3a8); }
+.skill-card img, .skill-card__noicon { inline-size: 2.75rem; block-size: 2.75rem; image-rendering: pixelated; object-fit: contain; }
+.skill-card__name { font-size: .8rem; line-height: 1.15; overflow-wrap: anywhere; }
+.skill-card__step { display: inline-flex; align-items: center; gap: 2px; }
+.skill-card__step input { inline-size: 2.4rem; text-align: center; padding-inline: 2px; box-sizing: border-box; }
+.skill-card__step .btn { min-inline-size: 1.6rem; padding-inline: 0; }
+/* Collapsible sections (js/collapse.mjs): any [data-collapse] closes on its first heading, remembered per app */
+[data-collapse] > .collapse-head { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; user-select: none; }
+[data-collapse] > .collapse-head::after { content: "▾"; margin-inline-start: auto; transition: transform .12s; }
+[data-collapse].is-collapsed > .collapse-head::after { transform: rotate(-90deg); }
+[data-collapse].is-collapsed > :not(.collapse-head) { display: none !important; }
+/* A buff this class or level cannot use: shown, greyed */
+.is-unusable { opacity: .45; filter: grayscale(1); }
+
 /* Skill build (js/skill-build.mjs): one column per job of the character's line, side by side while they fit */
 .skill-build { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); min-inline-size: 0; }
