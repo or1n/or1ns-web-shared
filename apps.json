@@ -27,7 +27,7 @@
       "name": "NX Portfolio",
       "title": "MSClassic NX Portfolio",
       "tagline": "Cash shop items and crates",
-      "url": "http://127.0.0.1:8766/",
+      "url": "http://127.0.0.1:8770/nx-portfolio/",
       "port": 8766,
       "glyph": "✦",
       "icon": "/shared/assets/app-icons/nx.png",
