@@ -127,3 +127,10 @@ input::placeholder { color: var(--muted); opacity: .8; }
 .sort-table--fit td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
 .sort-table--fit td small { display: inline-block; line-height: 1.2; }
 .sort-table--fit td.num > :first-child { white-space: nowrap; }
+
+/* Steppers size to their number: room for 2 digits, growing with a 3rd and more; − on the left and + on the right always
+   fully inside the box. In table cells the buttons are smaller so the whole control fits its column. */
+.stepper:not(.stepper--fill) { min-width: 0; }
+.stepper:not(.stepper--fill) > input { field-sizing: content; inline-size: auto; min-inline-size: calc(2ch + 6px); max-inline-size: 12ch; }
+td .stepper, th .stepper, .cell .stepper { --stepper-btn: 1.45rem; max-inline-size: 100%; }
+td .stepper > input { font-variant-numeric: tabular-nums; }
