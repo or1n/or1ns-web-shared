@@ -1,0 +1,85 @@
+// Clean stat variants of one equip (below average, base, above average) and what each is worth to buy, scroll and resell.
+// One panel for the hub, Scroll Lab and the Sin Builder. The maths lives in the hub (formulas/scroll/variants.mjs, engine.mjs);
+// the data comes from the hub's /api/variants (every scan of 30 days + every sale with stats, base stats from cozy.markets and meowdb.com),
+// /api/listings (the item's price per slots and stat) and the scroll set with today's scroll prices (scrolls-catalog.mjs).
+import { hub } from "./hub.mjs";
+import { esc, fmt, meso, table } from "./bento.mjs";
+import { scrollMarket } from "./scroll-market.mjs";
+import { scrollSet, usable, norm, FAMILY, STAT_LABEL } from "./scrolls-catalog.mjs";
+import { buildMarket, buildCost, cleanListings, strictMarket } from "/formulas/scroll/engine.mjs";
+import { variantRoutes, soldAwareMarket } from "/formulas/scroll/variants.mjs";
+
+const SLOT = { claw: "claw", dagger: "dagger", bow: "bow", crossbow: "crossbow", spear: "spear", polearm: "polearm", wand: "wand", staff: "staff", shield: "shield",
+  gloves: "gloves", cape: "cape", earring: "earring", hat: "hat", top: "top", bottom: "bottom", overall: "overall", shoes: "shoes" };
+const catalogStat = (k) => (k === "critDamage" ? "critDmg" : k);
+let SCROLLS = null, CAL = null;
+// states with no sale of their own: asks times the category's sold/ask ratio (the item-wide one is skewed by its most-listed states)
+const sellFactor = (item) => CAL?.priors?.[item.category] ?? CAL?.priors?._all ?? 1;
+async function scrollData() {
+  if (!SCROLLS) SCROLLS = (async () => { const hubScrolls = (await hub("/api/items?category=Scrolls&limit=500", { ttl: 60000 })).items || []; let market = null; try { market = await scrollMarket(hubScrolls); } catch { /* usual prices then */ }
+    // odds and gains: henesys.gg item pages (scrolls.json) and the workbook rows (sin.json), the same files Scroll Lab reads
+    let facts = {}, kbRows = [];
+    try { const f = await (await fetch("/data/knowledge/scrolls.json", { cache: "no-store" })).json(); facts = Object.fromEntries(f.scrolls.map((x) => [norm(x.name), x])); } catch { /* optional */ }
+    try { kbRows = (await (await fetch("/data/knowledge/sin.json", { cache: "no-store" })).json()).scrolls || []; } catch { /* optional */ }
+    return { hubScrolls, market, facts, kbRows }; })();
+  return SCROLLS;
+}
+
+/** Stats to show: those the base item has a scroll family for, plus the slot's damage scroll stats (gloves: W.ATK and crit rate, earrings: crit damage). */
+const DAMAGE = ["watk", "matk", "critRate", "critDamage", "luk", "dex", "str", "int"];
+function statsToShow(slot, books) {
+  const fam = Object.keys(FAMILY[slot] || {}).map((k) => (k === "critDmg" ? "critDamage" : k));
+  return [...new Set([...Object.keys(books).filter((k) => fam.includes(k)), ...fam.filter((k) => DAMAGE.includes(k))])];
+}
+
+/** Render into host. opts: { itemId, slot (optional, else from the item's category), target (optional stat target), stats (optional list), scrolls (optional: the app's own usable scroll set for a single stat) } */
+export async function mountVariantPanel(host, { itemId, slot = null, target = null, stats = null, scrolls = null } = {}) {
+  if (!host || !itemId) return;
+  host.innerHTML = `<p class="small muted">Reading every clean listing and sale…</p>`;
+  try {
+    if (!CAL) { try { CAL = await hub("/api/market-calibration", { ttl: 600000 }); } catch { CAL = {}; } }
+    const [first, sc] = await Promise.all([hub(`/api/variants?item_id=${itemId}&obs=1`, { ttl: 60000 }), scrollData()]);
+    const sl = (FAMILY[slot] ? slot : null) || SLOT[String(first.item.category || "").toLowerCase()] || null;
+    const want = stats || statsToShow(sl, first.books);
+    const books = { ...first.books };
+    for (const k of want) if (!books[k]) books[k] = (await hub(`/api/variants?item_id=${itemId}&stat=${k}`, { ttl: 60000 })).books[k];
+    // resale prices from the same 30 days of asks the variants come from (each listing once), not only the latest scan
+    const rows = (first.obs || []).filter((o) => o.kind === "ask").map((o) => ({ price: o.price, slots: o.slots, stats: o.stats }));
+    const parts = [];
+    for (const k of want) {
+      const book = books[k]; if (!book) continue;
+      const set = scrolls ? scrolls : sl ? usable(scrollSet({ slot: sl, stat: catalogStat(k), hubScrolls: sc.hubScrolls, market: sc.market, facts: sc.facts, kbRows: sc.kbRows })) : [];
+      const statRows = book.base === 0 ? rows.map((r) => (Number.isFinite(r.stats?.[k]) || !Number.isFinite(r.slots) ? r : { ...r, stats: { ...r.stats, [k]: 0 } })) : rows;
+      // resale as Scroll Lab values it: outliers fenced out, a sale pays what sales showed against asks, unlisted states only at the NPC price
+      const kept = cleanListings(statRows, { stat: k }).kept;
+      const asked = strictMarket(buildMarket(kept, { stat: k, maxSlots: book.slots, minListings: 3, sellFactor: sellFactor(first.item) }), { npc: Number(first.base.npc_price) || 0, scrolls: set });
+      const sold = (first.obs || []).filter((o) => o.kind === "sold").map((o) => ({ price: o.price, slots: o.slots, stats: book.base === 0 && !Number.isFinite(o.stats?.[k]) ? { ...o.stats, [k]: 0 } : o.stats }));
+      const market = soldAwareMarket(asked, sold, { stat: k });
+      const routes0 = set.length ? variantRoutes({ book, scrolls: set, market }) : book.variants.map((v) => ({ ...v, buy: v.price }));
+      const fin = (x) => (Number.isFinite(x) ? x : null);
+      const routes = routes0.map((r) => ({ ...r, value: fin(r.value), profit: fin(r.profit), firsts: (r.firsts || []).map((f) => ({ ...f, profit: fin(f.profit) })) }));
+      let reach = null;
+      if (target != null && set.length) {
+        const starts = book.variants.filter((v) => v.price > 0).map((v) => ({ s: book.slots, g: v.g, price: v.price, min: v.askMin ?? v.price }));
+        reach = starts.length ? buildCost({ starts, scrolls: set, market, target }) : null;
+      }
+      const name = STAT_LABEL[catalogStat(k)] || k;
+      const cols = [
+        { key: "delta", label: "Variant", cell: (r) => `${esc(r.label)} <span class="muted">${esc(name)} ${r.g} (${r.delta > 0 ? "+" : ""}${r.delta})</span>` },
+        { key: "asks", label: "Asks / sold", num: true, value: (r) => r.asks + r.sold, cell: (r) => `${r.asks} / ${r.sold}` },
+        { key: "buy", label: "Buy at", num: true, title: "Cheap end (25th percentile) of the clean asks; with no ask, the median sale", cell: (r) => (r.buy != null ? meso(r.buy) : "—") },
+      ];
+      if (set.length) cols.push(
+        { key: "value", label: "Worth after plan", num: true, title: "Expected sale after the best scroll plan: failed slots resold or scrolled on, items lost to chaos counted", cell: (r) => (r.value != null ? meso(r.value) : "—") },
+        { key: "profit", label: "Flip profit", num: true, cell: (r) => (r.profit != null ? `<span class="${r.profit >= 0 ? "text-good" : "text-warn"}">${meso(r.profit)}</span>` : "—") },
+        { key: "gain", label: `Expected +${name}`, num: true, cell: (r) => (r.gain != null ? fmt(r.gain, 1) : "—") },
+        { key: "firstScroll", label: "Slot 1", title: "Each scroll on the first slot, then the best plan; best first", value: (r) => r.firsts?.[0]?.profit, cell: (r) => (r.firsts || []).slice(0, 4).map((f) => `${esc(f.scroll)}: ${f.profit != null ? meso(f.profit) : "—"}`).join("<br>") || esc(r.firstScroll || "") },
+      );
+      parts.push(`<h4>${esc(name)} <span class="small muted">base ${book.base}, ${book.slots} slots; market showed ${book.range ? `${book.range.min >= 0 ? "+" : ""}${book.range.min} to +${book.range.max}` : "no clean item"}</span></h4>
+        ${table({ columns: cols, rows: routes, sort: { key: "delta", dir: 1 }, empty: "No clean item of this one was listed or sold in 30 days." })}
+        ${set.length ? `<p class="small muted">Scrolls: ${set.map((s) => `${esc(s.label)} +${s.gain} at ${meso(s.price)}${s.destroyOnFail ? ` (${Math.round(s.destroyOnFail * 100)}% lost on fail)` : ""}`).join(", ")}.</p>` : `<p class="small muted">No priced scroll for this slot and stat yet.</p>`}
+        ${reach ? `<p class="small">Cheapest way to own ${esc(name)} ≥ ${target}: start from ${reach.start.g} (${meso(reach.start.price)}), expected net cost ${meso(reach.cost)}.</p>` : ""}`);
+    }
+    host.innerHTML = `<p class="small muted">${esc(first.item.name)}: ${first.observations.asks} asks (30 days) and ${first.observations.sold} sales with stats. Base stats from ${esc([...new Set(Object.values(first.baseSource))].join(" + ") || "no item data")}.</p>${parts.join("") || `<p class="empty">No stat with a clean variant or a scroll family.</p>`}`;
+  } catch (e) { host.innerHTML = `<p class="empty">Variants need the hub: ${esc(e.message || e)}</p>`; }
+}

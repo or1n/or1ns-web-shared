@@ -91,6 +91,7 @@ and `forms.css` instead of `ui.css`, and so get the same parts in their own colo
 | Piece picker | `piece-picker.mjs` | filters refresh live; `always` / `pin` pieces | sin-builder |
 | Gender setting | `gender.mjs` | one male / female / any choice for every app (also the hub pref `gender`) | scroll-lab, sin-builder, extension |
 | Fresh listings | `fresh-listings.mjs` | buying looks at the last hour; older listings only set prices | scroll-lab, sin-builder |
+| Clean variants panel | `js/variant-panel.mjs` `mountVariantPanel(host, { itemId, slot, stats, target, scrolls })` | below average / base / above average rows per stat, buy price, worth after the best scroll plan, flip profit, expected gain, every slot-1 scroll; optional target route, optional app scroll set | hub, scroll-lab, sin-builder |
 
 ### Behaviour
 
