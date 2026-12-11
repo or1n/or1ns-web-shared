@@ -149,6 +149,16 @@ a:hover { text-decoration-thickness: 2px; }
 .chip-toggle[aria-pressed="true"] { --c-bg: var(--accent); --c-fg: var(--accent-ink); --c-bd: var(--accent); --c-state: var(--accent-ink); }
 .chip-toggle[aria-pressed="true"]::before { content: "\2713"; opacity: 1; }
 
+/* Series toggles (lines in a chart): .chip-toggle with --series set to the line's colour (style="--series:#5aa9ff").
+   On: the colour fills the swatch, outlines the chip and glows, with a check mark. Off: faded, dashed and struck through, so the
+   state reads without colour too. */
+.chip-toggle[style*="--series"] { --c-bg: var(--panel); --c-fg: var(--muted); --c-bd: var(--border); font-weight: 600; transition: box-shadow var(--dur-hover) var(--ease), opacity var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease); }
+.chip-toggle[style*="--series"]::before { border-color: var(--series); background: transparent; }
+.chip-toggle[style*="--series"][aria-pressed="false"] { opacity: .55; border-style: dashed; text-decoration: line-through; text-decoration-thickness: 1px; }
+.chip-toggle[style*="--series"][aria-pressed="true"] { --c-bg: color-mix(in srgb, var(--series) 16%, var(--panel)); --c-fg: var(--fg); --c-bd: var(--series); --c-state: var(--series); box-shadow: 0 0 0 1px var(--series), 0 0 10px color-mix(in srgb, var(--series) 55%, transparent); }
+.chip-toggle[style*="--series"][aria-pressed="true"]::before { background: var(--series); color: #fff; border-color: var(--series); }
+.series-toggles { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+
 /* Chips: small read-only counters */
 .chip { display: inline-flex; gap: var(--space-1); align-items: baseline; padding: var(--space-1) var(--space-2); background: var(--panel); border: var(--border-w) solid var(--border); font-size: var(--text-sm); }
 .chip strong { font-variant-numeric: tabular-nums; }
