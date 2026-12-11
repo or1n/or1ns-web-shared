@@ -119,3 +119,11 @@ input::placeholder { color: var(--muted); opacity: .8; }
 .table-frame .tw-menu__list button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 /* One direction mark per header, everywhere: a header that carries its own .sort-glyph never also draws the CSS arrow */
 .tt-sort:has(.sort-glyph)::after, th[aria-sort]:has(.sort-glyph)::after { content: none !important; }
+
+/* Fit tables (table({ fit: true })): every column inside the width. Headers wrap onto two lines, cells wrap and carry a second line
+   (<br><small class="muted">) for the detail instead of an extra column; numbers stay on one line. */
+.sort-table--fit { inline-size: 100%; table-layout: auto; --table-min: 0; min-inline-size: 0; }
+.sort-table--fit th, .sort-table--fit th .tt-sort { white-space: normal; line-height: 1.15; }
+.sort-table--fit td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+.sort-table--fit td small { display: inline-block; line-height: 1.2; }
+.sort-table--fit td.num > :first-child { white-space: nowrap; }

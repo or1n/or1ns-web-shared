@@ -48,7 +48,7 @@ export const statusChip = (status) => chip(status, status === "workbook" || stat
  * A sortable table. columns: [{ key, label, num?, cell?(row) -> html, value?(row) -> sortable, title? }].
  * Returns the HTML; call bindSort(host, state, redraw) once to make the headers work.
  */
-export function table({ columns, rows, sort, empty = "Nothing to show.", filters: withFilters = true }) {
+export function table({ columns, rows, sort, empty = "Nothing to show.", filters: withFilters = true, fit = false }) {   // fit: headers and cells wrap so every column fits the width (use two-line cells: value<br><small>detail</small>)
   if (!rows.length) return `<p class="empty">${esc(empty)}</p>`;
   const key = sort?.key, dir = sort?.dir ?? 1;
   const col = columns.find((c) => c.key === key);
@@ -67,7 +67,7 @@ export function table({ columns, rows, sort, empty = "Nothing to show.", filters
   // filters: a text box, and a pick list for each column with a few repeating values (class, town, kind…)
   const picks = rows.length >= 8 ? columns.map((c, i) => { const vals = [...new Set(rows.map((r) => sv(c, r)).filter(Boolean))]; return vals.length >= 2 && vals.length <= 15 && vals.length < rows.length && !c.num ? `<label class="field tt-pick"><span class="field__label">${esc(c.label)}</span><select data-col="${i}"><option value="">All</option>${vals.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map((v) => `<option>${esc(v)}</option>`).join("")}</select></label>` : ""; }).join("") : "";
   const filters = withFilters && rows.length >= 8 ? `<div class="filters tt-filters"><label class="field"><span class="field__label">Filter rows</span><input type="search" class="tt-q" placeholder="Type to filter"></label>${picks}<span class="small muted tt-count"></span></div>` : "";
-  return `${filters}<div class="table-wrap"><table class="sort-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  return `${filters}<div class="table-wrap"><table class="sort-table${fit ? " sort-table--fit" : ""}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 // Tables nobody bound with bindSort still sort (by the data-v of each cell) and filter, in the page itself.
