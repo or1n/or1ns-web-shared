@@ -63,7 +63,7 @@ export async function mountVariantPanel(host, { itemId, slot = null, target = nu
       const routes = routes0.map((r) => ({ ...r, value: fin(r.value), profit: fin(r.profit), firsts: (r.firsts || []).map((f) => ({ ...f, profit: fin(f.profit) })) }));
       let reach = null;
       if (target != null && set.length) {
-        const starts = book.variants.filter((v) => v.price > 0).map((v) => ({ s: book.slots, g: v.g, price: v.price, min: v.askMin ?? v.price }));
+        const starts = [...book.variants.map((v) => ({ ...v, s: book.slots })), ...(book.scrolled || [])].filter((v) => v.price > 0).map((v) => ({ s: v.s, g: v.g, price: v.price, min: v.askMin ?? v.price }));   // clean, partly or fully scrolled: whichever is cheapest
         reach = starts.length ? buildCost({ starts, scrolls: set, market, target }) : null;
       }
       const name = STAT_LABEL[catalogStat(k)] || k;
@@ -78,10 +78,16 @@ export async function mountVariantPanel(host, { itemId, slot = null, target = nu
         { key: "gain", label: `Expected +${name}`, num: true, cell: (r) => (r.gain != null ? fmt(r.gain, 1) : "—") },
         { key: "firstScroll", label: "Slot 1", title: "Each scroll on the first slot, then the best plan; best first", value: (r) => r.firsts?.[0]?.profit, cell: (r) => (r.firsts || []).slice(0, 4).map((f) => `${esc(f.scroll)}: ${f.profit != null ? meso(f.profit) : "—"}`).join("<br>") || esc(r.firstScroll || "") },
       );
+      const fixR = (r) => ({ ...r, value: fin(r.value), profit: fin(r.profit), firsts: (r.firsts || []).map((f) => ({ ...f, profit: fin(f.profit) })) });
+      const scr = (book.scrolled || []).filter((v) => v.price > 0);
+      const scrRoutes = (set.length ? variantRoutes({ book, scrolls: set, market, rows: scr }) : scr.map((v) => ({ ...v, buy: v.price }))).map(fixR);
+      const scrCols = [{ key: "s", label: "State", num: true, value: (r) => r.s * 1000 + r.g, cell: (r) => `${esc(r.label)}: ${esc(name)} ${r.g}, ${r.s}/${book.slots} slots left` }, ...cols.slice(1)];
       parts.push(`<h4>${esc(name)} <span class="small muted">base ${book.base}, ${book.slots} slots; market showed ${book.range ? `${book.range.min >= 0 ? "+" : ""}${book.range.min} to +${book.range.max}` : "no clean item"}</span></h4>
         ${table({ columns: cols, rows: routes, sort: { key: "delta", dir: 1 }, empty: "No clean item of this one was listed or sold in 30 days." })}
+        ${book.doubtful?.length ? `<p class="small muted">Left out as clean: ${book.doubtful.map((d) => `${esc(name)} ${d.g} (${d.n}×)`).join(", ")}: no roll in between was ever seen, so their slot count is most likely read wrong.</p>` : ""}
+        ${scrRoutes.length ? `<details class="more"><summary>Partly and fully scrolled: ${scrRoutes.length} states to start from</summary>${table({ columns: scrCols, rows: scrRoutes, sort: { key: set.length ? "profit" : "s", dir: -1 }, filters: false })}</details>` : ""}
         ${set.length ? `<p class="small muted">Scrolls: ${set.map((s) => `${esc(s.label)} +${s.gain} at ${meso(s.price)}${s.destroyOnFail ? ` (${Math.round(s.destroyOnFail * 100)}% lost on fail)` : ""}`).join(", ")}.</p>` : `<p class="small muted">No priced scroll for this slot and stat yet.</p>`}
-        ${reach ? `<p class="small">Cheapest way to own ${esc(name)} ≥ ${target}: start from ${reach.start.g} (${meso(reach.start.price)}), expected net cost ${meso(reach.cost)}.</p>` : ""}`);
+        ${reach ? `<p class="small">Cheapest way to own ${esc(name)} ≥ ${target}: start from ${esc(name)} ${reach.start.g} with ${reach.start.s} slots left (${meso(reach.start.price)}), expected net cost ${meso(reach.cost)}.</p>` : ""}`);
     }
     host.innerHTML = `<p class="small muted">${esc(first.item.name)}: ${first.observations.asks} asks (30 days) and ${first.observations.sold} sales with stats. Base stats from ${esc([...new Set(Object.values(first.baseSource))].join(" + ") || "no item data")}.</p>${parts.join("") || `<p class="empty">No stat with a clean variant or a scroll family.</p>`}`;
   } catch (e) { host.innerHTML = `<p class="empty">Variants need the hub: ${esc(e.message || e)}</p>`; }
