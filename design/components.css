@@ -799,3 +799,9 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 .price-range__end .field__label { grid-column: 1 / -1; }
 .price-range__end input[type="number"] { inline-size: 100%; box-sizing: border-box; }
 @media (max-width: 640px) { .price-range { grid-template-columns: 1fr; } }
+
+/* No page may scroll past its footer: hidden helper controls (the native select behind a picker) are positioned inside
+   their own box, and every scrolling table box is a containing block, so nothing absolute can leak below the page. */
+:has(> .pick-native) { position: relative; }
+.pick-native { inset: 0 auto auto 0; }
+.table-wrap, .tile__body, .table-frame { position: relative; }
