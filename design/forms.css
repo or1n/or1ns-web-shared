@@ -117,3 +117,5 @@ input::placeholder { color: var(--muted); opacity: .8; }
 .table-frame .tw-menu__list { position: absolute; left: 0; bottom: 100%; z-index: 20; display: grid; min-width: 14rem; background: var(--panel, Canvas); color: var(--fg, CanvasText); border: 1px solid var(--border, #8884); border-radius: 8px; box-shadow: 0 6px 18px #0004; padding: .25rem; }
 .table-frame .tw-menu__list button { all: unset; cursor: pointer; padding: .35rem .6rem; border-radius: 6px; font-size: .85rem; }
 .table-frame .tw-menu__list button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+/* One direction mark per header, everywhere: a header that carries its own .sort-glyph never also draws the CSS arrow */
+.tt-sort:has(.sort-glyph)::after, th[aria-sort]:has(.sort-glyph)::after { content: none !important; }
