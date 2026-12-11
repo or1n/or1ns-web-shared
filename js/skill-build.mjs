@@ -37,15 +37,22 @@ export function skillBuildHtml(data, levels, opts = {}) {
     const rows = list.map((s) => {
       const v = Number(lv[s.name]) || 0, cap = Math.min(s.max, v + (left == null ? s.max : Math.max(0, left)));
       const what = [opts.effect?.(s, v), s.buff && s.durations ? (v ? fmtSeconds(buffSeconds(s, v)) : "buff") : ""].filter(Boolean).join(" · ");
-      return `<label class="skill-row" title="${esc(s.description || "")}">${s.icon ? `<img src="${esc(s.icon)}" alt="">` : "<span></span>"}<span class="skill-row__text"><b class="small">${esc(s.name)}</b><br><span class="small muted">${esc(what || `max ${s.max}`)}</span></span><input class="skill-lv" data-skb="${esc(s.name)}" type="number" min="0" max="${cap}" value="${v}" title="Level 0 to ${s.max}${left == null ? "" : `; ${Math.max(0, left)} SP left for ${esc(j.job)}`}" aria-label="${esc(s.name)} level"></label>`;
+      const n = esc(s.name);
+      return `<div class="skill-card${v ? " is-set" : ""}" data-skill="${n}" title="${esc(s.description || "")}">${s.icon ? `<img src="${esc(s.icon)}" alt="">` : `<span class="skill-card__noicon"></span>`}<b class="skill-card__name">${n}</b><span class="skill-card__step"><button type="button" class="btn btn--sm" data-skb-step="-1" data-skb-for="${n}" aria-label="${n} down" ${v <= 0 ? "disabled" : ""}>−</button><input class="skill-lv" data-skb="${n}" type="number" min="0" max="${cap}" value="${v}" title="Level 0 to ${s.max}${left == null ? "" : `; ${Math.max(0, left)} SP left for ${esc(j.job)}`}" aria-label="${n} level"><button type="button" class="btn btn--sm" data-skb-step="1" data-skb-for="${n}" aria-label="${n} up" ${v >= cap ? "disabled" : ""}>+</button></span><span class="small muted">max ${s.max}</span>${what ? `<span class="small muted">${esc(what)}</span>` : ""}</div>`;
     }).join("");
-    return `<div class="skill-col">${head}${rows || `<p class="small muted">No skills.</p>`}</div>`;
+    return `<div class="skill-col">${head}${rows ? `<div class="skill-cards">${rows}</div>` : `<p class="small muted">No skills.</p>`}</div>`;
   }).join("");
   return `<div class="skill-build" style="--skb-cols:${data.jobs.length}">${cols}</div>${data.note && data.jobs.some((j) => j.sp == null) ? `<p class="small muted">${esc(data.note)}</p>` : ""}`;
 }
 
 /** Level boxes: a change is clamped to what fits, then onChange(levels) gets the whole build. */
 export function bindSkillBuild(host, data, getLevels, onChange) {
+  host.addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-skb-step]"); if (!b) return;
+    const inp = [...host.querySelectorAll("[data-skb]")].find((x) => x.dataset.skb === b.dataset.skbFor); if (!inp) return;
+    inp.value = (Number(inp.value) || 0) + Number(b.dataset.skbStep);
+    inp.dispatchEvent(new Event("change", { bubbles: true }));
+  });
   host.addEventListener("change", (e) => {
     const inp = e.target.closest?.("[data-skb]"); if (!inp) return;
     const next = { ...(getLevels() || {}) };

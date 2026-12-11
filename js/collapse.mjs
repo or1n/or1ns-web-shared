@@ -19,7 +19,25 @@ function enhance(tile) {
   set(!!state[key], false);
 }
 
+/**
+ * Sections and tables: any element with data-collapse="<name>" collapses on its first heading (h2–h4, or .collapse-head),
+ * remembered per app. openSection(el) opens one (for buttons that jump to it).
+ */
+function enhanceHead(sec) {
+  if (sec.dataset.collapseReady) return;
+  const head = sec.querySelector(":scope > .collapse-head, :scope > h2, :scope > h3, :scope > h4, :scope > header"); if (!head) return;
+  sec.dataset.collapseReady = "1"; head.classList.add("collapse-head"); head.tabIndex = 0; head.setAttribute("role", "button");
+  const key = `${location.pathname.split("/")[1] || "app"}|sec|${sec.dataset.collapse || head.textContent.trim().slice(0, 60)}`;
+  const set = (closed, remember = true) => { sec.classList.toggle("is-collapsed", closed); head.setAttribute("aria-expanded", String(!closed)); if (remember) { const s = load(); if (closed) s[key] = 1; else delete s[key]; save(s); } };
+  head.addEventListener("click", (e) => { if (e.target.closest("button, a, input, select, label")) return; set(!sec.classList.contains("is-collapsed")); });
+  head.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set(!sec.classList.contains("is-collapsed")); } });
+  sec._setCollapsed = set; set(!!load()[key], false);
+}
+export function openSection(sec) { if (sec?._setCollapsed) sec._setCollapsed(false); else sec?.classList.remove("is-collapsed", "is-collapsed"); }
+
 export function enableCollapse(root = document) {
+  const runHeads = () => root.querySelectorAll("[data-collapse]").forEach(enhanceHead);
+  runHeads(); new MutationObserver(() => requestAnimationFrame(runHeads)).observe(root.body || root, { childList: true, subtree: true });
   const run = () => root.querySelectorAll(".tile-surface").forEach(enhance);
   run();
   let t = 0;
