@@ -792,3 +792,10 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 
 /* Skill build (js/skill-build.mjs): one column per job of the character's line, side by side while they fit */
 .skill-build { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); min-inline-size: 0; }
+
+/* Price range (js/price-range.mjs): its own row, two fixed columns (box over slider), so nothing moves when numbers change */
+.price-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); inline-size: 100%; margin-block: var(--space-2); }
+.price-range__end { display: grid; grid-template-columns: 8rem minmax(0, 1fr); grid-template-rows: auto auto; gap: 2px var(--space-2); align-items: center; min-inline-size: 0; }
+.price-range__end .field__label { grid-column: 1 / -1; }
+.price-range__end input[type="number"] { inline-size: 100%; box-sizing: border-box; }
+@media (max-width: 640px) { .price-range { grid-template-columns: 1fr; } }
