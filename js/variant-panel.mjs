@@ -7,6 +7,7 @@ import { esc, fmt, meso, table } from "./bento.mjs";
 import { scrollMarket } from "./scroll-market.mjs";
 import { scrollSet, usable, norm, FAMILY, STAT_LABEL } from "./scrolls-catalog.mjs";
 import { buildMarket, buildCost, cleanListings, strictMarket } from "/formulas/scroll/engine.mjs";
+import { npcPricesFor, getCitizen } from "/formulas/npc.mjs";
 import { variantRoutes, soldAwareMarket } from "/formulas/scroll/variants.mjs";
 
 const SLOT = { claw: "claw", dagger: "dagger", bow: "bow", crossbow: "crossbow", spear: "spear", polearm: "polearm", wand: "wand", staff: "staff", shield: "shield",
@@ -21,7 +22,9 @@ async function scrollData() {
     let facts = {}, kbRows = [];
     try { const f = await (await fetch("/data/knowledge/scrolls.json", { cache: "no-store" })).json(); facts = Object.fromEntries(f.scrolls.map((x) => [norm(x.name), x])); } catch { /* optional */ }
     try { kbRows = (await (await fetch("/data/knowledge/sin.json", { cache: "no-store" })).json()).scrolls || []; } catch { /* optional */ }
-    return { hubScrolls, market, facts, kbRows }; })();
+    // some Lesser scrolls are cheaper at an NPC shop: the cheaper of the two is used, as in Scroll Lab and the Sin Builder
+    let npc = null; try { npc = npcPricesFor((await hub("/api/npc-shops", { ttl: 600000 })).shops || [], getCitizen()); } catch { /* no shop data */ }
+    return { hubScrolls, market, facts, kbRows, npc }; })();
   return SCROLLS;
 }
 
@@ -48,7 +51,7 @@ export async function mountVariantPanel(host, { itemId, slot = null, target = nu
     const parts = [];
     for (const k of want) {
       const book = books[k]; if (!book) continue;
-      const set = scrolls ? scrolls : sl ? usable(scrollSet({ slot: sl, stat: catalogStat(k), hubScrolls: sc.hubScrolls, market: sc.market, facts: sc.facts, kbRows: sc.kbRows })) : [];
+      const set = scrolls ? scrolls : sl ? usable(scrollSet({ slot: sl, stat: catalogStat(k), hubScrolls: sc.hubScrolls, market: sc.market, facts: sc.facts, kbRows: sc.kbRows, npc: sc.npc })) : [];
       const statRows = book.base === 0 ? rows.map((r) => (Number.isFinite(r.stats?.[k]) || !Number.isFinite(r.slots) ? r : { ...r, stats: { ...r.stats, [k]: 0 } })) : rows;
       // resale as Scroll Lab values it: outliers fenced out, a sale pays what sales showed against asks, unlisted states only at the NPC price
       const kept = cleanListings(statRows, { stat: k }).kept;

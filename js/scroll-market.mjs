@@ -11,6 +11,13 @@ const WINDOW_MIN = 6 * 60;   // a scroll's price comes from the last 6 hours whe
 
 /** Map(hubId -> { state: "listed" | "none" | "unscanned" | "old", n, min, price, usual, scanAt, newest }) for the given hub scroll items. */
 export async function scrollMarket(hubScrolls, { ttl = 60000, concurrency = 6 } = {}) {
+  // the hub picks each scroll's newest real price in one call (fresh asks, then the last 72 h of sales, then day-old asks, then usual)
+  try {
+    const all = (await hub("/api/scroll-prices", { ttl })).prices || {};
+    const out = new Map();
+    for (const h of hubScrolls) { const x = all[h.id]; if (x) out.set(h.id, { state: x.state, source: x.source, windowH: x.source === "sales" ? 72 : Math.ceil(x.ageH ?? 24), book: x.book || null, n: x.n, min: x.min ?? null, price: x.price, usual: x.usual ?? h.usual ?? null, scanAt: x.scanAt, newest: x.at, ageH: x.ageH }); }
+    if (out.size) return out;
+  } catch { /* an older hub: read each scroll's listings below */ }
   const out = new Map();
   const queue = hubScrolls.filter((h) => h?.id != null);
   await Promise.all(Array.from({ length: concurrency }, async () => {
@@ -35,6 +42,7 @@ export async function scrollMarket(hubScrolls, { ttl = 60000, concurrency = 6 } 
 export function scrollPrice(m, usual) {
   if (!m) return { price: usual ?? null, note: usual != null ? "usual sold price (no listing data)" : "no data", available: usual != null };
   if (m.state === "listed") return { price: m.price, note: `cheapest end of ${m.n} listing${m.n === 1 ? "" : "s"} in the last ${m.windowH ?? 24} h (lowest ${m.min})`, available: true };
+  if (m.state === "sold") return { price: m.price, note: `median of ${m.n} sales in the last 72 h (newest ${Math.round(m.ageH ?? 0)} h ago); nobody lists it in a fresh scan`, available: true };
   if (m.state === "none") return { price: null, note: `nobody lists it right now${m.usual != null ? ` (it last sold around ${m.usual.toLocaleString("en-US")})` : ""}`, available: false };
-  return { price: m.usual ?? null, note: m.state === "old" ? "usual sold price: the scan is older than a day" : "usual sold price: not scanned yet", available: m.usual != null };
+  return { price: m.usual ?? null, note: (m.state === "old" ? "usual sold price: the scan is older than a day" : "usual sold price: not scanned yet") + (m.ageH != null && Number.isFinite(m.ageH) ? `, price list ${Math.round(m.ageH)} h old` : ""), available: m.usual != null };
 }
