@@ -761,3 +761,6 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 .buff-col > .field { margin: 0; }
 .skill-head { margin: 0 0 var(--space-1); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); justify-content: space-between; }
 .skill-row img { inline-size: 2rem; block-size: 2rem; image-rendering: pixelated; }
+
+/* Skill build (js/skill-build.mjs): one column per job of the character's line, side by side while they fit */
+.skill-build { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); min-inline-size: 0; }
