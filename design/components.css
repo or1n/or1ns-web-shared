@@ -742,3 +742,16 @@ a.tab, a.tab:hover, a.tab:focus, a.tab:visited { text-decoration: none; }
 
 /* Tabs and segment buttons that are links look the same as button tabs: no underline. */
 a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
+
+/* ---- Icon toggles: pick zero or one option per group by its icon (buffs, skills). Variants: --sm; a group is a .icon-toggles row ---- */
+.cols-4 { display: grid; gap: var(--space-3); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .cols-4 { grid-template-columns: 1fr; } }
+.icon-toggles { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
+.icon-toggle { inline-size: 2.5rem; block-size: 2.5rem; padding: 2px; border: 1px solid var(--border, #8884); border-radius: 8px; background: var(--surface-2, transparent); cursor: pointer; opacity: .45; filter: grayscale(.8); transition: opacity .12s, filter .12s, border-color .12s; }
+.icon-toggle img { inline-size: 100%; block-size: 100%; object-fit: contain; image-rendering: pixelated; }
+.icon-toggle:hover, .icon-toggle:focus-visible { opacity: .85; filter: none; }
+.icon-toggle[aria-pressed="true"] { opacity: 1; filter: none; border-color: var(--accent, #3a8); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #3a8) 35%, transparent); }
+.icon-toggle--sm { inline-size: 2rem; block-size: 2rem; }
+.skill-row { display: grid; grid-template-columns: 2rem 1fr 4.5rem; gap: var(--space-2); align-items: center; }
+.skill-row img { inline-size: 2rem; block-size: 2rem; image-rendering: pixelated; }
