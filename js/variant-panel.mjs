@@ -3,7 +3,9 @@
 // the data comes from the hub's /api/variants (every scan of 30 days + every sale with stats, base stats from cozy.markets and meowdb.com),
 // /api/listings (the item's price per slots and stat) and the scroll set with today's scroll prices (scrolls-catalog.mjs).
 import { hub } from "./hub.mjs";
-import { esc, fmt, meso, table } from "./bento.mjs";
+import { fmt, meso } from "./bento.mjs";
+import { html, draw } from "./view.mjs";
+import { tableView } from "./table-view.mjs";
 import { scrollMarket } from "./scroll-market.mjs";
 import { scrollSet, usable, norm, FAMILY, STAT_LABEL } from "./scrolls-catalog.mjs";
 import { buildMarket, buildCost, cleanListings, strictMarket } from "/formulas/scroll/engine.mjs";
@@ -44,7 +46,7 @@ export async function mountVariantPanel(host, opts = {}) {
   const { itemId, slot = null, target = null, stats = null, scrolls = null } = opts;
   if (!host || !itemId) return;
   host.onchange = (e) => { const k = e.target.closest?.("[data-vkind]")?.dataset.vkind; if (!k) return; const v = shown(); v[k] = e.target.checked; try { localStorage.setItem("variant-panel.show", JSON.stringify(v)); } catch { /* private */ } mountVariantPanel(host, opts); };
-  host.innerHTML = `<p class="small muted">Reading every clean listing and sale…</p>`;
+  draw(html`<p class="small muted">Reading every clean listing and sale…</p>`, host);
   try {
     if (!CAL) { try { CAL = await hub("/api/market-calibration", { ttl: 600000 }); } catch { CAL = {}; } }
     const [first, sc] = await Promise.all([hub(`/api/variants?item_id=${itemId}&obs=1`, { ttl: 60000 }), scrollData()]);
@@ -74,28 +76,28 @@ export async function mountVariantPanel(host, opts = {}) {
       }
       const name = STAT_LABEL[catalogStat(k)] || k;
       const cols = [
-        { key: "delta", label: "Variant", cell: (r) => `${esc(r.label)} <span class="muted">${esc(name)} ${r.g} (${r.delta > 0 ? "+" : ""}${r.delta})</span>` },
+        { key: "delta", label: "Variant", cell: (r) => html`${r.label} <span class="muted">${name} ${r.g} (${r.delta > 0 ? "+" : ""}${r.delta})</span>` },
         { key: "asks", label: "Asks / sold", num: true, value: (r) => r.asks + r.sold, cell: (r) => `${r.asks} / ${r.sold}` },
         { key: "buy", label: "Buy at", num: true, title: "Cheap end (25th percentile) of the clean asks; with no ask, the median sale", cell: (r) => (r.buy != null ? meso(r.buy) : "—") },
       ];
       if (set.length) cols.push(
         { key: "value", label: "Worth after plan", num: true, title: "Expected sale after the best scroll plan: failed slots resold or scrolled on, items lost to chaos counted", cell: (r) => (r.value != null ? meso(r.value) : "—") },
-        { key: "profit", label: "Flip profit", num: true, cell: (r) => (r.profit != null ? `<span class="${r.profit >= 0 ? "text-good" : "text-warn"}">${meso(r.profit)}</span>` : "—") },
+        { key: "profit", label: "Flip profit", num: true, cell: (r) => (r.profit != null ? html`<span class=${r.profit >= 0 ? "text-good" : "text-warn"}>${meso(r.profit)}</span>` : "—") },
         { key: "gain", label: `Expected +${name}`, num: true, cell: (r) => (r.gain != null ? fmt(r.gain, 1) : "—") },
-        { key: "firstScroll", label: "Slot 1", title: "Each scroll on the first slot, then the best plan; best first", value: (r) => r.firsts?.[0]?.profit, cell: (r) => (r.firsts || []).slice(0, 4).map((f) => `${esc(f.scroll)}: ${f.profit != null ? meso(f.profit) : "—"}`).join("<br>") || esc(r.firstScroll || "") },
+        { key: "firstScroll", label: "Slot 1", title: "Each scroll on the first slot, then the best plan; best first", value: (r) => r.firsts?.[0]?.profit, cell: (r) => (r.firsts?.length ? r.firsts.slice(0, 4).map((f, i) => html`${i ? html`<br>` : ""}${f.scroll}: ${f.profit != null ? meso(f.profit) : "—"}`) : r.firstScroll || "") },
       );
       const fixR = (r) => ({ ...r, value: fin(r.value), profit: fin(r.profit), firsts: (r.firsts || []).map((f) => ({ ...f, profit: fin(f.profit) })) });
       const scr = (book.scrolled || []).filter((v) => v.price > 0);
       const scrRoutes = (set.length ? variantRoutes({ book, scrolls: set, market, rows: scr }) : scr.map((v) => ({ ...v, buy: v.price }))).map(fixR);
-      const scrCols = [{ key: "s", label: "State", num: true, value: (r) => r.s * 1000 + r.g, cell: (r) => `${esc(r.label)}: ${esc(name)} ${r.g}, ${r.s}/${book.slots} slots left` }, ...cols.slice(1)];
-      parts.push(`<h4>${esc(name)} <span class="small muted">base ${book.base}, ${book.slots} slots; market showed ${book.range ? `${book.range.min >= 0 ? "+" : ""}${book.range.min} to +${book.range.max}` : "no clean item"}</span></h4>
-        ${table({ columns: cols, rows: routes.filter((r) => shown()[kindOf(r)]), sort: { key: "delta", dir: 1 }, empty: "No clean item of the variants you picked was listed or sold in 30 days." })}
-        ${book.doubtful?.length ? `<p class="small muted">Left out as clean: ${book.doubtful.map((d) => `${esc(name)} ${d.g} (${d.n}×)`).join(", ")}: no roll in between was ever seen, so their slot count is most likely read wrong.</p>` : ""}
-        ${scrRoutes.length ? `<details class="more"><summary>Partly and fully scrolled: ${scrRoutes.length} states to start from</summary>${table({ columns: scrCols, rows: scrRoutes, sort: { key: set.length ? "profit" : "s", dir: -1 }, filters: false })}</details>` : ""}
-        ${set.length ? `<p class="small muted">Scrolls: ${set.map((s) => `${esc(s.label)} +${s.gain} at ${meso(s.price)}${s.destroyOnFail ? ` (${Math.round(s.destroyOnFail * 100)}% lost on fail)` : ""}`).join(", ")}.</p>` : `<p class="small muted">No priced scroll for this slot and stat yet.</p>`}
-        ${reach ? `<p class="small">Cheapest way to own ${esc(name)} ≥ ${target}: start from ${esc(name)} ${reach.start.g} with ${reach.start.s} slots left (${meso(reach.start.price)}), expected net cost ${meso(reach.cost)}.</p>` : ""}`);
+      const scrCols = [{ key: "s", label: "State", num: true, value: (r) => r.s * 1000 + r.g, cell: (r) => `${r.label}: ${name} ${r.g}, ${r.s}/${book.slots} slots left` }, ...cols.slice(1)];
+      parts.push(html`<h4>${name} <span class="small muted">base ${book.base}, ${book.slots} slots; market showed ${book.range ? `${book.range.min >= 0 ? "+" : ""}${book.range.min} to +${book.range.max}` : "no clean item"}</span></h4>
+        ${tableView({ columns: cols, rows: routes.filter((r) => shown()[kindOf(r)]), sort: { key: "delta", dir: 1 }, empty: "No clean item of the variants you picked was listed or sold in 30 days." })}
+        ${book.doubtful?.length ? html`<p class="small muted">Left out as clean: ${book.doubtful.map((d) => `${name} ${d.g} (${d.n}×)`).join(", ")}: no roll in between was ever seen, so their slot count is most likely read wrong.</p>` : ""}
+        ${scrRoutes.length ? html`<details class="more"><summary>Partly and fully scrolled: ${scrRoutes.length} states to start from</summary>${tableView({ columns: scrCols, rows: scrRoutes, sort: { key: set.length ? "profit" : "s", dir: -1 }, filters: false })}</details>` : ""}
+        ${set.length ? html`<p class="small muted">Scrolls: ${set.map((s) => `${s.label} +${s.gain} at ${meso(s.price)}${s.destroyOnFail ? ` (${Math.round(s.destroyOnFail * 100)}% lost on fail)` : ""}`).join(", ")}.</p>` : html`<p class="small muted">No priced scroll for this slot and stat yet.</p>`}
+        ${reach ? html`<p class="small">Cheapest way to own ${name} ≥ ${target}: start from ${name} ${reach.start.g} with ${reach.start.s} slots left (${meso(reach.start.price)}), expected net cost ${meso(reach.cost)}.</p>` : ""}`);
     }
-    const v = shown(), pick = `<div class="filters" role="group" aria-label="Show variants">${KINDS.map(([k, l]) => `<label class="chip"><input type="checkbox" data-vkind="${k}"${v[k] ? " checked" : ""}> ${l}</label>`).join("")}</div>`;
-    host.innerHTML = pick + `<p class="small muted">${esc(first.item.name)}: ${first.observations.asks} asks (30 days) and ${first.observations.sold} sales with stats. Base stats from ${esc([...new Set(Object.values(first.baseSource))].join(" + ") || "no item data")}.</p>${parts.join("") || `<p class="empty">No stat with a clean variant or a scroll family.</p>`}`;
-  } catch (e) { host.innerHTML = `<p class="empty">Variants need the hub: ${esc(e.message || e)}</p>`; }
+    const v = shown(), pick = html`<div class="filters" role="group" aria-label="Show variants">${KINDS.map(([k, l]) => html`<label class="chip"><input type="checkbox" data-vkind=${k} .checked=${!!v[k]}> ${l}</label>`)}</div>`;
+    draw(html`${pick}<p class="small muted">${first.item.name}: ${first.observations.asks} asks (30 days) and ${first.observations.sold} sales with stats. Base stats from ${[...new Set(Object.values(first.baseSource))].join(" + ") || "no item data"}.</p>${parts.length ? parts : html`<p class="empty">No stat with a clean variant or a scroll family.</p>`}`, host);
+  } catch (e) { draw(html`<p class="empty">Variants need the hub: ${e.message || e}</p>`, host); }
 }
