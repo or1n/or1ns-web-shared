@@ -92,7 +92,7 @@ An app tunes the library from its own CSS, without overriding rules:
 | Eye (hide / show) button | `eyeButton({ hidden, label, attrs, size, overlay })` from `bento.mjs` | the icon shows the state (eye = shown); `size` sm / md / lg; `overlay` puts it in the corner of its parent and shows it on hover or focus; hover turns red (hide) or green (show); keyboard focus ring; `aria-pressed` |
 | Stepper (− / +) | any `<input type="number">` becomes one (`inputs.mjs`) | `data-stepper="fill sm"` on the input or any container: `fill` full width of its field, `sm` compact; `--stepper-btn` button width; `.is-changing` tints the number while it changes |
 | Table | `<div class="table-wrap"><table class="sort-table">` | `sort-table--sticky` (columns `col-icon col-name col-action` stay in view), `--rows` one-line icon-height rows, `--table-min` minimum width (the wrap scrolls); rows `is-new` `is-owned` `is-missing`, `td.is-good`, `tr[draggable]`; sort headers with ▲ / ▼; numbers `.num` right-aligned |
-| Grouped table | `treeTableHtml({ tree, open, columns, sort, cell, groupCell, tableClass })` | the same table as above plus the tree rules; groups are one `<tbody>` each with an open / close toggle; `tableClass` passes table options such as `sort-table--rows` |
+| Grouped table | `treeTableView({ tree, open, columns, sort, cell, groupCell, tableClass })` | the same table as above plus the tree rules; groups are one `<tbody>` each with an open / close toggle; `tableClass` passes table options such as `sort-table--rows` |
 | Character tile | `<section class="avatar-tile"><img class="character-view">` | `--round` frame; `--cv-size` or `character-view--sm / --lg`; `.avatar` is the small round profile picture |
 | Chart | `renderSeriesChart` | see *Charts* |
 
@@ -151,7 +151,7 @@ Newest wins: when two versions of a part existed, the Sin Builder's is the refer
 | --- | --- | --- |
 | `bento.mjs` | escaping and number formats, tiles, sortable tables, chips, stat chips | `esc`, `fmt(n, d)`, `meso(n)`, `pct`, `signed`, `ago(iso)`, `ageClass`, `tile(title, body, opts)`, `chip(text, tone)`, `table({columns, rows, sort, empty})`, `bindSort`, `statChips` |
 | `kit.mjs` | small string helpers (tables use table-view.mjs) | `sortRows`, `badge`, `button` |
-| `tree-table.mjs` | grouped table (groups and items, one `<tbody>` per group) | `treeTableHtml`, `visibleRows`, `toggleHtml` |
+| `tree-table.mjs` | grouped table (groups and items, one `<tbody>` per group) | `treeTableView`, `visibleRows`, `toggleView` |
 | `chart.mjs` | SVG line chart: axes, dated ticks, legend, tooltips, dots, dimming, clicking | see *Charts* |
 | `decision-tree.mjs` | left-to-right pass / fail plans, outcome bars, KPI blocks | `decisionTree(node)`, `outcomeList`, `stepHead`, `kpiBlock` |
 | `source-bar.mjs` | where data came from, how old, get new data through the extension | `mountSourceBar(host, {label, source, job, load, onUpdated})`, `ageInfo` |
