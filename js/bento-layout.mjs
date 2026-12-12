@@ -12,7 +12,9 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 /** Pure layout maths (tested): apply an order and spans to a list of block ids, respecting limits. */
 export function arrange(ids, saved = {}, { cols = 3, limits = {} } = {}) {
-  const known = new Set(ids), order = [...(saved.order || []).filter((i) => known.has(i)), ...ids.filter((i) => !(saved.order || []).includes(i))];
+  // a block new since the order was saved goes where the page puts it (after the block before it), not at the very end
+  const known = new Set(ids), order = (saved.order || []).filter((i) => known.has(i));
+  ids.forEach((id, k) => { if (order.includes(id)) return; const prev = ids.slice(0, k).reverse().find((p) => order.includes(p)); order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, id); });
   const span = {};
   for (const id of ids) {
     const lim = limits[id] || {}, min = Math.max(1, Math.min(cols, lim.min || 1)), max = Math.max(min, Math.min(cols, lim.max || cols));

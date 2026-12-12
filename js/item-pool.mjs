@@ -1,5 +1,5 @@
 // Item pool picker: choose which items a scan covers, by clicking their icons in a sortable, filterable table.
-// mountItemPool(host, { items: [{ id, name, icon, category, job, level, scannedAt }], storeKey, presets: [{ label, title, test(item) }],
+// mountItemPool(host, { items: [{ id, name, icon, category, job, level, stats (text, optional), scannedAt }], storeKey, presets: [{ label, title, test(item) }],
 //   onChange(ids) }) -> { ids(), set(ids) }. Picked items show as small icons in a strip above the table (click one to drop it).
 // The choice is kept in localStorage under storeKey (an app's central-store prefix makes it follow the hub).
 import { esc, table, bindSort } from "./bento.mjs";
@@ -21,6 +21,7 @@ export function mountItemPool(host, { items, storeKey, presets = [], onChange = 
     { key: "category", label: "Type" },
     { key: "job", label: "Class", value: (i) => i.job || "Any" },
     { key: "level", label: "Level", num: true },
+    ...(items.some((i) => i.stats) ? [{ key: "stats", label: "Stats and slots", value: (i) => i.stats || "" }] : []),   /* the item's default stats, one line */
     { key: "scannedAt", label: "Last scan", value: (i) => (i.scannedAt ? -Date.parse(i.scannedAt) : null), cell: (i) => esc(ago(i.scannedAt)) },
   ];
   function strip() {
