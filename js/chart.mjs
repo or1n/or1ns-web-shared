@@ -1,6 +1,5 @@
 // Shared, dependency-free SVG line chart (shared/design/components.css .chart). Colour a series with a class that sets --c; add "is-dashed" for a dashed line.
 // One or more series over time, with dated ticks, a legend and a tooltip per point.
-import { esc } from "./kit.mjs";
 import { html, svg, nothing, draw } from "./view.mjs";
 const day = (t) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 export const COLORS = ["#4cc38a", "#f2b01e", "#5aa9ff", "#ff7a7a", "#b48cff", "#35d0c7", "#ff9f43", "#e66fbd", "#a3d65c", "#8aa0b8"];
@@ -14,8 +13,8 @@ export const seriesColor = (i) => `hsl(${Math.round((i * 137.508) % 360)} 70% 58
  * opts: { format(y) -> text, dateHeader, valueHeader, noteHeader }.
  */
 export function pointsTable(s, { format = (y) => String(y), dateHeader = "Date", valueHeader = "Price", noteHeader = "Note" } = {}) {
-  const rows = [...s.points].reverse().map((p) => `<tr><td>${esc(new Date(p.t).toLocaleDateString())}</td><td class="num">${esc(format(p.y))}</td><td>${esc(p.note || "")}</td></tr>`).join("");
-  return `<div class="data-table"><h3 class="small"><span style="color:${esc(s.color || "var(--accent)")}">●</span> ${esc(s.name)}: ${s.points.length} points</h3><table class="sort-table"><thead><tr><th>${esc(dateHeader)}</th><th class="num">${esc(valueHeader)}</th><th>${esc(noteHeader)}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const rows = [...s.points].reverse().map((p) => html`<tr><td>${new Date(p.t).toLocaleDateString()}</td><td class="num">${format(p.y)}</td><td>${p.note || ""}</td></tr>`);
+  return html`<div class="data-table"><h3 class="small"><span style=${`color:${s.color || "var(--accent)"}`}>●</span> ${s.name}: ${s.points.length} points</h3><table class="sort-table"><thead><tr><th>${dateHeader}</th><th class="num">${valueHeader}</th><th>${noteHeader}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 /** Nice round tick values between lo and hi. */

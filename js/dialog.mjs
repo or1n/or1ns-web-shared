@@ -18,14 +18,14 @@ function dialogEl() {
  * Shows a dialog and resolves when it closes.
  *   ask({ title, text?, list?, note?, ok?, cancel?, tone?, input?: { label, value, placeholder, type }, check?: { label, checked } })
  * Resolves to true/false for a question, the typed text / null for an input, or { checked } / false with a check box.
- * `text`, `list` (an array of lines), `note` and `html` (trusted markup made by the app) fill the body.
+ * `text`, `list` (an array of lines), `note` and `html` (a lit template made by the app) fill the body.
  */
 export function ask({ title, text = "", list = [], note = "", ok = "OK", cancel = "Cancel", tone = "primary", input = null, check = null, html = "", wide = false }) {
   const d = dialogEl();
   d.classList.toggle("ask--wide", !!wide); // wide: room for a chart or a table
-  // drawn with lit-html: every value is text, never markup. `html` may be a lit template (preferred) or, for older callers, a string
-  // of trusted markup made by the app itself (put into its own box).
-  const trusted = typeof html === "string" ? (html ? view.html`<div class="ask__html" data-trusted></div>` : view.nothing) : html;
+  // drawn with lit-html: every value is text, never markup. `html` is a lit template made by the app; it is drawn anew in its own
+  // box each time, so a dialog opened again never keeps what was typed into it the last time.
+  const trusted = html ? view.html`<div class="ask__html" data-trusted></div>` : view.nothing;
   view.render(view.html`
     <form method="dialog" class="ask__form">
       <h2 class="ask__title">${title}</h2>
@@ -41,7 +41,7 @@ export function ask({ title, text = "", list = [], note = "", ok = "OK", cancel 
         <button class="btn btn--ghost" value="cancel" type="submit">${cancel}</button>
       </div>
     </form>`, d);
-  if (typeof html === "string" && html) d.querySelector("[data-trusted]").innerHTML = html;   // legacy: app-made markup only
+  if (html) view.fresh(html, d.querySelector("[data-trusted]"));
   return new Promise((resolve) => {
     // The answer is read when the form is sent (OK, Cancel, Enter) or the dialog is cancelled (Esc), whichever comes
     // first: some browsers fire "close" late (or not at all for a page that is not shown), the form's submit never.

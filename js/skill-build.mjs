@@ -4,7 +4,6 @@
 import { clampLevels } from "/formulas/jobs.mjs";
 import { html, nothing } from "./view.mjs";
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const cache = new Map();
 
 /** { job, level, line, jobs: [{ job, sp, skills: [{ name, max, icon, durations, buff, … }] }] } from the hub (kept 10 minutes). */
@@ -25,26 +24,6 @@ export const usedSP = (data, levels, job) => (data.jobs.find((j) => j.job === jo
 export function buffSeconds(skill, level) { const t = skill?.durations; if (!t || !level) return null; return t[Math.min(t.length, level) - 1] ?? null; }
 export const fmtSeconds = (sec) => (sec == null ? "" : sec >= 60 ? Math.floor(sec / 60) + " min" + (sec % 60 ? " " + (sec % 60) + " s" : "") : sec + " s");
 
-/**
- * The table: one column per job (Beginner, 1st, 2nd …), each with "SP used of total" and a row per skill (icon, name, what it does
- * at that level, level box). opts.effect(skill, level) adds an app's own line (the Sin Builder's damage numbers); opts.only filters.
- */
-export function skillBuildHtml(data, levels, opts = {}) {
-  const lv = levels || {};
-  const cols = data.jobs.map((j) => {
-    const used = usedSP(data, lv, j.job), left = j.sp == null ? null : j.sp - used;
-    const list = j.skills.filter((s) => !opts.only || opts.only(s));
-    const head = `<h4 class="small skill-head">${esc(j.job)}${j.skills[0]?.rank && j.job !== "Beginner" ? ` <span class="muted">(${esc(j.skills[0].rank)})</span>` : ""} <span class="${left != null && left < 0 ? "neg" : "muted"}">SP ${used}${j.sp == null ? "" : ` of ${j.sp}`}${left > 0 ? `, ${left} left` : left < 0 ? `, ${-left} too many` : ""}</span></h4>`;
-    const rows = list.map((s) => {
-      const v = Number(lv[s.name]) || 0, cap = Math.min(s.max, v + (left == null ? s.max : Math.max(0, left)));
-      const what = [opts.effect?.(s, v), s.buff && s.durations ? (v ? fmtSeconds(buffSeconds(s, v)) : "buff") : ""].filter(Boolean).join(" · ");
-      const n = esc(s.name);
-      return `<div class="skill-card${v ? " is-set" : ""}" data-skill="${n}" title="${esc(s.description || "")}">${s.icon ? `<img src="${esc(s.icon)}" alt="">` : `<span class="skill-card__noicon"></span>`}<b class="skill-card__name">${n}</b><span class="skill-card__step" data-stepper="sm"><input class="skill-lv" data-skb="${n}" type="number" min="0" max="${cap}" value="${v}" title="Level 0 to ${s.max}${left == null ? "" : `; ${Math.max(0, left)} SP left for ${esc(j.job)}`}" aria-label="${n} level"></span><span class="small muted">max ${s.max}</span>${what ? `<span class="small muted">${esc(what)}</span>` : ""}</div>`;
-    }).join("");
-    return `<div class="skill-col">${head}${rows ? `<div class="skill-cards">${rows}</div>` : `<p class="small muted">No skills.</p>`}</div>`;
-  }).join("");
-  return `<div class="skill-build" style="--skb-cols:${data.jobs.length}">${cols}</div>${data.note && data.jobs.some((j) => j.sp == null) ? `<p class="small muted">${esc(data.note)}</p>` : ""}`;
-}
 
 /** The same table as a lit-html template (every value is text). Draw it with fresh(): the level boxes get their stepper buttons after. */
 export function skillBuildView(data, levels, opts = {}) {

@@ -6,5 +6,10 @@ if (typeof globalThis.document === "undefined") {
     createComment: () => ({}),
     createElement: () => ({ content: {} }),
     importNode: (n) => n,
+    // modules that set page-wide listeners when they load (bento's table sorting) get a no-op here
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    querySelector: () => null,
+    querySelectorAll: () => [],
   };
 }

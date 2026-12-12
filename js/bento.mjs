@@ -1,4 +1,5 @@
 // Bento helpers shared by every MSClassic app: escaping, number formats, tiles, table sorting in the page, chips, stat chips.
+import { html, ref } from "./view.mjs";
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const fmt = (n, d = 0) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: d }) : "—");
 /** 1,250,000 → "1.25M", 450,000 → "450K": the way prices are spoken in the game. */
@@ -121,6 +122,14 @@ export const EYE_OFF = '<svg class="eye" viewBox="0 0 24 24" width="16" height="
  * options: size "sm" | "md" (default) | "lg"; overlay: true puts it in the corner of its parent and shows it on hover or focus;
  * hideTitle / showTitle: the tooltips (the label is added).
  */
+export const EYE_OPEN_VIEW = html`<svg class="eye" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const EYE_OFF_VIEW = html`<svg class="eye" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a17 17 0 0 1 4.1-5M9.9 4.2A9.7 9.7 0 0 1 12 4c6.4 0 10 8 10 8a17 17 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M2 2l20 20"/></svg>`;
+/** eyeButton as a lit template; `data` becomes the button's data-* attributes: eyeView({ label, data: { hide: id } }). */
+export function eyeView({ hidden = false, label = "", data = {}, size = "md", overlay = false, hideTitle = "Shown. Click to hide", showTitle = "Hidden. Click to show again" } = {}) {
+  const tip = (hidden ? showTitle : hideTitle) + (label ? " " + label : "");
+  const act = (hidden ? "Show " : "Hide ") + label;
+  return html`<button type="button" class=${`eye-btn eye-btn--${size}${overlay ? " eye-btn--overlay" : ""}${hidden ? " is-hidden" : ""}`} aria-pressed=${String(hidden)} aria-label=${act.trim()} title=${tip.trim()} ${ref((el) => { if (el) Object.assign(/** @type {HTMLElement} */ (el).dataset, data); })}>${hidden ? EYE_OFF_VIEW : EYE_OPEN_VIEW}</button>`;
+}
 export function eyeButton({ hidden = false, label = "", attrs = "", size = "md", overlay = false, hideTitle = "Shown. Click to hide", showTitle = "Hidden. Click to show again" } = {}) {
   const tip = (hidden ? showTitle : hideTitle) + (label ? " " + label : "");
   const act = (hidden ? "Show " : "Hide ") + label;
