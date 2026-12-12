@@ -60,8 +60,18 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
     h.innerHTML = `<button type="button" data-m="-1" aria-label="Move earlier" title="Move up / left">↑</button><button type="button" data-m="1" aria-label="Move later" title="Move down / right">↓</button><button type="button" class="bento-move" aria-label="Move this block: drag, or focus and use the arrow keys" title="Drag to move (arrow keys also work)">⠿</button><button type="button" data-w="-1" aria-label="Narrower" title="Narrower">−</button><button type="button" data-w="1" aria-label="Wider" title="Wider">+</button>`;
     b.prepend(h);
   });
+  // packing: every item of the grid spans as many 1px rows as it is tall (plus the gap), so each column stacks tightly and a closed block leaves no hole
+  const items = () => [...container.children, ...wrappers().flatMap((w) => [...w.children])].filter((x) => { const d = getComputedStyle(x).display; return d !== "none" && d !== "contents"; });
+  const pack = () => { if (!container.isConnected) return; const g = parseFloat(getComputedStyle(container).columnGap), gap = Number.isFinite(g) ? g : 0;
+    for (const x of items()) { const n = Math.max(1, Math.round(x.getBoundingClientRect().height + gap - 1));   /* -1: the shared border line overlaps */ const v = `span ${n}`; if (x.style.gridRowEnd !== v) x.style.gridRowEnd = v; } container.classList.add("bento-packed"); };   /* packed rows only once every item has its span: never overlapping */
+  let packT = 0; const packSoon = () => { clearTimeout(packT); packT = setTimeout(pack, 0); };   /* a timer, not an animation frame: a background tab still packs */
+  const ro = typeof ResizeObserver === "function" ? new ResizeObserver(packSoon) : null;
+  // size events can stop (a background tab) and a block can change height without one (fonts, images): a light re-check keeps every span true
+  const packTimer = setInterval(() => { if (!container.isConnected) { clearInterval(packTimer); ro?.disconnect(); return; } pack(); }, 700);
+  addEventListener("toggle", packSoon, true); addEventListener("click", packSoon, true);   /* opening / closing a section or a panel */
+  const watchSizes = () => { if (!ro) return; ro.disconnect(); ro.observe(container); items().forEach((x) => ro.observe(x)); pack(); };
   let applying = false;
-  const refresh = () => { if (applying) return; applying = true; try { assign(); state = arrange(ids(), state, { cols, limits: limits() }); addHandles(); paint(); } finally { setTimeout(() => { applying = false; }, 0); } };
+  const refresh = () => { if (applying) return; applying = true; try { assign(); state = arrange(ids(), state, { cols, limits: limits() }); addHandles(); paint(); watchSizes(); } finally { setTimeout(() => { applying = false; }, 0); } };
   refresh();
   if (load) Promise.resolve(load()).then((remote) => { if (remote && (remote.order || remote.span)) { state = arrange(ids(), remote, { cols, limits: limits() }); paint(); } }).catch(() => {});
   // Redrawn blocks get their saved place and width in the same task, before the browser paints: a redraw never shows them narrow for a moment.
