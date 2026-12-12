@@ -15,5 +15,20 @@ The styling, layout and shared behaviour that every web app in this workspace us
 - **Design:** `design/*.css` (tokens, layout, components, forms, themes)
 - **Behaviour:** `js/*.mjs` (shell, tables, inputs, dialogs, undo, drag, charts)
 
+## Server parts
+- **Node:** `node/*.mjs`: `http.mjs` (send, gzip + ETag, static files), `guard.mjs` (the shield every server runs first), `suite-server.mjs` (one server per suite with apps mounted by path), `userdir.mjs` (user data and the optional server copy), `log.mjs`, `schema.mjs`.
+- **Vendor:** `vendor/lit-html` (copied by `scripts/vendor-update.mjs`; no unsafe-html on purpose).
+
+## Rules
+- Draw only with lit-html through `js/view.mjs`; Trusted Types is enforced, so raw HTML writes throw.
+- Big tables through `tableView` (`js/table-view.mjs`), which draws them in chunks.
+- Every option and part is listed in [UI-DATABASE.md](UI-DATABASE.md).
+
+## Tests
+`node scripts/test-all.mjs` from `web-apps` (tests next to the code as `*.test.mjs`, plus type check, lint, raw HTML count and secret scan).
+
+## Security
+[SECURITY.md](SECURITY.md) here, and the workspace policy in the umbrella repo.
+
 ## More
 Full guide (folder map, options, rules for contributing, changes): [docs/GUIDE.md](docs/GUIDE.md)

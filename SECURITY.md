@@ -7,3 +7,5 @@
 - **Change it** in `shared/security.json` (restart the server) or with the env var `MSC_SECURITY` (JSON). When this moves to the NAS behind a proxy, put the proxy's address in `trustProxy` so the real client address is used.
 - **Repos:** personal data (profiles, scans, databases, captures, cookies) is refused by `scripts/sync.mjs` and ignored in `.gitignore`. Checked across every repo: no database, profile, key or token file is tracked.
 - Each server also answers only on its own host name (127.0.0.1 or localhost) and refuses writes from other sites.
+
+The policy for the whole workspace (reporting, what is in place, known gaps) is in the umbrella repo's `SECURITY.md`.
