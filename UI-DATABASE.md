@@ -101,6 +101,7 @@ and `forms.css` instead of `ui.css`, and so get the same parts in their own colo
 | --- | --- | --- | --- |
 | Shell | `shell.mjs` `initShell` | header, View menu, app switcher, footer, controls, cursor, loading, live reload | all |
 | Dialog | `dialog.mjs` `ask()` | confirm, prompt, `wide` for charts | cash, sin-builder |
+| Report | `report-bug.mjs` `mountReportBug`, `openReport(app, kind)`; server `node/issue-report.mjs` `routeIssueReport` | bug / feature / unexpected effect, screenshot with pen, arrow, box, blur, text, undo; similar-issue check; offline queue; no-hub fallback to GitHub form | all (shell) |
 | Tooltip | `initTooltips()`, `setTip()` | every `title` becomes a tooltip | all |
 | Feedback | `feedback.mjs`: `busy`, `setEnabled`, `flash`, `toast`, `track`, `jobsView` | long jobs, unavailable-but-explained controls | pots, cash |
 | Undo / redo | `history.mjs` `createHistory` | `limit`, `bindKeys` | cash |
