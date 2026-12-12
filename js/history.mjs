@@ -8,6 +8,7 @@
 
 const copy = (v) => (typeof structuredClone === "function" ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
 
+/** @param {{ limit?: number, get: () => any, set: (v: any) => void, onChange?: (s: { canUndo: boolean, canRedo: boolean }) => void }} o */
 export function createHistory({ limit = 50, get, set, onChange = () => {} }) {
   const past = [];   // { label, value } before each change
   const future = [];
@@ -59,7 +60,7 @@ export function createHistory({ limit = 50, get, set, onChange = () => {} }) {
     bindKeys(target = document) {
       target.addEventListener("keydown", (e) => {
         if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
-        if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
+        if (/** @type {Element} */ (e.target).closest?.("input, textarea, select, [contenteditable]")) return;
         const k = e.key.toLowerCase();
         if (k === "z" && !e.shiftKey) { if (api.undo() != null) e.preventDefault(); }
         else if (k === "y" || (k === "z" && e.shiftKey)) { if (api.redo() != null) e.preventDefault(); }

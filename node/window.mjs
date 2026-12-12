@@ -8,6 +8,7 @@ import { spawn } from "node:child_process";
  * Returns the child process of cmd.exe; with wait: true, its "close" event fires when the window's program ends.
  * A failure to start (no cmd.exe) is reported through onError and never crashes the caller.
  */
+/** @param {string} title @param {string} command @param {string[]} [args] @param {{ wait?: boolean, env?: NodeJS.ProcessEnv, onError?: (e: Error) => void }} [o] */
 export function openWindow(title, command, args = [], { wait = false, env = process.env, onError } = {}) {
   const safeTitle = String(title).replace(/["^&|<>%]/g, "").slice(0, 80) || "Job";
   const startArgs = ["/d", "/c", "start", safeTitle, ...(wait ? ["/wait"] : []), command, ...args];

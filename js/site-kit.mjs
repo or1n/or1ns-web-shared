@@ -16,11 +16,12 @@ const get = (k) => { try { return localStorage.getItem(k); } catch { return null
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 
 /** Shows a short message at the bottom of the page. */
+let toastTimer = /** @type {ReturnType<typeof setTimeout> | 0} */ (0);
 export function toast(text) {
   let t = document.querySelector(".sk-toast");
   if (!t) { t = document.createElement("div"); t.className = "sk-toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
   t.textContent = text; t.classList.add("is-on");
-  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove("is-on"), 1800);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("is-on"), 1800);
 }
 
 /** Saves a file made in the page (a vCard, a text) without a server. */
@@ -46,6 +47,7 @@ export function vcard({ name = "", first = "", last = "", org = "", title = "", 
   return lines.join("\r\n") + "\r\n";
 }
 
+/** @param {{ key?: string, langs?: string[], render?: (lang: string) => void }} [o] */
 export function initSite({ key = "site", langs = ["en"], render = () => {} } = {}) {
   const root = document.documentElement;
 
@@ -53,7 +55,7 @@ export function initSite({ key = "site", langs = ["en"], render = () => {} } = {
   const sysDark = matchMedia("(prefers-color-scheme: dark)").matches;
   const applyTheme = (t) => {
     root.dataset.theme = t;
-    document.querySelectorAll("[data-sk-theme]").forEach((b) => { b.setAttribute("aria-pressed", String(t === "dark")); b.dataset.state = t; });
+    document.querySelectorAll("[data-sk-theme]").forEach((b) => { b.setAttribute("aria-pressed", String(t === "dark")); /** @type {HTMLElement} */ (b).dataset.state = t; });
     set(key + ".theme", t);
   };
   applyTheme(get(key + ".theme") || (sysDark ? "dark" : "light"));
@@ -65,17 +67,17 @@ export function initSite({ key = "site", langs = ["en"], render = () => {} } = {
   const applyLang = (l) => {
     lang = l; root.lang = l; set(key + ".lang", l);
     render(l);
-    document.querySelectorAll("[data-sk-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.skLang === l)));
+    document.querySelectorAll("[data-sk-lang]").forEach((b) => b.setAttribute("aria-pressed", String(/** @type {HTMLElement} */ (b).dataset.skLang === l)));
     applyTheme(root.dataset.theme);   // newly drawn theme buttons get their state
     reveal();
   };
 
   // ---- clicks: theme, language, copy ----
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-sk-theme]"); if (t) { applyTheme(root.dataset.theme === "dark" ? "light" : "dark"); return; }
-    const l = e.target.closest("[data-sk-lang]"); if (l) { if (l.dataset.skLang !== lang) applyLang(l.dataset.skLang); return; }
-    const c = e.target.closest("[data-sk-copy]");
-    if (c) { e.preventDefault(); navigator.clipboard?.writeText(c.dataset.skCopy).then(() => toast(c.dataset.skCopied || "Copied"), () => toast(c.dataset.skCopy)); }
+    const t = /** @type {Element} */ (e.target).closest("[data-sk-theme]"); if (t) { applyTheme(root.dataset.theme === "dark" ? "light" : "dark"); return; }
+    const l = /** @type {Element} */ (e.target).closest("[data-sk-lang]"); if (l) { if (/** @type {HTMLElement} */ (l).dataset.skLang !== lang) applyLang(/** @type {HTMLElement} */ (l).dataset.skLang); return; }
+    const c = /** @type {Element} */ (e.target).closest("[data-sk-copy]");
+    if (c) { e.preventDefault(); navigator.clipboard?.writeText(/** @type {HTMLElement} */ (c).dataset.skCopy).then(() => toast(/** @type {HTMLElement} */ (c).dataset.skCopied || "Copied"), () => toast(/** @type {HTMLElement} */ (c).dataset.skCopy)); }
   });
 
   // ---- spotlight: the card under the cursor gets the cursor position ----
@@ -92,7 +94,7 @@ export function initSite({ key = "site", langs = ["en"], render = () => {} } = {
   // ---- reveal on scroll, a short stagger for tiles that arrive together ----
   const io = "IntersectionObserver" in window ? new IntersectionObserver((list) => {
     let n = 0;
-    for (const en of list) if (en.isIntersecting) { en.target.style.setProperty("--sk-delay", `${Math.min(n++, 6) * 60}ms`); en.target.classList.add("is-in"); io.unobserve(en.target); }
+    for (const en of list) if (en.isIntersecting) { /** @type {HTMLElement} */ (en.target).style.setProperty("--sk-delay", `${Math.min(n++, 6) * 60}ms`); en.target.classList.add("is-in"); io.unobserve(en.target); }
   }, { rootMargin: "0px 0px -8% 0px" }) : null;
   function reveal() { document.querySelectorAll(".sk-reveal:not(.is-in)").forEach((el) => (io ? io.observe(el) : el.classList.add("is-in"))); }
 

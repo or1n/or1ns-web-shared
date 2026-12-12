@@ -37,6 +37,7 @@ const T = {
   en: { label: "Personal", planner: "Planner", resume: "Resume Builder", invoices: "Invoices and Quotes", reiskas: "Expense Splitter", storage: "Storage", storageTip: "Where your data is saved", dark: "Dark", light: "Light", themeTip: "Light or dark, the same in every app", langTip: "Language of the apps: English or Dutch" },
   nl: { label: "Persoonlijk", planner: "Planner", resume: "Cv-bouwer", invoices: "Facturen en offertes", reiskas: "Kosten delen", storage: "Opslag", storageTip: "Waar je gegevens staan", dark: "Donker", light: "Licht", themeTip: "Licht of donker, in elke app hetzelfde", langTip: "Taal van de apps: Engels of Nederlands" },
 };
+/** @param {{ appId?: string, header?: any }} [o] */
 export function mountSuiteBar({ appId, header = null } = {}) {
   if (document.querySelector(".suite-bar")) return;
   applyPrefs();
@@ -50,9 +51,9 @@ export function mountSuiteBar({ appId, header = null } = {}) {
   draw();
   document.body.prepend(bar);
   bar.addEventListener("click", (e) => {
-    if (e.target.closest("[data-storage]")) storageDialog(header);
-    else if (e.target.closest("[data-theme-toggle]")) setPref("theme", getPref("theme") === "light" ? "dark" : "light");
-    else if (e.target.closest("[data-lang-toggle]")) setPref("lang", getPref("lang") === "nl" ? "en" : "nl");
+    if (/** @type {Element} */ (e.target).closest("[data-storage]")) storageDialog(header);
+    else if (/** @type {Element} */ (e.target).closest("[data-theme-toggle]")) setPref("theme", getPref("theme") === "light" ? "dark" : "light");
+    else if (/** @type {Element} */ (e.target).closest("[data-lang-toggle]")) setPref("lang", getPref("lang") === "nl" ? "en" : "nl");
   });
   addEventListener("suite:prefs", draw);
 }
@@ -76,10 +77,10 @@ export async function storageDialog(header = null, base = "") {
       <p class="small" style="opacity:.7;margin:.25rem 0">Copy goes to <code>${s.serverFolder}</code>. Later this can be a NAS share (for example <code>${String.raw`\\nas\share\userdata`}</code>).</p>
       <div class="row"><button type="button" id="sd-save">Save setting</button><button type="button" id="sd-sync">Copy to server now</button><button type="button" id="sd-pull">Get from server</button><button type="button" id="sd-close">Close</button></div>
       <p id="sd-msg" role="status">${msg}</p>`, d);
-    d.querySelector("#sd-close").onclick = () => d.close();
-    d.querySelector("#sd-save").onclick = async () => { const r = await call("/api/storage", header, { mirror: { enabled: d.querySelector("#sd-on").checked, root: d.querySelector("#sd-root").value } }, base); s.mirror = r.mirror; draw("Saved."); };
-    d.querySelector("#sd-sync").onclick = async () => { const r = await call("/api/storage/sync", header, {}, base); draw(r.ok ? `Copied ${r.copied} file(s) to ${r.to}.` : r.error); };
-    d.querySelector("#sd-pull").onclick = async () => { const r = await call("/api/storage/pull", header, {}, base); draw(r.ok ? `Got ${r.copied} file(s). Reload the page to see them.` : r.error); };
+    /** @type {HTMLElement} */ (d.querySelector("#sd-close")).onclick = () => d.close();
+    /** @type {HTMLElement} */ (d.querySelector("#sd-save")).onclick = async () => { const r = await call("/api/storage", header, { mirror: { enabled: /** @type {HTMLInputElement} */ (d.querySelector("#sd-on")).checked, root: /** @type {HTMLInputElement} */ (d.querySelector("#sd-root")).value } }, base); s.mirror = r.mirror; draw("Saved."); };
+    /** @type {HTMLElement} */ (d.querySelector("#sd-sync")).onclick = async () => { const r = await call("/api/storage/sync", header, {}, base); draw(r.ok ? `Copied ${r.copied} file(s) to ${r.to}.` : r.error); };
+    /** @type {HTMLElement} */ (d.querySelector("#sd-pull")).onclick = async () => { const r = await call("/api/storage/pull", header, {}, base); draw(r.ok ? `Got ${r.copied} file(s). Reload the page to see them.` : r.error); };
   };
   document.body.appendChild(d); draw(); d.showModal();
 }

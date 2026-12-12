@@ -4,7 +4,6 @@
 //   range          -> a slider with a filled track and a live value
 //   mouse wheel    -> over any dropdown, stepper or slider the wheel changes the value (Ctrl+wheel still zooms the page)
 // New content is picked up by a MutationObserver, so apps that redraw parts of the page need no extra calls.
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fire = (el) => { el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
 const clampStep = (inp, dir) => {
   const step = Number(inp.step) || 1, v = Number(inp.value) || 0;

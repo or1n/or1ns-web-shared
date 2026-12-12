@@ -15,7 +15,7 @@ export const mathLogicView = mathLogicHtml;
 /**
  * Put "Math and logic" at the bottom of an app, under every view (not as a tab): a collapsible panel that draws its content when opened, so live
  * numbers are current. render() returns a lit template from mathLogicHtml (or a promise of it). Content comes from the hub (hub/formulas/math/*.mjs), the same for every app and the Wiki.
- * @param {{ render: () => unknown, label?: string }} o
+ * @param {{ render?: () => unknown, label?: string }} [o]
  */
 export function addMathPanel({ render, label = "Math and logic" } = {}) {
   if (document.getElementById("math-panel")) return;

@@ -17,9 +17,9 @@ const GAP = 8;
 let tip = null;
 let current = null;
 let suppressed = null;
-let showTimer = 0;
-let hideTimer = 0;
-let watchTimer = 0;
+/** @type {ReturnType<typeof setTimeout> | 0} */ let showTimer = 0;
+/** @type {ReturnType<typeof setTimeout> | 0} */ let hideTimer = 0;
+/** @type {ReturnType<typeof setInterval> | 0} */ let watchTimer = 0;
 let warmUntil = 0;
 let pointerX = null;
 
@@ -161,7 +161,7 @@ export function initTooltips() {
   document.addEventListener("pointerout", (e) => {
     const el = triggerOf(e.target);
     if (!el) return;
-    const to = e.relatedTarget;
+    const to = /** @type {Node | null} */ (e.relatedTarget);
     if (to && (el.contains(to) || tip?.contains(to))) return;
     if (el === suppressed) suppressed = null;
     scheduleHide();
@@ -174,7 +174,7 @@ export function initTooltips() {
   }, true);
   document.addEventListener("focusin", (e) => {
     const el = triggerOf(e.target);
-    if (el && e.target.matches(":focus-visible")) show(el, true);
+    if (el && /** @type {Element} */ (e.target).matches(":focus-visible")) show(el, true);
   });
   document.addEventListener("focusout", (e) => { if (current && current.contains(e.target)) hide(); });
   // Esc closes the tooltip first (and only the tooltip); a second Esc reaches the dialog or menu behind it.

@@ -18,6 +18,7 @@ const slug = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").re
  * options: key (storage name), cols (default 3), barHost, save(state|null), load() -> state, blockSel (CSS selector of the blocks; default every child),
  * defSpan (starting width in columns; default each block's data-bento-def or its minimum), watch (re-read the blocks when the container's children change).
  */
+/** @param {any} container @param {{ key?: string, cols?: number, barHost?: any, save?: any, load?: any, blockSel?: any, defSpan?: number, watch?: boolean, flatten?: any[] }} [o] */
 export function makeBento(container, { key, cols = 3, barHost = null, save = null, load = null, blockSel = null, defSpan = 0, watch = false, flatten = [] } = {}) {
   if (!container || container.dataset.bentoOn) return null;
   container.dataset.bentoOn = "1";
@@ -50,7 +51,7 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   const items = () => [...container.children, ...wrappers().flatMap((w) => [...w.children])].filter((x) => { const d = getComputedStyle(x).display; return d !== "none" && d !== "contents"; });
   const pack = () => { if (!container.isConnected) return; const g = parseFloat(getComputedStyle(container).columnGap), gap = Number.isFinite(g) ? g : 0;
     for (const x of items()) { const n = Math.max(1, Math.round(x.getBoundingClientRect().height + gap - 1));   /* -1: the shared border line overlaps */ const v = `span ${n}`; if (x.style.gridRowEnd !== v) x.style.gridRowEnd = v; } container.classList.add("bento-packed"); };   /* packed rows only once every item has its span: never overlapping */
-  let packT = 0; const packSoon = () => { clearTimeout(packT); packT = setTimeout(pack, 0); };   /* a timer, not an animation frame: a background tab still packs */
+  /** @type {ReturnType<typeof setTimeout> | 0} */ let packT = 0; const packSoon = () => { clearTimeout(packT); packT = setTimeout(pack, 0); };   /* a timer, not an animation frame: a background tab still packs */
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver(packSoon) : null;
   // size events can stop (a background tab) and a block can change height without one (fonts, images): a light re-check keeps every span true
   const packTimer = setInterval(() => { if (!container.isConnected) { clearInterval(packTimer); ro?.disconnect(); return; } pack(); }, 700);
@@ -71,15 +72,15 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   const host = barHost || container.parentElement; host.insertBefore(bar, barHost ? null : container);
   const live = document.createElement("div"); live.setAttribute("role", "status"); live.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"; bar.appendChild(live);
   bar.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-act]"); if (!b) return;
-    if (b.dataset.act === "edit") { const on = !container.classList.contains("bento-edit"); container.classList.toggle("bento-edit", on); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Done arranging" : "Arrange blocks"; bar.querySelector('[data-act="reset"]').hidden = !on; bar.querySelector("[data-hint]").hidden = !on; }
+    const b = /** @type {Element} */ (e.target).closest("button[data-act]"); if (!b) return;
+    if (/** @type {HTMLElement} */ (b).dataset.act === "edit") { const on = !container.classList.contains("bento-edit"); container.classList.toggle("bento-edit", on); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Done arranging" : "Arrange blocks"; /** @type {HTMLElement} */ (bar.querySelector('[data-act="reset"]')).hidden = !on; /** @type {HTMLElement} */ (bar.querySelector("[data-hint]")).hidden = !on; }
     else { state = arrange(ids(), {}, { cols, limits: limits() }); try { localStorage.removeItem(store); } catch { /* ignore */ } save?.(null); paint(); }
   });
   // the header's Layout menu arranges every grid of the page at once, and the state is remembered between visits
   const ARR_KEY = "bento.arrange";
-  const setEdit = (on) => { container.classList.toggle("bento-edit", on); const eb = bar.querySelector('[data-act="edit"]'); eb?.setAttribute("aria-pressed", String(on)); if (eb) eb.textContent = on ? "Done arranging" : "Arrange blocks"; bar.querySelector('[data-act="reset"]').hidden = !on; bar.querySelector("[data-hint]").hidden = !on; bar.classList.toggle("is-on", on); drawMap(); };
+  const setEdit = (on) => { container.classList.toggle("bento-edit", on); const eb = bar.querySelector('[data-act="edit"]'); eb?.setAttribute("aria-pressed", String(on)); if (eb) eb.textContent = on ? "Done arranging" : "Arrange blocks"; /** @type {HTMLElement} */ (bar.querySelector('[data-act="reset"]')).hidden = !on; /** @type {HTMLElement} */ (bar.querySelector("[data-hint]")).hidden = !on; bar.classList.toggle("is-on", on); drawMap(); };
   try { if (localStorage.getItem(ARR_KEY) === "1") setEdit(true); } catch { /* ignore */ }
-  addEventListener("msc-arrange", (e) => { setEdit(!!e.detail?.on); try { localStorage.setItem(ARR_KEY, e.detail?.on ? "1" : "0"); } catch { /* ignore */ } });
+  addEventListener("msc-arrange", (e) => { setEdit(!!/** @type {CustomEvent} */ (e).detail?.on); try { localStorage.setItem(ARR_KEY, /** @type {CustomEvent} */ (e).detail?.on ? "1" : "0"); } catch { /* ignore */ } });
   const idOf = (el) => el.closest("[data-bento-id]")?.dataset.bentoId;
   const apply = (next, say) => { state = next; paint(); persist(); if (say) live.textContent = say; };
   container.addEventListener("click", (e) => {
@@ -119,7 +120,7 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   }
   container.addEventListener("pointerdown", (e) => {
     const m = e.target.closest(".bento-move"); if (!m || e.button) return; e.preventDefault();
-    const id = idOf(m), el = m.closest("[data-bento-id]"), r = el.getBoundingClientRect();
+    const id = idOf(m), el = m.closest("[data-bento-id]");
     drag = { id, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, sc: scrollY, target: null }; try { m.setPointerCapture(e.pointerId); } catch { /* synthetic or already released */ }
     el.classList.add("bento-dragging"); document.documentElement.classList.add("bento-grabbing"); drawMap(id); raf = requestAnimationFrame(tick);
   });
@@ -135,8 +136,8 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   addEventListener("keydown", (e) => { if (e.key === "Escape" && drag) endDrag(true); });
   // the map is also a quick way to rearrange: drag a name over another
   document.addEventListener("pointerdown", (e) => {
-    const b = e.target.closest?.(".bento-map__b"); if (!b || !map) return; e.preventDefault(); const id = b.dataset.map;
-    const mv = (ev) => { const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.(".bento-map__b"); if (t && t.dataset.map !== id) { reorder(id, state.order.indexOf(t.dataset.map)); drawMap(id); } };
+    const b = /** @type {Element} */ (e.target).closest?.(".bento-map__b"); if (!b || !map) return; e.preventDefault(); const id = /** @type {HTMLElement} */ (b).dataset.map;
+    const mv = (ev) => { const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.(".bento-map__b"); if (t && /** @type {HTMLElement} */ (t).dataset.map !== id) { reorder(id, state.order.indexOf(/** @type {HTMLElement} */ (t).dataset.map)); drawMap(id); } };
     const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); drawMap(); };
     addEventListener("pointermove", mv); addEventListener("pointerup", up);
   });
@@ -165,6 +166,6 @@ export function autoBento(appId, selectors = [], root = document.body) {
   const adopt = () => { mp = document.getElementById("math-panel") || mp; if (!mp) return; const gs = document.querySelectorAll("main .bento-grid"), main = document.querySelector("main");
     if (gs.length === 1) { if (!gs[0].contains(mp)) gs[0].appendChild(mp); }
     else if (gs.length > 1 && (mp.closest(".bento-grid") || !mp.isConnected) && main) main.appendChild(mp); };   /* one grid per tab: it stays below them, seen on every tab */
-  let t = 0; const later = () => { clearTimeout(t); t = setTimeout(() => { scan(); adopt(); }, 250); };
+  /** @type {ReturnType<typeof setTimeout> | 0} */ let t = 0; const later = () => { clearTimeout(t); t = setTimeout(() => { scan(); adopt(); }, 250); };
   scan(); adopt(); new MutationObserver(later).observe(root, { childList: true, subtree: true });
 }

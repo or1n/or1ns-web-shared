@@ -4,7 +4,8 @@
 //   loading.step("Reading items", 0.4);    // 0..1, the label shows under the ring
 //   loading.done();                         // removes the veil (also removed by itself after 15 s, so a bug never traps the page)
 // loading.track(promise, "Label") counts a task: the bar moves as the tracked tasks finish.
-let el = null, ring = null, pctEl = null, labelEl = null, value = 0, shown = 0, raf = 0, timer = 0, tasks = 0, doneTasks = 0;
+/** @type {ReturnType<typeof setTimeout> | 0} */ let timer = 0;
+let el = null, ring = null, pctEl = null, labelEl = null, value = 0, shown = 0, raf = 0, tasks = 0, doneTasks = 0;
 const C = 2 * Math.PI * 34;
 import { html, render } from "./view.mjs";
 function ensure() {

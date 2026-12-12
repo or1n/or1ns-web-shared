@@ -64,7 +64,7 @@ export function flash(el, label, ms = 1600) {
 // ---- The request bar along the top ---------------------------------------------------------------
 
 let pending = 0;
-let loadingTimer = 0;
+/** @type {ReturnType<typeof setTimeout> | 0} */ let loadingTimer = 0;
 
 /** Shows the top bar while the promise runs, if it takes longer than `delay` ms. Returns the promise. */
 export function track(promise, delay = 250) {
@@ -136,7 +136,7 @@ export function toast(message, { tone = "info", timeout = TIMEOUT[tone] ?? 6000,
   host.append(el);
   while (host.children.length > MAX_TOASTS) host.firstElementChild.remove();
 
-  let timer = 0;
+  /** @type {ReturnType<typeof setTimeout> | 0} */ let timer = 0;
   let closed = false;
   function close() {
     if (closed) return;
@@ -150,7 +150,7 @@ export function toast(message, { tone = "info", timeout = TIMEOUT[tone] ?? 6000,
   el.addEventListener("pointerenter", () => clearTimeout(timer));
   el.addEventListener("pointerleave", () => { if (!el.contains(document.activeElement)) arm(); });
   el.addEventListener("focusin", () => clearTimeout(timer));
-  el.addEventListener("focusout", (e) => { if (!el.contains(e.relatedTarget)) arm(); });
+  el.addEventListener("focusout", (e) => { if (!el.contains(/** @type {Node} */ (e.relatedTarget))) arm(); });
   arm();
   return close;
 }
@@ -164,7 +164,7 @@ export function toast(message, { tone = "info", timeout = TIMEOUT[tone] ?? 6000,
  */
 export function jobsView(host) {
   const recs = new Map();
-  let ticker = 0;
+  /** @type {ReturnType<typeof setInterval> | 0} */ let ticker = 0;
 
   const metaText = (r) => {
     const j = r.job;
@@ -283,7 +283,7 @@ export function initFeedback() {
   document.body.prepend(bar);
   // A busy or unavailable control ignores clicks (and Enter or Space, which click it too), before any other handler.
   document.addEventListener("click", (e) => {
-    const c = e.target.closest?.('[aria-busy="true"], [aria-disabled="true"]');
+    const c = /** @type {Element} */ (e.target).closest?.('[aria-busy="true"], [aria-disabled="true"]');
     if (c && c.matches("button, a, summary, [role='button'], .btn")) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
 }

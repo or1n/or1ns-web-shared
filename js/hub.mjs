@@ -8,6 +8,7 @@ const cache = new Map();
 /** Absolute URL of something the hub serves (an icon path like /data/icons/cozy/85.png, an API path). */
 export const hubUrl = (path) => (!path ? null : /^https?:/.test(path) ? path : HUB_ORIGIN + path);
 
+/** @param {string} path @param {{ method?: string, body?: unknown, ttl?: number, timeout?: number }} [o] */
 async function call(path, { method = "GET", body, ttl = 30000, timeout = 5000 } = {}) {
   const key = method === "GET" ? path : null;
   const hit = key && cache.get(key);
@@ -33,12 +34,15 @@ async function call(path, { method = "GET", body, ttl = 30000, timeout = 5000 } 
   } finally { clearTimeout(timer); }
 }
 
+/** @param {string} path @param {{ method?: string, body?: unknown, ttl?: number, timeout?: number }} [opts] */
 export const hub = (path, opts) => call(path, opts);
+/** @param {string} path @param {unknown} body @param {{ ttl?: number, timeout?: number }} [opts] */
 export const hubPost = (path, body, opts) => call(path, { ...opts, method: "POST", body });
 export const hubOnline = () => call("/api/version", { ttl: 4000, timeout: 1500 }).then(() => true, () => false);
 
 // ---- reading ----
 const qs = (o) => { const p = new URLSearchParams(); for (const [k, v] of Object.entries(o)) if (v !== undefined && v !== null && v !== "") p.set(k, v); return p.toString(); };
+/** @param {{ category?: string, q?: string, limit?: number }} [o] */
 export const hubItems = ({ category, q, limit = 200 } = {}) => call(`/api/items?${qs({ category, q, limit })}`).then((r) => r.items);
 export const hubItem = (id) => call(`/api/items/${Number(id)}`);
 export const hubPrices = (ids) => call(`/api/prices?ids=${ids.join(",")}`).then((r) => r.prices);
@@ -48,6 +52,7 @@ export const hubOverview = () => call("/api/overview", { ttl: 10000 });
 export const hubEquip = (category) => call(`/api/equip?${qs({ category })}`).then((r) => r.items);
 export const hubItemStats = (names) => call(`/api/item-stats?names=${encodeURIComponent(names.join("|"))}`).then((r) => r.stats);
 /** Newest price per item: { source, category, count, newest, oldest, items: [{ id, name, usual, listed, sold, trend_pct, last_seen, captured_at, icon_url }] } */
+/** @param {{ category?: string, source?: string, crate?: string, sub?: string }} [o] */
 export const hubPriceList = ({ category, source = "cozy.markets", crate, sub } = {}) => call(`/api/prices/list?${qs({ category, source, crate, sub })}`, { ttl: 8000 });
 export const hubSources = () => call("/api/sources").then((r) => r.sources);
 export const hubPrefs = (keys) => call(`/api/prefs?keys=${keys.join(",")}`, { ttl: 0 }).then((r) => r.prefs);
@@ -63,6 +68,7 @@ export const extensionVersion = () => (typeof document !== "undefined" ? documen
  *   spec: { kind: "list-prices", params: { url }, returnUrl }  or  { kind: "items-scan", params: { ids: [...] } }
  * Opens the site's page in a new tab; resolves with the finished job. onProgress(text) reports progress.
  */
+/** @param {any} spec @param {{ onProgress?: (text: string, job?: any) => void, openWindow?: boolean, timeoutMs?: number }} [o] */
 export async function getNewData(spec, { onProgress, openWindow = true, timeoutMs = 20 * 60 * 1000 } = {}) {
   const { job, open_url } = await call("/api/jobs", { method: "POST", body: { ...spec, return_url: spec.returnUrl ?? (typeof location !== "undefined" ? location.href : null), created_by: spec.createdBy ?? "app" } });
   if (openWindow) window.open(open_url, "_blank", "noopener");

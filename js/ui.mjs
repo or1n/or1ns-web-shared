@@ -75,14 +75,14 @@ export const CHEV = `<span class="chev" aria-hidden="true"><svg viewBox="0 0 16 
 export function initPanels(key = "panels") {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch { /* storage blocked */ }
-  for (const p of document.querySelectorAll("details.panel[id]")) if (p.id in saved) p.open = saved[p.id];
+  for (const p of document.querySelectorAll("details.panel[id]")) if (p.id in saved) /** @type {HTMLDetailsElement} */ (p).open = saved[p.id];
   document.addEventListener("click", (e) => {
-    if (e.target.closest(".panel__tools") && e.target.closest("summary")) e.preventDefault();
+    if (/** @type {Element} */ (e.target).closest(".panel__tools") && /** @type {Element} */ (e.target).closest("summary")) e.preventDefault();
   }, true);
   document.addEventListener("toggle", (e) => {
     const p = e.target;
-    if (!p.matches?.("details.panel[id]")) return;
-    saved[p.id] = p.open;
+    if (!/** @type {Element} */ (p).matches?.("details.panel[id]")) return;
+    saved[/** @type {Element} */ (p).id] = /** @type {HTMLDetailsElement} */ (p).open;
     try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* storage blocked */ }
   }, true);
 }
@@ -95,14 +95,14 @@ export function initMenus(root = document) {
   const openMenus = () => [...root.querySelectorAll("details.menu[open]")];
   document.addEventListener("click", (e) => {
     for (const m of openMenus()) {
-      if (!m.contains(e.target)) m.open = false;
-      else if (e.target.closest(".menu__list button, .menu__list a")) { m.open = false; m.querySelector("summary")?.focus(); }
+      if (!m.contains(/** @type {Node} */ (e.target))) /** @type {HTMLDetailsElement} */ (m).open = false;
+      else if (/** @type {Element} */ (e.target).closest(".menu__list button, .menu__list a")) { /** @type {HTMLDetailsElement} */ (m).open = false; m.querySelector("summary")?.focus(); }
     }
   });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     const m = openMenus().find((x) => x.contains(document.activeElement)) || openMenus()[0];
-    if (m) { m.open = false; m.querySelector("summary")?.focus(); }
+    if (m) { /** @type {HTMLDetailsElement} */ (m).open = false; m.querySelector("summary")?.focus(); }
   });
 }
 
@@ -132,19 +132,19 @@ export function rangeControl(host, { id, label, min, max, step, value, unit = ""
   const readout = wrap.querySelector(".rc__readout");
   let editing = false;
 
-  const place = () => { bubble.style.left = `${((Number(slider.value) - min) / (max - min || 1)) * 100}%`; };
-  const show = () => { bubble.hidden = false; place(); };
-  const hide = () => { if (!editing) bubble.hidden = true; };
+  const place = () => { /** @type {HTMLElement} */ (bubble).style.left = `${((Number(/** @type {HTMLInputElement} */ (slider).value) - min) / (max - min || 1)) * 100}%`; };
+  const show = () => { /** @type {HTMLElement} */ (bubble).hidden = false; place(); };
+  const hide = () => { if (!editing) /** @type {HTMLElement} */ (bubble).hidden = true; };
   // Stable layout (mandatory): the readout always shows the same number of decimals and keeps the width
   // of its longest value, so moving the slider never changes the size of anything around it.
   const decimals = (String(step).split(".")[1] || "").length;
   const fmtVal = (v) => `${Number(v).toFixed(decimals)}${unit ? " " + unit : ""}`;
-  readout.style.minWidth = `${Math.max(fmtVal(min).length, fmtVal(max).length)}ch`;
-  const paint = () => { readout.textContent = fmtVal(slider.value); };
+  /** @type {HTMLElement} */ (readout).style.minWidth = `${Math.max(fmtVal(min).length, fmtVal(max).length)}ch`;
+  const paint = () => { readout.textContent = fmtVal(/** @type {HTMLInputElement} */ (slider).value); };
   const apply = (v) => {
     const n = Math.min(max, Math.max(min, Number(v)));
     if (!Number.isFinite(n)) return;
-    slider.value = n; num.value = n; paint(); place(); onChange(n);
+    /** @type {HTMLInputElement} */ (slider).value = String(n); /** @type {HTMLInputElement} */ (num).value = String(n); paint(); place(); onChange(n);
   };
 
   // While dragging, the page keeps at least its current height: results that shrink cannot pull
@@ -156,17 +156,17 @@ export function rangeControl(host, { id, label, min, max, step, value, unit = ""
   slider.addEventListener("pointercancel", release);
   slider.addEventListener("pointerdown", show);
   slider.addEventListener("focus", show);
-  slider.addEventListener("input", () => { apply(slider.value); show(); });
+  slider.addEventListener("input", () => { apply(/** @type {HTMLInputElement} */ (slider).value); show(); });
   slider.addEventListener("blur", hide);
   slider.addEventListener("pointerup", () => setTimeout(hide, 900));
   num.addEventListener("focus", () => { editing = true; });
-  num.addEventListener("blur", () => { editing = false; apply(num.value); hide(); });
+  num.addEventListener("blur", () => { editing = false; apply(/** @type {HTMLInputElement} */ (num).value); hide(); });
   num.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") { apply(num.value); num.blur(); }
-    if (e.key === "Escape") { num.value = slider.value; num.blur(); }
+    if (/** @type {KeyboardEvent} */ (e).key === "Enter") { apply(/** @type {HTMLInputElement} */ (num).value); /** @type {HTMLElement} */ (num).blur(); }
+    if (/** @type {KeyboardEvent} */ (e).key === "Escape") { /** @type {HTMLInputElement} */ (num).value = /** @type {HTMLInputElement} */ (slider).value; /** @type {HTMLElement} */ (num).blur(); }
   });
   paint();
-  return { get value() { return Number(slider.value); }, set(v) { apply(v); } };
+  return { get value() { return Number(/** @type {HTMLInputElement} */ (slider).value); }, set(v) { apply(v); } };
 }
 
 /** Header position switch: cycles top → left → right → top and remembers the choice. Needs a .frame[data-nav]. */
@@ -176,7 +176,7 @@ export function initNavSwitch(button, frame = document.querySelector(".frame"), 
   const order = ["top", "left", "right"];
   const apply = (v) => {
     const cur = order.includes(v) ? v : "top";
-    frame.dataset.nav = cur;
+    /** @type {HTMLElement} */ (frame).dataset.nav = cur;
     button.textContent = `Menu: ${names[cur]}`;
     button.setAttribute("aria-label", `Header position: ${names[cur]}. Click to change.`);
     button.title = "Change where the menu sits: top, left or right";
@@ -185,7 +185,7 @@ export function initNavSwitch(button, frame = document.querySelector(".frame"), 
   try { saved = localStorage.getItem(key) || "top"; } catch { /* storage blocked */ }
   apply(saved);
   button.addEventListener("click", () => {
-    const next = order[(order.indexOf(frame.dataset.nav || "top") + 1) % order.length];
+    const next = order[(order.indexOf(/** @type {HTMLElement} */ (frame).dataset.nav || "top") + 1) % order.length];
     apply(next);
     try { localStorage.setItem(key, next); } catch { /* not saved */ }
   });

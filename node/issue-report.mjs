@@ -31,7 +31,7 @@ async function gh(path, opts = {}) {
     headers: { Authorization: `Bearer ${await token()}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "or1n-feedback", ...(opts.body ? { "Content-Type": "application/json" } : {}) },
   });
   const body = r.status === 204 ? null : await r.json().catch(() => null);
-  if (!r.ok) { const e = new Error(`GitHub ${r.status}: ${body?.message || r.statusText}`); e.status = r.status; throw e; }
+  if (!r.ok) { const e = /** @type {Error & { status?: number }} */ (new Error(`GitHub ${r.status}: ${body?.message || r.statusText}`)); e.status = r.status; throw e; }
   return body;
 }
 

@@ -2,6 +2,7 @@
 // (content above it may grow or shrink). keepPlace(async () => redraw()) — the control is found again by its id or name.
 // A − / + stepper button counts as its number box. The spot is held while late parts finish (a comparison that loads after
 // the redraw), for up to 4 seconds, and let go as soon as you scroll or click yourself.
+/** @param {() => unknown} redraw @param {any} [el] */
 export async function keepPlace(redraw, el = document.activeElement) {
   if (el?.closest?.(".stepper")) el = el.closest(".stepper").querySelector("input") || el;
   const key = el && el !== document.body ? (el.id ? "#" + CSS.escape(el.id) : el.name ? `[name="${CSS.escape(el.name)}"]` : null) : null;

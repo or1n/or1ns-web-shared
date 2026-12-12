@@ -31,8 +31,8 @@ const owner = (k) => ownerOf(k, { explicitApp: explicit ? q.get("app") : null, p
 const send = (app, key, value) => fetch(`${HUB}/api/appstate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ app, key, value }), keepalive: value == null || value.length < 60000 }).catch(() => {});
 
 let ls = null; try { ls = typeof window !== "undefined" ? window.localStorage : null; } catch { /* blocked */ }
-if (ls && (explicit ? PREFIXES.length : onHub) && !window.__centralStore) {
-  window.__centralStore = true;
+if (ls && (explicit ? PREFIXES.length : onHub) && !/** @type {any} */ (window).__centralStore) {
+  /** @type {any} */ (window).__centralStore = true;
   const apps = [...new Set(explicit ? [q.get("app")] : ["suite", PAGE_APP])];
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);

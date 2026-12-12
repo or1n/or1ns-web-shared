@@ -57,6 +57,7 @@ function ensureLayout(frame) {
 const NAV = ["top", "left", "right"];
 const NAV_LABEL = { top: "Top bar", left: "Left menu", right: "Right menu" };
 
+/** @param {{ appId?: string, liveInputs?: boolean, footer?: { sources?: any[], [k: string]: any }, theme?: boolean, cursor?: boolean, liveReload?: boolean, defaultShape?: string, defaultNav?: string, themeKey?: string, arrange?: string[] }} [o] */
 export async function initShell({ appId, liveInputs = false, footer = {}, theme = true, cursor = true, liveReload = true, defaultShape = "sharp", defaultNav = "top", themeKey = "msclassic.theme", arrange = [] } = {}) {
   autoBento(appId, arrange);
   try { initTableScroll(); } catch { /* hints are optional */ }   // every scrolling table says there is more, and when it ends   // blocks (tiles) in every view can be moved and resized by the user: one shared mechanism for every app
@@ -71,11 +72,11 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   let nav = store.get("nav", defaultNav);
   let shape = store.get("shape", defaultShape);
   let collapsed = store.get("collapsed", "0") === "1";
-  const setCollapsed = (v, push = true) => { collapsed = !!v; frame.dataset.collapsed = collapsed ? "1" : "0"; store.set("collapsed", collapsed ? "1" : "0"); const t = frame.querySelector(".nav-toggle span"); if (t) t.textContent = collapsed ? "»" : "«"; if (push) hubSetPref("collapsed", collapsed ? "1" : "0"); };
-  const setNav = (v, push = true) => { nav = NAV.includes(v) ? v : "top"; frame.dataset.nav = nav; store.set("nav", nav); sync(); if (push) hubSetPref("nav", nav); };
+  const setCollapsed = (v, push = true) => { collapsed = !!v; /** @type {HTMLElement} */ (frame).dataset.collapsed = collapsed ? "1" : "0"; store.set("collapsed", collapsed ? "1" : "0"); const t = frame.querySelector(".nav-toggle span"); if (t) t.textContent = collapsed ? "»" : "«"; if (push) hubSetPref("collapsed", collapsed ? "1" : "0"); };
+  const setNav = (v, push = true) => { nav = NAV.includes(v) ? v : "top"; /** @type {HTMLElement} */ (frame).dataset.nav = nav; store.set("nav", nav); sync(); if (push) hubSetPref("nav", nav); };
   const setShape = (v, push = true) => { shape = v === "soft" ? "soft" : "sharp"; document.documentElement.dataset.shape = shape; store.set("shape", shape); sync(); if (push) hubSetPref("shape", shape); };
-  frame.dataset.nav = NAV.includes(nav) ? nav : "top";
-  frame.dataset.collapsed = collapsed ? "1" : "0";
+  /** @type {HTMLElement} */ (frame).dataset.nav = NAV.includes(nav) ? nav : "top";
+  /** @type {HTMLElement} */ (frame).dataset.collapsed = collapsed ? "1" : "0";
   document.documentElement.dataset.shape = shape === "soft" ? "soft" : "sharp";
 
   // ---- header: apps as links with their own item icon, sections with icons, collapse button, maker button ----
@@ -127,7 +128,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
       if (!drag) return; e.preventDefault();
       const t = e.target.closest?.(itemSel); items().forEach((i) => i.classList.remove("drop-before", "drop-after"));
       if (!t || t === drag) return;
-      const r = t.getBoundingClientRect(), vertical = container.scrollHeight > container.clientHeight + 4 || getComputedStyle(container).display === "grid" || frame.dataset.nav !== "top";
+      const r = t.getBoundingClientRect(), vertical = container.scrollHeight > container.clientHeight + 4 || getComputedStyle(container).display === "grid" || /** @type {HTMLElement} */ (frame).dataset.nav !== "top";
       const after = vertical ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2;
       t.classList.add(after ? "drop-after" : "drop-before");
     });
@@ -218,13 +219,13 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   lab?.querySelector("span.small.muted")?.remove();
   if (lab) { lab.classList.add("cursor-size"); lab.title = "Cursor size"; ctrl.appendChild(lab); }   // the cursor size slider lives in the header
   if (cursor) { initMapleCursor(); bindCursorSize(slider, document.getElementById("cursor-size-out")); }
-  slider.addEventListener("change", () => hubSetPref("cursorScale", String(slider.value)));
+  slider.addEventListener("change", () => hubSetPref("cursorScale", String(/** @type {HTMLInputElement} */ (slider).value)));
 
   // theme: a quick toggle button stays in the header; the View menu has the same choice
   let themeBtn = document.getElementById("theme-btn");
   if (!themeBtn && actions) {
     themeBtn = el("button", "icon-btn", html`<span id="theme-icon" aria-hidden="true">☾</span>`);
-    themeBtn.id = "theme-btn"; themeBtn.type = "button";
+    themeBtn.id = "theme-btn"; /** @type {HTMLInputElement} */ (themeBtn).type = "button";
     (actions.querySelector(".dots") ? actions.querySelector(".dots").before(themeBtn) : actions.appendChild(themeBtn));
   }
   if (theme) initTheme({ button: themeBtn, icon: document.getElementById("theme-icon"), key: themeKey });
@@ -277,9 +278,9 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
     const list = d.querySelector(".menu__list"); if (!list || !d.open) return;
     list.style.position = "fixed"; list.style.right = "auto"; list.style.bottom = "auto"; list.style.zIndex = "1000"; list.style.maxHeight = (innerHeight - 16) + "px"; list.style.overflow = "auto";
     const r = d.querySelector("summary").getBoundingClientRect(), w = list.offsetWidth, h = list.offsetHeight;
-    const side = frame.dataset.nav === "left" && r.right + w + 12 < innerWidth;
+    const side = /** @type {HTMLElement} */ (frame).dataset.nav === "left" && r.right + w + 12 < innerWidth;
     let left = side ? r.right + 8 : r.left, top = side ? r.top : r.bottom + 4;
-    if (frame.dataset.nav === "right" && r.left - w - 12 > 0) { left = r.left - w - 8; top = r.top; }
+    if (/** @type {HTMLElement} */ (frame).dataset.nav === "right" && r.left - w - 12 > 0) { left = r.left - w - 8; top = r.top; }
     left = Math.max(8, Math.min(left, innerWidth - w - 8));
     top = Math.max(8, Math.min(top, innerHeight - h - 8));
     list.style.left = left + "px"; list.style.top = top + "px";
@@ -331,7 +332,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   // ---- settings that follow you across apps: the hub keeps the last choice ----
   if (!personal) hubPrefs(["theme", "nav", "shape", "collapsed", "cursorScale"]).then((p) => {
     if (p.collapsed && (p.collapsed.value === "1") !== collapsed) setCollapsed(p.collapsed.value === "1", false);
-    if (p.cursorScale && Number(p.cursorScale.value) > 0 && Number(p.cursorScale.value) !== cursorScale()) { const v = setCursorScale(Number(p.cursorScale.value)); slider.value = v; const out = document.getElementById("cursor-size-out"); if (out) out.textContent = Math.round(v * 100) + "%"; }
+    if (p.cursorScale && Number(p.cursorScale.value) > 0 && Number(p.cursorScale.value) !== cursorScale()) { const v = setCursorScale(Number(p.cursorScale.value)); /** @type {HTMLInputElement} */ (slider).value = String(v); const out = document.getElementById("cursor-size-out"); if (out) out.textContent = Math.round(v * 100) + "%"; }
     if (p.nav && NAV.includes(p.nav.value) && p.nav.value !== nav) setNav(p.nav.value, false);
     if (p.shape && p.shape.value !== shape) setShape(p.shape.value, false);
     if (p.theme && (p.theme.value === "light" || p.theme.value === "dark") && p.theme.value !== document.documentElement.dataset.theme) applyTheme(p.theme.value, false);
@@ -341,7 +342,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   try { startControls(); } catch { /* optional */ }
   loading.step("Page ready", 0.35);
   // An app that loads data after this sets window.__appLoading = true and calls loading.done() when its first draw is finished.
-  if (!window.__appLoading) setTimeout(() => loading.done(), 900);
+  if (!/** @type {any} */ (window).__appLoading) setTimeout(() => loading.done(), 900);
   return { frame, layout, topbar, setNav, setShape };
 }
 
@@ -365,7 +366,7 @@ function startLiveInputs() {
       let tries = 0;
       const restore = () => {
         const now = find(sg);
-        if (now && document.activeElement !== now) { now.focus(); try { if (sg.pos != null) now.setSelectionRange(sg.pos, sg.pos); } catch { /* number boxes have no caret */ } }
+        if (now && document.activeElement !== now) { /** @type {HTMLElement} */ (now).focus(); try { if (sg.pos != null) /** @type {HTMLInputElement} */ (now).setSelectionRange(sg.pos, sg.pos); } catch { /* number boxes have no caret */ } }
         if (++tries < 6) setTimeout(restore, 150);
       };
       setTimeout(restore, 60);
