@@ -5,6 +5,8 @@
 // - guard:         refuses requests from other sites and other host names, so a web page elsewhere cannot use the API
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
+import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
 
 export const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -85,9 +87,31 @@ export function makeSend({ allowOrigin = () => null } = {}) {
     if (!res.hasHeader("Content-Security-Policy")) headers["Content-Security-Policy"] = SECURITY_HEADERS["Content-Security-Policy"];
     const origin = allowOrigin(req.headers.origin);
     if (origin) Object.assign(headers, { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Local-App", "Access-Control-Allow-Private-Network": "true" });
-    res.writeHead(status, headers);
-    res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
+    sendFast(req, res, status, headers, body);
   };
+}
+
+/**
+ * Writes the answer the quick way: a GET answer gets an ETag, so the browser keeps it and only asks "still the same?"
+ * (304, no body) instead of downloading it again; anything over 2 KB of text is sent gzip-compressed when the browser accepts it.
+ * Data stays private to this PC: "no-cache" means "check first", never "use an old copy unasked".
+ */
+export function sendFast(req, res, status, headers, body) {
+  let buf = typeof body === "string" || Buffer.isBuffer(body) ? Buffer.from(body) : Buffer.from(JSON.stringify(body));
+  const text = /json|text|javascript|svg|xml/i.test(String(headers["Content-Type"] || ""));
+  if (req.method === "GET" && status === 200 && text) {
+    const tag = `"${createHash("sha1").update(buf).digest("base64url")}"`;
+    headers.ETag = tag;
+    if (headers["Cache-Control"] === "no-store") headers["Cache-Control"] = "private, no-cache";
+    if (req.headers["if-none-match"] === tag) { delete headers["Content-Type"]; res.writeHead(304, headers); res.end(); return; }
+  }
+  if (text && buf.length > 2048 && /\bgzip\b/.test(String(req.headers["accept-encoding"] || ""))) {
+    buf = gzipSync(buf, { level: 5 });
+    headers["Content-Encoding"] = "gzip"; headers.Vary = headers.Vary ? headers.Vary + ", Accept-Encoding" : "Accept-Encoding";
+  }
+  headers["Content-Length"] = buf.length;
+  res.writeHead(status, headers);
+  res.end(req.method === "HEAD" ? undefined : buf);
 }
 
 /** Origins on this PC: any port of 127.0.0.1 / localhost. */

@@ -12,6 +12,7 @@ export { classMap } from "../vendor/lit-html/directives/class-map.js";
 export { styleMap } from "../vendor/lit-html/directives/style-map.js";
 export { live } from "../vendor/lit-html/directives/live.js";
 export { ref, createRef } from "../vendor/lit-html/directives/ref.js";
+export { asyncAppend } from "../vendor/lit-html/directives/async-append.js";
 import { render as litRender } from "../vendor/lit-html/lit-html.js";
 
 /**

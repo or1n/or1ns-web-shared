@@ -7,7 +7,13 @@
 //   cell(row) returns a lit template (html`${r.name}<br><small>${r.town}</small>`) or a plain value, which is shown as text.
 //   No cell is ever parsed as HTML, so a name like <img onerror=…> stays text.
 // Sorting by clicking: bindSort(host, state, redraw) from bento.mjs works unchanged (it listens for [data-sort] clicks).
-import { html, nothing, repeat } from "./view.mjs";
+import { html, nothing, repeat, asyncAppend } from "./view.mjs";
+
+const FIRST_ROWS = 200, CHUNK = 300;
+/** The rest of a big table, CHUNK rows at a time, each after the browser had a moment to paint and take input. */
+async function* rowChunks(rows, tr) {
+  for (let i = 0; i < rows.length; i += CHUNK) { await new Promise((r) => setTimeout(r, 0)); yield rows.slice(i, i + CHUNK).map(tr); }
+}
 import { sortRows, sortText, pickLists } from "./table-math.mjs";
 
 /**
@@ -22,7 +28,10 @@ export function tableView({ columns, rows, sort = null, empty = "Nothing to show
   const td = (c, r) => html`<td class=${c.num ? "num" : ""} data-v=${sortText(c, r)}>${c.cell ? c.cell(r) : r[c.key] ?? ""}</td>`;
   // rowId: each row is clickable and reachable with Tab (class row-click, data-id); the page listens for the click or Enter
   const tr = rowId ? (r) => html`<tr class="row-click" tabindex="0" data-id=${rowId(r)}>${columns.map((c) => td(c, r))}</tr>` : (r) => html`<tr>${columns.map((c) => td(c, r))}</tr>`;
-  const body = rowKey ? repeat(sorted, rowKey, tr) : sorted.map(tr);
+  // big tables: the first rows draw at once, the rest follow in chunks between frames, so the page shows and scrolls straight away
+  const body = rowKey ? repeat(sorted, rowKey, tr)
+    : sorted.length > FIRST_ROWS * 1.5 ? [sorted.slice(0, FIRST_ROWS).map(tr), asyncAppend(rowChunks(sorted.slice(FIRST_ROWS), tr))]
+    : sorted.map(tr);
   const picks = pickLists(columns, rows);
   const bar = filters && rows.length >= 8
     ? html`<div class="filters tt-filters"><label class="field"><span class="field__label">Filter rows</span><input type="search" class="tt-q" placeholder="Type to filter"></label>${picks.map((p) => html`<label class="field tt-pick"><span class="field__label">${p.label}</span><select data-col=${p.index}><option value="">All</option>${p.values.map((v) => html`<option>${v}</option>`)}</select></label>`)}<span class="small muted tt-count"></span></div>`
