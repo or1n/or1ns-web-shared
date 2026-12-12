@@ -7,6 +7,7 @@
 //   await initShell({ appId: "potions", footer: { sources: [...] }, theme: false, cursor: false })
 // An app that already starts its own theme or cursor passes theme: false / cursor: false so nothing starts twice.
 import "./central-store.mjs";   // first: saved settings come from the hub before anything reads them
+import "./server-log.mjs";      // errors on this page go to the suite log (/api/log)
 import { autoBento } from "./bento-layout.mjs";
 import { initTableScroll } from "./table-scroll.mjs";
 import { mountReportBug } from "./report-bug.mjs";
