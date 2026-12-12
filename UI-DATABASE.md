@@ -76,6 +76,9 @@ and `forms.css` instead of `ui.css`, and so get the same parts in their own colo
 | Part | Where | Variants / options | Used by |
 | --- | --- | --- | --- |
 | Table | `.table-wrap > .sort-table` (`forms.css`) | `sort-table--sticky` (`col-icon col-name col-action`), `--rows` (icon-height one-line rows), `--table-min`; row states `is-new is-owned is-missing`, `td.is-good`, `tr[draggable]`; sortable titles `.tt-sort` with ▲ / ▼, `aria-sort`; numbers `.num` | all |
+| Table builder | `table-view.mjs` `tableView({ columns, rows, sort, empty, filters, fit, rowKey, rowId })` (lit-html); sort and filter maths in `table-math.mjs` | `cell(row)` returns a lit template or a plain value (always text, never parsed); `rowKey` keeps rows' elements when they move; `rowId` makes rows clickable and reachable with Tab (`tr.row-click[data-id]`); filter box and pick lists from 8 rows. The older string `table()` in `bento.mjs` uses the same maths and is being retired | all |
+| Page parts | `parts.mjs` `tileView(title, body, { sub, id, cls, tools })`, `badge(text, tone)`; `price-range.mjs` `priceRangeView`; `listing-info.mjs` `listingInfoView` | the lit-html forms of `tile()`, `chip()`, `priceRangeHtml()` and `listingInfo()`: same markup and classes | compass, wiki |
+| Drawing | `view.mjs` `draw(template, host)` / `fresh(template, host)` | `draw` updates only what changed (sorting, filtering, typing keeps focus); `fresh` builds a whole view new, as innerHTML did, for views that set their own listeners each time they open | all |
 | Grouped table | `tree-table.mjs` `treeTableHtml` | the same table plus tree rules (`.tree-table`); `tableClass` passes table options (for example `sort-table--rows`); groups are one `<tbody>` each, open / close toggle | cash, app inventory |
 | Table + cards | `kit.mjs` `dataView` | one data source, CSS picks table or cards | planner |
 | Rank list | `.rank-list` + `.rank-item` | `--card` (people: picture, medal), `--row` (items: icon, clickable); states `is-me is-selected is-good`; medals `--medal-1..3` | cash, pots |
@@ -143,7 +146,7 @@ and `forms.css` instead of `ui.css`, and so get the same parts in their own colo
 
 ## Sorting (mandatory)
 
-Every table header and every sort chip toggles ascending / descending when clicked again and shows the direction with a glyph (▲ / ▼, plus A–Z, 0–99 on chips). Tables use `table()` + `bindSort()` from `js/bento.mjs`; lists use the piece picker's sort chips. No filter that only orders rows is a dropdown.
+Every table header and every sort chip toggles ascending / descending when clicked again and shows the direction with a glyph (▲ / ▼, plus A–Z, 0–99 on chips). Tables use `tableView()` from `js/table-view.mjs` (drawn with `draw()`) + `bindSort()` from `js/bento.mjs`; lists use the piece picker's sort chips. No filter that only orders rows is a dropdown.
 
 ## Added parts
 
