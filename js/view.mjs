@@ -5,6 +5,7 @@
 // (no injection, no esc() to forget). Drawing again only changes what changed, so focus, the cursor and scroll stay where they are.
 // Events use @click=${fn} (no inline handlers, fine under the strict script policy); properties use .value=${v}; booleans ?hidden=${b}.
 // There is deliberately no unsafeHTML here. Trusted markup that the app itself made (an SVG icon constant) goes in with svgIcon().
+import "./no-dom.mjs";   // first, so node:test can import screens
 export { html, svg, render, nothing, noChange } from "../vendor/lit-html/lit-html.js";
 export { repeat } from "../vendor/lit-html/directives/repeat.js";
 export { classMap } from "../vendor/lit-html/directives/class-map.js";
