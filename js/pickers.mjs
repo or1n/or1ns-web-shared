@@ -99,15 +99,15 @@ export function enhanceSelect(select) {
       const d = document.createElement("div");
       d.className = "pick-opt";
       d.setAttribute("role", "option");
-      d.dataset.i = i;
+      d.dataset.i = String(i);
       d.textContent = o.textContent.trim();
       if (o.disabled) d.setAttribute("aria-disabled", "true");
       if (i === select.selectedIndex) { d.setAttribute("aria-selected", "true"); d.classList.add("is-active"); }
       pop.append(d);
     });
     pop.addEventListener("pointerdown", (e) => e.preventDefault());   // keep focus on the button
-    pop.addEventListener("click", (e) => { const d = e.target.closest(".pick-opt"); if (d && d.getAttribute("aria-disabled") !== "true") choose(+d.dataset.i); });
-    pop.addEventListener("pointermove", (e) => { const d = e.target.closest(".pick-opt"); if (d) activate(d); });
+    pop.addEventListener("click", (e) => { const d = /** @type {Element} */ (e.target).closest(".pick-opt"); if (d && d.getAttribute("aria-disabled") !== "true") choose(+/** @type {HTMLElement} */ (d).dataset.i); });
+    pop.addEventListener("pointermove", (e) => { const d = /** @type {Element} */ (e.target).closest(".pick-opt"); if (d) activate(d); });
     showPop(pop, btn);
     pop.querySelector(".is-active")?.scrollIntoView({ block: "nearest" });
   };
@@ -183,14 +183,14 @@ export function enhanceDate(input) {
     };
     draw();
     pop.addEventListener("click", (e) => {
-      const nav = e.target.closest("[data-nav]");
-      if (nav) { m += +nav.dataset.nav; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } draw(); return; }
-      const day = e.target.closest("[data-v]");
-      if (day && !day.disabled) { closePop(); if (input.value !== day.dataset.v) { input.value = day.dataset.v; fire(input); } input.focus(); }
+      const nav = /** @type {Element} */ (e.target).closest("[data-nav]");
+      if (nav) { m += +/** @type {HTMLElement} */ (nav).dataset.nav; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } draw(); return; }
+      const day = /** @type {Element} */ (e.target).closest("[data-v]");
+      if (day && !/** @type {HTMLButtonElement} */ (day).disabled) { closePop(); if (input.value !== /** @type {HTMLElement} */ (day).dataset.v) { input.value = /** @type {HTMLElement} */ (day).dataset.v; fire(input); } input.focus(); }
     });
     pop.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePop(); input.focus(); } });
     showPop(pop, btn);
-    (pop.querySelector(".is-selected") || pop.querySelector(".is-today") || pop.querySelector(".cal__day"))?.focus();
+    /** @type {HTMLElement} */ ((pop.querySelector(".is-selected") || pop.querySelector(".is-today") || pop.querySelector(".cal__day")))?.focus();
   };
   btn.addEventListener("click", () => (openPop?.owner === btn ? closePop() : openCal()));
 }
@@ -204,7 +204,7 @@ export function initPickers(root = document) {
   if (started) return;
   started = true;
   // Tables and dialogs are redrawn: enhance new controls as they appear.
-  new MutationObserver((list) => { for (const m of list) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue; if (n.matches('select, input[type="date"]')) scan(n.parentElement); else scan(n); } })
+  new MutationObserver((list) => { for (const m of list) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue; if (/** @type {Element} */ (n).matches('select, input[type="date"]')) scan(n.parentElement); else scan(n); } })
     .observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener("pointerdown", (e) => { if (openPop && !openPop.pop.contains(e.target) && !openPop.owner.contains(e.target)) closePop(); }, true);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && openPop) { e.stopPropagation(); closePop(); } }, true);

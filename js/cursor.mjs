@@ -21,6 +21,8 @@ const THEMES = {
   system: null,
 };
 
+/** @typedef {{ clickable: string, drag: string, text: string, lock: string, linkOut: string, scrollBox: string, scale: number, slower: number, clickMinMs: number, scrollHoldMs: number, halfSteps?: boolean, step?: number, theme?: string, base?: string, pickers?: boolean }} CursorOptions */
+/** @type {CursorOptions} */
 const DEFAULTS = {
   clickable: 'a[href], button, label[for], label:has(> input[type="file"]), select, summary, [role="tab"], [role="button"], [data-info], [draggable="true"], input[type="checkbox"], input[type="radio"], input[type="file"]',
   drag: 'input[type="range"]',
@@ -35,6 +37,7 @@ const DEFAULTS = {
 };
 
 let started = false;
+/** @type {{ o: CursorOptions, redraw: () => void } | null} */
 let live = null;   // { o, redraw } once the cursor runs
 const KEY = "cursor-scale";
 
@@ -68,6 +71,7 @@ export function bindCursorSize(input, output) {
  * Pixel-art scale rule for every app: never below 1× (100 %), only in steps of 0.5×,
  * and whole steps (1×, 2×, 3×) unless `half: true`, because 1.5× distorts single pixels.
  */
+/** @param {number} [value] @param {{ half?: boolean, step?: number }} [o] */
 export function pixelScale(value = 1, { half = false, step } = {}) {
   const s = step || (half ? 0.5 : 1);
   return Math.max(1, +(Math.round((Number(value) || 1) / s) * s).toFixed(2));
@@ -76,6 +80,7 @@ export function pixelScale(value = 1, { half = false, step } = {}) {
 /** Whole scales keep hard pixels; in-between scales are smoothed (anti-aliased) so pixels don't come out uneven. */
 export const renderingFor = (scale) => (Number.isInteger(scale) ? "pixelated" : "auto");
 
+/** @param {Partial<CursorOptions>} [options] */
 export async function initCursor(options = {}) {
   const o = { ...DEFAULTS, ...options };
   o.scale = pixelScale(savedScale() ?? o.scale, { half: o.halfSteps, step: o.step ?? 0.1 });
@@ -113,7 +118,7 @@ export async function initCursor(options = {}) {
     const raise = () => { try { if (el.matches(":popover-open")) el.hidePopover(); el.showPopover(); } catch {} };
     raise();
     document.addEventListener("toggle", (e) => { if (e.target !== el && e.newState === "open") raise(); }, true);
-    new MutationObserver((list) => { if (list.some((m) => m.target !== el && m.target.open)) raise(); })
+    new MutationObserver((list) => { if (list.some((m) => m.target !== el && /** @type {HTMLDetailsElement} */ (m.target).open)) raise(); })
       .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["open"] });
   }
   // Native drop-downs and date pickers are drawn by the system above every page element, so the
@@ -123,10 +128,11 @@ export async function initCursor(options = {}) {
   document.documentElement.dataset.cursor = theme;
 
   let x = -100, y = -100, shown = false;
-  let name = "", step = 0, timer = 0, once = null;
-  let pressed = false, pressedAt = 0, releaseTimer = 0;
+  /** @type {ReturnType<typeof setTimeout> | 0} */ let timer = 0;
+  let name = "", step = 0, once = null;
+  let pressed = false, pressedAt = 0, releaseTimer = /** @type {ReturnType<typeof setTimeout> | 0} */ (0);
   let dragKind = "";
-  let scrolling = "", scrollTimer = 0;
+  let scrolling = "", scrollTimer = /** @type {ReturnType<typeof setTimeout> | 0} */ (0);
   let over = null, lastEvent = null;
 
   const place = () => {
@@ -193,7 +199,7 @@ export async function initCursor(options = {}) {
     if (e.pointerType !== "mouse") { el.hidden = true; shown = false; return; }
     x = e.clientX; y = e.clientY; over = e.target; shown = true; lastEvent = e;
     // a dialog that closed may still hold the cursor (it then stays invisible): move it back out
-    const ph = el.parentNode; if (!el.isConnected || (ph?.tagName === "DIALOG" && !ph.open)) (([...document.querySelectorAll("dialog[open]")].pop()) || document.body).appendChild(el);
+    const ph = el.parentNode; if (!el.isConnected || (/** @type {Element} */ (ph)?.tagName === "DIALOG" && !/** @type {HTMLDetailsElement} */ (ph).open)) (([...document.querySelectorAll("dialog[open]")].pop()) || document.body).appendChild(el);
     decide();
     place();
   }, { passive: true });
@@ -203,7 +209,7 @@ export async function initCursor(options = {}) {
     pressed = true; pressedAt = performance.now(); clearTimeout(releaseTimer);
     over = e.target; lastEvent = e;
     const bar = scrollbarAt(e);
-    if (e.target.closest?.(o.drag)) {
+    if (/** @type {Element} */ (e.target).closest?.(o.drag)) {
       dragKind = "slider";
       name = "pickup"; step = 1; once = "hold";
       el.hidden = false; showFrame();

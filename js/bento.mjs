@@ -51,28 +51,28 @@ if (typeof document !== "undefined" && !globalThis.__ttAuto) {
   globalThis.__ttAuto = true;
   const num = (s) => (s !== "" && Number.isFinite(Number(s)) ? Number(s) : null);
   document.addEventListener("click", (e) => {
-    const b = e.target.closest?.(".tt-sort"); if (!b || b.closest("[data-sort-bound]")) return;
+    const b = /** @type {Element} */ (e.target).closest?.(".tt-sort"); if (!b || b.closest("[data-sort-bound]")) return;
     const th = b.closest("th"), tb = th?.closest("table"); if (!tb || !tb.tBodies[0]) return;
     const i = [...th.parentNode.children].indexOf(th), dir = th.getAttribute("aria-sort") === "ascending" ? -1 : 1;
     const rows = [...tb.tBodies[0].rows];
     rows.sort((a, c) => { const x = a.cells[i]?.dataset.v ?? a.cells[i]?.textContent ?? "", y = c.cells[i]?.dataset.v ?? c.cells[i]?.textContent ?? ""; if (x === "" && y !== "") return 1; if (y === "" && x !== "") return -1; const nx = num(x), ny = num(y); return (nx != null && ny != null ? nx - ny : String(x).localeCompare(String(y), undefined, { numeric: true })) * dir; });
     tb.tBodies[0].append(...rows);
     // rows of a lit-html table were moved by hand: its next draw() starts from scratch instead of updating rows that moved
-    for (let el = tb; el; el = el.parentNode) if (el._$litPart$) { el._$litPart$ = undefined; break; }
+    for (let el = /** @type {any} */ (tb); el; el = el.parentNode) if (el._$litPart$) { el._$litPart$ = undefined; break; }
     th.parentNode.querySelectorAll("th").forEach((h) => { h.removeAttribute("aria-sort"); h.querySelector(".sort-glyph")?.remove(); });
     th.setAttribute("aria-sort", dir > 0 ? "ascending" : "descending");
     const g = document.createElement("span"); g.className = "sort-glyph"; g.setAttribute("aria-hidden", "true"); g.textContent = dir > 0 ? " ▲" : " ▼"; b.append(g);
   });
   document.addEventListener("input", (e) => {
-    const box = e.target.closest?.(".tt-filters"); if (!box) return;
+    const box = /** @type {Element} */ (e.target).closest?.(".tt-filters"); if (!box) return;
     const tb = box.nextElementSibling?.querySelector("table"); if (!tb?.tBodies[0]) return;
-    const q = (box.querySelector(".tt-q")?.value || "").trim().toLowerCase();
-    const picks = [...box.querySelectorAll("select[data-col]")].filter((s) => s.value).map((s) => [Number(s.dataset.col), s.value]);
+    const q = (/** @type {HTMLInputElement} */ (box.querySelector(".tt-q"))?.value || "").trim().toLowerCase();
+    const picks = [...box.querySelectorAll("select[data-col]")].filter((s) => /** @type {HTMLInputElement} */ (s).value).map((s) => [Number(/** @type {HTMLElement} */ (s).dataset.col), /** @type {HTMLInputElement} */ (s).value]);
     let n = 0;
     for (const r of tb.tBodies[0].rows) { const ok = (!q || r.textContent.toLowerCase().includes(q)) && picks.every(([i, v]) => r.cells[i]?.dataset.v === v); r.hidden = !ok; if (ok) n++; }
     const c = box.querySelector(".tt-count"); if (c) c.textContent = q || picks.length ? `${n} of ${tb.tBodies[0].rows.length} rows` : "";
   });
-  document.addEventListener("change", (e) => { if (e.target.closest?.(".tt-filters select")) e.target.dispatchEvent(new Event("input", { bubbles: true })); });
+  document.addEventListener("change", (e) => { if (/** @type {Element} */ (e.target).closest?.(".tt-filters select")) e.target.dispatchEvent(new Event("input", { bubbles: true })); });
 }
 /** Click on a header cycles ascending → descending. state = { key, dir }. */
 export function bindSort(host, state, redraw) {

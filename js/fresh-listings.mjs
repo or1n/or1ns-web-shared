@@ -4,6 +4,7 @@
 export const FRESH_MIN = 60;
 export const isFresh = (l, minutes = FRESH_MIN, now = Date.now()) => !!l?.listed_at && now - Date.parse(l.listed_at) <= minutes * 60000;
 /** Last hour first; per group (default: all listings together) older ones only when the group has no fresh one. */
+/** @param {any[]} listings @param {{ minutes?: number, key?: (l: any) => string, now?: number }} [o] */
 export function preferFresh(listings, { minutes = FRESH_MIN, key = () => "", now = Date.now() } = {}) {
   const groups = new Map();
   for (const l of listings) { const k = key(l); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(l); }

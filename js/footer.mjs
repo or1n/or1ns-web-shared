@@ -61,9 +61,9 @@ export function initJumpButtons() {
   render(html`<button type="button" class="jump-nav__btn" data-jump="top" title="Go to the top of the page">↑ Top</button>
     <button type="button" class="jump-nav__btn" data-jump="footer" title="Go to the footer (sources and links)">↓ Footer</button>`, nav);
   nav.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-jump]");
+    const b = /** @type {Element} */ (e.target).closest("[data-jump]");
     if (!b) return;
-    if (b.dataset.jump === "top") window.scrollTo({ top: 0, behavior: "smooth" });
+    if (/** @type {HTMLElement} */ (b).dataset.jump === "top") window.scrollTo({ top: 0, behavior: "smooth" });
     else (document.querySelector("footer.footer") || document.body.lastElementChild).scrollIntoView({ behavior: "smooth", block: "start" });
   });
   document.body.appendChild(nav);

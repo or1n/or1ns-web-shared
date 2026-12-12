@@ -10,6 +10,7 @@ import { tableView } from "./table-view.mjs";
 
 const ago = (t) => { const h = (Date.now() - Date.parse(t)) / 36e5; return !Number.isFinite(h) ? "never" : h < 1 ? Math.round(h * 60) + " min" : h < 48 ? Math.round(h) + " h" : Math.round(h / 24) + " d"; };
 
+/** @param {HTMLElement} host @param {{ items: any[], storeKey: string, presets?: any[], groups?: any[], onChange?: (picked: any[]) => void }} o */
 export function mountItemPool(host, { items, storeKey, presets = [], groups = [], onChange = () => {} }) {
   let picked = new Set();
   try { picked = new Set((JSON.parse(localStorage.getItem(storeKey)) || []).map(Number)); } catch { /* none or blocked */ }
@@ -67,24 +68,24 @@ export function mountItemPool(host, { items, storeKey, presets = [], groups = []
   }
   const visibleIds = () => shown().map((i) => Number(i.id));
   host.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-pool]");
-    if (t) { const id = Number(t.dataset.pool); picked.has(id) ? picked.delete(id) : picked.add(id); save(); draw(); return; }
-    const row = e.target.closest("[data-pool-table] tbody tr");
-    if (row && !e.target.closest("button,a,input,select")) { row.querySelector("[data-pool]")?.click(); return; }   // the whole row picks
-    if (e.target.closest("[data-pool-strip-all]")) { stripAll = !stripAll; draw(); return; }
-    const all = e.target.closest("[data-pool-all]");
-    if (all) { for (const id of visibleIds()) all.dataset.poolAll === "1" ? picked.add(id) : picked.delete(id); save(); draw(); return; }
-    const pr = e.target.closest("[data-pool-preset]");
-    if (pr) { const p = presets[Number(pr.dataset.poolPreset)]; for (const i of items) if (p.test(i)) picked.add(Number(i.id)); save(); draw(); return; }
-    if (e.target.closest("[data-pool-clear]")) { picked.clear(); save(); draw(); return; }
-    const f = e.target.closest("[data-pool-kind]"), fa = e.target.closest("[data-pool-tall]");
-    if (f) { const set = f.dataset.poolKind === "t" ? typeOn : jobOn, v = f.dataset.poolV; set.has(v) ? set.delete(v) : set.add(v); }
-    else if (fa) { typeOn.clear(); if (fa.dataset.poolTall === "1") types.forEach((t) => typeOn.add(t)); }
+    const t = /** @type {Element} */ (e.target).closest("[data-pool]");
+    if (t) { const id = Number(/** @type {HTMLElement} */ (t).dataset.pool); picked.has(id) ? picked.delete(id) : picked.add(id); save(); draw(); return; }
+    const row = /** @type {Element} */ (e.target).closest("[data-pool-table] tbody tr");
+    if (row && !/** @type {Element} */ (e.target).closest("button,a,input,select")) { /** @type {HTMLElement | null} */ (row.querySelector("[data-pool]"))?.click(); return; }   // the whole row picks
+    if (/** @type {Element} */ (e.target).closest("[data-pool-strip-all]")) { stripAll = !stripAll; draw(); return; }
+    const all = /** @type {Element} */ (e.target).closest("[data-pool-all]");
+    if (all) { for (const id of visibleIds()) /** @type {HTMLElement} */ (all).dataset.poolAll === "1" ? picked.add(id) : picked.delete(id); save(); draw(); return; }
+    const pr = /** @type {Element} */ (e.target).closest("[data-pool-preset]");
+    if (pr) { const p = presets[Number(/** @type {HTMLElement} */ (pr).dataset.poolPreset)]; for (const i of items) if (p.test(i)) picked.add(Number(i.id)); save(); draw(); return; }
+    if (/** @type {Element} */ (e.target).closest("[data-pool-clear]")) { picked.clear(); save(); draw(); return; }
+    const f = /** @type {Element} */ (e.target).closest("[data-pool-kind]"), fa = /** @type {Element} */ (e.target).closest("[data-pool-tall]");
+    if (f) { const set = /** @type {HTMLElement} */ (f).dataset.poolKind === "t" ? typeOn : jobOn, v = /** @type {HTMLElement} */ (f).dataset.poolV; set.has(v) ? set.delete(v) : set.add(v); }
+    else if (fa) { typeOn.clear(); if (/** @type {HTMLElement} */ (fa).dataset.poolTall === "1") types.forEach((t) => typeOn.add(t)); }
     else return;
     saveF(); draw();
   });
-  host.addEventListener("input", (e) => { if (!e.target.matches("[data-pool-q]")) return; q = e.target.value; draw(); });
-  host.addEventListener("change", (e) => { const l = e.target.dataset?.poolLv; if (!l) return; if (l === "min") lvMin = e.target.value; else lvMax = e.target.value; draw(); });
+  host.addEventListener("input", (e) => { if (!/** @type {Element} */ (e.target).matches("[data-pool-q]")) return; q = /** @type {HTMLInputElement} */ (e.target).value; draw(); });
+  host.addEventListener("change", (e) => { const l = /** @type {HTMLElement} */ (e.target).dataset?.poolLv; if (!l) return; if (l === "min") lvMin = /** @type {HTMLInputElement} */ (e.target).value; else lvMax = /** @type {HTMLInputElement} */ (e.target).value; draw(); });
   bindSort(host, sort, draw);
   draw();
   return { ids: () => [...picked], set: (ids) => { picked = new Set(ids.map(Number)); save(); draw(); } };

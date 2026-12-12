@@ -18,6 +18,7 @@ const GEAR = {
 const STATS = { "Attack": [["watk", "Weapon attack"], ["matk", "Magic attack"]], "Critical": [["critRate", "Crit rate"], ["critDmg", "Crit damage"]], "Main stats": [["str", "STR"], ["dex", "DEX"], ["int", "INT"], ["luk", "LUK"]], "Other": [["acc", "Accuracy"], ["avoid", "Avoid"], ["speed", "Speed"], ["jump", "Jump"], ["hp", "HP"], ["mp", "MP"], ["wdef", "Defence"]] };
 const TIERS = [["Lesser", "Lesser 100%"], ["Intermediate", "Intermediate 60%"], ["Greater", "Greater 10%"], ["Chaos", "Chaos 10%"]];
 const JOBS = [["all", "All classes"], ["Warrior", "Warrior"], ["Mage", "Mage"], ["Bowman", "Bowman"], ["Thief", "Thief"]];   // Pirate is not out yet
+/** @type {[string, { scope: string, groups?: string[], stats?: string[], tiers?: string[] }][]} */
 const PRESETS = [["All scrolls", { scope: "scrolls" }], ["Weapon scrolls", { scope: "scrolls", groups: ["One-handed weapons", "Two-handed weapons", "Ranged and claws"] }], ["Crit scrolls", { scope: "scrolls", stats: ["critRate", "critDmg"] }], ["Gear for Lv 30 to 60", { scope: "equips" }]];
 
 let S = { scope: "scrolls", gear: [], stats: [], tiers: [], job: "all", lvMin: 30, lvMax: 60, redo: false };
@@ -26,7 +27,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 let plan = null, busy = null, host = null, runInfo = { pct: 0, text: "" };
 
 const pick = () => { const rows = Object.values(GEAR).flat().filter((g) => S.gear.includes(g[0] + "|" + g[1])); return S.scope === "scrolls" ? rows.map((g) => g[1]) : rows.map((g) => g[2]); };
-const query = () => { const q = new URLSearchParams({ scope: S.scope }), subs = pick(); if (subs.length) q.set("subs", subs.join(",")); if (S.scope === "scrolls") { if (S.stats.length) q.set("stats", S.stats.join(",")); if (S.tiers.length) q.set("tiers", S.tiers.join(",")); } else { q.set("job", S.job); if (S.lvMin) q.set("lvMin", S.lvMin); if (S.lvMax) q.set("lvMax", S.lvMax); } return q.toString(); };
+const query = () => { const q = new URLSearchParams({ scope: S.scope }), subs = pick(); if (subs.length) q.set("subs", subs.join(",")); if (S.scope === "scrolls") { if (S.stats.length) q.set("stats", S.stats.join(",")); if (S.tiers.length) q.set("tiers", S.tiers.join(",")); } else { q.set("job", S.job); if (S.lvMin) q.set("lvMin", String(S.lvMin)); if (S.lvMax) q.set("lvMax", String(S.lvMax)); } return q.toString(); };
 const chunks = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 const chips = (name, list, sel) => list.map(([k, l]) => html`<label><input type="checkbox" data-pick=${name} value=${k} .checked=${live(sel.includes(k))}>${l}</label>`);
 

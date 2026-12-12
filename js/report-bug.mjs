@@ -42,8 +42,8 @@ export const BUG_SVG = html`<svg aria-hidden="true" viewBox="0 0 16 16" width="1
 
 // the last errors on this page, sent with a report
 const ERRORS = [];
-if (typeof window !== "undefined" && !window.__fbErrors) {
-  window.__fbErrors = ERRORS;
+if (typeof window !== "undefined" && !/** @type {any} */ (window).__fbErrors) {
+  /** @type {any} */ (window).__fbErrors = ERRORS;
   const keep = (s) => { ERRORS.push(new Date().toISOString().slice(11, 19) + " " + String(s).slice(0, 500)); if (ERRORS.length > 50) ERRORS.shift(); };
   addEventListener("error", (e) => keep(`${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})`));
   addEventListener("unhandledrejection", (e) => keep("promise: " + (e.reason?.message || e.reason)));
@@ -54,7 +54,7 @@ if (typeof window !== "undefined" && !window.__fbErrors) {
 function context(appId) {
   return {
     app: appId,
-    version: document.querySelector('meta[name="app-version"]')?.content || window.APP_VERSION || "",
+    version: /** @type {HTMLMetaElement} */ (document.querySelector('meta[name="app-version"]'))?.content || /** @type {any} */ (window).APP_VERSION || "",
     page: location.pathname + location.search + location.hash,
     browser: navigator.userAgent,
     screen: `${innerWidth}x${innerHeight} @${devicePixelRatio}`,
@@ -69,7 +69,7 @@ async function grab() {
   if (!navigator.mediaDevices?.getDisplayMedia) return null;
   let stream;
   try {
-    stream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: "browser" }, audio: false, preferCurrentTab: true, selfBrowserSurface: "include" });
+    stream = await navigator.mediaDevices.getDisplayMedia(/** @type {any} */ ({ video: { displaySurface: "browser" }, audio: false, preferCurrentTab: true, selfBrowserSurface: "include" }));
     const v = document.createElement("video"); v.srcObject = stream; v.muted = true; await v.play();
     await new Promise((r) => setTimeout(r, 250)); // let the share bar settle
     const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
@@ -186,34 +186,35 @@ export async function openReport(appId, kind = "bug") {
       <div class="fb__actions"><button type="submit" class="btn btn--primary" value="send" data-send>Send</button><button type="submit" class="btn btn--ghost" value="cancel" formnovalidate>Cancel</button></div>
     </section></form>`, d);
   document.body.appendChild(d);
-  const $ = (s) => d.querySelector(s), form = d.querySelector("form"), msg = $("[data-msg]");
+  const $ = (s) => d.querySelector(s), form = /** @type {HTMLFormElement} */ (d.querySelector("form")), titleEl = /** @type {HTMLInputElement} */ (form.elements.namedItem("title")), msg = $("[data-msg]");
   let ann = null, base = shot;
   const show = () => { if (base) ann = annotator($("[data-stage]"), base); else { const p = document.createElement("p"); p.className = "fb__empty"; p.textContent = 'No screenshot. Use "New screenshot" and pick this tab, or send without one.'; $("[data-stage]").replaceChildren(p); } };
   show();
-  d.querySelectorAll("[data-tool]").forEach((b) => b.onclick = () => { d.querySelectorAll("[data-tool]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (ann) ann.tool = b.dataset.tool; });
+  d.querySelectorAll("[data-tool]").forEach((b) => /** @type {HTMLElement} */ (b).onclick = () => { d.querySelectorAll("[data-tool]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (ann) ann.tool = /** @type {HTMLElement} */ (b).dataset.tool; });
   $("[data-color]").oninput = (e) => { if (ann) ann.color = e.target.value; };
   $("[data-undo]").onclick = () => ann?.undo(); $("[data-clear]").onclick = () => ann?.clear();
-  d.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "z" && !/TEXTAREA|INPUT/.test(e.target.tagName)) { e.preventDefault(); ann?.undo(); } });
+  d.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "z" && !/TEXTAREA|INPUT/.test(/** @type {Element} */ (e.target).tagName)) { e.preventDefault(); ann?.undo(); } });
   $("[data-retake]").onclick = async () => { d.close("retake"); const c = await grab(); d.showModal(); if (c) { base = c; show(); form.withShot.disabled = false; form.withShot.checked = true; } };
   const kindChanged = () => { const k = form.kind.value; $("[data-expected]").hidden = k === "feature"; $("[data-notes-label]").textContent = k === "feature" ? "What should it do, and why" : "What happened"; };
   form.addEventListener("change", kindChanged); kindChanged();
 
   // similar open issues, so a report can go onto one instead of a copy
-  let addTo = null, t = 0;
-  form.title.addEventListener("input", () => { clearTimeout(t); t = setTimeout(async () => {
-    const ul = $("[data-similar]"); const q = form.title.value.trim(); if (q.length < 6) { ul.hidden = true; return; }
+  /** @type {ReturnType<typeof setTimeout> | 0} */ let t = 0;
+  let addTo = null;
+  titleEl.addEventListener("input", () => { clearTimeout(t); t = setTimeout(async () => {
+    const ul = $("[data-similar]"); const q = titleEl.value.trim(); if (q.length < 6) { ul.hidden = true; return; }
     try {
       const r = await fetch(`/api/feedback/similar?app=${encodeURIComponent(appId)}&title=${encodeURIComponent(q)}`).then((x) => (x.ok ? x.json() : { issues: [] }));
       ul.hidden = !r.issues.length;
       render(r.issues.length ? html`<li><b>Similar open issues</b></li>${r.issues.map((i) => html`<li><label><input type="radio" name="addTo" value=${i.number}> add to</label> <a href=${i.url} target="_blank" rel="noopener">#${i.number} ${i.title}</a></li>`)}<li><label><input type="radio" name="addTo" value="" checked> a new issue</label></li>` : nothing, ul);
     } catch { ul.hidden = true; }
   }, 500); });
-  form.addEventListener("change", (e) => { if (e.target.name === "addTo") addTo = e.target.value || null; });
+  form.addEventListener("change", (e) => { if (/** @type {HTMLInputElement} */ (e.target).name === "addTo") addTo = /** @type {HTMLInputElement} */ (e.target).value || null; });
 
   form.addEventListener("submit", async (e) => {
-    if (e.submitter?.value !== "send") return; // Cancel closes the dialog by itself
+    if (/** @type {HTMLInputElement} */ (e.submitter)?.value !== "send") return; // Cancel closes the dialog by itself
     e.preventDefault();
-    const rep = { kind: form.kind.value, title: form.title.value.trim(), notes: form.notes.value.trim(), expected: form.kind.value === "feature" ? "" : form.expected.value.trim(), addTo, context: context(appId), screenshot: form.withShot.checked && ann ? ann.image() : null };
+    const rep = { kind: form.kind.value, title: titleEl.value.trim(), notes: form.notes.value.trim(), expected: form.kind.value === "feature" ? "" : form.expected.value.trim(), addTo, context: context(appId), screenshot: form.withShot.checked && ann ? ann.image() : null };
     const btn = $("[data-send]"); btn.disabled = true; msg.className = "fb__msg"; msg.textContent = "Sending…";
     try {
       const r = await fetch("/api/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rep) });
@@ -233,7 +234,7 @@ export async function openReport(appId, kind = "bug") {
     }
   });
   d.addEventListener("close", () => { if (d.returnValue !== "retake") d.remove(); d.returnValue = ""; });
-  d.showModal(); form.title.focus();
+  d.showModal(); titleEl.focus();
 }
 
 /** In a header: the first item of `host`, styled like the buttons next to it. Without a host: a small floating button. */

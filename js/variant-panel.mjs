@@ -75,6 +75,7 @@ export async function mountVariantPanel(host, opts = {}) {
         reach = starts.length ? buildCost({ starts, scrolls: set, market, target }) : null;
       }
       const name = STAT_LABEL[catalogStat(k)] || k;
+      /** @type {{ key: string, label: string, num?: boolean, title?: string, value?: (r: any) => unknown, cell: (r: any) => unknown }[]} */
       const cols = [
         { key: "delta", label: "Variant", cell: (r) => html`${r.label} <span class="muted">${name} ${r.g} (${r.delta > 0 ? "+" : ""}${r.delta})</span>` },
         { key: "asks", label: "Asks / sold", num: true, value: (r) => r.asks + r.sold, cell: (r) => `${r.asks} / ${r.sold}` },

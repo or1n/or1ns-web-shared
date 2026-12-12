@@ -9,7 +9,7 @@ export function holdLayout(host, { grids = "[data-hold], .build-top__grid", quie
     host.style.minHeight = h + "px";
     const pinned = [...host.querySelectorAll(grids)];
     pinned.forEach((g, i) => { if (cols[i] && cols[i] !== "none") g.style.gridTemplateColumns = cols[i]; });
-    let timer = 0;
+    /** @type {ReturnType<typeof setTimeout> | 0} */ let timer = 0;
     const release = () => { ro.disconnect(); clearTimeout(timer); clearTimeout(hard); host.style.minHeight = ""; pinned.forEach((g) => { g.style.gridTemplateColumns = ""; }); };
     const ro = new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(release, quiet); });
     pinned.forEach((g) => ro.observe(g)); ro.observe(host);
