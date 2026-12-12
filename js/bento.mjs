@@ -1,5 +1,4 @@
-// Bento helpers shared by every MSClassic app: escaping, number formats, tiles, sortable tables, chips, stat chips.
-import { sortRows, sortText, pickLists } from "./table-math.mjs";
+// Bento helpers shared by every MSClassic app: escaping, number formats, tiles, table sorting in the page, chips, stat chips.
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const fmt = (n, d = 0) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: d }) : "—");
 /** 1,250,000 → "1.25M", 450,000 → "450K": the way prices are spoken in the game. */
@@ -45,24 +44,7 @@ export const tile = (title, body, { sub = "", id = "", cls = "", tools = "" } = 
 export const chip = (text, tone = "") => `<span class="badge badge--${esc(tone || "muted")}">${esc(text)}</span>`;
 export const statusChip = (status) => chip(status, status === "workbook" || status === "site data" ? "good" : status === "unverified" || status === "inferred" ? "warn" : status === "assumption" ? "info" : "muted");
 
-/**
- * A sortable table. columns: [{ key, label, num?, cell?(row) -> html, value?(row) -> sortable, title? }].
- * Returns the HTML; call bindSort(host, state, redraw) once to make the headers work.
- */
-export function table({ columns, rows, sort, empty = "Nothing to show.", filters: withFilters = true, fit = true }) {   // fit: headers and cells wrap so every column fits the width (use two-line cells: value<br><small>detail</small>)
-  if (!rows.length) return `<p class="empty">${esc(empty)}</p>`;
-  const key = sort?.key, dir = sort?.dir ?? 1;
-  const sorted = sortRows(columns, rows, sort);
-  const head = columns.map((c) => `<th scope="col" class="${c.num ? "num" : ""}" ${c.key === key ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""}><button type="button" class="tt-sort" data-sort="${esc(c.key)}"${c.title ? ` title="${esc(c.title)}"` : ""}>${esc(c.label)}${c.key === key ? `<span class="sort-glyph" aria-hidden="true">${dir > 0 ? " ▲" : " ▼"}</span>` : ""}</button></th>`).join("");
-  // every cell carries its sort value, so a table nobody bound still sorts in the page (see autoSort below)
-  const sv = sortText;
-  const body = sorted.map((r) => `<tr>${columns.map((c) => `<td class="${c.num ? "num" : ""}" data-v="${esc(sv(c, r))}">${c.cell ? c.cell(r) : esc(r[c.key] ?? "")}</td>`).join("")}</tr>`).join("");
-  // filters: a text box, and a pick list for each column with a few repeating values (class, town, kind…)
-  const picks = pickLists(columns, rows).map((p) => `<label class="field tt-pick"><span class="field__label">${esc(p.label)}</span><select data-col="${p.index}"><option value="">All</option>${p.values.map((v) => `<option>${esc(v)}</option>`).join("")}</select></label>`).join("");
-  const filters = withFilters && rows.length >= 8 ? `<div class="filters tt-filters"><label class="field"><span class="field__label">Filter rows</span><input type="search" class="tt-q" placeholder="Type to filter"></label>${picks}<span class="small muted tt-count"></span></div>` : "";
-  return `${filters}<div class="table-wrap"><table class="sort-table${fit ? " sort-table--fit" : ""}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
-}
-
+// Tables are built with tableView() in table-view.mjs (lit-html); every cell carries its sort value in data-v.
 // Tables nobody bound with bindSort still sort (by the data-v of each cell) and filter, in the page itself.
 if (typeof document !== "undefined" && !globalThis.__ttAuto) {
   globalThis.__ttAuto = true;
@@ -74,6 +56,8 @@ if (typeof document !== "undefined" && !globalThis.__ttAuto) {
     const rows = [...tb.tBodies[0].rows];
     rows.sort((a, c) => { const x = a.cells[i]?.dataset.v ?? a.cells[i]?.textContent ?? "", y = c.cells[i]?.dataset.v ?? c.cells[i]?.textContent ?? ""; if (x === "" && y !== "") return 1; if (y === "" && x !== "") return -1; const nx = num(x), ny = num(y); return (nx != null && ny != null ? nx - ny : String(x).localeCompare(String(y), undefined, { numeric: true })) * dir; });
     tb.tBodies[0].append(...rows);
+    // rows of a lit-html table were moved by hand: its next draw() starts from scratch instead of updating rows that moved
+    for (let el = tb; el; el = el.parentNode) if (el._$litPart$) { el._$litPart$ = undefined; break; }
     th.parentNode.querySelectorAll("th").forEach((h) => { h.removeAttribute("aria-sort"); h.querySelector(".sort-glyph")?.remove(); });
     th.setAttribute("aria-sort", dir > 0 ? "ascending" : "descending");
     const g = document.createElement("span"); g.className = "sort-glyph"; g.setAttribute("aria-hidden", "true"); g.textContent = dir > 0 ? " ▲" : " ▼"; b.append(g);
