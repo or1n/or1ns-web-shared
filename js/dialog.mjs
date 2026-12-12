@@ -2,7 +2,7 @@
 // Why: confirm() and prompt() block the page, cannot be styled, and some embedded browsers suppress them
 // (the click then silently does nothing). A <dialog> works everywhere, keeps focus inside, and closes with Esc.
 // The OK button comes first in the form, so Enter in the text box means OK; CSS shows it on the right.
-import { esc } from "./kit.mjs";
+import * as view from "./view.mjs";
 
 let host = null;
 
@@ -23,23 +23,25 @@ function dialogEl() {
 export function ask({ title, text = "", list = [], note = "", ok = "OK", cancel = "Cancel", tone = "primary", input = null, check = null, html = "", wide = false }) {
   const d = dialogEl();
   d.classList.toggle("ask--wide", !!wide); // wide: room for a chart or a table
-  const items = list.length ? `<ul class="ask__list">${list.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : "";
-  const field = input
-    ? `<label class="field"><span class="field__label">${esc(input.label || "")}</span>
-         <input class="input" name="value" type="${esc(input.type || "text")}" value="${esc(input.value || "")}" placeholder="${esc(input.placeholder || "")}" autocomplete="off"></label>`
-    : "";
-  const box = check ? `<label class="check ask__check"><input type="checkbox" name="check"${check.checked ? " checked" : ""}> ${esc(check.label)}</label>` : "";
-  d.innerHTML = `
+  // drawn with lit-html: every value is text, never markup. `html` may be a lit template (preferred) or, for older callers, a string
+  // of trusted markup made by the app itself (put into its own box).
+  const trusted = typeof html === "string" ? (html ? view.html`<div class="ask__html" data-trusted></div>` : view.nothing) : html;
+  view.render(view.html`
     <form method="dialog" class="ask__form">
-      <h2 class="ask__title">${esc(title)}</h2>
-      ${text ? `<p class="ask__text">${esc(text)}</p>` : ""}
-      ${items}${html}${field}${box}
-      ${note ? `<p class="ask__note">${esc(note)}</p>` : ""}
+      <h2 class="ask__title">${title}</h2>
+      ${text ? view.html`<p class="ask__text">${text}</p>` : view.nothing}
+      ${list.length ? view.html`<ul class="ask__list">${list.map((l) => view.html`<li>${l}</li>`)}</ul>` : view.nothing}
+      ${trusted}
+      ${input ? view.html`<label class="field"><span class="field__label">${input.label || ""}</span>
+         <input class="input" name="value" type=${input.type || "text"} .value=${view.live(String(input.value ?? ""))} placeholder=${input.placeholder || ""} autocomplete="off"></label>` : view.nothing}
+      ${check ? view.html`<label class="check ask__check"><input type="checkbox" name="check" .checked=${view.live(!!check.checked)}> ${check.label}</label>` : view.nothing}
+      ${note ? view.html`<p class="ask__note">${note}</p>` : view.nothing}
       <div class="ask__actions">
-        <button class="btn btn--${esc(tone)}" value="ok" type="submit" data-ok>${esc(ok)}</button>
-        <button class="btn btn--ghost" value="cancel" type="submit">${esc(cancel)}</button>
+        <button class=${"btn btn--" + String(tone).replace(/[^a-z-]/gi, "")} value="ok" type="submit" data-ok>${ok}</button>
+        <button class="btn btn--ghost" value="cancel" type="submit">${cancel}</button>
       </div>
-    </form>`;
+    </form>`, d);
+  if (typeof html === "string" && html) d.querySelector("[data-trusted]").innerHTML = html;   // legacy: app-made markup only
   return new Promise((resolve) => {
     // The answer is read when the form is sent (OK, Cancel, Enter) or the dialog is cancelled (Esc), whichever comes
     // first: some browsers fire "close" late (or not at all for a page that is not shown), the form's submit never.
