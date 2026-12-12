@@ -150,7 +150,7 @@ Newest wins: when two versions of a part existed, the Sin Builder's is the refer
 | Module | What it does | Main calls |
 | --- | --- | --- |
 | `bento.mjs` | escaping and number formats, tiles, sortable tables, chips, stat chips | `esc`, `fmt(n, d)`, `meso(n)`, `pct`, `signed`, `ago(iso)`, `ageClass`, `tile(title, body, opts)`, `chip(text, tone)`, `table({columns, rows, sort, empty})`, `bindSort`, `statChips` |
-| `kit.mjs` | table + cards from one data source (CSS picks which shows) | `dataView({columns, rows, sort, rowKey, cardTitle, ...})`, `mountDataView`, `sortRows`, `badge`, `button` |
+| `kit.mjs` | small string helpers (tables use table-view.mjs) | `sortRows`, `badge`, `button` |
 | `tree-table.mjs` | grouped table (groups and items, one `<tbody>` per group) | `treeTableHtml`, `visibleRows`, `toggleHtml` |
 | `chart.mjs` | SVG line chart: axes, dated ticks, legend, tooltips, dots, dimming, clicking | see *Charts* |
 | `decision-tree.mjs` | left-to-right pass / fail plans, outcome bars, KPI blocks | `decisionTree(node)`, `outcomeList`, `stepHead`, `kpiBlock` |

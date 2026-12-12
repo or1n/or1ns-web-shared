@@ -169,17 +169,17 @@ export function enhanceDate(input) {
       const days = new Date(y, m + 1, 0).getDate();
       const today = iso(new Date());
       const cells = [];
-      for (let i = 0; i < start; i++) cells.push("<span></span>");
+      for (let i = 0; i < start; i++) cells.push(html`<span></span>`);
       for (let d = 1; d <= days; d++) {
         const v = `${y}-${pad(m + 1)}-${pad(d)}`;
         const off = (input.min && v < input.min) || (input.max && v > input.max);
-        cells.push(`<button type="button" class="cal__day${v === input.value ? " is-selected" : ""}${v === today ? " is-today" : ""}" data-v="${v}"${off ? " disabled" : ""}>${d}</button>`);
+        cells.push(html`<button type="button" class=${"cal__day" + (v === input.value ? " is-selected" : "") + (v === today ? " is-today" : "")} data-v=${v} ?disabled=${!!off}>${d}</button>`);
       }
-      pop.innerHTML = `<div class="cal__head"><button type="button" class="cal__nav" data-nav="-1" aria-label="Previous month">‹</button>
+      render(html`<div class="cal__head"><button type="button" class="cal__nav" data-nav="-1" aria-label="Previous month">‹</button>
         <span class="cal__title">${first.toLocaleDateString(undefined, { month: "long", year: "numeric" })}</span>
         <button type="button" class="cal__nav" data-nav="1" aria-label="Next month">›</button></div>
-        <div class="cal__grid">${["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => `<span class="cal__dow">${d}</span>`).join("")}${cells.join("")}</div>
-        <div class="cal__foot"><button type="button" class="cal__today" data-v="${today}">Today</button></div>`;
+        <div class="cal__grid">${["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => html`<span class="cal__dow">${d}</span>`)}${cells}</div>
+        <div class="cal__foot"><button type="button" class="cal__today" data-v=${today}>Today</button></div>`, pop);
     };
     draw();
     pop.addEventListener("click", (e) => {

@@ -2,7 +2,7 @@
 // Used by the Wiki's Data page. Needs the hub (/api/scan-plan) and the Chrome extension for the jobs. The choice is remembered.
 import { hub, getNewData } from "/shared/js/hub.mjs";
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+import { html, nothing, draw as litDraw, live } from "/shared/js/view.mjs";
 const fmt = (n) => (Number.isFinite(n) ? n.toLocaleString("en-US") : "—");
 const $ = (s, r = document) => r.querySelector(s);
 const KEY = "scanbuilder.v1";
@@ -28,37 +28,40 @@ let plan = null, busy = null, host = null, runInfo = { pct: 0, text: "" };
 const pick = () => { const rows = Object.values(GEAR).flat().filter((g) => S.gear.includes(g[0] + "|" + g[1])); return S.scope === "scrolls" ? rows.map((g) => g[1]) : rows.map((g) => g[2]); };
 const query = () => { const q = new URLSearchParams({ scope: S.scope }), subs = pick(); if (subs.length) q.set("subs", subs.join(",")); if (S.scope === "scrolls") { if (S.stats.length) q.set("stats", S.stats.join(",")); if (S.tiers.length) q.set("tiers", S.tiers.join(",")); } else { q.set("job", S.job); if (S.lvMin) q.set("lvMin", S.lvMin); if (S.lvMax) q.set("lvMax", S.lvMax); } return q.toString(); };
 const chunks = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
-const chips = (name, list, sel) => list.map(([k, l]) => `<label><input type="checkbox" data-pick="${name}" value="${esc(k)}"${sel.includes(k) ? " checked" : ""}>${esc(l)}</label>`).join("");
+const chips = (name, list, sel) => list.map(([k, l]) => html`<label><input type="checkbox" data-pick=${name} value=${k} .checked=${live(sel.includes(k))}>${l}</label>`);
 
 async function refresh() { try { plan = await hub("/api/scan-plan?" + query(), { ttl: 0 }); } catch (e) { plan = { error: e.message }; } draw(); }
 
 function actionBtn(kind, title, sub, have, total, disabled) {
   const p = total ? Math.round((have / total) * 100) : 0, running = busy === kind, w = running ? runInfo.pct : p;
-  return `<button type="button" class="sb-btn" data-go="${kind}"${disabled ? " disabled" : ""}><span class="sb-btn__fill" style="width:${w}%"></span><strong>${esc(title)}</strong><span class="sb-btn__t">${running ? esc(runInfo.text) : total ? `${fmt(have)} of ${fmt(total)} done (${p}%)` : "nothing matches yet"}</span><small>${esc(sub)}</small></button>`;
+  return html`<button type="button" class="sb-btn" data-go=${kind} ?disabled=${disabled}><span class="sb-btn__fill" style=${`width:${w}%`}></span><strong>${title}</strong><span class="sb-btn__t">${running ? runInfo.text : total ? `${fmt(have)} of ${fmt(total)} done (${p}%)` : "nothing matches yet"}</span><small>${sub}</small></button>`;
 }
 function draw() {
   if (!host) return; const ok = plan && !plan.error, total = ok ? plan.total : 0, scrolls = S.scope === "scrolls";
-  host.innerHTML = `<div class="sb-chips" style="margin-bottom:.6rem">${PRESETS.map(([n], i) => `<button class="btn btn--ghost btn--sm" type="button" data-preset="${i}">${esc(n)}</button>`).join("")}
-      <span class="seg" role="group"><button type="button" class="seg__btn${scrolls ? " is-active" : ""}" data-scope="scrolls">Scrolls</button><button type="button" class="seg__btn${scrolls ? "" : " is-active"}" data-scope="equips">Equipment</button></span></div>
+  const gearCard = ([g, list]) => html`<div class="sb-card"><h4 class="sb-grp" data-grp=${g} title="Click the title to select the whole category (click again to clear it)" role="button" tabindex="0">${g}</h4><div class="sb-chips">${list.map(([l, w]) => html`<label><input type="checkbox" data-pick="gear" value=${l + "|" + w} .checked=${live(S.gear.includes(l + "|" + w))}>${l}</label>`)}</div></div>`;
+  const scrollCards = html`${Object.entries(STATS).map(([g, list]) => html`<div class="sb-card"><h4>Stat: ${g}</h4><div class="sb-chips">${chips("stats", list, S.stats)}</div></div>`)}<div class="sb-card"><h4>Scroll tier</h4><div class="sb-chips">${chips("tiers", TIERS, S.tiers)}</div></div>`;
+  const equipCard = html`<div class="sb-card"><h4>Class and level</h4><div class="filters"><label class="field"><span class="field__label">Class</span><select id="sb-job" .value=${live(S.job)}>${JOBS.map(([k, l]) => html`<option value=${k} ?selected=${S.job === k}>${l}</option>`)}</select></label><label class="field"><span class="field__label">Level from</span><input id="sb-lv1" type="number" min="0" max="200" .value=${live(String(S.lvMin || ""))} style="width:5rem"></label><label class="field"><span class="field__label">to</span><input id="sb-lv2" type="number" min="0" max="200" .value=${live(String(S.lvMax || ""))} style="width:5rem"></label></div></div>`;
+  litDraw(html`<div class="sb-chips" style="margin-bottom:.6rem">${PRESETS.map(([n], i) => html`<button class="btn btn--ghost btn--sm" type="button" data-preset=${i}>${n}</button>`)}
+      <span class="seg" role="group"><button type="button" class=${"seg__btn" + (scrolls ? " is-active" : "")} data-scope="scrolls">Scrolls</button><button type="button" class=${"seg__btn" + (scrolls ? "" : " is-active")} data-scope="equips">Equipment</button></span></div>
     <div class="sb-grid">
-      ${Object.entries(GEAR).map(([g, list]) => `<div class="sb-card"><h4 class="sb-grp" data-grp="${esc(g)}" title="Click the title to select the whole category (click again to clear it)" role="button" tabindex="0">${esc(g)}</h4><div class="sb-chips">${list.map(([l, w]) => `<label><input type="checkbox" data-pick="gear" value="${esc(l + "|" + w)}"${S.gear.includes(l + "|" + w) ? " checked" : ""}>${esc(l)}</label>`).join("")}</div></div>`).join("")}
-      ${scrolls ? Object.entries(STATS).map(([g, list]) => `<div class="sb-card"><h4>Stat: ${esc(g)}</h4><div class="sb-chips">${chips("stats", list, S.stats)}</div></div>`).join("") + `<div class="sb-card"><h4>Scroll tier</h4><div class="sb-chips">${chips("tiers", TIERS, S.tiers)}</div></div>` : `<div class="sb-card"><h4>Class and level</h4><div class="filters"><label class="field"><span class="field__label">Class</span><select id="sb-job">${JOBS.map(([k, l]) => `<option value="${k}"${S.job === k ? " selected" : ""}>${l}</option>`).join("")}</select></label><label class="field"><span class="field__label">Level from</span><input id="sb-lv1" type="number" min="0" max="200" value="${S.lvMin || ""}" style="width:5rem"></label><label class="field"><span class="field__label">to</span><input id="sb-lv2" type="number" min="0" max="200" value="${S.lvMax || ""}" style="width:5rem"></label></div></div>`}
+      ${Object.entries(GEAR).map(gearCard)}
+      ${scrolls ? scrollCards : equipCard}
     </div>
-    <p class="small muted" style="margin:.6rem 0 0">${ok ? `<strong>${fmt(total)}</strong> match${total === 1 ? "es" : ""}. Nothing ticked = all of that kind.` : esc(plan?.error || "Counting…")}</p>
+    <p class="small muted" style="margin:.6rem 0 0">${ok ? html`<strong>${fmt(total)}</strong> match${total === 1 ? "es" : ""}. Nothing ticked = all of that kind.` : plan?.error || "Counting…"}</p>
     <div class="sb-actions" style="margin-top:.6rem">
       ${actionBtn("history", "1. Full history on meowdb", "meowdb: back to launch (sign in on meowdb, Windia)", ok ? total - plan.no_history - plan.no_meowdb_page : 0, ok ? total - plan.no_meowdb_page : 0, !ok || !total)}
       ${actionBtn("listings", "2. Listings and sales", "cozy.markets: scanned in the last day", ok ? total - plan.scan_stale : 0, total, !ok || !total)}
       ${actionBtn("prices", "3. Price list", "cozy.markets: one list per type", ok ? total - plan.never_scanned : 0, total, !ok || !total)}
       ${actionBtn("meso", "4. meso.watch per item", "listings and daily history of each item, one at a time (about 1 a second)", ok ? total - plan.no_game_id : 0, ok ? total - plan.no_game_id : 0, !ok || !total)}
-      <button class="btn btn--primary btn--sm" type="button" data-go="all" title="Runs 1, 2 and 4 at the same time" ${!ok || !total ? "disabled" : ""}>Run 1, 2 and 4 together</button>
+      <button class="btn btn--primary btn--sm" type="button" data-go="all" title="Runs 1, 2 and 4 at the same time" ?disabled=${!ok || !total}>Run 1, 2 and 4 together</button>
       <a class="sb-btn" href="https://meso.watch/items" target="_blank" rel="noopener"><strong>5. meso.watch table</strong><span>Open it; the extension reads the table you see</span><small>the whole price list at once</small></a>
     </div>
-    <label class="small" style="display:inline-flex;gap:.4rem;margin-top:.6rem"><input type="checkbox" id="sb-redo"${S.redo ? " checked" : ""}> Also redo what is already done</label>
-    <p id="sb-msg" class="small" role="status" style="min-height:1.4em"></p>`;
+    <label class="small" style="display:inline-flex;gap:.4rem;margin-top:.6rem"><input type="checkbox" id="sb-redo" .checked=${live(!!S.redo)}> Also redo what is already done</label>
+    <p id="sb-msg" class="small" role="status" style="min-height:1.4em"></p>`, host);
 }
 const say = (t, pct = null) => {
   const m = $("#sb-msg"); if (m) m.textContent = t; runInfo.text = t;
-  if (pct != null) { runInfo.pct = pct; const f = $(`[data-go="${busy}"] .sb-btn__fill`); if (f) f.style.width = pct + "%"; const s = $(`[data-go="${busy}"] .sb-btn__t`); if (s) s.textContent = t; }
+  if (pct != null) { runInfo.pct = pct; draw(); }   // the running button shows the new bar and text
 };
 const progress = (label, t0, offset, total) => (txt) => {
   const m = /(\d[\d,]*)\s+of\s+(\d[\d,]*)/i.exec(txt); if (!m) { say(`${label}: ${txt}`); return; }

@@ -36,10 +36,9 @@ export function issueUrl(appId, title = "", notes = "") {
 }
 
 // GitHub's own bug icon (Octicons "bug-16", MIT licence)
-import { html, render } from "./view.mjs";
+import { html, nothing, render } from "./view.mjs";
 export const BUG_SVG = html`<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" style="vertical-align:-2px"><path d="M4.72.22a.75.75 0 0 1 1.06 0l1 .999a3.488 3.488 0 0 1 2.441 0l.999-1a.748.748 0 0 1 1.265.332.75.75 0 0 1-.205.729l-.775.776c.616.63.995 1.493.995 2.444v.327c0 .1-.009.197-.025.292.408.14.764.392 1.029.722l1.968-.787a.75.75 0 0 1 .556 1.392L13 7.258V9h2.250a.75.75 0 0 1 0 1.5H13v.5c0 .409-.049.806-.141 1.186l2.17.868a.75.75 0 0 1-.557 1.392l-2.184-.873A4.997 4.997 0 0 1 8 16a4.997 4.997 0 0 1-4.288-2.427l-2.183.873a.75.75 0 0 1-.558-1.392l2.17-.868A5.036 5.036 0 0 1 3 11v-.5H.75a.75.75 0 0 1 0-1.5H3V7.258L.971 6.446a.75.75 0 0 1 .558-1.392l1.967.787c.265-.33.62-.583 1.030-.722a1.677 1.677 0 0 1-.026-.292V4.5c0-.951.38-1.814.995-2.444L4.72 1.28a.75.75 0 0 1 0-1.06Zm.53 6.28a.75.75 0 0 0-.75.75V11a3.5 3.5 0 1 0 7 0V7.25a.75.75 0 0 0-.75-.75ZM6.173 5h3.654A.172.172 0 0 0 10 4.827V4.5a2 2 0 1 0-4 0v.327c0 .096.077.173.173.173Z"/></svg>`;
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // the last errors on this page, sent with a report
 const ERRORS = [];
@@ -163,10 +162,10 @@ export async function openReport(appId, kind = "bug") {
   const d = document.createElement("dialog"); d.className = "fb"; d.setAttribute("aria-label", "Report to GitHub");
   const ctx = context(appId);
   const TOOLS = [["pen", "Pen", "✎"], ["arrow", "Arrow", "➚"], ["box", "Box", "▭"], ["blur", "Blur (hide names)", "▦"], ["text", "Text", "T"]];
-  d.innerHTML = `<form method="dialog">
+  render(html`<form method="dialog">
     <section class="fb__canvas">
       <div class="fb__tools" role="toolbar" aria-label="Drawing tools">
-        ${TOOLS.map(([t, n, ic], i) => `<button type="button" class="btn btn--ghost btn--sm" data-tool="${t}" title="${n}" aria-label="${n}" aria-pressed="${i ? "false" : "true"}">${ic}</button>`).join("")}
+        ${TOOLS.map(([t, n, ic], i) => html`<button type="button" class="btn btn--ghost btn--sm" data-tool=${t} title=${n} aria-label=${n} aria-pressed=${i ? "false" : "true"}>${ic}</button>`)}
         <input type="color" value="#e5243b" title="Colour" aria-label="Colour" data-color>
         <button type="button" class="btn btn--ghost btn--sm" data-undo title="Undo (Ctrl+Z)">Undo</button>
         <button type="button" class="btn btn--ghost btn--sm" data-clear title="Remove all drawings">Clear</button>
@@ -176,20 +175,20 @@ export async function openReport(appId, kind = "bug") {
     </section>
     <section class="fb__side">
       <h2>Report to GitHub</h2>
-      <div class="fb__kinds" role="radiogroup" aria-label="Kind">${KINDS.map(([k, n]) => `<label><input type="radio" name="kind" value="${k}"${k === kind ? " checked" : ""}>${n}</label>`).join("")}</div>
+      <div class="fb__kinds" role="radiogroup" aria-label="Kind">${KINDS.map(([k, n]) => html`<label><input type="radio" name="kind" value=${k} ?checked=${k === kind}>${n}</label>`)}</div>
       <label class="f">Title<input type="text" name="title" maxlength="200" required placeholder="Short and specific" autocomplete="off"></label>
       <ul class="fb__similar" data-similar hidden></ul>
       <label class="f"><span data-notes-label>What happened</span><textarea name="notes" placeholder="Steps, what you clicked, what you saw"></textarea></label>
       <label class="f" data-expected>What I expected<textarea name="expected" rows="2"></textarea></label>
-      <label class="check"><input type="checkbox" name="withShot" ${shot ? "checked" : "disabled"}> Include the screenshot</label>
-      <details class="fb__details"><summary>What is sent with it</summary><pre>${esc(JSON.stringify(ctx, null, 1))}</pre></details>
+      <label class="check"><input type="checkbox" name="withShot" ?checked=${!!shot} ?disabled=${!shot}> Include the screenshot</label>
+      <details class="fb__details"><summary>What is sent with it</summary><pre>${JSON.stringify(ctx, null, 1)}</pre></details>
       <p class="fb__msg" role="status" data-msg></p>
       <div class="fb__actions"><button type="submit" class="btn btn--primary" value="send" data-send>Send</button><button type="submit" class="btn btn--ghost" value="cancel" formnovalidate>Cancel</button></div>
-    </section></form>`;
+    </section></form>`, d);
   document.body.appendChild(d);
   const $ = (s) => d.querySelector(s), form = d.querySelector("form"), msg = $("[data-msg]");
   let ann = null, base = shot;
-  const show = () => { if (base) ann = annotator($("[data-stage]"), base); else $("[data-stage]").innerHTML = `<p class="fb__empty">No screenshot. Use "New screenshot" and pick this tab, or send without one.</p>`; };
+  const show = () => { if (base) ann = annotator($("[data-stage]"), base); else { const p = document.createElement("p"); p.className = "fb__empty"; p.textContent = 'No screenshot. Use "New screenshot" and pick this tab, or send without one.'; $("[data-stage]").replaceChildren(p); } };
   show();
   d.querySelectorAll("[data-tool]").forEach((b) => b.onclick = () => { d.querySelectorAll("[data-tool]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (ann) ann.tool = b.dataset.tool; });
   $("[data-color]").oninput = (e) => { if (ann) ann.color = e.target.value; };
@@ -206,7 +205,7 @@ export async function openReport(appId, kind = "bug") {
     try {
       const r = await fetch(`/api/feedback/similar?app=${encodeURIComponent(appId)}&title=${encodeURIComponent(q)}`).then((x) => (x.ok ? x.json() : { issues: [] }));
       ul.hidden = !r.issues.length;
-      ul.innerHTML = r.issues.length ? `<li><b>Similar open issues</b></li>` + r.issues.map((i) => `<li><label><input type="radio" name="addTo" value="${i.number}"> add to</label> <a href="${esc(i.url)}" target="_blank" rel="noopener">#${i.number} ${esc(i.title)}</a></li>`).join("") + `<li><label><input type="radio" name="addTo" value="" checked> a new issue</label></li>` : "";
+      render(r.issues.length ? html`<li><b>Similar open issues</b></li>${r.issues.map((i) => html`<li><label><input type="radio" name="addTo" value=${i.number}> add to</label> <a href=${i.url} target="_blank" rel="noopener">#${i.number} ${i.title}</a></li>`)}<li><label><input type="radio" name="addTo" value="" checked> a new issue</label></li>` : nothing, ul);
     } catch { ul.hidden = true; }
   }, 500); });
   form.addEventListener("change", (e) => { if (e.target.name === "addTo") addTo = e.target.value || null; });
