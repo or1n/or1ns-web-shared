@@ -92,6 +92,7 @@ and `forms.css` instead of `ui.css`, and so get the same parts in their own colo
 | Gender setting | `gender.mjs` | one male / female / any choice for every app (also the hub pref `gender`) | scroll-lab, sin-builder, extension |
 | Fresh listings | `fresh-listings.mjs` | buying looks at the last hour; older listings only set prices | scroll-lab, sin-builder |
 | Icon toggles | `design/components.css` `.icon-toggles > .icon-toggle[aria-pressed]`, `.cols-4`, `.skill-row` | `--sm`; one or none per group; 4 columns that fold to 2 and 1 | sin-builder |
+| Item pool picker | `js/item-pool.mjs` `mountItemPool(host, { items, storeKey, presets, onChange })` | sortable table with search and Type / Class pick lists, level range, click an icon or row to pick, picked icons in a strip above (click to drop), presets, pick / drop all shown, clear | sin-builder |
 | Clean variants panel | `js/variant-panel.mjs` `mountVariantPanel(host, { itemId, slot, stats, target, scrolls })` | below average / base / above average rows per stat, buy price, worth after the best scroll plan, flip profit, expected gain, every slot-1 scroll; optional target route, optional app scroll set | hub, scroll-lab, sin-builder |
 
 ### Behaviour
