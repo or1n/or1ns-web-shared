@@ -23,3 +23,14 @@ export function draw(template, host) {
   if (!(/** @type {any} */ (host))._$litPart$) host.replaceChildren();
   litRender(template, host);
 }
+
+/**
+ * Draw a screen from scratch: every element is new (as innerHTML did), so listeners set on the old elements go with them.
+ * Use it for a whole view that sets its own listeners each time it opens; use draw() for parts that redraw often (a table on sort).
+ * @param {unknown} template @param {HTMLElement | DocumentFragment} host
+ */
+export function fresh(template, host) {
+  host.replaceChildren();
+  (/** @type {any} */ (host))._$litPart$ = undefined;
+  litRender(template, host);
+}
