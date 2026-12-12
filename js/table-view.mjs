@@ -1,4 +1,4 @@
-// The shared sortable table, drawn with lit-html (the safe, fast way). Same look and behaviour as bento.mjs table():
+// The shared sortable table, drawn with lit-html (the safe, fast way; it replaced the string table() of bento.mjs):
 // sort buttons in the header, every cell carries its sort value (data-v), a filter box and pick lists for 8+ rows.
 //
 //   import { tableView } from "/shared/js/table-view.mjs";

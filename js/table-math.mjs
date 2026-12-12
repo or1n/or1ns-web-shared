@@ -1,4 +1,4 @@
-// Sorting and filter choices for every shared table (bento.mjs table() and table-view.mjs tableView()). No page needed.
+// Sorting and filter choices for every shared table (table-view.mjs tableView()). No page needed.
 
 /** The value a column sorts by for one row. */
 export const valueOf = (c, r) => (c.value ? c.value(r) : r[c.key]);
