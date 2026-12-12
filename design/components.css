@@ -805,3 +805,8 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 :has(> .pick-native) { position: relative; }
 .pick-native { inset: 0 auto auto 0; }
 .table-wrap, .tile__body, .table-frame { position: relative; }
+
+/* ---- Item pool picker (js/item-pool.mjs): the icon in the Pick column toggles; a picked row is tinted, the whole row is clickable ---- */
+[data-pool-table] tbody tr { cursor: pointer; }
+[data-pool-table] tbody tr:has([data-pool][aria-pressed="true"]) td { background: color-mix(in srgb, var(--accent, #3a8) 14%, transparent); }
+[data-pool-table] .icon-toggle { inline-size: 2rem; block-size: 2rem; }

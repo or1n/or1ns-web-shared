@@ -30,16 +30,18 @@ export function mountSourceBar(host, opts) {
   host.classList.add("source-bar");
   let busy = false;
 
+  let seq = 0;
   async function draw(message = "", tone = "") {
-    let info = null;
+    let info = null; const my = ++seq;
     try { info = await load(); } catch (err) { message = message || err.message; tone = tone || "is-bad"; }
+    if (my !== seq) return;   /* a newer redraw started meanwhile: its numbers win */
     const age = ageInfo(info?.capturedAt, thresholds);
     const ext = extensionVersion();
     host.innerHTML = `
       <div class="source-bar__main">
         <span class="source-bar__label">${esc(label)}</span>
         <a href="${esc(source.url)}" target="_blank" rel="noopener" title="Open this source">${esc(source.name)}</a>
-        <span class="source-bar__age ${age.level}" title="${info?.capturedAt ? esc(new Date(info.capturedAt).toLocaleString("en-GB")) : ""}">${info ? "read <b>" + esc(age.text.replace(/ ago$/, "")) + "</b> ago" : "no data yet"}</span>
+        <span class="source-bar__age ${age.level}" title="${info?.capturedAt ? esc(new Date(info.capturedAt).toLocaleString("en-GB")) : ""}">${info?.capturedAt ? "read <b>" + esc(age.text.replace(/ ago$/, "")) + "</b> ago" : "not read yet"}</span>
         ${info?.count != null ? `<span><b>${esc(Number(info.count).toLocaleString("en-US"))}</b> ${esc(info.unit || "items")}</span>` : ""}
         ${info?.window ? `<span class="source-bar__window" title="The data covers this period">window <b>${esc(String(info.window).replace(/^listings of the last /i, "").replace(/ hours?$/i, "H").replace(/ minutes?$/i, " min"))}</b></span>` : ""}
         ${info?.note ? `<span class="muted">${esc(info.note)}</span>` : ""}
