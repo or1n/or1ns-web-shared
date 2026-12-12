@@ -1,4 +1,4 @@
-// A slim menu bar for the Personal suite apps (Planner, Resume Builder, Invoices and Quotes, Reiskas): links to each app, and a Storage
+// A slim menu bar for the Personal suite apps (Planner, Resume Builder, Invoices and Quotes, Splitter): links to each app, and a Storage
 // button (where your data lives, and the optional copy to the server folder). It follows the page's own light/dark colours, or the system's.
 //
 //   import { mountSuiteBar } from "/shared/js/suite-bar.mjs";
@@ -9,7 +9,7 @@ export const PERSONAL = [
   { id: "planner", name: "Planner", glyph: "✔", url: "http://127.0.0.1:8780/planner/" },
   { id: "resume", name: "Resume Builder", glyph: "✎", url: "http://127.0.0.1:8780/resume/" },
   { id: "invoices", name: "Invoices and Quotes", glyph: "€", url: "http://127.0.0.1:8780/invoices/" },
-  { id: "reiskas", name: "Expense Splitter", glyph: "⇄", url: "http://127.0.0.1:8780/splitter/" },
+  { id: "splitter", name: "Expense Splitter", glyph: "⇄", url: "http://127.0.0.1:8780/splitter/" },
 ];
 import { getPref, setPref, applyPrefs, tr } from "./suite-prefs.mjs";
 import { mountReportBug } from "./report-bug.mjs";
@@ -34,8 +34,8 @@ dialog.suite-dialog .row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem
 
 // The bar's own words in both languages; each app translates its own page (it listens for the "suite:prefs" event).
 const T = {
-  en: { label: "Personal", planner: "Planner", resume: "Resume Builder", invoices: "Invoices and Quotes", reiskas: "Expense Splitter", storage: "Storage", storageTip: "Where your data is saved", dark: "Dark", light: "Light", themeTip: "Light or dark, the same in every app", langTip: "Language of the apps: English or Dutch" },
-  nl: { label: "Persoonlijk", planner: "Planner", resume: "Cv-bouwer", invoices: "Facturen en offertes", reiskas: "Kosten delen", storage: "Opslag", storageTip: "Waar je gegevens staan", dark: "Donker", light: "Licht", themeTip: "Licht of donker, in elke app hetzelfde", langTip: "Taal van de apps: Engels of Nederlands" },
+  en: { label: "Personal", planner: "Planner", resume: "Resume Builder", invoices: "Invoices and Quotes", splitter: "Expense Splitter", storage: "Storage", storageTip: "Where your data is saved", dark: "Dark", light: "Light", themeTip: "Light or dark, the same in every app", langTip: "Language of the apps: English or Dutch" },
+  nl: { label: "Persoonlijk", planner: "Planner", resume: "Cv-bouwer", invoices: "Facturen en offertes", splitter: "Kosten delen", storage: "Opslag", storageTip: "Waar je gegevens staan", dark: "Donker", light: "Licht", themeTip: "Licht of donker, in elke app hetzelfde", langTip: "Taal van de apps: Engels of Nederlands" },
 };
 /** @param {{ appId?: string, header?: any }} [o] */
 export function mountSuiteBar({ appId, header = null } = {}) {

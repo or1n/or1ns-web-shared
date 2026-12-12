@@ -21,7 +21,7 @@ export const REPOS = {
   planner: "or1ns-web-personal-planner",
   resume: "or1ns-web-personal-resume-builder",
   invoices: "or1ns-web-personal-invoice-builder",
-  reiskas: "or1ns-web-personal-expense-splitter",
+  splitter: "or1ns-web-personal-expense-splitter",
   "app-inventory": "or1ns-web-personal-app-inventory",
   monoframe: "or1ns-web-monoframe",
   bwatcher: "or1ns-web-hub",

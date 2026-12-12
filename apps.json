@@ -111,7 +111,7 @@
       "header": "x-invoices-app"
     },
     {
-      "id": "reiskas",
+      "id": "splitter",
       "name": "Expense Splitter",
       "title": "Expense Splitter",
       "tagline": "Trip and event costs, split fairly",
@@ -119,7 +119,7 @@
       "port": 8780,
       "glyph": "⇄",
       "suite": "personal",
-      "header": "x-reiskas-app"
+      "header": "x-splitter-app"
     },
     {
       "id": "monoframe",
