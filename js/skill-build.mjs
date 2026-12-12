@@ -2,6 +2,7 @@
 // Data comes from the hub (/api/skill-build: job line, SP per job, max levels, icons, buff lengths per level); the limits come from
 // the hub's formulas (/formulas/jobs.mjs), so both apps cap levels the same way. Levels are kept by skill name: { "Haste": 20 }.
 import { clampLevels } from "/formulas/jobs.mjs";
+import { html, nothing } from "./view.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const cache = new Map();
@@ -43,6 +44,23 @@ export function skillBuildHtml(data, levels, opts = {}) {
     return `<div class="skill-col">${head}${rows ? `<div class="skill-cards">${rows}</div>` : `<p class="small muted">No skills.</p>`}</div>`;
   }).join("");
   return `<div class="skill-build" style="--skb-cols:${data.jobs.length}">${cols}</div>${data.note && data.jobs.some((j) => j.sp == null) ? `<p class="small muted">${esc(data.note)}</p>` : ""}`;
+}
+
+/** The same table as a lit-html template (every value is text). Draw it with fresh(): the level boxes get their stepper buttons after. */
+export function skillBuildView(data, levels, opts = {}) {
+  const lv = levels || {};
+  const col = (j) => {
+    const used = usedSP(data, lv, j.job), left = j.sp == null ? null : j.sp - used;
+    const list = j.skills.filter((s) => !opts.only || opts.only(s));
+    const head = html`<h4 class="small skill-head">${j.job}${j.skills[0]?.rank && j.job !== "Beginner" ? html` <span class="muted">(${j.skills[0].rank})</span>` : nothing} <span class=${left != null && left < 0 ? "neg" : "muted"}>SP ${used}${j.sp == null ? "" : ` of ${j.sp}`}${left > 0 ? `, ${left} left` : left < 0 ? `, ${-left} too many` : ""}</span></h4>`;
+    const card = (s) => {
+      const v = Number(lv[s.name]) || 0, cap = Math.min(s.max, v + (left == null ? s.max : Math.max(0, left)));
+      const what = [opts.effect?.(s, v), s.buff && s.durations ? (v ? fmtSeconds(buffSeconds(s, v)) : "buff") : ""].filter(Boolean).join(" · ");
+      return html`<div class=${"skill-card" + (v ? " is-set" : "")} data-skill=${s.name} title=${s.description || ""}>${s.icon ? html`<img src=${s.icon} alt="">` : html`<span class="skill-card__noicon"></span>`}<b class="skill-card__name">${s.name}</b><span class="skill-card__step" data-stepper="sm"><input class="skill-lv" data-skb=${s.name} type="number" min="0" max=${cap} value=${v} title=${`Level 0 to ${s.max}${left == null ? "" : `; ${Math.max(0, left)} SP left for ${j.job}`}`} aria-label=${s.name + " level"}></span><span class="small muted">max ${s.max}</span>${what ? html`<span class="small muted">${what}</span>` : nothing}</div>`;
+    };
+    return html`<div class="skill-col">${head}${list.length ? html`<div class="skill-cards">${list.map(card)}</div>` : html`<p class="small muted">No skills.</p>`}</div>`;
+  };
+  return html`<div class="skill-build" style=${`--skb-cols:${data.jobs.length}`}>${data.jobs.map(col)}</div>${data.note && data.jobs.some((j) => j.sp == null) ? html`<p class="small muted">${data.note}</p>` : nothing}`;
 }
 
 /** Level boxes: a change is clamped to what fits, then onChange(levels) gets the whole build. */
