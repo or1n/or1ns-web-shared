@@ -6,6 +6,7 @@
 // One call per page, after the page's own markup exists:
 //   await initShell({ appId: "potions", footer: { sources: [...] }, theme: false, cursor: false })
 // An app that already starts its own theme or cursor passes theme: false / cursor: false so nothing starts twice.
+import "./central-store.mjs";   // first: saved settings come from the hub before anything reads them
 import { autoBento } from "./bento-layout.mjs";
 import { initTableScroll } from "./table-scroll.mjs";
 import { mountReportBug } from "./report-bug.mjs";
