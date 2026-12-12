@@ -1,6 +1,6 @@
 # Builds the two trays as two separate programs and installs both for the current user (no admin prompt, nothing in Program Files):
 #   MSClassicTray  -> %LOCALAPPDATA%\Programs\MSClassicTray\MSClassicTray.exe   (the MSClassic apps, MapleStory icon)
-#   PersonalTray   -> %LOCALAPPDATA%\Programs\PersonalTray\PersonalTray.exe     (planner, resume, invoices, Reiskas, compass icon)
+#   PersonalTray   -> %LOCALAPPDATA%\Programs\PersonalTray\PersonalTray.exe     (planner, resume, invoices, Splitter, compass icon)
 # Each gets a Start menu shortcut (type its name in Start search) and starts with Windows. Only the look and the code base are shared.
 #   .\publish.ps1             build and install both
 #   .\publish.ps1 -BuildOnly  build into dist\ only
