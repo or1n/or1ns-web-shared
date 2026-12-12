@@ -104,3 +104,6 @@ export function writeRefusal(req, allowOrigin = localOrigin) {
   if (req.headers["sec-fetch-site"] === "cross-site") return "cross-site writes are refused";
   return "";
 }
+
+/** The shared folders a page may load (design, scripts, icons, vendored libraries); everything else in shared stays private. */
+export const isSharedAsset = (rel) => /^(design|js|assets|vendor)\/[\w./-]+$/.test(String(rel)) && !String(rel).includes("..");
