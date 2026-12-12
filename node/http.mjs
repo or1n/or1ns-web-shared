@@ -80,7 +80,8 @@ export function guard(req, { port, header = "x-local-app" }) {
 /** @param {{ allowOrigin?: (origin: string | undefined) => string | null }} [options] */
 export function makeSend({ allowOrigin = () => null } = {}) {
   return function sendTo(req, res, status, body, type = "application/json; charset=utf-8") {
-    const headers = { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin" };
+    // a route that chose its own caching (res.setHeader("Cache-Control", ...)) keeps it; everything else is never cached
+    const headers = { "Content-Type": type, "Cache-Control": String(res.getHeader("Cache-Control") || "no-store"), "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin" };
     if (!res.hasHeader("Content-Security-Policy")) headers["Content-Security-Policy"] = SECURITY_HEADERS["Content-Security-Policy"];
     const origin = allowOrigin(req.headers.origin);
     if (origin) Object.assign(headers, { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Local-App", "Access-Control-Allow-Private-Network": "true" });
