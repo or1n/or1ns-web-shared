@@ -12,3 +12,6 @@ export const tileView = (title, body, { sub = nothing, id = nothing, cls = "", t
 
 /** A small status badge; tone = good | info | warn | bad | muted. */
 export const badge = (text, tone = "") => html`<span class=${`badge badge--${tone || "muted"}`}>${text}</span>`;
+
+/** Where a number comes from (workbook, site data, unverified…) as a badge: the lit form of bento.mjs statusChip(). */
+export const statusBadge = (status) => badge(status, status === "workbook" || status === "site data" ? "good" : status === "unverified" || status === "inferred" ? "warn" : status === "assumption" ? "info" : "muted");
