@@ -1,0 +1,10 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { writeRefusal, localOrigin } from "./http.mjs";
+const r = (method, headers = {}) => ({ method, headers });
+test("reads are always allowed", () => assert.equal(writeRefusal(r("GET", { origin: "https://evil.example" })), ""));
+test("a write from another site is refused", () => assert.match(writeRefusal(r("POST", { origin: "https://evil.example" })), /refused/));
+test("a write from an app on this PC is allowed", () => assert.equal(writeRefusal(r("POST", { origin: "http://127.0.0.1:8780" })), ""));
+test("a sandboxed or cross-site write without origin is refused", () => { assert.match(writeRefusal(r("POST", { origin: "null" })), /sandboxed/); assert.match(writeRefusal(r("POST", { "sec-fetch-site": "cross-site" })), /cross-site/); });
+test("scripts on this PC (no browser headers) may write", () => assert.equal(writeRefusal(r("POST")), ""));
+test("local origins", () => { assert.ok(localOrigin("http://localhost:3000")); assert.equal(localOrigin("http://127.0.0.1.evil.com"), null); });

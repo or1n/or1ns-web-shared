@@ -71,3 +71,36 @@ export function guard(req, { port, header = "x-local-app" }) {
   if (req.headers[header] !== "1") return "Missing the app's request header.";
   return "";
 }
+
+/**
+ * One send() for a server whose API other pages on this PC (or the extension) may call.
+ *   const send = makeSend({ allowOrigin });     send(req, res, 200, { ok: true })
+ * Keeps a Content-Security-Policy that the guard (shield) already set, and adds CORS only for allowed origins.
+ */
+export function makeSend({ allowOrigin = () => null } = {}) {
+  return function sendTo(req, res, status, body, type = "application/json; charset=utf-8") {
+    const headers = { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
+    if (!res.hasHeader("Content-Security-Policy")) headers["Content-Security-Policy"] = SECURITY_HEADERS["Content-Security-Policy"];
+    const origin = allowOrigin(req.headers.origin);
+    if (origin) Object.assign(headers, { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Local-App", "Access-Control-Allow-Private-Network": "true" });
+    res.writeHead(status, headers);
+    res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
+  };
+}
+
+/** Origins on this PC: any port of 127.0.0.1 / localhost. */
+export const localOrigin = (o) => (o && /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(o) ? o : null);
+
+/**
+ * Cross-site request forgery check for anything that changes data. A browser on another site can send a POST to this PC
+ * (CORS only stops it reading the answer), so a write must come from an allowed origin, or from no browser page at all
+ * (scripts and the extension's service worker send no cross-site markers). Returns "" when allowed, else the reason.
+ */
+export function writeRefusal(req, allowOrigin = localOrigin) {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return "";
+  const origin = req.headers.origin;
+  if (origin && origin !== "null") return allowOrigin(origin) ? "" : `writes from ${origin} are refused`;
+  if (origin === "null") return "writes from sandboxed pages are refused";
+  if (req.headers["sec-fetch-site"] === "cross-site") return "cross-site writes are refused";
+  return "";
+}
