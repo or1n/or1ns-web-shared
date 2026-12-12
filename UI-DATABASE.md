@@ -13,6 +13,12 @@ module is called: [`README.md`](README.md).
 4. Changing a default changes every app. Add a new option or variant instead of changing behaviour an app relies on.
 5. Each part lists the apps that use it, so a change can be checked everywhere.
 6. Newest wins: when two versions of a part exist, the Sin Builder's is the reference; the others are moved onto it.
+7. Draw HTML only with `js/view.mjs` (lit-html): `render(html\`<p>${name}</p>\`, host)`. Values are always text, events are
+   `@click=${fn}`. No new `innerHTML`, `insertAdjacentHTML` or inline `onclick`; the check counts them and the count may only go down.
+8. Maths lives in its own module with no DOM (`formulas/`, `lib/`, or an app's `*-math.mjs`) and has a `*.test.mjs` next to it.
+9. Saved settings go through localStorage as before; the shell's `central-store.mjs` keeps them in the hub (suite keys shared).
+   Server-side JSON files are written with `node/versioned-json.mjs` (schema number and migrations).
+10. Ship a change with `node scripts/release.mjs <folder> "message"`: it runs tests, type check and lint, bumps the version and tags, commits and pushes.
 
 ## Layers
 
