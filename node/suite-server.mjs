@@ -1,0 +1,105 @@
+// The one web server every suite uses (MSClassic hub, the personal suite, Monoframe). Change a rule here and every suite has it.
+//
+//   const suite = createSuite({ name: "personal", port: 8780, logDir, apps: [{ prefix: "planner", handler }], fallback, home: "/planner/" });
+//   await suite.listen();
+//
+// Every request, in this order:
+//   1. guard (shield): privacy headers, script policy, robots, scraper refusal, rate limit for anyone but this PC
+//   2. write check: a change (POST, PUT, DELETE) from another website is refused
+//   3. /__health, /api/log (pages send their errors and notes here; GET reads the log back), /shared/<design|js|assets|vendor>/...
+//   4. an app by its path prefix (/planner/...); with { refererApi: true } also an /api call by the app page it came from (Referer).
+//      Prefer relative calls ("api/x" from /planner/ is /planner/api/x): they need no guessing.
+//   5. fallback (the hub's own routes), else 404
+//   Every request is logged (method, path, status, time) and an error becomes a logged 500, never a crash.
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { join, dirname, extname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { shield } from "./guard.mjs";
+import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES } from "./http.mjs";
+import { createLog, errorData } from "./log.mjs";
+
+const SHARED = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** Reads what a page sends to /api/log: one entry or a list. Only plain text fields are kept, each cut short. */
+export function cleanBrowserEntries(body) {
+  const list = Array.isArray(body) ? body : Array.isArray(body?.entries) ? body.entries : [body];
+  return list.slice(0, 50).filter((e) => e && typeof e === "object").map((e) => ({
+    level: ["debug", "info", "warn", "error"].includes(e.level) ? e.level : "info",
+    msg: String(e.msg ?? e.message ?? "").slice(0, 2000),
+    app: String(e.app ?? "").slice(0, 40), page: String(e.page ?? "").slice(0, 300), version: String(e.version ?? "").slice(0, 30),
+    stack: e.stack ? String(e.stack).slice(0, 3000) : undefined, kind: String(e.kind ?? "").slice(0, 30) || undefined,
+  })).filter((e) => e.msg);
+}
+
+export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null }) {
+  const log = createLog({ dir: logDir, name, catchProcess: true });
+  const send = makeSend({ allowOrigin });
+  const byPrefix = new Map(apps.map((a) => [a.prefix, a]));
+
+  function appOf(req, path) {
+    const first = path.split("/")[1];
+    if (byPrefix.has(first)) return { app: byPrefix.get(first), strip: true };
+    if (path.startsWith("/api/") || path === "/__build") {
+      try { const r = new URL(req.headers.referer || "").pathname.split("/")[1]; if (byPrefix.get(r)?.refererApi) return { app: byPrefix.get(r), strip: false }; } catch { /* no referer */ }
+    }
+    return null;
+  }
+
+  async function handle(req, res) {
+    const t0 = performance.now();
+    res.on("finish", () => { const ms = Math.round(performance.now() - t0); if (res.statusCode >= 500 || ms > 3000 || process.env.LOG_REQUESTS === "1") log[res.statusCode >= 500 ? "error" : ms > 3000 ? "warn" : "info"](`${req.method} ${req.url} ${res.statusCode} ${ms} ms`, { src: "http" }); });
+    if (shield(req, res)) return;
+    const refused = writeRefusal(req, allowOrigin);
+    if (refused) { log.warn("write refused", { src: "http", path: req.url, why: refused }); return send(req, res, 403, { error: refused }); }
+    const url = new URL(req.url, `http://${host}:${port}`);
+    let path; try { path = decodeURIComponent(url.pathname); } catch { return send(req, res, 400, { error: "bad address" }); }
+    if (path.includes("\0")) return send(req, res, 400, { error: "bad address" });
+
+    if (path === "/__health") return send(req, res, 200, { ok: true, suite: name, pid: process.pid, uptime: Math.round(process.uptime()) });
+    if (path === "/api/log" && req.method === "POST") {
+      let body; try { body = JSON.parse(await readBody(req, 256 * 1024)); } catch { return send(req, res, 400, { error: "bad JSON" }); }
+      for (const { level, msg, ...rest } of cleanBrowserEntries(body)) log[level](msg, { ...rest, src: "browser" });
+      return send(req, res, 204, "");
+    }
+    if (path === "/api/log" && req.method === "GET") {
+      const q = url.searchParams;
+      return send(req, res, 200, { file: log.file(), lines: log.tail({ n: Number(q.get("n")) || 200, level: q.get("level") || "debug", src: q.get("src"), q: q.get("q") }) });
+    }
+    if (path.startsWith("/shared/")) {
+      const rel = path.slice("/shared/".length);
+      if (!isSharedAsset(rel) && rel !== "apps.json") return send(req, res, 403, "Forbidden", "text/plain; charset=utf-8");
+      try { return send(req, res, 200, await readFile(join(SHARED, rel)), TYPES[extname(rel).toLowerCase()] || "application/octet-stream"); }
+      catch { return send(req, res, 404, "Not found", "text/plain; charset=utf-8"); }
+    }
+    if ((path === "/" || path === "/index.html") && home) { res.writeHead(302, { Location: home }); return res.end(); }
+    const hit = appOf(req, path);
+    if (hit) {
+      if (hit.strip) {
+        const rest = url.pathname.slice(hit.app.prefix.length + 1);
+        if (!rest) { res.writeHead(301, { Location: `/${hit.app.prefix}/${url.search}` }); return res.end(); }
+        req.url = rest + url.search;
+      }
+      req.suite = { name, log, send, prefix: hit.app.prefix };
+      return hit.app.handler(req, res);
+    }
+    if (fallback) { req.suite = { name, log, send }; return fallback(req, res); }
+    return send(req, res, 404, "Not found", "text/plain; charset=utf-8");
+  }
+
+  const server = createServer(async (req, res) => {
+    try { await handle(req, res); }
+    catch (e) {
+      log.error(`${req.method} ${req.url} failed`, { src: "http", err: errorData(e) });
+      if (!res.headersSent) send(req, res, 500, { error: "Something went wrong on the server; it is in the log." });
+      else try { res.end(); } catch { /* closed */ }
+    }
+  });
+  return {
+    server, log, send,
+    listen: () => new Promise((ok, fail) => {
+      server.once("error", (e) => { log.error(`port ${port} not available`, { err: e }); fail(e); });
+      server.listen(port, host, () => { log.info(`${name} listening on http://${host}:${port}/`, { apps: apps.map((a) => a.prefix) }); onListen?.(); ok(server); });
+    }),
+  };
+}
