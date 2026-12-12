@@ -2,6 +2,7 @@
 .bento-grid { display: grid; grid-template-columns: repeat(var(--bento-cols, 3), minmax(0, 1fr)); gap: var(--space-3, 1rem); align-items: start; }
 /* a tab view (.view, shown as flex) that holds blocks is a grid all the same: otherwise its blocks shrink to their content */
 .view.is-active.bento-grid { --view-display: grid; display: grid; }
+.view.bento-grid:not(.is-active) { display: none; }   /* a tab view that is a grid stays hidden until its tab is picked */
 /* packed: rows of 1px, each block spans its own height (bento-layout.mjs), so a short or closed block never leaves a hole beside a tall one */
 .bento-grid.bento-packed { grid-auto-rows: 1px; row-gap: 0; }
 .bento-grid > * { min-width: 0; }
