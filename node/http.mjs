@@ -18,7 +18,7 @@ export const TYPES = {
 export const SECURITY_HEADERS = {
   "Cache-Control": "no-store",
   "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
+  "Referrer-Policy": "same-origin",
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Resource-Policy": "same-origin",
   "Content-Security-Policy": "default-src 'self'; img-src 'self' data: http://127.0.0.1:8770 https://maplestory.io; style-src 'self' 'unsafe-inline'; script-src 'self' http://127.0.0.1:8770; connect-src 'self' http://127.0.0.1:8770 https://maplestory.io; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
@@ -77,9 +77,10 @@ export function guard(req, { port, header = "x-local-app" }) {
  *   const send = makeSend({ allowOrigin });     send(req, res, 200, { ok: true })
  * Keeps a Content-Security-Policy that the guard (shield) already set, and adds CORS only for allowed origins.
  */
+/** @param {{ allowOrigin?: (origin: string | undefined) => string | null }} [options] */
 export function makeSend({ allowOrigin = () => null } = {}) {
   return function sendTo(req, res, status, body, type = "application/json; charset=utf-8") {
-    const headers = { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
+    const headers = { "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin" };
     if (!res.hasHeader("Content-Security-Policy")) headers["Content-Security-Policy"] = SECURITY_HEADERS["Content-Security-Policy"];
     const origin = allowOrigin(req.headers.origin);
     if (origin) Object.assign(headers, { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Local-App", "Access-Control-Allow-Private-Network": "true" });

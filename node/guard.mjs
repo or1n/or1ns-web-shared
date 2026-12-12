@@ -70,7 +70,7 @@ export const privacyHeaders = () => ({
   "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "SAMEORIGIN",
-  "Referrer-Policy": "no-referrer",
+  "Referrer-Policy": "same-origin",   // the page names itself only to its own server (suite routing); other sites get nothing
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Resource-Policy": "same-site",
@@ -82,7 +82,8 @@ export const privacyHeaders = () => ({
  * and for a non-host address refuses scraper agents and over-fast clients. Returns true when it has answered.
  */
 export function shield(req, res) {
-  if (!config.enabled) return false;
+  if (!config.enabled || req.__shielded) return false;   // once per request: a suite server and the app inside it both call it
+  req.__shielded = true;
   for (const [k, v] of Object.entries(privacyHeaders())) { try { res.setHeader(k, v); } catch { /* already sent */ } }
   const url = req.url || "/", path = url.split("?")[0];
   if (path === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }); res.end(ROBOTS); return true; }

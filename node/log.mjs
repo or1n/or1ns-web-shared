@@ -1,0 +1,62 @@
+// One log for a whole suite (server and browsers), as JSON lines we can read and search:
+//   <logDir>/<name>-YYYY-MM-DD.jsonl   one object per line: { t, level, src, msg, ...details }
+// level: debug | info | warn | error.  src: "server", "http" (each request), "browser" (sent by pages), or an app name.
+// Files older than `keepDays` are removed when the log starts. Uncaught errors and rejected promises are logged too.
+//
+//   const log = createLog({ dir, name: "msclassic" });  log.info("started", { port });  log.error("scan failed", { err });
+//   log.tail({ n: 200, level: "warn" })  -> the newest lines (for /api/log and for reading by hand)
+import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync } from "node:fs";
+import { join } from "node:path";
+
+const LEVELS = { debug: 10, info: 20, warn: 30, error: 40 };
+const day = (d = new Date()) => d.toISOString().slice(0, 10);
+
+/** Turns an Error (or anything) into plain data that JSON can hold. */
+export function errorData(e) {
+  if (e instanceof Error) return { name: e.name, message: e.message, stack: String(e.stack || "").split("\n").slice(0, 12).join("\n") };
+  return { message: String(e) };
+}
+
+export function createLog({ dir, name, keepDays = 30, level = process.env.LOG_LEVEL || "info", console: toConsole = true, catchProcess = false }) {
+  mkdirSync(dir, { recursive: true });
+  const min = LEVELS[level] ?? 20;
+  try {
+    const cut = Date.now() - keepDays * 864e5;
+    for (const f of readdirSync(dir)) if (f.startsWith(name + "-") && f.endsWith(".jsonl") && statSync(join(dir, f)).mtimeMs < cut) unlinkSync(join(dir, f));
+  } catch { /* old logs stay */ }
+  const file = () => join(dir, `${name}-${day()}.jsonl`);
+
+  /** @param {string} lvl @param {unknown} msg @param {Record<string, any>} [details] */
+  function write(lvl, msg, details = {}) {
+    if ((LEVELS[lvl] ?? 20) < min) return;
+    const d = { ...details };
+    for (const k of Object.keys(d)) if (d[k] instanceof Error) d[k] = errorData(d[k]);
+    const line = { ...d, t: new Date().toISOString(), level: lvl, src: d.src || "server", msg: String(msg).slice(0, 4000) };
+    try { appendFileSync(file(), JSON.stringify(line) + "\n"); } catch { /* disk full: keep running */ }
+    if (toConsole && lvl !== "debug" && line.src !== "http") (lvl === "error" ? console.error : lvl === "warn" ? console.warn : console.log)(`[${line.t.slice(11, 19)}] ${lvl.toUpperCase()} ${line.src}: ${line.msg}`);
+  }
+  const log = {
+    file, dir, name,
+    debug: (m, d) => write("debug", m, d), info: (m, d) => write("info", m, d), warn: (m, d) => write("warn", m, d), error: (m, d) => write("error", m, d),
+    /** The newest lines of today and yesterday, filtered. */
+    tail({ n = 200, level: atLeast = "debug", src = null, q = null } = {}) {
+      const floor = LEVELS[atLeast] ?? 10, out = [];
+      for (const f of [join(dir, `${name}-${day(new Date(Date.now() - 864e5))}.jsonl`), file()]) {
+        let text = ""; try { text = readFileSync(f, "utf8"); } catch { continue; }
+        for (const s of text.split("\n")) {
+          if (!s) continue;
+          let o; try { o = JSON.parse(s); } catch { continue; }
+          if ((LEVELS[o.level] ?? 0) < floor || (src && o.src !== src) || (q && !s.toLowerCase().includes(String(q).toLowerCase()))) continue;
+          out.push(o);
+        }
+      }
+      return out.slice(-Math.max(1, Math.min(5000, n)));
+    },
+  };
+  if (catchProcess) {
+    // an uncaught exception leaves the program in an unknown state: write it down, then stop (the tray starts it again)
+    process.on("uncaughtException", (e) => { log.error("uncaught exception, stopping", { err: e }); process.exit(1); });
+    process.on("unhandledRejection", (e) => log.error("unhandled promise rejection", { err: e instanceof Error ? e : new Error(String(e)) }));
+  }
+  return log;
+}
