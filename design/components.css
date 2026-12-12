@@ -813,3 +813,11 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 .pool-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-2) var(--space-3); }
 .pool-group { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1); }
 .pool-group .chip-toggle { justify-content: space-between; text-align: left; min-height: 1.9rem; padding-block: 0; }
+
+/* Skeleton screens (shared/js/skeleton.mjs): grey shapes with a soft sweep; no motion when the user asks for less */
+.skel { display: block; height: 0.9em; border-radius: var(--radius-1, 4px); background: linear-gradient(90deg, var(--surface-2, #8882) 25%, var(--surface-3, #aaa3) 50%, var(--surface-2, #8882) 75%) 0 0 / 300% 100%; animation: skel-sweep 1.4s ease-in-out infinite; }
+.skel-lines { display: grid; gap: var(--space-2, 0.5rem); }
+.skel-table { display: grid; gap: var(--space-2, 0.5rem); }
+.skel-row { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: var(--space-3, 0.75rem); }
+@keyframes skel-sweep { to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }

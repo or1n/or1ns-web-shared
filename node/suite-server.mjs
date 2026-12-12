@@ -69,6 +69,8 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
     if (path.startsWith("/shared/")) {
       const rel = path.slice("/shared/".length);
       if (!isSharedAsset(rel) && rel !== "apps.json") return send(req, res, 403, "Forbidden", "text/plain; charset=utf-8");
+      // vendored libraries change only through scripts/vendor-update.mjs: let the browser keep them an hour
+      res.setHeader("Cache-Control", rel.startsWith("vendor/") ? "public, max-age=3600" : "no-cache");
       try { return send(req, res, 200, await readFile(join(SHARED, rel)), TYPES[extname(rel).toLowerCase()] || "application/octet-stream"); }
       catch { return send(req, res, 404, "Not found", "text/plain; charset=utf-8"); }
     }
@@ -90,6 +92,12 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
   const server = createServer(async (req, res) => {
     try { await handle(req, res); }
     catch (e) {
+      // what the page sent was wrong (bad JSON, too big, failed a schema): say so, no stack, not a server error
+      const status = /** @type {any} */ (e)?.status;
+      if ((e instanceof SyntaxError || status === 400 || status === 413) && !res.headersSent) {
+        log.warn(`${req.method} ${req.url} refused: ${e.message}`, { src: "http" });
+        return send(req, res, status === 413 ? 413 : 400, { error: status === 413 ? "too large" : "bad request: the data sent was not valid" });
+      }
       log.error(`${req.method} ${req.url} failed`, { src: "http", err: errorData(e) });
       if (!res.headersSent) send(req, res, 500, { error: "Something went wrong on the server; it is in the log." });
       else try { res.end(); } catch { /* closed */ }

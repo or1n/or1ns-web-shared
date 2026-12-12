@@ -107,6 +107,9 @@ and `forms.css` instead of `ui.css`, and so get the same parts in their own colo
 | --- | --- | --- | --- |
 | Shell | `shell.mjs` `initShell` | header, View menu, app switcher, footer, controls, cursor, loading, live reload | all |
 | Dialog | `dialog.mjs` `ask()` | confirm, prompt, `wide` for charts | cash, sin-builder |
+| Instant save | `save.mjs` `saveInstantly({ apply, undo, send, what, key, wait })` | screen changes on click; on a server refusal the change is undone and an error toast says why; `key` + `wait` sends only the newest of quick edits | all |
+| Skeleton | `skeleton.mjs` `skeleton({ rows, cols } or { lines })`; CSS `.skel` in `design/components.css` | grey layout shapes instead of a spinner while data loads; one "Loading" for screen readers; no motion with reduced-motion | all |
+| Server input | `node/schema.mjs` `readJson`, `parseJsonSafe`, `check(s.object({...}), body)`, `pick(rows, fields)` | safe JSON (no `__proto__`, depth and size caps), checked fields only, chosen fields out; bad input answers 400 | every server |
 | Report | `report-bug.mjs` `mountReportBug`, `openReport(app, kind)`; server `node/issue-report.mjs` `routeIssueReport` | bug / feature / unexpected effect, screenshot with pen, arrow, box, blur, text, undo; similar-issue check; offline queue; no-hub fallback to GitHub form | all (shell) |
 | Tooltip | `initTooltips()`, `setTip()` | every `title` becomes a tooltip | all |
 | Feedback | `feedback.mjs`: `busy`, `setEnabled`, `flash`, `toast`, `track`, `jobsView` | long jobs, unavailable-but-explained controls | pots, cash |
