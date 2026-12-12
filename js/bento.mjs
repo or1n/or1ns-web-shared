@@ -83,7 +83,7 @@ if (typeof document !== "undefined" && !globalThis.__ttAuto) {
     tb.tBodies[0].append(...rows);
     th.parentNode.querySelectorAll("th").forEach((h) => { h.removeAttribute("aria-sort"); h.querySelector(".sort-glyph")?.remove(); });
     th.setAttribute("aria-sort", dir > 0 ? "ascending" : "descending");
-    b.insertAdjacentHTML("beforeend", `<span class="sort-glyph" aria-hidden="true">${dir > 0 ? " ▲" : " ▼"}</span>`);
+    const g = document.createElement("span"); g.className = "sort-glyph"; g.setAttribute("aria-hidden", "true"); g.textContent = dir > 0 ? " ▲" : " ▼"; b.append(g);
   });
   document.addEventListener("input", (e) => {
     const box = e.target.closest?.(".tt-filters"); if (!box) return;

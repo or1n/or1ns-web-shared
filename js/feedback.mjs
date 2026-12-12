@@ -23,14 +23,14 @@ export function fmtDuration(seconds) {
 /** Marks a control busy. Returns a function that ends the busy state. */
 export function busy(el, label = "") {
   if (!el || el.getAttribute("aria-busy") === "true") return () => {};
-  const html = el.innerHTML;
+  const kids = [...el.childNodes];   // the same nodes come back (no re-parsing, lit-html parts keep working)
   // Keep the width, so the row does not jump while the label is shorter.
   el.style.minWidth = `${el.offsetWidth}px`;
   el.setAttribute("aria-busy", "true");
   if (label) el.textContent = label;
   return () => {
     el.removeAttribute("aria-busy");
-    if (label) el.innerHTML = html;
+    if (label) el.replaceChildren(...kids);
     el.style.minWidth = "";
   };
 }
@@ -54,11 +54,11 @@ export function setEnabled(el, on, whyNot = "") {
 /** A short confirmation inside the control ("Copied"), then the label comes back. */
 export function flash(el, label, ms = 1600) {
   if (!el || el.dataset.flashing) return;
-  const html = el.innerHTML;
+  const kids = [...el.childNodes];
   el.dataset.flashing = "1";
   el.style.minWidth = `${el.offsetWidth}px`;
   el.textContent = `✓ ${label}`;
-  setTimeout(() => { el.innerHTML = html; el.style.minWidth = ""; delete el.dataset.flashing; }, ms);
+  setTimeout(() => { el.replaceChildren(...kids); el.style.minWidth = ""; delete el.dataset.flashing; }, ms);
 }
 
 // ---- The request bar along the top ---------------------------------------------------------------
