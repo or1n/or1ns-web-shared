@@ -1,6 +1,7 @@
 // Shared, dependency-free SVG line chart (shared/design/components.css .chart). Colour a series with a class that sets --c; add "is-dashed" for a dashed line.
 // One or more series over time, with dated ticks, a legend and a tooltip per point.
 import { esc } from "./kit.mjs";
+import { html, svg, nothing, draw } from "./view.mjs";
 const day = (t) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 export const COLORS = ["#4cc38a", "#f2b01e", "#5aa9ff", "#ff7a7a", "#b48cff", "#35d0c7", "#ff9f43", "#e66fbd", "#a3d65c", "#8aa0b8"];
 const when = (t) => new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -49,7 +50,7 @@ function dateTicks(x0, x1, plotW, hourLabels) {
 export function renderSeriesChart(el, series, opts = {}) {
   const { unit = "", digits = 2, empty = "No history yet. Import a CSV to start a price history." } = opts;
   const all = series.flatMap((s) => s.points);
-  if (!all.length) { el.innerHTML = `<p class="empty">${esc(empty)}</p>`; return; }
+  if (!all.length) { draw(html`<p class="empty">${empty}</p>`, el); return; }
   const W = 1200, H = opts.dense ? 460 : 320, pad = { t: 14, r: 24, b: 30, l: 78 };
   const ts = all.map((p) => p.t);
   let x0 = Number.isFinite(opts.xMin) ? Math.min(opts.xMin, Math.min(...ts)) : Math.min(...ts), x1 = Math.max(...ts, Number.isFinite(opts.xMax) ? opts.xMax : -Infinity);
@@ -70,25 +71,29 @@ export function renderSeriesChart(el, series, opts = {}) {
   let xShown = xTicks.length <= 6 ? xTicks : xTicks.filter((_, i) => i % Math.ceil(xTicks.length / 6) === 0), hourLabels = false;
   if (opts.dense) { const dt = dateTicks(x0, x1, W - pad.l - pad.r, (x1 - x0) < 4 * DAY); xShown = dt.out; hourLabels = dt.hours; }
   const label = opts.xLabel || ((t) => (hourLabels ? when(t) : day(t)));
+  const f1 = (n) => n.toFixed(1);
 
-  const grid = yt.map((v) => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${sy(v).toFixed(1)}" y2="${sy(v).toFixed(1)}" class="grid"/>
-    <text x="${pad.l - 8}" y="${(sy(v) + 4).toFixed(1)}" class="tick" text-anchor="end">${ax(v)}</text>`).join("");
-  const xs = xShown.map((t) => `<text x="${sx(t).toFixed(1)}" y="${H - 8}" class="tick" text-anchor="middle">${esc(label(t))}</text>`).join("");
-  const vgrid = opts.dense ? xShown.map((t) => `<line x1="${sx(t).toFixed(1)}" x2="${sx(t).toFixed(1)}" y1="${pad.t}" y2="${(H - pad.b).toFixed(1)}" class="grid"/>`).join("") : "";
+  const grid = yt.map((v) => svg`<line x1=${pad.l} x2=${W - pad.r} y1=${f1(sy(v))} y2=${f1(sy(v))} class="grid"/><text x=${pad.l - 8} y=${f1(sy(v) + 4)} class="tick" text-anchor="end">${ax(v)}</text>`);
+  const xs = xShown.map((t) => svg`<text x=${f1(sx(t))} y=${H - 8} class="tick" text-anchor="middle">${label(t)}</text>`);
+  const vgrid = opts.dense ? xShown.map((t) => svg`<line x1=${f1(sx(t))} x2=${f1(sx(t))} y1=${pad.t} y2=${f1(H - pad.b)} class="grid"/>`) : nothing;
   const clickable = typeof opts.onSeriesClick === "function";
   const dim = (s) => (opts.off && opts.off.has(String(s.key))) || (opts.focus != null && String(opts.focus) !== String(s.key));
+  const cvar = (s) => (s.color ? `--c:${s.color}` : nothing);
   const lines = series.map((s) => {
-    const d = s.points.map((p, i) => `${i ? "L" : "M"}${sx(p.t).toFixed(1)},${sy(p.y).toFixed(1)}`).join(" ");
-    const dots = (opts.dots === false || (opts.dots !== true && s.points.length > 80)) ? "" : s.points.map((p) => `<circle data-series="${esc(String(s.key))}" cx="${sx(p.t).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="4"><title>${esc(s.name)} · ${esc(when(p.t))}: ${fmt(p.y)} ${esc(unit)}${p.note ? ` (${esc(p.note)})` : ""}</title></circle>`).join("");
-    return `<g class="series ${esc(s.cls || "")}${dim(s) ? " is-dim" : ""}"${s.color ? ` style="--c:${esc(s.color)}"` : ""}><path d="${d}" class="line"/><g class="dots">${dots}</g></g>`;
-  }).join("");
+    const d = s.points.map((p, i) => `${i ? "L" : "M"}${f1(sx(p.t))},${f1(sy(p.y))}`).join(" ");
+    const dots = (opts.dots === false || (opts.dots !== true && s.points.length > 80)) ? nothing : s.points.map((p) => svg`<circle data-series=${String(s.key)} cx=${f1(sx(p.t))} cy=${f1(sy(p.y))} r="4"><title>${s.name} · ${when(p.t)}: ${fmt(p.y)} ${unit}${p.note ? ` (${p.note})` : ""}</title></circle>`);
+    return svg`<g class=${`series ${s.cls || ""}${dim(s) ? " is-dim" : ""}`} style=${cvar(s)}><path d=${d} class="line"/><g class="dots">${dots}</g></g>`;
+  });
   const legend = series.length > 1
-    ? `<ul class="chart-legend">${series.map((s) => `<li class="${esc(s.cls || "")}${dim(s) ? " is-off" : ""}"${s.color ? ` style="--c:${esc(s.color)}"` : ""}>${clickable ? `<button type="button" data-series="${esc(String(s.key))}" aria-pressed="${!dim(s)}">` : ""}<span class="swatch" aria-hidden="true"></span>${esc(s.name)}${clickable ? "</button>" : ""}</li>`).join("")}</ul>`
-    : "";
-  const note = xTicks.length === 1 ? `<p class="small muted">One import so far. Import again later to see a trend.</p>` : "";
-  el.innerHTML = `${legend}
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price history in ${esc(unit)}" class="chart${opts.thin ? " chart--thin" : ""}">
-      ${grid}${vgrid}<line x1="${pad.l}" x2="${W - pad.r}" y1="${sy(lo).toFixed(1)}" y2="${sy(lo).toFixed(1)}" class="axis"/>${xs}${lines}
-    </svg>${note}`;
+    ? html`<ul class="chart-legend">${series.map((s) => {
+        const inner = html`<span class="swatch" aria-hidden="true"></span>${s.name}`;
+        return html`<li class=${`${s.cls || ""}${dim(s) ? " is-off" : ""}`} style=${cvar(s)}>${clickable ? html`<button type="button" data-series=${String(s.key)} aria-pressed=${String(!dim(s))}>${inner}</button>` : inner}</li>`;
+      })}</ul>`
+    : nothing;
+  const note = xTicks.length === 1 ? html`<p class="small muted">One import so far. Import again later to see a trend.</p>` : nothing;
+  draw(html`${legend}
+    <svg viewBox=${`0 0 ${W} ${H}`} role="img" aria-label=${`Price history in ${unit}`} class=${`chart${opts.thin ? " chart--thin" : ""}`}>
+      ${grid}${vgrid}<line x1=${pad.l} x2=${W - pad.r} y1=${f1(sy(lo))} y2=${f1(sy(lo))} class="axis"/>${xs}${lines}
+    </svg>${note}`, el);
   if (clickable) el.onclick = (e) => { const b = e.target.closest("[data-series]"); if (b && el.contains(b)) opts.onSeriesClick(b.dataset.series); };
 }
