@@ -12,3 +12,14 @@ export { classMap } from "../vendor/lit-html/directives/class-map.js";
 export { styleMap } from "../vendor/lit-html/directives/style-map.js";
 export { live } from "../vendor/lit-html/directives/live.js";
 export { ref, createRef } from "../vendor/lit-html/directives/ref.js";
+import { render as litRender } from "../vendor/lit-html/lit-html.js";
+
+/**
+ * render() for a host that older code may have filled another way: the first time, whatever is in the host is cleared,
+ * after that lit-html updates only what changed. Use this while a screen moves over from innerHTML.
+ * @param {unknown} template @param {HTMLElement | DocumentFragment} host
+ */
+export function draw(template, host) {
+  if (!(/** @type {any} */ (host))._$litPart$) host.replaceChildren();
+  litRender(template, host);
+}
