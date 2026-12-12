@@ -14,7 +14,7 @@
 // (list pages in a few requests, 100 ms apart, like browsing) and sends you back. Without the extension the bar says so.
 import { getNewData, extensionVersion } from "./hub.mjs";
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+import { html, nothing, draw as litDraw } from "./view.mjs";
 
 export function ageInfo(iso, { freshH = 2, agingH = 24 } = {}) {
   const t = Date.parse(iso);
@@ -37,20 +37,21 @@ export function mountSourceBar(host, opts) {
     if (my !== seq) return;   /* a newer redraw started meanwhile: its numbers win */
     const age = ageInfo(info?.capturedAt, thresholds);
     const ext = extensionVersion();
-    host.innerHTML = `
+    const win = info?.window ? String(info.window).replace(/^listings of the last /i, "").replace(/ hours?$/i, "H").replace(/ minutes?$/i, " min") : "";
+    litDraw(html`
       <div class="source-bar__main">
-        <span class="source-bar__label">${esc(label)}</span>
-        <a href="${esc(source.url)}" target="_blank" rel="noopener" title="Open this source">${esc(source.name)}</a>
-        <span class="source-bar__age ${age.level}" title="${info?.capturedAt ? esc(new Date(info.capturedAt).toLocaleString("en-GB")) : ""}">${info?.capturedAt ? "read <b>" + esc(age.text.replace(/ ago$/, "")) + "</b> ago" : "not read yet"}</span>
-        ${info?.count != null ? `<span><b>${esc(Number(info.count).toLocaleString("en-US"))}</b> ${esc(info.unit || "items")}</span>` : ""}
-        ${info?.window ? `<span class="source-bar__window" title="The data covers this period">window <b>${esc(String(info.window).replace(/^listings of the last /i, "").replace(/ hours?$/i, "H").replace(/ minutes?$/i, " min"))}</b></span>` : ""}
-        ${info?.note ? `<span class="muted">${esc(info.note)}</span>` : ""}
+        <span class="source-bar__label">${label}</span>
+        <a href=${source.url} target="_blank" rel="noopener" title="Open this source">${source.name}</a>
+        <span class=${"source-bar__age " + age.level} title=${info?.capturedAt ? new Date(info.capturedAt).toLocaleString("en-GB") : ""}>${info?.capturedAt ? html`read <b>${age.text.replace(/ ago$/, "")}</b> ago` : "not read yet"}</span>
+        ${info?.count != null ? html`<span><b>${Number(info.count).toLocaleString("en-US")}</b> ${info.unit || "items"}</span>` : nothing}
+        ${win ? html`<span class="source-bar__window" title="The data covers this period">window <b>${win}</b></span>` : nothing}
+        ${info?.note ? html`<span class="muted">${info.note}</span>` : nothing}
       </div>
       <div class="source-bar__actions">
-        <span class="source-bar__msg ${tone}" role="status" aria-live="polite">${esc(message || (ext ? "" : "Extension not detected on this page: install or enable MSClassic Market Export in Chrome."))}</span>
-        ${job ? `<button type="button" class="btn btn--primary btn--sm" ${busy ? "disabled aria-busy=\"true\"" : ""} title="Opens ${esc(source.name)} in a new tab; the extension reads it and sends you back">${busy ? "Waiting for the extension…" : esc(getLabel)}</button>` : ""}
-      </div>`;
-    host.querySelector("button")?.addEventListener("click", run);
+        <span class=${"source-bar__msg " + tone} role="status" aria-live="polite">${message || (ext ? "" : "Extension not detected on this page: install or enable MSClassic Market Export in Chrome.")}</span>
+        ${job ? html`<button type="button" class="btn btn--primary btn--sm" ?disabled=${busy} aria-busy=${busy ? "true" : nothing} title=${`Opens ${source.name} in a new tab; the extension reads it and sends you back`} @click=${run}>${busy ? "Waiting for the extension…" : getLabel}</button>` : nothing}
+      </div>`, host);
+
   }
 
   async function run() {

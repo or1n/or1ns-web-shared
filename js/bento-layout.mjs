@@ -8,7 +8,6 @@
 // to move, + and - to change the width (never under the block's minimum). The layout is saved per user in this browser (localStorage), with an
 // optional second copy through `save`/`load` callbacks (for example the hub's /api/prefs or a server folder). "Reset" puts everything back.
 // Styling: design/bento.css.
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 import { arrange, move, resize } from "./bento-math.mjs";
 export { arrange, move, resize };
 
@@ -44,7 +43,7 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   const addHandles = () => blocks().forEach((b) => {
     if (b.querySelector(":scope > .bento-handle")) return;
     const h = document.createElement("div"); h.className = "bento-handle";
-    h.innerHTML = `<button type="button" data-m="-1" aria-label="Move earlier" title="Move up / left">↑</button><button type="button" data-m="1" aria-label="Move later" title="Move down / right">↓</button><button type="button" class="bento-move" aria-label="Move this block: drag, or focus and use the arrow keys" title="Drag to move (arrow keys also work)">⠿</button><button type="button" data-w="-1" aria-label="Narrower" title="Narrower">−</button><button type="button" data-w="1" aria-label="Wider" title="Wider">+</button>`;
+    render(html`<button type="button" data-m="-1" aria-label="Move earlier" title="Move up / left">↑</button><button type="button" data-m="1" aria-label="Move later" title="Move down / right">↓</button><button type="button" class="bento-move" aria-label="Move this block: drag, or focus and use the arrow keys" title="Drag to move (arrow keys also work)">⠿</button><button type="button" data-w="-1" aria-label="Narrower" title="Narrower">−</button><button type="button" data-w="1" aria-label="Wider" title="Wider">+</button>`, h);
     b.prepend(h);
   });
   // packing: every item of the grid spans as many 1px rows as it is tall (plus the gap), so each column stacks tightly and a closed block leaves no hole
@@ -107,7 +106,7 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
     if (!map) { map = document.createElement("div"); map.className = "bento-map"; map.setAttribute("aria-hidden", "true"); document.body.appendChild(map); }
     const by = new Map(blocks().map((x) => [x.dataset.bentoId, x]));
     map.style.setProperty("--cols", cols);
-    map.innerHTML = `<div class="bento-map__t">Layout</div><div class="bento-map__g">${state.order.map((id) => `<div class="bento-map__b${id === activeId ? " is-active" : ""}" data-map="${esc(id)}" style="grid-column:span ${state.span[id] || 1}">${esc(nameOf(by.get(id)))}</div>`).join("")}</div>`;
+    render(html`<div class="bento-map__t">Layout</div><div class="bento-map__g">${state.order.map((id) => html`<div class=${"bento-map__b" + (id === activeId ? " is-active" : "")} data-map=${id} style=${`grid-column:span ${state.span[id] || 1}`}>${nameOf(by.get(id))}</div>`)}</div>`, map);
   }
   let drag = null, raf = 0;
   const hit = (x, y) => { let best = null, bd = Infinity; for (const el of blocks()) { if (el.dataset.bentoId === drag.id) continue; const r = el.getBoundingClientRect(); if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return el; const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (d < bd) { bd = d; best = el; } } return best; };

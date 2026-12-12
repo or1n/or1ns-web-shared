@@ -14,10 +14,10 @@
 // Typing in the search or level boxes only refreshes the list below them: the boxes keep focus and what you typed.
 // CSS: design/maple-ui.css (.pp*).
 import { genderOk, getGender } from "./gender.mjs";
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+import { html, nothing, render, fresh } from "./view.mjs";
 const meso = (n) => (n == null ? "" : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/, "") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(n));
-const icon = (src, alt) => (src ? `<img class="pp-icon" src="${esc(src)}"${alt ? ` data-alt="${esc(alt)}"` : ""} alt="" loading="lazy" decoding="async">` : `<span class="pp-icon pp-icon--empty" aria-hidden="true">?</span>`);
-const chips = (stats = []) => stats.slice(0, 4).map((s) => `<span class="stat-chip${s.tone ? " stat-chip--" + esc(s.tone) : ""}"><small>${esc(s.label)}</small>${esc(s.value)}</span>`).join("");
+const icon = (src, alt) => (src ? html`<img class="pp-icon" src=${src} data-alt=${alt || nothing} alt="" loading="lazy" decoding="async">` : html`<span class="pp-icon pp-icon--empty" aria-hidden="true">?</span>`);
+const chips = (stats = []) => stats.slice(0, 4).map((s) => html`<span class=${"stat-chip" + (s.tone ? " stat-chip--" + s.tone : "")}><small>${s.label}</small>${s.value}</span>`);
 const NO_LEVEL = new Set(["stars", "pet", "hair", "face", "skin"]);   // categories without a level, job or gender: those controls are greyed out
 
 export function renderPiecePicker(host, o = {}) {
@@ -26,33 +26,35 @@ export function renderPiecePicker(host, o = {}) {
   let cat = o.category || "all";
   const f = { job: "usable", lvMin: 0, lvMax: 0, gender: "any", ...(o.filters || {}) };
   const wornCount = slots.filter((s) => worn[s.key]).length;
-  host.innerHTML = `<div class="pp${o.allFirst ? " pp--all-first" : ""}">
+  const opt = (s) => html`<option value=${s.key}>${s.label}</option>`;
+  const row = (s) => {
+    const w = worn[s.key];
+    return html`<li class=${"pp-row" + (o.category === s.key ? " is-on" : "") + (w ? "" : " is-empty") + (s.disabled ? " is-disabled" : "")} data-slot=${s.key} tabindex="0" role="button" aria-label=${s.label + (w ? ": " + w.name : ": empty")}>
+          ${icon(w?.icon)}<div class="pp-row__main"><b>${s.disabled ? s.disabled : w ? w.name : "Empty"}</b><small>${s.label}${w?.level != null ? " · Lv " + w.level : ""}</small><div class="stat-chips">${w ? chips(w.stats) : nothing}</div></div>
+          <div class="pp-row__side">${w?.price != null ? html`<span class="pp-price" title="Usual price">${meso(w.price)}</span>` : nothing}${w ? html`<button type="button" class="pp-x" data-clear=${s.key} aria-label=${"Take off " + w.name} title="Take off">✕</button>` : nothing}</div></li>`;
+  };
+  fresh(html`<div class=${"pp" + (o.allFirst ? " pp--all-first" : "")}>
     <section class="pp__col pp__worn" aria-label="Worn pieces">
-      <header class="pp__head"><span>${esc(o.wornTitle || "Equipment")}</span><span class="pp__count">${wornCount}</span></header>
-      ${o.look ? `<div class="pp-look" role="group" aria-label="Look">${o.look.map((l) => `<button type="button" class="${o.category === l.key ? "is-on" : ""}" data-look="${esc(l.key)}" title="${esc(l.label)}" aria-label="${esc(l.label)}"><img src="${esc(l.icon)}" alt=""></button>`).join("")}</div>` : ""}
-      <ul class="pp__rows">${slots.map((s) => {
-        const w = worn[s.key];
-        return `<li class="pp-row${o.category === s.key ? " is-on" : ""}${w ? "" : " is-empty"}${s.disabled ? " is-disabled" : ""}" data-slot="${esc(s.key)}" tabindex="0" role="button" aria-label="${esc(s.label)}${w ? ": " + esc(w.name) : ": empty"}">
-          ${icon(w?.icon)}<div class="pp-row__main"><b>${esc(s.disabled ? s.disabled : w ? w.name : "Empty")}</b><small>${esc(s.label)}${w?.level != null ? " · Lv " + esc(w.level) : ""}</small><div class="stat-chips">${w ? chips(w.stats) : ""}</div></div>
-          <div class="pp-row__side">${w?.price != null ? `<span class="pp-price" title="Usual price">${esc(meso(w.price))}</span>` : ""}${w ? `<button type="button" class="pp-x" data-clear="${esc(s.key)}" aria-label="Take off ${esc(w.name)}" title="Take off">✕</button>` : ""}</div></li>`;
-      }).join("")}</ul>
+      <header class="pp__head"><span>${o.wornTitle || "Equipment"}</span><span class="pp__count">${wornCount}</span></header>
+      ${o.look ? html`<div class="pp-look" role="group" aria-label="Look">${o.look.map((l) => html`<button type="button" class=${o.category === l.key ? "is-on" : ""} data-look=${l.key} title=${l.label} aria-label=${l.label}><img src=${l.icon} alt=""></button>`)}</div>` : nothing}
+      <ul class="pp__rows">${slots.map(row)}</ul>
     </section>
     <section class="pp__col pp__all" aria-label="All pieces">
-      <header class="pp__head"><span>${esc(o.allTitle || "All pieces")}</span><span class="pp__count" id="pp-count"></span></header>
+      <header class="pp__head"><span>${o.allTitle || "All pieces"}</span><span class="pp__count" id="pp-count"></span></header>
       <div class="pp__filters">
-        <div class="pp-jobs" role="group" aria-label="Which jobs"><button type="button" class="chip-btn is-on" data-job="Thief" aria-pressed="true" title="Gear for your own job">${esc(o.jobName || "Thief")}</button><button type="button" class="chip-btn is-on" data-job="Any" aria-pressed="true" title="Gear any job can wear">Any job</button></div>
+        <div class="pp-jobs" role="group" aria-label="Which jobs"><button type="button" class="chip-btn is-on" data-job="Thief" aria-pressed="true" title="Gear for your own job">${o.jobName || "Thief"}</button><button type="button" class="chip-btn is-on" data-job="Any" aria-pressed="true" title="Gear any job can wear">Any job</button></div>
         <div class="pp-levels"><label class="field"><span class="field__label">Level from</span><input class="pp-lv1" type="number" min="0" max="200" inputmode="numeric" placeholder="any" aria-label="Lowest level"></label>
         <label class="field"><span class="field__label">to</span><input class="pp-lv2" type="number" min="0" max="200" inputmode="numeric" placeholder="any" aria-label="Highest level"></label>
         <button type="button" class="btn btn--sm btn--ghost pp-reset" title="Clear the job and level limits">Reset</button></div>
       </div>
       <div class="pp__tools">
-        <select class="pp-cat" aria-label="Category"><option value="all">All</option>${slots.map((s) => `<option value="${esc(s.key)}">${esc(s.label)}</option>`).join("")}${(o.extraCats || []).map((s) => `<option value="${esc(s.key)}">${esc(s.label)}</option>`).join("")}</select>
+        <select class="pp-cat" aria-label="Category"><option value="all">All</option>${slots.map(opt)}${(o.extraCats || []).map(opt)}</select>
         <input class="pp-q" type="search" placeholder="Search by name…" aria-label="Search pieces">
       </div>
-      <div class="pp-sorts" role="group" aria-label="Sort"><span class="small muted">Sort</span>${[["level", "Level"], ["name", "Name"], ["price", "Price"]].map(([k, l]) => `<button type="button" class="chip-btn" data-sort="${k}" data-label="${l}" aria-pressed="false">${l}</button>`).join("")}</div>
+      <div class="pp-sorts" role="group" aria-label="Sort"><span class="small muted">Sort</span>${[["level", "Level"], ["name", "Name"], ["price", "Price"]].map(([k, l]) => html`<button type="button" class="chip-btn" data-sort=${k} data-label=${l} aria-pressed="false"></button>`)}</div>
       <div class="pp__grid" role="listbox" aria-label="Pieces"></div>
       <div class="pp__hint" id="pp-hint" aria-live="polite"></div>
-    </section></div>`;
+    </section></div>`, host);
 
   const $ = (s) => host.querySelector(s);
   const grid = $(".pp__grid"), qi = $(".pp-q");
@@ -60,7 +62,7 @@ export function renderPiecePicker(host, o = {}) {
   const GLYPH = { level: ["0–99", "99–0"], name: ["A–Z", "Z–A"], price: ["low–high", "high–low"] };
   const jobsOn = (j) => j === "all" || j === "usable" ? ["Thief", "Any"] : [j];
   host.querySelectorAll(".pp-jobs [data-job]").forEach((b) => { const on = jobsOn(f.job).includes(b.dataset.job); b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); });
-  const markSort = () => host.querySelectorAll(".pp-sorts [data-sort]").forEach((b) => { const on = b.dataset.sort === sortKey; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); const g = GLYPH[b.dataset.sort]; b.innerHTML = `${esc(b.dataset.label)}${on ? ` <span class="sort-glyph" title="Click again to reverse">${sortDir > 0 ? "▲" : "▼"} ${g[sortDir > 0 ? 0 : 1]}</span>` : ""}`; }); markSort();
+  const markSort = () => host.querySelectorAll(".pp-sorts [data-sort]").forEach((b) => { const on = b.dataset.sort === sortKey; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on)); const g = GLYPH[b.dataset.sort]; render(html`${b.dataset.label}${on ? html` <span class="sort-glyph" title="Click again to reverse">${sortDir > 0 ? "▲" : "▼"} ${g[sortDir > 0 ? 0 : 1]}</span>` : nothing}`, b); }); markSort();
   $(".pp-lv1").value = f.lvMin || ""; $(".pp-lv2").value = f.lvMax || ""; $(".pp-cat").value = cat; qi.value = o.query || "";
 
   const read = () => ({ sortDir, sort: sortKey, job: (() => { const on = [...host.querySelectorAll(".pp-jobs .is-on")].map((b) => b.dataset.job); return on.length === 2 || !on.length ? "usable" : on[0]; })(), gender: getGender(), lvMin: Number($(".pp-lv1").value) || 0, lvMax: Number($(".pp-lv2").value) || 0 });
@@ -81,11 +83,13 @@ export function renderPiecePicker(host, o = {}) {
       });
     $("#pp-count").textContent = list.length;
     grid.scrollTop = 0;
-    grid.innerHTML = list.slice(0, limit).map((p) => {
+    const tile = (p) => {
       const on = worn[p.slot]?.id === p.id;
-      return `<button type="button" role="option" class="pp-tile${on ? " is-worn" : ""}${p.dim ? " is-dim" : ""}" data-slot="${esc(p.slot)}" data-id="${esc(p.id)}" aria-selected="${on}" title="${esc(p.name)}${p.level != null ? " · Lv " + esc(p.level) : ""}${p.gender ? " · " + p.gender : ""}${p.price != null ? " · " + esc(meso(p.price)) : ""}">
-        ${icon(p.icon, p.iconAlt)}<span class="pp-tile__name">${esc(p.name)}</span><span class="pp-tile__stats">${p.level != null ? `Lv ${esc(p.level)}` : ""}${(p.stats || []).filter((x) => x.label !== "Slots" && x.label !== "Lv").slice(0, 3).map((x) => ` · ${esc(x.label)} ${esc(x.value)}`).join("")}</span>${p.price != null ? `<span class="pp-tile__price"${p.crafted ? ' title="Cheaper to craft yourself: ingredients at market price plus the crafting fee"' : ""}>${p.crafted ? "⚒ " : ""}${esc(meso(p.price))}</span>` : ""}</button>`;
-    }).join("") + (list.length > limit ? `<button type="button" class="btn btn--sm pp-more" data-more>Show ${Math.min(120, list.length - limit)} more (${list.length - limit} left)</button>` : "") || `<p class="empty">No pieces match. Widen the level, gender or job, or press Reset.</p>`;
+      const stats = (p.stats || []).filter((x) => x.label !== "Slots" && x.label !== "Lv").slice(0, 3).map((x) => ` · ${x.label} ${x.value}`).join("");
+      return html`<button type="button" role="option" class=${"pp-tile" + (on ? " is-worn" : "") + (p.dim ? " is-dim" : "")} data-slot=${p.slot} data-id=${p.id} aria-selected=${String(on)} title=${p.name + (p.level != null ? " · Lv " + p.level : "") + (p.gender ? " · " + p.gender : "") + (p.price != null ? " · " + meso(p.price) : "")}>
+        ${icon(p.icon, p.iconAlt)}<span class="pp-tile__name">${p.name}</span><span class="pp-tile__stats">${p.level != null ? `Lv ${p.level}` : ""}${stats}</span>${p.price != null ? html`<span class="pp-tile__price" title=${p.crafted ? "Cheaper to craft yourself: ingredients at market price plus the crafting fee" : nothing}>${p.crafted ? "⚒ " : ""}${meso(p.price)}</span>` : nothing}</button>`;
+    };
+    render(list.length ? html`${list.slice(0, limit).map(tile)}${list.length > limit ? html`<button type="button" class="btn btn--sm pp-more" data-more>Show ${Math.min(120, list.length - limit)} more (${list.length - limit} left)</button>` : nothing}` : html`<p class="empty">No pieces match. Widen the level, gender or job, or press Reset.</p>`, grid);
   };
   const hint = () => { const h = $("#pp-hint"); const room = grid.scrollHeight - grid.clientHeight; const more = room - grid.scrollTop > 4; h.textContent = !room ? "" : more ? "↓ scroll for more pieces" : "↑ end of the list: scroll up for the first pieces"; };
   grid.addEventListener("scroll", hint, { passive: true });

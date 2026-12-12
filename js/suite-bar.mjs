@@ -13,7 +13,7 @@ export const PERSONAL = [
 ];
 import { getPref, setPref, applyPrefs, tr } from "./suite-prefs.mjs";
 import { mountReportBug } from "./report-bug.mjs";
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+import { html, nothing, render, fresh } from "./view.mjs";
 
 const CSS = `
 .suite-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;padding:.4rem .9rem;font:14px/1.3 system-ui,"Segoe UI",sans-serif;
@@ -45,11 +45,7 @@ export function mountSuiteBar({ appId, header = null } = {}) {
   const bar = document.createElement("nav"); bar.className = "suite-bar"; bar.setAttribute("aria-label", "Personal apps");
   const draw = () => {
     const t = (k) => tr(T, k), dark = getPref("theme") !== "light", nl = getPref("lang") === "nl";
-    bar.innerHTML = `<span class="suite-bar__label">${esc(t("label"))}</span>` + PERSONAL.map((a) => `<a href="${esc(a.url)}"${a.id === appId ? ' aria-current="page"' : ""}><span aria-hidden="true">${esc(a.glyph)}</span>${esc(t(a.id))}</a>`).join("")
-      + `<span class="suite-bar__space"></span>`
-      + `<button type="button" data-lang-toggle title="${esc(t("langTip"))}" aria-label="${esc(t("langTip"))}"><b>${nl ? "NL" : "EN"}</b><span aria-hidden="true" style="opacity:.55">${nl ? "EN" : "NL"}</span></button>`
-      + `<button type="button" data-theme-toggle title="${esc(t("themeTip"))}" aria-pressed="${dark}"><span aria-hidden="true">${dark ? "☾" : "☀"}</span>${esc(t(dark ? "dark" : "light"))}</button>`
-      + `<button type="button" data-storage title="${esc(t("storageTip"))}">${esc(t("storage"))}</button>`;
+    render(html`<span class="suite-bar__label">${t("label")}</span>${PERSONAL.map((a) => html`<a href=${a.url} aria-current=${a.id === appId ? "page" : nothing}><span aria-hidden="true">${a.glyph}</span>${t(a.id)}</a>`)}<span class="suite-bar__space"></span><button type="button" data-lang-toggle title=${t("langTip")} aria-label=${t("langTip")}><b>${nl ? "NL" : "EN"}</b><span aria-hidden="true" style="opacity:.55">${nl ? "EN" : "NL"}</span></button><button type="button" data-theme-toggle title=${t("themeTip")} aria-pressed=${String(dark)}><span aria-hidden="true">${dark ? "☾" : "☀"}</span>${t(dark ? "dark" : "light")}</button><button type="button" data-storage title=${t("storageTip")}>${t("storage")}</button>`, bar);
   };
   draw();
   document.body.prepend(bar);
@@ -70,16 +66,16 @@ async function call(path, header, body, base = "") {
 /** The Storage dialog: your data lives on this PC; you may also copy it to the server folder (and pull it back). */
 export async function storageDialog(header = null, base = "") {
   let s; try { s = await call("/api/storage", header, undefined, base); } catch { alert("This app's server did not answer."); return; }
-  let d = document.querySelector("dialog.suite-dialog"); d?.remove();
+  /** @type {HTMLDialogElement} */ let d = document.querySelector("dialog.suite-dialog"); d?.remove();
   d = document.createElement("dialog"); d.className = "suite-dialog";
   const draw = (msg = "") => {
-    d.innerHTML = `<h2>Where your data is saved</h2>
-      <p>On this PC: <code>${esc(s.local)}</code>. Nothing needs the server to work.</p>
-      <label><span><input type="checkbox" id="sd-on"${s.mirror.enabled ? " checked" : ""}> Also save a copy to the server folder (about once a minute, changed files only)</span></label>
-      <label>Server folder<input type="text" id="sd-root" value="${esc(s.mirror.root)}"></label>
-      <p class="small" style="opacity:.7;margin:.25rem 0">Copy goes to <code>${esc(s.serverFolder)}</code>. Later this can be a NAS share (for example <code>\\\\nas\\share\\userdata</code>).</p>
+    fresh(html`<h2>Where your data is saved</h2>
+      <p>On this PC: <code>${s.local}</code>. Nothing needs the server to work.</p>
+      <label><span><input type="checkbox" id="sd-on" ?checked=${!!s.mirror.enabled}> Also save a copy to the server folder (about once a minute, changed files only)</span></label>
+      <label>Server folder<input type="text" id="sd-root" .value=${s.mirror.root || ""}></label>
+      <p class="small" style="opacity:.7;margin:.25rem 0">Copy goes to <code>${s.serverFolder}</code>. Later this can be a NAS share (for example <code>${String.raw`\\nas\share\userdata`}</code>).</p>
       <div class="row"><button type="button" id="sd-save">Save setting</button><button type="button" id="sd-sync">Copy to server now</button><button type="button" id="sd-pull">Get from server</button><button type="button" id="sd-close">Close</button></div>
-      <p id="sd-msg" role="status">${esc(msg)}</p>`;
+      <p id="sd-msg" role="status">${msg}</p>`, d);
     d.querySelector("#sd-close").onclick = () => d.close();
     d.querySelector("#sd-save").onclick = async () => { const r = await call("/api/storage", header, { mirror: { enabled: d.querySelector("#sd-on").checked, root: d.querySelector("#sd-root").value } }, base); s.mirror = r.mirror; draw("Saved."); };
     d.querySelector("#sd-sync").onclick = async () => { const r = await call("/api/storage/sync", header, {}, base); draw(r.ok ? `Copied ${r.copied} file(s) to ${r.to}.` : r.error); };

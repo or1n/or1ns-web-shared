@@ -1,5 +1,6 @@
 // Shared UI helpers used by every web app: theme toggle, tabs, menus, range controls, escaping.
 import { getPref, setPref } from "./suite-prefs.mjs";
+import { html, render } from "./view.mjs";
 
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -112,18 +113,18 @@ export function initMenus(root = document) {
 export function rangeControl(host, { id, label, min, max, step, value, unit = "", onChange }) {
   const wrap = document.createElement("div");
   wrap.className = "rc";
-  wrap.innerHTML = `
+  render(html`
     <div class="rc__head">
-      <span class="rc__label" id="${id}-label">${esc(label)}</span>
+      <span class="rc__label" id=${id + "-label"}>${label}</span>
       <span class="rc__readout" aria-hidden="true"></span>
     </div>
     <div class="rc__track">
-      <input id="${id}" class="rc__slider" type="range" min="${min}" max="${max}" step="${step}" value="${value}" aria-labelledby="${id}-label">
+      <input id=${id} class="rc__slider" type="range" min=${min} max=${max} step=${step} .value=${String(value)} aria-labelledby=${id + "-label"}>
       <div class="rc__bubble" hidden>
-        <input class="rc__num" type="number" min="${min}" max="${max}" step="${step}" value="${value}" aria-label="${esc(label)} exact value">
-        <span class="rc__unit">${esc(unit)}</span>
+        <input class="rc__num" type="number" min=${min} max=${max} step=${step} .value=${String(value)} aria-label=${label + " exact value"}>
+        <span class="rc__unit">${unit}</span>
       </div>
-    </div>`;
+    </div>`, wrap);
   host.appendChild(wrap);
   const slider = wrap.querySelector(".rc__slider");
   const num = wrap.querySelector(".rc__num");
