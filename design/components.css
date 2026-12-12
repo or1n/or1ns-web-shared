@@ -810,3 +810,10 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 [data-pool-table] tbody tr { cursor: pointer; }
 [data-pool-table] tbody tr:has([data-pool][aria-pressed="true"]) td { background: color-mix(in srgb, var(--accent, #3a8) 14%, transparent); }
 [data-pool-table] .icon-toggle { inline-size: 2rem; block-size: 2rem; }
+
+/* Item pool filters (js/item-pool.mjs): on/off chips in columns of related types, no dropdowns */
+.pool-filters { display: grid; gap: var(--space-2); }
+.pool-filters__row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.pool-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-2) var(--space-3); }
+.pool-group { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1); }
+.pool-group .chip-toggle { justify-content: space-between; text-align: left; min-height: 1.9rem; padding-block: 0; }
