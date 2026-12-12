@@ -1,4 +1,5 @@
 // Bento helpers shared by every MSClassic app: escaping, number formats, tiles, sortable tables, chips, stat chips.
+import { sortRows, sortText, pickLists } from "./table-math.mjs";
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 export const fmt = (n, d = 0) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: d }) : "—");
 /** 1,250,000 → "1.25M", 450,000 → "450K": the way prices are spoken in the game. */
@@ -51,21 +52,13 @@ export const statusChip = (status) => chip(status, status === "workbook" || stat
 export function table({ columns, rows, sort, empty = "Nothing to show.", filters: withFilters = true, fit = true }) {   // fit: headers and cells wrap so every column fits the width (use two-line cells: value<br><small>detail</small>)
   if (!rows.length) return `<p class="empty">${esc(empty)}</p>`;
   const key = sort?.key, dir = sort?.dir ?? 1;
-  const col = columns.find((c) => c.key === key);
-  const sorted = col ? [...rows].sort((a, b) => {
-    const get = col.value || ((r) => r[col.key]);
-    const x = get(a), y = get(b);
-    if (x == null && y == null) return 0;
-    if (x == null) return 1;
-    if (y == null) return -1;
-    return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })) * dir;
-  }) : rows;
+  const sorted = sortRows(columns, rows, sort);
   const head = columns.map((c) => `<th scope="col" class="${c.num ? "num" : ""}" ${c.key === key ? `aria-sort="${dir > 0 ? "ascending" : "descending"}"` : ""}><button type="button" class="tt-sort" data-sort="${esc(c.key)}"${c.title ? ` title="${esc(c.title)}"` : ""}>${esc(c.label)}${c.key === key ? `<span class="sort-glyph" aria-hidden="true">${dir > 0 ? " ▲" : " ▼"}</span>` : ""}</button></th>`).join("");
   // every cell carries its sort value, so a table nobody bound still sorts in the page (see autoSort below)
-  const sv = (c, r) => { const v = c.value ? c.value(r) : r[c.key]; return v == null || (typeof v === "object") ? "" : String(v); };
+  const sv = sortText;
   const body = sorted.map((r) => `<tr>${columns.map((c) => `<td class="${c.num ? "num" : ""}" data-v="${esc(sv(c, r))}">${c.cell ? c.cell(r) : esc(r[c.key] ?? "")}</td>`).join("")}</tr>`).join("");
   // filters: a text box, and a pick list for each column with a few repeating values (class, town, kind…)
-  const picks = rows.length >= 8 ? columns.map((c, i) => { const vals = [...new Set(rows.map((r) => sv(c, r)).filter(Boolean))]; return vals.length >= 2 && vals.length <= 15 && vals.length < rows.length && !c.num ? `<label class="field tt-pick"><span class="field__label">${esc(c.label)}</span><select data-col="${i}"><option value="">All</option>${vals.sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).map((v) => `<option>${esc(v)}</option>`).join("")}</select></label>` : ""; }).join("") : "";
+  const picks = pickLists(columns, rows).map((p) => `<label class="field tt-pick"><span class="field__label">${esc(p.label)}</span><select data-col="${p.index}"><option value="">All</option>${p.values.map((v) => `<option>${esc(v)}</option>`).join("")}</select></label>`).join("");
   const filters = withFilters && rows.length >= 8 ? `<div class="filters tt-filters"><label class="field"><span class="field__label">Filter rows</span><input type="search" class="tt-q" placeholder="Type to filter"></label>${picks}<span class="small muted tt-count"></span></div>` : "";
   return `${filters}<div class="table-wrap"><table class="sort-table${fit ? " sort-table--fit" : ""}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
