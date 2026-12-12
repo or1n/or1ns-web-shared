@@ -12,15 +12,16 @@ import { sortRows, sortText, pickLists } from "./table-math.mjs";
 
 /**
  * @param {{ columns: any[], rows: any[], sort?: { key: string, dir?: number } | null, empty?: string, filters?: boolean, fit?: boolean,
- *           rowKey?: (row: any) => unknown }} o   rowKey keeps each row's elements when rows move (faster redraws, focus stays)
+ *           rowKey?: (row: any) => unknown, rowId?: (row: any) => string | number }} o   rowKey keeps each row's elements when rows move (faster redraws, focus stays)
  */
-export function tableView({ columns, rows, sort = null, empty = "Nothing to show.", filters = true, fit = true, rowKey }) {
+export function tableView({ columns, rows, sort = null, empty = "Nothing to show.", filters = true, fit = true, rowKey, rowId }) {
   if (!rows.length) return html`<p class="empty">${empty}</p>`;
   const key = sort?.key, dir = sort?.dir ?? 1;
   const sorted = sortRows(columns, rows, sort);
   const th = (c) => html`<th scope="col" class=${c.num ? "num" : ""} aria-sort=${c.key === key ? (dir > 0 ? "ascending" : "descending") : nothing}><button type="button" class="tt-sort" data-sort=${c.key} title=${c.title || nothing}>${c.label}${c.key === key ? html`<span class="sort-glyph" aria-hidden="true">${dir > 0 ? " ▲" : " ▼"}</span>` : nothing}</button></th>`;
   const td = (c, r) => html`<td class=${c.num ? "num" : ""} data-v=${sortText(c, r)}>${c.cell ? c.cell(r) : r[c.key] ?? ""}</td>`;
-  const tr = (r) => html`<tr>${columns.map((c) => td(c, r))}</tr>`;
+  // rowId: each row is clickable and reachable with Tab (class row-click, data-id); the page listens for the click or Enter
+  const tr = rowId ? (r) => html`<tr class="row-click" tabindex="0" data-id=${rowId(r)}>${columns.map((c) => td(c, r))}</tr>` : (r) => html`<tr>${columns.map((c) => td(c, r))}</tr>`;
   const body = rowKey ? repeat(sorted, rowKey, tr) : sorted.map(tr);
   const picks = pickLists(columns, rows);
   const bar = filters && rows.length >= 8
