@@ -13,6 +13,7 @@
 // Opt out per element with data-native (e.g. <select data-native>). Multi-selects are left native.
 // Styles: components.css (.pick-btn, .pick-pop, .pick-opt, .cal).
 
+import { html, render } from "./view.mjs";
 const DONE = new WeakSet();
 let openPop = null;
 
@@ -152,7 +153,7 @@ export function enhanceDate(input) {
   btn.title = "Choose a date";
   btn.setAttribute("aria-label", "Choose a date");
   btn.setAttribute("aria-haspopup", "dialog");
-  btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1h1.5v2h5V1H12v2h2v12H2V3h2zm-.5 5v7.5h9V6z"/></svg>';
+  render(html`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1h1.5v2h5V1H12v2h2v12H2V3h2zm-.5 5v7.5h9V6z"/></svg>`, btn);
   input.after(btn);
   mirror(input, btn, () => { btn.hidden = input.hidden; });
 

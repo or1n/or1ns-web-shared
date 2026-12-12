@@ -1,5 +1,6 @@
 // Every tile (a .tile-surface with a .tile__head) can be closed and opened: a chevron in its header, remembered per app and title.
 // Works for tiles drawn later too (MutationObserver). Keyboard: the chevron is a real button; aria-expanded tells screen readers.
+import { html, render } from "./view.mjs";
 const KEY = "msc.collapsed.v1";
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* storage blocked */ } };
@@ -12,7 +13,7 @@ function enhance(tile) {
   tile.dataset.collapsible = "1";
   const key = label(tile, head), state = load();
   const btn = document.createElement("button");
-  btn.type = "button"; btn.className = "tile__toggle"; btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  btn.type = "button"; btn.className = "tile__toggle"; render(html`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`, btn);
   const set = (closed, remember = true) => { tile.classList.toggle("is-collapsed", closed); btn.setAttribute("aria-expanded", String(!closed)); btn.setAttribute("aria-label", (closed ? "Open " : "Close ") + key.split("|")[1]); btn.title = closed ? "Open" : "Close"; if (remember) { const s = load(); if (closed) s[key] = 1; else delete s[key]; save(s); } };
   btn.addEventListener("click", (e) => { e.stopPropagation(); set(!tile.classList.contains("is-collapsed")); });
   head.append(btn);

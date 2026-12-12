@@ -9,23 +9,10 @@
 // optional second copy through `save`/`load` callbacks (for example the hub's /api/prefs or a server folder). "Reset" puts everything back.
 // Styling: design/bento.css.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+import { arrange, move, resize } from "./bento-math.mjs";
+export { arrange, move, resize };
 
-/** Pure layout maths (tested): apply an order and spans to a list of block ids, respecting limits. */
-export function arrange(ids, saved = {}, { cols = 3, limits = {} } = {}) {
-  // a block new since the order was saved goes where the page puts it (after the block before it), not at the very end
-  const known = new Set(ids), order = (saved.order || []).filter((i) => known.has(i));
-  ids.forEach((id, k) => { if (order.includes(id)) return; const prev = ids.slice(0, k).reverse().find((p) => order.includes(p)); order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, id); });
-  const span = {};
-  for (const id of ids) {
-    const lim = limits[id] || {}, min = Math.max(1, Math.min(cols, lim.min || 1)), max = Math.max(min, Math.min(cols, lim.max || cols));
-    const want = Number(saved.span?.[id]) || lim.def || min;
-    span[id] = Math.max(min, Math.min(max, Math.round(want)));
-  }
-  return { order, span };
-}
-export const move = (order, id, delta) => { const i = order.indexOf(id), j = Math.max(0, Math.min(order.length - 1, i + delta)); if (i < 0 || i === j) return order; const o = [...order]; o.splice(i, 1); o.splice(j, 0, id); return o; };
-export const resize = (span, id, delta, { cols = 3, limits = {} } = {}) => { const lim = limits[id] || {}, min = Math.max(1, lim.min || 1), max = Math.min(cols, lim.max || cols); return { ...span, [id]: Math.max(min, Math.min(max, (span[id] || min) + delta)) }; };
-
+import { html, render } from "./view.mjs";
 const slug = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 
 /**
@@ -81,7 +68,7 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
 
   // toolbar
   const bar = document.createElement("div"); bar.className = "bento-bar";
-  bar.innerHTML = `<button type="button" class="btn btn--sm" data-act="edit" aria-pressed="false">Arrange blocks</button><button type="button" class="btn btn--ghost btn--sm" data-act="reset" hidden>Reset layout</button><span class="small muted" data-hint hidden>Drag the ⠿ handle, or focus it and press the arrow keys. + and − change the width.</span>`;
+  render(html`<button type="button" class="btn btn--sm" data-act="edit" aria-pressed="false">Arrange blocks</button><button type="button" class="btn btn--ghost btn--sm" data-act="reset" hidden>Reset layout</button><span class="small muted" data-hint hidden>Drag the ⠿ handle, or focus it and press the arrow keys. + and − change the width.</span>`, bar);
   const host = barHost || container.parentElement; host.insertBefore(bar, barHost ? null : container);
   const live = document.createElement("div"); live.setAttribute("role", "status"); live.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"; bar.appendChild(live);
   bar.addEventListener("click", (e) => {

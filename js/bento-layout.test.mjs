@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { arrange, move, resize } from "./bento-layout.mjs";
+import { arrange, move, resize } from "./bento-math.mjs";
 const lim = { wide: { min: 2 }, small: { max: 1 } };
 let s = arrange(["a", "b", "wide", "small"], {}, { cols: 3, limits: lim });
 assert.deepEqual(s.order, ["a", "b", "wide", "small"]);

@@ -6,10 +6,11 @@
 // loading.track(promise, "Label") counts a task: the bar moves as the tracked tasks finish.
 let el = null, ring = null, pctEl = null, labelEl = null, value = 0, shown = 0, raf = 0, timer = 0, tasks = 0, doneTasks = 0;
 const C = 2 * Math.PI * 34;
+import { html, render } from "./view.mjs";
 function ensure() {
   if (el) return;
   el = document.createElement("div"); el.className = "loading-veil"; el.setAttribute("role", "progressbar"); el.setAttribute("aria-label", "Loading"); el.setAttribute("aria-valuemin", "0"); el.setAttribute("aria-valuemax", "100");
-  el.innerHTML = `<div class="loading-box"><svg viewBox="0 0 80 80" width="96" height="96" aria-hidden="true"><circle class="loading-track" cx="40" cy="40" r="34"/><circle class="loading-fill" cx="40" cy="40" r="34" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><b class="loading-pct">0%</b><span class="loading-label">Loading…</span></div>`;
+  render(html`<div class="loading-box"><svg viewBox="0 0 80 80" width="96" height="96" aria-hidden="true"><circle class="loading-track" cx="40" cy="40" r="34"/><circle class="loading-fill" cx="40" cy="40" r="34" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><b class="loading-pct">0%</b><span class="loading-label">Loading…</span></div>`, el);
   (document.body || document.documentElement).append(el);
   ring = el.querySelector(".loading-fill"); pctEl = el.querySelector(".loading-pct"); labelEl = el.querySelector(".loading-label");
   document.documentElement.setAttribute("data-loading", "");

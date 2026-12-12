@@ -26,6 +26,8 @@ export function createQueue({ now = () => Date.now(), perMinute = 30, repeatMs =
 }
 
 const queue = createQueue();
+// browser messages that are harmless and say nothing about our code
+const NOISE = /ResizeObserver loop|Script error\.?$/;
 /** @type {ReturnType<typeof setTimeout> | 0} */
 let timer = 0;
 const appId = () => document.documentElement.dataset.app || location.pathname.split("/")[1] || "";
@@ -40,7 +42,7 @@ function flush() {
 /** @param {"debug"|"info"|"warn"|"error"} level @param {unknown} msg @param {{stack?: string, kind?: string}} [extra] */
 export function logToServer(level, msg, extra = {}) {
   const text = msg instanceof Error ? msg.message : String(msg ?? "");
-  if (!text) return;
+  if (!text || NOISE.test(text)) return;
   const kept = queue.add({ level, msg: text.slice(0, 2000), app: appId(), page: location.pathname + location.search, stack: extra.stack || (msg instanceof Error ? msg.stack : undefined), kind: extra.kind });
   if (kept && !timer) timer = setTimeout(flush, level === "error" ? 500 : 3000);
 }
