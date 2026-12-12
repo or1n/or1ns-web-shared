@@ -3,6 +3,7 @@
 //   - reaching the end with the wheel gives a short bump, so you know you hit the end and the page does not scroll on by itself
 //   - a one-line "rows 1 to 20 of 340" counter in the bar
 // Started by shell.mjs for every app; new tables (an app redraws its views) are picked up. No options needed.
+import { html, render } from "./view.mjs";
 const BUMP_MS = 260;
 
 // Column widths only grow while you stay on the page: a redraw with shorter text (a different stat, a different item) never makes the columns jump back and forth.
@@ -22,7 +23,7 @@ function setup(wrap) {
   wrap.before(frame);
   // one menu per table (was two bars): the button says which rows you see and opens Top, Up, Down, Bottom
   const menu = document.createElement("details"); menu.className = "tw-menu";
-  menu.innerHTML = `<summary class="tw-hint" aria-label="Scroll this table"></summary><div class="tw-menu__list" role="menu"><button type="button" data-go="top" role="menuitem">Top of the table</button><button type="button" data-go="up" role="menuitem">One page up</button><button type="button" data-go="down" role="menuitem">One page down</button><button type="button" data-go="bottom" role="menuitem">Bottom of the table</button></div>`;
+  render(html`<summary class="tw-hint" aria-label="Scroll this table"></summary><div class="tw-menu__list" role="menu"><button type="button" data-go="top" role="menuitem">Top of the table</button><button type="button" data-go="up" role="menuitem">One page up</button><button type="button" data-go="down" role="menuitem">One page down</button><button type="button" data-go="bottom" role="menuitem">Bottom of the table</button></div>`, menu);
   const up = menu.querySelector("summary"), down = up;   // one control; the update below writes its label
   frame.append(wrap, menu);   // the menu sits below the table, never over the data
   const rows = () => wrap.querySelectorAll("tbody tr");

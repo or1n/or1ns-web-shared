@@ -4,6 +4,7 @@
 //   host.innerHTML = mathLogicHtml({ intro: "...", sections: [{ title: "Inflation", open: true, items: [{ name: "Daily drift", formula: "r_t = trimmed mean of ln(P_t / P_t-1)", note: "...", live: [["now", "2.0% a day"]] }] }] });
 //
 // Items: { name, formula (plain text; line breaks kept), note?, live?: [[label, value], ...] }. Everything is escaped. Style: design/math.css.
+import { html, render as litRender } from "./view.mjs";
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export function mathLogicHtml({ intro = "", sections = [] } = {}) {
@@ -18,7 +19,7 @@ export function addMathPanel({ render, label = "Math and logic" } = {}) {
   if (document.getElementById("math-panel")) return;
   const main = document.querySelector("main") || document.querySelector(".frame"); if (!main) return;
   const sec = document.createElement("section"); sec.id = "math-panel"; sec.className = "tile-surface math-panel";
-  sec.innerHTML = `<details><summary class="tile__title">${esc(label)} <span class="muted small">the equations and rules behind every number here, with live values</span></summary><div class="math-panel__body"><p class="muted small">Loading…</p></div></details>`;
+  litRender(html`<details><summary class="tile__title">${label} <span class="muted small">the equations and rules behind every number here, with live values</span></summary><div class="math-panel__body"><p class="muted small">Loading…</p></div></details>`, sec);
   // in an app with arrangeable blocks the panel is one of them, so it can be moved like the rest
   (main.querySelector(".bento-grid") || main).appendChild(sec);
   const d = sec.querySelector("details"), body = sec.querySelector(".math-panel__body");

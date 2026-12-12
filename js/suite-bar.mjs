@@ -102,10 +102,10 @@ export async function storageDialog(header = null, base = "") {
       document.documentElement.dataset.shell = "minimal";
       const host = document.querySelector(".topbar__actions") || document.querySelector("header") || document.body;
       const b = document.createElement("button"); b.type = "button"; b.className = "btn btn--ghost btn--sm theme-toggle";
-      b.innerHTML = '<span id="theme-icon" aria-hidden="true">☾</span>';
+      const icon = document.createElement("span"); icon.id = "theme-icon"; icon.setAttribute("aria-hidden", "true"); icon.textContent = "☾"; b.append(icon);
       host.appendChild(b);
       mountReportBug(q.get("app"), host);
-      initTheme({ button: b, icon: b.firstChild, key: (q.get("suite") || "site") + ".theme" });
+      initTheme({ button: b, icon, key: (q.get("suite") || "site") + ".theme" });
     };
     if (document.readyState !== "loading") go(); else addEventListener("DOMContentLoaded", go);
   } else if (q.get("app")) {
