@@ -7,7 +7,8 @@
 //   await initShell({ appId: "potions", footer: { sources: [...] }, theme: false, cursor: false })
 // An app that already starts its own theme or cursor passes theme: false / cursor: false so nothing starts twice.
 import "./central-store.mjs";   // first: saved settings come from the hub before anything reads them
-import "./server-log.mjs";      // errors on this page go to the suite log (/api/log)
+import "./server-log.mjs";
+import { html, svg, render, nothing } from "./view.mjs";      // errors on this page go to the suite log (/api/log)
 import { autoBento } from "./bento-layout.mjs";
 import { initTableScroll } from "./table-scroll.mjs";
 import { mountReportBug } from "./report-bug.mjs";
@@ -25,8 +26,9 @@ import { getPref, setPref } from "./suite-prefs.mjs";
 let personalSuite = false;
 const hubSetPref = (k, v) => (personalSuite ? undefined : hubSetPrefRaw(k, v));
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+/** A new element; `content` is a lit template (html`...`), never a string of markup. */
+const el = (tag, cls, content) => { const e = document.createElement(tag); if (cls) e.className = cls; if (content !== undefined) render(content, e); return e; };
+const appIcon = (a) => a.icon ? html`<img src=${a.icon} alt="" class="app-link__ico" width="24" height="24">` : html`<span class="app-link__ico app-link__glyph" aria-hidden="true">${a.glyph || a.name[0]}</span>`;
 const store = {
   get(k, d) { try { return localStorage.getItem("msclassic." + k) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem("msclassic." + k, v); } catch { /* storage blocked */ } },
@@ -94,17 +96,18 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
     if (t.querySelector(".tab__ico")) return;
     const label = t.textContent.trim();
     t.title = label;
-    t.innerHTML = `<span class="tab__ico" aria-hidden="true">${t.dataset.iconImg ? `<img src="${esc(t.dataset.iconImg)}" alt="" width="24" height="24">` : esc(t.dataset.icon || label.charAt(0))}</span><span class="tab__txt">${esc(label)}</span>`;
+    t.replaceChildren();
+    render(html`<span class="tab__ico" aria-hidden="true">${t.dataset.iconImg ? html`<img src=${t.dataset.iconImg} alt="" width="24" height="24">` : t.dataset.icon || label.charAt(0)}</span><span class="tab__txt">${label}</span>`, t);
   });
   if (topbar && !topbar.querySelector(".app-links")) {
     const nav = el("nav", "app-links");
     nav.setAttribute("aria-label", `${suiteLabel} apps`);
-    nav.innerHTML = `<span class="app-links__label">Apps</span>` + suiteApps.map((a) => `<a class="app-link" href="${esc(a.url)}" title="${esc(a.name)}: ${esc(a.tagline)}"${a.id === appId ? ' aria-current="page"' : ""}>${a.icon ? `<img src="${esc(a.icon)}" alt="" class="app-link__ico" width="24" height="24">` : `<span class="app-link__ico app-link__glyph" aria-hidden="true">${esc(a.glyph || a.name[0])}</span>`}<span class="app-link__txt">${esc(a.name)}</span></a>`).join("");
+    render(html`<span class="app-links__label">Apps</span>${suiteApps.map((a) => html`<a class="app-link" href=${a.url} title=${`${a.name}: ${a.tagline}`} aria-current=${a.id === appId ? "page" : nothing}>${appIcon(a)}<span class="app-link__txt">${a.name}</span></a>`)}`, nav);
     const tabs = topbar.querySelector(".tabs");
     if (tabs) tabs.after(nav); else topbar.appendChild(nav);
   }
   if (topbar && !topbar.querySelector(".nav-toggle")) {
-    const tg = el("button", "nav-toggle", "<span aria-hidden=\"true\">«</span>");
+    const tg = el("button", "nav-toggle", html`<span aria-hidden="true">«</span>`);
     tg.type = "button";
     tg.setAttribute("aria-label", "Collapse or expand the menu");
     tg.addEventListener("click", () => setCollapsed(!collapsed));
@@ -150,18 +153,18 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   const personal = !!here?.suite && here.suite !== "msclassic"; personalSuite = personal;
   const storage = here?.suite === "personal";
   if (personal) {
-    const drawPersonal = () => { const nl = getPref("lang") === "nl"; dots.innerHTML = `<button type="button" class="btn btn--ghost btn--sm" data-lang-toggle title="${nl ? "Taal: Nederlands (klik voor Engels)" : "Language: English (click for Dutch)"}"><b>${nl ? "NL" : "EN"}</b><span class="muted">${nl ? "EN" : "NL"}</span></button>` + (storage ? `<button type="button" class="btn btn--ghost btn--sm" data-storage title="${nl ? "Waar je gegevens staan" : "Where your data is saved"}">${nl ? "Opslag" : "Storage"}</button>` : ""); };
+    const drawPersonal = () => { const nl = getPref("lang") === "nl"; render(html`<button type="button" class="btn btn--ghost btn--sm" data-lang-toggle title=${nl ? "Taal: Nederlands (klik voor Engels)" : "Language: English (click for Dutch)"}><b>${nl ? "NL" : "EN"}</b><span class="muted">${nl ? "EN" : "NL"}</span></button>${storage ? html`<button type="button" class="btn btn--ghost btn--sm" data-storage title=${nl ? "Waar je gegevens staan" : "Where your data is saved"}>${nl ? "Opslag" : "Storage"}</button>` : nothing}`, dots); };
     drawPersonal(); addEventListener("suite:prefs", drawPersonal);
     dots.addEventListener("click", async (e) => {
       if (e.target.closest("[data-lang-toggle]")) setPref("lang", getPref("lang") === "nl" ? "en" : "nl");
       if (e.target.closest("[data-storage]")) (await import("./suite-bar.mjs")).storageDialog(here.header ? [here.header, "1"] : null);
     });
-  } else dots.innerHTML = `<span class="dot" id="dot-hub" title="The MSClassic hub (your local database)">Hub</span><span class="dot" id="dot-ext" title="The Chrome extension that reads the markets">Extension</span><span class="dot dot--warn" id="dot-rate" hidden>Slowed</span>`;
+  } else render(html`<span class="dot" id="dot-hub" title="The MSClassic hub (your local database)">Hub</span><span class="dot" id="dot-ext" title="The Chrome extension that reads the markets">Extension</span><span class="dot dot--warn" id="dot-rate" hidden>Slowed</span>`, dots);
   const view = el("details", "menu view-menu");
-  view.innerHTML = `<summary class="btn btn--ghost btn--sm" title="More settings: theme, auto refresh" aria-label="More settings">⚙</summary>
+  render(html`<summary class="btn btn--ghost btn--sm" title="More settings: theme, auto refresh" aria-label="More settings">⚙</summary>
     <div class="menu__list">
       <div class="view-menu__group"><span class="view-menu__label">Menu position</span>
-        <div class="seg" role="group" aria-label="Menu position">${NAV.map((n) => `<button type="button" class="seg__btn" data-nav="${n}" aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`).join("")}</div></div>
+        <div class="seg" role="group" aria-label="Menu position">${NAV.map((n) => html`<button type="button" class="seg__btn" data-nav=${n} aria-pressed="false">${n[0].toUpperCase() + n.slice(1)}</button>`)}</div></div>
       <div class="view-menu__group"><span class="view-menu__label">Look</span>
         <div class="seg" role="group" aria-label="Shape"><button type="button" class="seg__btn" data-shape="sharp" aria-pressed="false">Sharp</button><button type="button" class="seg__btn" data-shape="soft" aria-pressed="false">Soft</button></div></div>
       <div class="view-menu__group" id="vm-theme"><span class="view-menu__label">Theme</span>
@@ -169,26 +172,26 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
       <div class="view-menu__group" id="vm-cursor"><span class="view-menu__label">Cursor size</span></div>
       <label class="view-menu__check"><input type="checkbox" id="vm-live"> Refresh the page when the app changes</label>
       <label class="view-menu__check" title="Off: graphs are drawn as plain lines (hovering still shows each value)"><input type="checkbox" id="vm-dots"> Dots on graph lines</label>
-    </div>`;
-  const maker = el("a", "btn btn--ghost btn--sm by-maker", `<span aria-hidden="true">★</span> by ${esc((reg.maker || {}).name || "or1n")}`);
+    </div>`, view);
+  const maker = el("a", "btn btn--ghost btn--sm by-maker", html`<span aria-hidden="true">★</span> by ${(reg.maker || {}).name || "or1n"}`);
   maker.href = (reg.maker || {}).github || "https://github.com/or1n"; maker.target = "_blank"; maker.rel = "noopener"; maker.title = "Created by or1n: opens GitHub";
   // compact controls: menu position (3 icons), shape (square or round), cursor size (small slider); theme button is added below
-  const ico = (d) => `<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${d}</svg>`;
+  const ico = (shapes) => html`<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${shapes}</svg>`;
   const ctrl = el("div", "hdr-controls");
-  ctrl.innerHTML = `<details class="menu layout-menu"><summary class="btn btn--ghost btn--sm" title="Layout: where the menu sits, and arranging the blocks" aria-label="Layout">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14"/>')}<span class="layout-menu__t">Layout</span></summary><div class="menu__list" role="menu">
+  render(html`<details class="menu layout-menu"><summary class="btn btn--ghost btn--sm" title="Layout: where the menu sits, and arranging the blocks" aria-label="Layout">${ico(svg`<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14"/>`)}<span class="layout-menu__t">Layout</span></summary><div class="menu__list" role="menu">
       <p class="menu__h">Menu position</p>
-      <button type="button" role="menuitemradio" data-nav="top" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16"/>')} On top</button>
-      <button type="button" role="menuitemradio" data-nav="left" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14"/>')} On the left</button>
-      <button type="button" role="menuitemradio" data-nav="right" aria-pressed="false">${ico('<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M13 3v14"/>')} On the right</button>
+      <button type="button" role="menuitemradio" data-nav="top" aria-pressed="false">${ico(svg`<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16"/>`)} On top</button>
+      <button type="button" role="menuitemradio" data-nav="left" aria-pressed="false">${ico(svg`<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14"/>`)} On the left</button>
+      <button type="button" role="menuitemradio" data-nav="right" aria-pressed="false">${ico(svg`<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M13 3v14"/>`)} On the right</button>
 </div></details>
-    <button type="button" class="btn btn--ghost btn--sm hdr-arrange" title="Arrange: drag and resize the blocks of this page (the layout is remembered)" aria-label="Arrange blocks" aria-pressed="false">${ico('<rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="2" y="11" width="16" height="7" rx="1"/>')}<span>Arrange</span></button>
-    <button type="button" class="seg__btn hdr-shape" title="Corners: sharp or round" aria-label="Switch between sharp and round corners">${ico('<rect class="sq" x="3" y="3" width="14" height="14" rx="1"/>')}</button>`;
+    <button type="button" class="btn btn--ghost btn--sm hdr-arrange" title="Arrange: drag and resize the blocks of this page (the layout is remembered)" aria-label="Arrange blocks" aria-pressed="false">${ico(svg`<rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="2" y="11" width="16" height="7" rx="1"/>`)}<span>Arrange</span></button>
+    <button type="button" class="seg__btn hdr-shape" title="Corners: sharp or round" aria-label="Switch between sharp and round corners">${ico(svg`<rect class="sq" x="3" y="3" width="14" height="14" rx="1"/>`)}</button>`, ctrl);
   try { if (localStorage.getItem("bento.arrange") === "1") ctrl.querySelector(".hdr-arrange")?.setAttribute("aria-pressed", "true"); } catch { /* ignore */ }
   ctrl.querySelector(".hdr-arrange")?.addEventListener("click", (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(on)); try { localStorage.setItem("bento.arrange", on ? "1" : "0"); } catch { /* ignore */ } window.dispatchEvent(new CustomEvent("msc-arrange", { detail: { on } })); });
   ctrl.querySelector(".hdr-shape").addEventListener("click", () => setShape(shape === "soft" ? "sharp" : "soft"));
   ctrl.querySelectorAll("[data-nav]").forEach((b) => b.addEventListener("click", () => setNav(b.dataset.nav)));
   const appsMenu = el("details", "menu apps-menu");
-  appsMenu.innerHTML = `<summary class="btn btn--ghost btn--sm" title="${esc(suiteLabel)} apps" aria-label="${esc(suiteLabel)} apps"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary><div class="menu__list" role="menu">${suiteApps.map((a) => `<a class="app-link" role="menuitem" href="${esc(a.url)}"${a.id === appId ? ' aria-current="page"' : ""}>${a.icon ? `<img src="${esc(a.icon)}" alt="" class="app-link__ico" width="24" height="24">` : `<span class="app-link__ico app-link__glyph" aria-hidden="true">${esc(a.glyph || a.name[0])}</span>`}<span class="app-link__txt">${esc(a.name)}<small class="muted"> ${esc(a.tagline)}</small></span></a>`).join("")}</div>`;
+  render(html`<summary class="btn btn--ghost btn--sm" title=${`${suiteLabel} apps`} aria-label=${`${suiteLabel} apps`}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></summary><div class="menu__list" role="menu">${suiteApps.map((a) => html`<a class="app-link" role="menuitem" href=${a.url} aria-current=${a.id === appId ? "page" : nothing}>${appIcon(a)}<span class="app-link__txt">${a.name}<small class="muted"> ${a.tagline}</small></span></a>`)}</div>`, appsMenu);
   // Same header in every app: [brand] [sections] ... [apps] [controls] [status]. Page-specific buttons (import, export...) move into the page.
   if (actions) {
     const own = [...actions.children];
@@ -207,7 +210,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   let slider = document.getElementById("cursor-size");
   if (slider) group.appendChild(slider.closest("label") || slider);
   else {
-    const lab = el("label", "cursor-size", `<input id="cursor-size" type="range" min="1" max="3" step="0.1" aria-label="Cursor size"><output id="cursor-size-out" class="small"></output>`);
+    const lab = el("label", "cursor-size", html`<input id="cursor-size" type="range" min="1" max="3" step="0.1" aria-label="Cursor size"><output id="cursor-size-out" class="small"></output>`);
     group.appendChild(lab);
     slider = lab.querySelector("input");
   }
@@ -220,7 +223,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   // theme: a quick toggle button stays in the header; the View menu has the same choice
   let themeBtn = document.getElementById("theme-btn");
   if (!themeBtn && actions) {
-    themeBtn = el("button", "icon-btn", `<span id="theme-icon" aria-hidden="true">☾</span>`);
+    themeBtn = el("button", "icon-btn", html`<span id="theme-icon" aria-hidden="true">☾</span>`);
     themeBtn.id = "theme-btn"; themeBtn.type = "button";
     (actions.querySelector(".dots") ? actions.querySelector(".dots").before(themeBtn) : actions.appendChild(themeBtn));
   }
