@@ -41,7 +41,7 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   // DOM: their place is set with CSS order, so a view that redraws a wrapper's content (the Sin Builder planner) does not lose or duplicate anything.
   const wrappers = () => flatten.flatMap((sel) => [...container.querySelectorAll(":scope > " + sel)]);
   const blocks = () => { const w = wrappers(); w.forEach((x) => { x.style.display = "contents"; }); return [...container.children, ...w.flatMap((x) => [...x.children])].filter(isBlock); };
-  const assign = () => { const used = new Set(); blocks().forEach((b, i) => { if (!b.dataset.bentoId) { let id = slug(b.querySelector(".tile__title, h2, h3")?.textContent) || "b" + i; while (used.has(id)) id += "-"; b.dataset.bentoId = id; } used.add(b.dataset.bentoId); }); };
+  const assign = () => { const used = new Set(); blocks().forEach((b, i) => { if (!b.dataset.bentoId) { let id = slug((b.querySelector(".tile__title, h2, h3") || b.querySelector("summary"))?.textContent) || "b" + i; while (used.has(id)) id += "-"; b.dataset.bentoId = id; } used.add(b.dataset.bentoId); }); };
   assign();
   const ids = () => blocks().map((b) => b.dataset.bentoId);
   const limits = () => Object.fromEntries(blocks().map((b) => [b.dataset.bentoId, { min: Number(b.dataset.bentoMin) || 1, max: Number(b.dataset.bentoMax) || cols, def: Number(b.dataset.bentoDef) || defSpan || 0 }]));
@@ -65,7 +65,9 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   refresh();
   if (load) Promise.resolve(load()).then((remote) => { if (remote && (remote.order || remote.span)) { state = arrange(ids(), remote, { cols, limits: limits() }); paint(); } }).catch(() => {});
   // Redrawn blocks get their saved place and width in the same task, before the browser paints: a redraw never shows them narrow for a moment.
-  if (watch) new MutationObserver(() => { if (!applying) refresh(); }).observe(container, { childList: true, subtree: flatten.length > 0 });
+  /* a change during a refresh is not lost: it is read again just after */
+  const kick = () => (applying ? setTimeout(kick, 60) : refresh());
+  if (watch) new MutationObserver(kick).observe(container, { childList: true, subtree: flatten.length > 0 });
 
   // toolbar
   const bar = document.createElement("div"); bar.className = "bento-bar";
@@ -101,7 +103,7 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   const rects = () => new Map(blocks().map((x) => [x.dataset.bentoId, x.getBoundingClientRect()]));
   const flip = (before) => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; for (const x of blocks()) { const o = before.get(x.dataset.bentoId), n = x.getBoundingClientRect(); if (!o || (o.left === n.left && o.top === n.top)) continue; x.animate([{ transform: `translate(${o.left - n.left}px, ${o.top - n.top}px)` }, { transform: "none" }], { duration: 200, easing: "cubic-bezier(.2,.8,.2,1)" }); } };
   const reorder = (id, toIndex) => { const order = state.order.filter((i) => i !== id); order.splice(Math.max(0, Math.min(order.length, toIndex)), 0, id); if (order.join() === state.order.join()) return; const before = rects(); state = { ...state, order }; paint(); persist(); flip(before); drawMap(); };
-  const nameOf = (x) => (x.querySelector(".tile__title, h2, h3")?.textContent || x.dataset.bentoId).trim().slice(0, 28);
+  const nameOf = (x) => ((x.querySelector(".tile__title, h2, h3") || x.querySelector("summary"))?.textContent || x.dataset.bentoId).trim().slice(0, 28);
   let map = null;
   function drawMap(activeId = null) {
     if (!container.classList.contains("bento-edit") && !activeId) { map?.remove(); map = null; return; }
@@ -162,6 +164,11 @@ export function autoBento(appId, selectors = [], root = document.body) {
       makeBento(c, { key: appId + "." + (c.id || sp.at.replace(/[^a-z0-9]+/gi, "-")), cols: 2, defSpan: 2, blockSel: block, watch: true, flatten: sp.flatten || [] });
     }
   };
-  let t = 0; const later = () => { clearTimeout(t); t = setTimeout(scan, 250); };
-  scan(); new MutationObserver(later).observe(root, { childList: true, subtree: true });
+  // the shared "Math and logic" panel may be added before the app's grid exists: it joins the grid, so it moves like every other section
+  let mp = null;   /* kept: an app that redraws its grid wipes the panel, and it comes back */
+  const adopt = () => { mp = document.getElementById("math-panel") || mp; if (!mp) return; const gs = document.querySelectorAll("main .bento-grid"), main = document.querySelector("main");
+    if (gs.length === 1) { if (!gs[0].contains(mp)) gs[0].appendChild(mp); }
+    else if (gs.length > 1 && (mp.closest(".bento-grid") || !mp.isConnected) && main) main.appendChild(mp); };   /* one grid per tab: it stays below them, seen on every tab */
+  let t = 0; const later = () => { clearTimeout(t); t = setTimeout(() => { scan(); adopt(); }, 250); };
+  scan(); adopt(); new MutationObserver(later).observe(root, { childList: true, subtree: true });
 }
