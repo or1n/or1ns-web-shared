@@ -8,3 +8,15 @@ test("a write from an app on this PC is allowed", () => assert.equal(writeRefusa
 test("a sandboxed or cross-site write without origin is refused", () => { assert.match(writeRefusal(r("POST", { origin: "null" })), /sandboxed/); assert.match(writeRefusal(r("POST", { "sec-fetch-site": "cross-site" })), /cross-site/); });
 test("scripts on this PC (no browser headers) may write", () => assert.equal(writeRefusal(r("POST")), ""));
 test("local origins", () => { assert.ok(localOrigin("http://localhost:3000")); assert.equal(localOrigin("http://127.0.0.1.evil.com"), null); });
+
+test("error answers are problem+json with a request id and no stack", async () => {
+  const { problem } = await import("./http.mjs");
+  const req = {}, res = { headersSent: false, setHeader() {} };
+  const p = problem(req, res, 500, { error: "Something went wrong" }, "application/json; charset=utf-8");
+  assert.match(p.type, /problem\+json/);
+  assert.equal(p.body.status, 500);
+  assert.equal(p.body.title, "Internal Server Error");
+  assert.equal(p.body.error, "Something went wrong");
+  assert.match(p.body.request_id, /^[0-9a-f-]{36}$/);
+  assert.equal(problem(req, res, 404, "<p>x</p>", "text/html").type, "text/html");
+});

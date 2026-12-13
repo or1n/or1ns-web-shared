@@ -133,7 +133,7 @@ export async function routeIssueReport(req, res, p, { send, readBody, queueDir, 
     catch (e) {
       await mkdir(queueDir, { recursive: true });
       await writeFile(join(queueDir, rep.id + ".json"), JSON.stringify(rep));
-      send(req, res, 202, { ok: true, queued: true, why: e.message });
+      console.warn("[issue-report] queued:", e?.message); send(req, res, 202, { ok: true, queued: true, why: "could not reach GitHub; saved to send later" });
     }
     return true;
   }

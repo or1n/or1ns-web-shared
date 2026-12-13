@@ -25,7 +25,7 @@ The styling, layout and shared behaviour that every web app in this workspace us
 - Every option and part is listed in [UI-DATABASE.md](UI-DATABASE.md).
 
 ## Tests
-`node scripts/test-all.mjs` from `web-apps` (tests next to the code as `*.test.mjs`, plus type check, lint, raw HTML count and secret scan).
+`node scripts/check.mjs` from `web-apps` (tests next to the code as `*.test.mjs`, plus type check, lint, raw HTML count and secret scan).
 
 ## Security
 [SECURITY.md](SECURITY.md) here, and the workspace policy in the umbrella repo.
