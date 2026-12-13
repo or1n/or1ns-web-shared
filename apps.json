@@ -136,19 +136,25 @@
     "name": "or1n",
     "github": "https://github.com/or1n"
   },
-  "hub": "http://127.0.0.1:8770",
   "suites": {
     "msclassic": {
       "label": "MSClassic",
-      "game": "MSClassic"
+      "game": "MSClassic",
+      "port": 8770
     },
     "personal": {
       "label": "Personal",
-      "game": "Personal"
+      "game": "Personal",
+      "port": 8780
     },
     "monoframe": {
       "label": "Monoframe",
-      "game": "Studio"
+      "game": "Studio",
+      "port": 8790
     }
-  }
+  },
+  "host": "127.0.0.1",
+  "hostAliases": [
+    "localhost"
+  ]
 }
