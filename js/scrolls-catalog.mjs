@@ -63,9 +63,25 @@ export function scrollSet({ slot, stat, hubScrolls = [], kbRows = [], custom = {
       id, tier: t.tier, label: `${t.label} ${Math.round(success * 100)}%`, success, gain, price, destroyOnFail: c.destroyOnFail ?? fact?.destroyOnFail ?? t.destroyOnFail,
       book: c.price == null && !useShop && market && hubItem ? market.get(hubItem.id)?.book ?? null : null,   // the asks behind a market price: a big order walks up it
       hubId: hubItem?.id ?? null, hubPrice: hubItem?.usual ?? null, marketNote: c.price != null ? "your price" : useShop ? `NPC shop: ${shop.shop}, ${shop.town}${shop.rank ? " (" + shop.rank + "+)" : ""}` : mk?.note ?? null, npc: shop ? { price: shop.price, shop: shop.shop, town: shop.town, rank: shop.rank } : null, available: c.price != null ? true : useShop ? true : mk ? mk.available : price != null, listedNow: market && hubItem ? market.get(hubItem.id)?.n ?? null : null, cheapest: market && hubItem ? market.get(hubItem.id)?.min ?? null : null, kbPrice: kb?.price ?? null,
-      source: c.price != null || c.gain != null ? "your value" : mk && !mk.available ? "not available: " + mk.note : fact ? "henesys.gg item page" + (hubItem?.usual != null ? " + cozy.markets price" : "") : hubItem?.usual != null ? "hub (cozy.markets usual price)" : kb ? kb.source : "no data yet",
+      source: c.price != null || c.gain != null ? "your value" : mk && !mk.available ? "not available: " + mk.note : fact ? (fact.source === "game client" ? "game client" : "henesys.gg item page") + (hubItem?.usual != null ? " + cozy.markets price" : "") : hubItem?.usual != null ? "hub (cozy.markets usual price)" : kb ? kb.source : "no data yet",
       status: c.price != null || c.gain != null ? "assumption" : fact ? "site data" : hubItem?.usual != null && kb ? "site data" : kb ? kb.status : "unverified",
     });
+  }
+  return out;
+}
+const GAME_STAT = { critRate: "crit", critDmg: "crit_dmg" };
+/** Scroll facts from the game client (hub /api/game/scrolls: success and destroy in %, stats with the game's names) laid over `facts`.
+ *  Success and the destroy chance on failure come from the client for every tier; the gain too, except for Chaos, whose client value
+ *  is not the average of its random gain (there the old fact stays). Returns a new facts map keyed by norm(name). */
+export function gameScrollFacts(gameScrolls = [], facts = {}) {
+  const out = { ...facts };
+  for (const g of gameScrolls) {
+    if (!g?.name || !Number.isFinite(g.success)) continue;
+    const k = norm(g.name), old = out[k] || {}, chaos = /: chaos$/i.test(g.name), fail = 100 - g.success;
+    const stats = Object.fromEntries(Object.entries(g.stats || {}).map(([s, v]) => [Object.keys(GAME_STAT).find((x) => GAME_STAT[x] === s) || s, v]));
+    const vals = Object.values(stats).filter(Number.isFinite);
+    out[k] = { ...old, name: g.name, success: g.success / 100, destroyOnFail: fail > 0 ? Math.min(1, (g.destroy || 0) / 100) : 0,
+      gain: chaos ? old.gain ?? null : vals.length === 1 ? vals[0] : old.gain ?? null, stats, game_id: g.game_id, source: "game client" };
   }
   return out;
 }

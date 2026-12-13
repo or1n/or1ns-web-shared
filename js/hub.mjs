@@ -49,6 +49,13 @@ export const hubItem = (id) => call(`/api/items/${Number(id)}`);
 export const hubPrices = (ids) => call(`/api/prices?ids=${ids.join(",")}`).then((r) => r.prices);
 export const hubCategories = () => call("/api/categories").then((r) => r.categories);
 export const hubLatestScans = () => call("/api/db/latest", { ttl: 15000 }).then((r) => r.scans);
+// ---- game client data (hub /api/game/*): item ids are the game's own ----
+/** Game items by id prefix (147 = claws, 207 = stars, 200 = potions), kind or cash; full records with req, stats, stat_range, slots, icon.
+ *  @param {{ prefix?: number | string, kind?: string, cash?: number, q?: string, full?: number, limit?: number }} [o] */
+export const hubGameItems = ({ prefix, kind, cash, q, full = 1, limit = 5000 } = {}) => call(`/api/game/items?${qs({ prefix, kind, cash, q, full, limit })}`, { ttl: 600000 }).then((r) => r.items);
+export const hubGameScrolls = () => call("/api/game/scrolls?limit=5000", { ttl: 600000 }).then((r) => r.items);
+/** The footer source line every app shows when it uses the game data. */
+export const GAME_SOURCE = { name: "MapleStory Classic game client (Nexon / Wizet)", url: HUB_ORIGIN + "/hub/game.html#credit", used: "Data and images © Nexon / Wizet, MapleStory Classic; extracted by the user directly from their own game client" };
 export const hubOverview = () => call("/api/overview", { ttl: 10000 });
 export const hubEquip = (category) => call(`/api/equip?${qs({ category })}`).then((r) => r.items);
 export const hubItemStats = (names) => call(`/api/item-stats?names=${encodeURIComponent(names.join("|"))}`).then((r) => r.stats);
