@@ -16,7 +16,7 @@ import { readFile } from "node:fs/promises";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { shield } from "./guard.mjs";
-import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES } from "./http.mjs";
+import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES, requestId } from "./http.mjs";
 import { createLog, errorData } from "./log.mjs";
 
 const SHARED = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -48,7 +48,8 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
 
   async function handle(req, res) {
     const t0 = performance.now();
-    res.on("finish", () => { const ms = Math.round(performance.now() - t0); if (res.statusCode >= 500 || ms > 3000 || process.env.LOG_REQUESTS === "1") log[res.statusCode >= 500 ? "error" : ms > 3000 ? "warn" : "info"](`${req.method} ${req.url} ${res.statusCode} ${ms} ms`, { src: "http" }); });
+    requestId(req, res);   // every answer carries X-Request-Id, and its log line the same id
+    res.on("finish", () => { const ms = Math.round(performance.now() - t0); if (res.statusCode >= 500 || ms > 3000 || process.env.LOG_REQUESTS === "1") log[res.statusCode >= 500 ? "error" : ms > 3000 ? "warn" : "info"](`${req.method} ${req.url} ${res.statusCode} ${ms} ms`, { src: "http", request_id: req.requestId, method: req.method, route: String(req.url || "").split("?")[0], status: res.statusCode, duration_ms: ms }); });
     if (shield(req, res)) return;
     const refused = writeRefusal(req, allowOrigin);
     if (refused) { log.warn("write refused", { src: "http", path: req.url, why: refused }); return send(req, res, 403, { error: refused }); }

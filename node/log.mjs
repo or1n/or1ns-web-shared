@@ -17,7 +17,21 @@ export function errorData(e) {
   return { message: String(e) };
 }
 
-export function createLog({ dir, name, keepDays = 30, level = process.env.LOG_LEVEL || "info", console: toConsole = true, catchProcess = false }) {
+// Secrets never reach a log file: these keys are blanked, and the same names in a URL query are too (B4).
+const SECRET_KEY = /pass(word)?|secret|token|api[-_]?key|authorization|cookie|session/i;
+const SECRET_QUERY = /([?&](?:pass(?:word)?|secret|token|api[-_]?key|key|session)=)[^&#\s]*/gi;
+/** A copy of `v` with secret fields and secret URL query values replaced by "[redacted]". */
+export function redact(v, depth = 0) {
+  if (typeof v === "string") return v.replace(SECRET_QUERY, "$1[redacted]");
+  if (!v || typeof v !== "object" || depth > 4) return v;
+  if (Array.isArray(v)) return v.map((x) => redact(x, depth + 1));
+  const out = {};
+  for (const [k, x] of Object.entries(v)) out[k] = SECRET_KEY.test(k) ? "[redacted]" : redact(x, depth + 1);
+  return out;
+}
+
+// Every line: { t, level, service, version, src, msg, ...details }; requests add request_id, method, route, status, duration_ms.
+export function createLog({ dir, name, service = name, version = "", keepDays = 30, level = process.env.LOG_LEVEL || "info", console: toConsole = true, catchProcess = false }) {
   mkdirSync(dir, { recursive: true });
   const min = LEVELS[level] ?? 20;
   try {
@@ -31,7 +45,7 @@ export function createLog({ dir, name, keepDays = 30, level = process.env.LOG_LE
     if ((LEVELS[lvl] ?? 20) < min) return;
     const d = { ...details };
     for (const k of Object.keys(d)) if (d[k] instanceof Error) d[k] = errorData(d[k]);
-    const line = { ...d, t: new Date().toISOString(), level: lvl, src: d.src || "server", msg: String(msg).slice(0, 4000) };
+    const line = { ...redact(d), t: new Date().toISOString(), level: lvl, service, ...(version ? { version } : {}), src: d.src || "server", msg: redact(String(msg).slice(0, 4000)) };
     try { appendFileSync(file(), JSON.stringify(line) + "\n"); } catch { /* disk full: keep running */ }
     if (toConsole && lvl !== "debug" && line.src !== "http") (lvl === "error" ? console.error : lvl === "warn" ? console.warn : console.log)(`[${line.t.slice(11, 19)}] ${lvl.toUpperCase()} ${line.src}: ${line.msg}`);
   }
