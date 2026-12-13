@@ -6,7 +6,7 @@ const BASE = (typeof location !== "undefined" && location.port === "8770") ? "" 
 const cache = new Map();
 
 /** Absolute URL of something the hub serves (an icon path like /data/icons/cozy/85.png, an API path). */
-export const hubUrl = (path) => (!path ? null : /^https?:/.test(path) ? path : HUB_ORIGIN + path);
+export const hubUrl = (path) => (!path ? null : /^https?:/.test(path) ? path : BASE + path);   // relative on the hub itself (same origin, allowed by its CSP)
 
 /** @param {string} path @param {{ method?: string, body?: unknown, ttl?: number, timeout?: number }} [o] */
 async function call(path, { method = "GET", body, ttl = 30000, timeout = 5000 } = {}) {
