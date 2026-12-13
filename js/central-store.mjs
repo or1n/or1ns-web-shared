@@ -7,7 +7,7 @@
 // Automatic (the shell imports it first): on the hub's own pages every key is kept. Suite-wide keys (theme, header, cursor, arrange,
 // collapsed sections) go to "suite", so all apps share them; the rest go to the app named by the first part of the path.
 // Explicit:  import "/shared/js/central-store.mjs?app=buff-watch&prefix=msc.buffWatch."  (only those keys, under that app)
-const HUB = (typeof location !== "undefined" && location.port === "8770") ? "" : "http://127.0.0.1:8770";   // same origin on the hub
+const HUB = typeof location === "undefined" || location.port === "8770" ? "" : `${location.protocol}//${location.hostname}:8770`;   // same origin on the hub
 const SUITE_KEYS = ["msclassic.", "ui.", "theme", "suite_", "bento.arrange", "collapse", "cursor"];   // shared by every app
 const NEVER = /cache|livereload|errors?$|^__|debug/i;                                                  // local only: big or per-browser
 

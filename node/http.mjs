@@ -24,7 +24,7 @@ export const SECURITY_HEADERS = {
   "Referrer-Policy": "same-origin",
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Resource-Policy": "same-origin",
-  "Content-Security-Policy": "default-src 'self'; img-src 'self' data: http://127.0.0.1:8770 https://maplestory.io; style-src 'self' 'unsafe-inline'; script-src 'self' http://127.0.0.1:8770; connect-src 'self' http://127.0.0.1:8770 https://maplestory.io; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; require-trusted-types-for 'script'; trusted-types lit-html",
+  "Content-Security-Policy": "default-src 'self'; img-src 'self' data: https://maplestory.io; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' http://127.0.0.1:8770 https://maplestory.io; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; require-trusted-types-for 'script'; trusted-types lit-html",
 };
 
 export function send(res, status, body, type = "application/json; charset=utf-8") {
