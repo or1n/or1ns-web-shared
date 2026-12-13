@@ -48,7 +48,7 @@ export async function renderFooter(host, config = {}) {
       </section>
     </div>
     <div class="footer__bar">
-      <span>Created by <a href=${maker.github} target="_blank" rel="noopener">${maker.name}</a> · ${config.note || "Not affiliated with Nexon. MapleStory is a trademark of Nexon Corporation. Prices are market asks read from the sources above and can change at any time."}</span>
+      <span>Created by <a href=${maker.github} target="_blank" rel="noopener">${maker.name}</a> · ${config.note || "MapleStory and all its art, sprites, icons and game data are by Nexon (originally Wizet). Not affiliated with Nexon. Prices are market asks read from the sources above and can change at any time."}</span>
       <span><a href="#" data-storage>Where my data is saved</a> · <a href="#" data-jump="top">Back to top ↑</a></span>
     </div>
   </footer>`, host);
