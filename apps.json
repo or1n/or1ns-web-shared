@@ -122,6 +122,16 @@
       "header": "x-splitter-app"
     },
     {
+      "id": "app-inventory",
+      "name": "App Inventory",
+      "title": "App Inventory",
+      "tagline": "Installed programs, sizes and updates",
+      "url": "http://127.0.0.1:8780/app-inventory/",
+      "port": 8780,
+      "glyph": "▦",
+      "suite": "personal"
+    },
+    {
       "id": "monoframe",
       "name": "Monoframe",
       "title": "Monoframe",
