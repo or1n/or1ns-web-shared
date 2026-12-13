@@ -19,7 +19,8 @@ const DEFAULTS = {
   api: { burst: 40, perMinute: 90 },       // /api/* from a non-host address
   writeApi: { burst: 10, perMinute: 20 },  // POST / PUT / DELETE
   strikesToBlock: 5, blockMinutes: 30,
-  blockAgents: ["curl", "wget", "python-requests", "python-urllib", "scrapy", "httpx", "aiohttp", "go-http-client", "okhttp", "java/", "libwww", "node-fetch", "axios", "headlesschrome", "phantomjs", "puppeteer", "playwright", "selenium", "httrack", "semrush", "ahrefs", "mj12bot", "dotbot", "petalbot", "bytespider", "gptbot", "ccbot", "claudebot", "anthropic-ai", "perplexitybot", "amazonbot"],
+  blockAgents: ["curl", "wget", "python-requests", "python-urllib", "scrapy", "httpx", "aiohttp", "go-http-client", "okhttp", "java/", "libwww", "node-fetch", "axios", "headlesschrome", "phantomjs", "puppeteer", "playwright", "selenium", "httrack", "semrush", "ahrefs", "mj12bot", "dotbot", "petalbot", "bytespider", "gptbot", "ccbot", "claudebot", "anthropic-ai", "perplexitybot", "amazonbot",
+    "google-extended", "applebot-extended", "meta-externalagent", "oai-searchbot", "chatgpt-user", "cohere-ai", "diffbot", "imagesiftbot", "omgili", "youbot"],
   allowEmptyAgent: false,
   csp: "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' http://127.0.0.1:* http://localhost:* https:; script-src 'self' http://127.0.0.1:8770; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types lit-html",
 };
@@ -65,13 +66,18 @@ setInterval(() => { const cut = Date.now() - 3600e3; for (const [k, b] of bucket
 
 export const agentBlocked = (ua) => { const u = String(ua || "").toLowerCase(); return u ? config.blockAgents.some((x) => u.includes(x)) : !config.allowEmptyAgent; };
 
+/** Every powerful browser feature off (A6). */
+export const PERMISSIONS_OFF = ["accelerometer", "autoplay", "bluetooth", "browsing-topics", "camera", "encrypted-media",
+  "fullscreen", "geolocation", "gyroscope", "hid", "idle-detection", "interest-cohort", "magnetometer", "microphone", "midi", "payment",
+  "picture-in-picture", "publickey-credentials-get", "screen-wake-lock", "serial", "usb", "xr-spatial-tracking"].map((f) => `${f}=()`).concat("display-capture=(self)").join(", ");   // screen share: bug reports, buff timers, NX capture
+
 /** Headers every response should carry. */
 export const privacyHeaders = () => ({
   "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "SAMEORIGIN",
   "Referrer-Policy": "same-origin",   // the page names itself only to its own server (suite routing); other sites get nothing
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+  "Permissions-Policy": PERMISSIONS_OFF,
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Resource-Policy": "same-site",
   "Content-Security-Policy": config.csp,
@@ -85,6 +91,10 @@ export function shield(req, res) {
   if (!config.enabled || req.__shielded) return false;   // once per request: a suite server and the app inside it both call it
   req.__shielded = true;
   for (const [k, v] of Object.entries(privacyHeaders())) { try { res.setHeader(k, v); } catch { /* already sent */ } }
+  try {
+    res.removeHeader("Server"); res.removeHeader("X-Powered-By");
+    if (req.socket?.encrypted) res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");   // HSTS only over HTTPS
+  } catch { /* already sent */ }
   const url = req.url || "/", path = url.split("?")[0];
   if (path === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }); res.end(ROBOTS); return true; }
   const addr = clientAddress(req);

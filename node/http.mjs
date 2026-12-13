@@ -5,7 +5,8 @@
 // - guard:         refuses requests from other sites and other host names, so a web page elsewhere cannot use the API
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { STATUS_CODES } from "node:http";
 import { gzipSync } from "node:zlib";
 
 export const TYPES = {
@@ -79,9 +80,37 @@ export function guard(req, { port, header = "x-local-app" }) {
  *   const send = makeSend({ allowOrigin });     send(req, res, 200, { ok: true })
  * Keeps a Content-Security-Policy that the guard (shield) already set, and adds CORS only for allowed origins.
  */
+/** This request's id (made once), also sent as X-Request-Id so a page can quote it in a bug report. */
+export function requestId(req, res) {
+  if (!req.requestId) req.requestId = randomUUID();
+  try { if (!res.headersSent) res.setHeader("X-Request-Id", req.requestId); } catch { /* sent */ }
+  return req.requestId;
+}
+
+/**
+ * An error answer as RFC 9457 problem+json (A9): title, status, detail and request_id, never a stack or a file path.
+ * `error` stays as well, so pages that read it keep working.
+ */
+export function problem(req, res, status, body, type) {
+  if (!/json/.test(String(type))) return { body, type };
+  const extra = body && typeof body === "object" && !Buffer.isBuffer(body) ? body : {};
+  const detail = typeof body === "string" ? body : String(extra.error ?? extra.detail ?? "");
+  return {
+    type: "application/problem+json; charset=utf-8",
+    body: { ...extra, type: "about:blank", title: STATUS_CODES[status] || "Error", status, detail, error: detail, request_id: requestId(req, res) },
+  };
+}
+
+/** Sends an RFC 9457 problem answer. */
+export function sendProblem(req, res, status, detail) {
+  const p = problem(req, res, status, { error: detail }, "application/json");
+  sendFast(req, res, status, { "Content-Type": p.type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }, p.body);
+}
+
 /** @param {{ allowOrigin?: (origin: string | undefined) => string | null }} [options] */
 export function makeSend({ allowOrigin = () => null } = {}) {
   return function sendTo(req, res, status, body, type = "application/json; charset=utf-8") {
+    if (status >= 400) ({ body, type } = problem(req, res, status, body, type));
     // a route that chose its own caching (res.setHeader("Cache-Control", ...)) keeps it; everything else is never cached
     const headers = { "Content-Type": type, "Cache-Control": String(res.getHeader("Cache-Control") || "no-store"), "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin" };
     if (!res.hasHeader("Content-Security-Policy")) headers["Content-Security-Policy"] = SECURITY_HEADERS["Content-Security-Policy"];

@@ -1,6 +1,6 @@
 # Agent rules: shared
 
-Everything here is used by every suite: a change has a wide blast radius. Run the full `node scripts/test-all.mjs` and check one page per suite.
+Everything here is used by every suite: a change has a wide blast radius. Run the full `node scripts/check.mjs` and check one page per suite.
 
 - UI comes from here only (`UI-DATABASE.md` lists every part and option). Apps keep only their data, maths and look.
 - Draw with `js/view.mjs` (`draw` diffs, `fresh` rebuilds). No unsafe-html. Big tables through `js/table-view.mjs`.
