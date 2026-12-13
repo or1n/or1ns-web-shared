@@ -14,17 +14,17 @@ export const REPOS = {
   "scroll-lab": "or1ns-web-msclassic-scroll-lab",
   nx: "or1ns-web-msclassic-nx-portfolio",
   "market-compass": "or1ns-web-msclassic-market",
-  potions: "or1ns-web-msclassic-potions",
+  potions: "or1ns-web-msclassic-potion-market",
   buffs: "or1ns-web-msclassic-hub",
   wiki: "or1ns-web-msclassic-hub",
   hub: "or1ns-web-msclassic-hub",
   planner: "or1ns-web-personal-planner",
-  resume: "or1ns-web-personal-resume-builder",
-  invoices: "or1ns-web-personal-invoice-builder",
-  splitter: "or1ns-web-personal-expense-splitter",
+  resume: "or1ns-web-personal-resume",
+  invoices: "or1ns-web-personal-invoices",
+  splitter: "or1ns-web-personal-splitter",
   "app-inventory": "or1ns-web-personal-app-inventory",
   monoframe: "or1ns-web-monoframe",
-  bwatcher: "or1ns-web-hub",
+  bwatcher: "or1ns-web-apps",
 };
 const OWNER = "or1n";
 const KINDS = [["bug", "Bug"], ["feature", "Feature request"], ["effect", "Unexpected effect"]];

@@ -69,7 +69,7 @@
     {
       "id": "wiki",
       "name": "Wiki",
-      "title": "MSClassic Wiki",
+      "title": "MSClassic Hub",
       "tagline": "Every item, formula and guide",
       "url": "http://127.0.0.1:8770/hub/",
       "port": 8770,

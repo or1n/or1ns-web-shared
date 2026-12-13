@@ -55,7 +55,8 @@ export const hubLatestScans = () => call("/api/db/latest", { ttl: 15000 }).then(
 export const hubGameItems = ({ prefix, kind, cash, q, full = 1, limit = 5000 } = {}) => call(`/api/game/items?${qs({ prefix, kind, cash, q, full, limit })}`, { ttl: 600000 }).then((r) => r.items);
 export const hubGameScrolls = () => call("/api/game/scrolls?limit=5000", { ttl: 600000 }).then((r) => r.items);
 /** The footer source line every app shows when it uses the game data. */
-export const GAME_SOURCE = { name: "MapleStory Classic game client (Nexon / Wizet)", url: HUB_ORIGIN + "/hub/game.html#credit", used: "Data and images © Nexon / Wizet, MapleStory Classic; extracted by the user directly from their own game client" };
+export const GAME_CREDIT = "MapleStory and all its art, sprites, icons and game data are by Nexon (originally Wizet). Extracted from the MapleStory Classic client at C:/Nexon/Library/maplestorycw with our own extractor (msclassic/apps/hub/tools/wz: PKG1 .wz reader and encrypted .ms packs, ms-file.mjs ported from WzComparerR2, MIT), by or1n. Used non-commercially; all rights Nexon.";
+export const GAME_SOURCE = { name: "MapleStory Classic client (Nexon, originally Wizet)", url: HUB_ORIGIN + "/hub/game.html#credit", used: GAME_CREDIT };
 export const hubOverview = () => call("/api/overview", { ttl: 10000 });
 export const hubEquip = (category) => call(`/api/equip?${qs({ category })}`).then((r) => r.items);
 export const hubItemStats = (names) => call(`/api/item-stats?names=${encodeURIComponent(names.join("|"))}`).then((r) => r.stats);
