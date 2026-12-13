@@ -11,8 +11,12 @@ import { html, render, nothing, fresh } from "./view.mjs";
 let appsCache = null;
 export async function loadApps() {
   if (appsCache) return appsCache;
-  try { appsCache = await (await fetch("/shared/apps.json", { cache: "no-store" })).json(); }
+  try { appsCache = await (await fetch("/shared/apps.json")).json(); }
   catch { appsCache = { apps: [], maker: MAKER }; }
+  // B1: an app's address uses this page's own machine name (127.0.0.1, localhost or later a NAS name) with the app's suite port
+  for (const a of appsCache.apps || []) {
+    try { const u = new URL(a.url); if (/^(127\.0\.0\.1|localhost)$/.test(u.hostname)) { u.protocol = location.protocol; u.hostname = location.hostname; a.url = u.href; } } catch { /* no url */ }
+  }
   return appsCache;
 }
 
