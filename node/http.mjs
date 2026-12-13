@@ -52,9 +52,19 @@ export async function readJson(req, limit) {
   try { return JSON.parse(text); } catch { throw Object.assign(new Error("Body is not valid JSON"), { status: 400 }); }
 }
 
+/** File types a page may load (A7). Anything else (databases, logs, notes, scripts, configs) is never served. */
+export const SERVABLE = new Set([".html", ".css", ".js", ".mjs", ".json", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico",
+  ".woff2", ".webmanifest", ".txt", ".ics"]);
+const HIDDEN_PART = /(^|[/\\])(\.[^/\\]*|node_modules|logs|backups|scripts|tray)([/\\]|$)/i;
+const HIDDEN_NAME = /(^|[/\\])(server\.mjs|routes-[\w-]+\.mjs|[\w.-]+\.test\.mjs|package(-lock)?\.json|tsconfig\.json|jsconfig\.json|apps\.json|security\.json)$/i;
+
+/** True when a page may be given this file (relative path inside a served folder). */
+export const servable = (rel) => SERVABLE.has(extname(String(rel)).toLowerCase()) && !HIDDEN_PART.test(rel) && !HIDDEN_NAME.test(rel);
+
 export async function serveFile(res, base, rel) {
   const file = normalize(join(base, rel));
   if (file !== base && !file.startsWith(base + sep)) return send(res, 403, "Forbidden", "text/plain; charset=utf-8");
+  if (!servable(file.slice(base.length))) return send(res, 404, "Not found", "text/plain; charset=utf-8");
   const s = await stat(file);
   if (!s.isFile()) return send(res, 404, "Not found", "text/plain; charset=utf-8");
   return send(res, 200, await readFile(file), TYPES[extname(file).toLowerCase()] || "application/octet-stream");
