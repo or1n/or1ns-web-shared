@@ -9,7 +9,7 @@ const KEY = "msc.gender";
 export function getGender() { try { const g = localStorage.getItem(KEY); return g === "female" ? "female" : "male"; } catch { return "male"; } }   // one of the two: a character is male or female
 export function setGender(g) {
   try { localStorage.setItem(KEY, g); } catch { /* storage blocked */ }
-  try { fetch("http://127.0.0.1:8770/api/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "gender", value: g }) }).catch(() => {}); } catch { /* hub off */ }
+  try { fetch("/api/prefs", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: "gender", value: g }) }).catch(() => {}); } catch { /* hub off */ }
 }
 /** true when the piece may be worn by `want` (unisex pieces and unknown ones always pass). */
 export const genderOk = (pieceGender, want = getGender()) => want === "any" || !pieceGender || pieceGender === want;

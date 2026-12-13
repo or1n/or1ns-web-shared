@@ -1,7 +1,8 @@
 // Client for the MSClassic hub (apps/hub, port 8770). Every web app uses this to read items, prices and categories,
 // ask the Chrome extension for new data, and show where data came from, so all apps share one database.
 // Works from any local app: the hub allows 127.0.0.1 and localhost origins. GET answers are cached for 30 seconds.
-export const HUB_ORIGIN = "http://127.0.0.1:8770";
+// the MSClassic suite on this same machine name (127.0.0.1, localhost or a NAS name)
+export const HUB_ORIGIN = typeof location !== "undefined" ? `${location.protocol}//${location.hostname}:8770` : "";
 const BASE = (typeof location !== "undefined" && location.port === "8770") ? "" : HUB_ORIGIN;
 const cache = new Map();
 

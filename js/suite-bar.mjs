@@ -5,11 +5,13 @@
 //   mountSuiteBar({ appId: "resume", header: ["x-cv-app", "1"] });      // header: the app's request header for POST calls
 //
 // The apps are listed here on purpose: the personal pages are served by their own small servers, which do not serve /shared/apps.json.
+// another suite's address on this same machine name, so the links work on 127.0.0.1, localhost or a NAS name alike
+const at = (port, path) => (typeof location !== "undefined" ? `${location.protocol}//${location.hostname}:${port}` : "") + path;
 export const PERSONAL = [
-  { id: "planner", name: "Planner", glyph: "✔", url: "http://127.0.0.1:8780/planner/" },
-  { id: "resume", name: "Resume Builder", glyph: "✎", url: "http://127.0.0.1:8780/resume/" },
-  { id: "invoices", name: "Invoices and Quotes", glyph: "€", url: "http://127.0.0.1:8780/invoices/" },
-  { id: "splitter", name: "Expense Splitter", glyph: "⇄", url: "http://127.0.0.1:8780/splitter/" },
+  { id: "planner", name: "Planner", glyph: "✔", url: at(8780, "/planner/") },
+  { id: "resume", name: "Resume Builder", glyph: "✎", url: at(8780, "/resume/") },
+  { id: "invoices", name: "Invoices and Quotes", glyph: "€", url: at(8780, "/invoices/") },
+  { id: "splitter", name: "Expense Splitter", glyph: "⇄", url: at(8780, "/splitter/") },
 ];
 import { getPref, setPref, applyPrefs, tr } from "./suite-prefs.mjs";
 import { mountReportBug } from "./report-bug.mjs";

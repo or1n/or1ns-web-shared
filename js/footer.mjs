@@ -48,7 +48,7 @@ export async function renderFooter(host, config = {}) {
       <span><a href="#" data-storage>Where my data is saved</a> · <a href="#" data-jump="top">Back to top ↑</a></span>
     </div>
   </footer>`, host);
-  host.querySelector('[data-storage]')?.addEventListener("click", async (e) => { e.preventDefault(); const m = await import("./suite-bar.mjs"); const mine = ((await loadApps()).apps || []).find((a) => a.id === config.appId); m.storageDialog(null, mine?.suite === "personal" ? "" : "http://127.0.0.1:8770"); });
+  host.querySelector('[data-storage]')?.addEventListener("click", async (e) => { e.preventDefault(); const m = await import("./suite-bar.mjs"); m.storageDialog(null, ""); });
   host.querySelector('[data-jump="top"]')?.addEventListener("click", (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); });
 }
 
