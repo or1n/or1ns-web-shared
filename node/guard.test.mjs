@@ -21,3 +21,6 @@ for (let i = 0; i < 30; i++) take("10.0.0.3", "writeApi", t0);
 assert.ok(take("10.0.0.3", "page", t0 + 1000) > 0, "blocked address is refused on every kind of request");
 assert.ok(privacyHeaders()["X-Robots-Tag"].includes("noindex"));
 console.log("guard tests passed");
+
+// Trusted Types: only these policies may exist. "app-worker" is shared/js/worker-url.mjs (same-origin .js workers).
+assert.match(config.csp, /trusted-types lit-html app-worker/);
