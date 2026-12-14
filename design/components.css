@@ -821,3 +821,10 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 .skel-row { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: var(--space-3, 0.75rem); }
 @keyframes skel-sweep { to { background-position: -150% 0; } }
 @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+/* Data states (shared/js/data-states.mjs) */
+.empty-state { padding: 24px; text-align: center; opacity: .8; }
+.error-banner { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border: 1px solid currentColor; border-radius: 6px; }
+.error-banner .request-id { margin-left: auto; font-size: .85em; opacity: .7; }
+.freshness { font-size: .85em; opacity: .8; }
+.freshness.stale { opacity: 1; font-weight: 600; }
