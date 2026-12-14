@@ -10,12 +10,13 @@ export function skeletonTable({ rows = 8, cols = 4, label = "Loading" } = {}) {
 
 /**
  * Nothing to show. kind "filtered" = rows exist but none match; "none" = no data yet.
- * @param {{ kind?: "filtered" | "none", what?: string, onClear?: () => void }} [o]
+ * @param {{ kind?: "filtered" | "none", what?: string, hint?: string, onClear?: () => void }} [o]
  */
-export function emptyState({ kind = "none", what = "results", onClear } = {}) {
+export function emptyState({ kind = "none", what = "results", hint, onClear } = {}) {
   const filtered = kind === "filtered";
   return html`<div class="empty-state" role="status" data-kind=${kind}>
     <p>${filtered ? `No ${what} match your filters.` : `No ${what} yet.`}</p>
+    ${hint ? html`<p class="small muted">${hint}</p>` : nothing}
     ${filtered && onClear ? html`<button type="button" @click=${onClear}>Clear filters</button>` : nothing}
   </div>`;
 }

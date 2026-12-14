@@ -24,3 +24,8 @@ test("freshnessBadge shows age and marks stale", () => {
   assert.match(text(freshnessBadge({ updatedAt: "nope", now })), /unknown age/);
   assert.equal(ageText(90000), "1 min ago");
 });
+
+test("emptyState shows a hint only when given", () => {
+  assert.match(text(emptyState({ kind: "none", hint: "Scan first." })), /Scan first/);
+  assert.doesNotMatch(text(emptyState({ kind: "none" })), /small muted/);
+});
