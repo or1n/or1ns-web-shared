@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { shield } from "./guard.mjs";
 import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES, requestId } from "./http.mjs";
 import { createLog, errorData } from "./log.mjs";
+import { tokenRefusal } from "./write-token.mjs";
 
 const SHARED = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -56,6 +57,8 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
     const url = new URL(req.url, `http://${host}:${port}`);
     let path; try { path = decodeURIComponent(url.pathname); } catch { return send(req, res, 400, { error: "bad address" }); }
     if (path.includes("\0")) return send(req, res, 400, { error: "bad address" });
+    const needToken = tokenRefusal(req, path);
+    if (needToken) { log.warn("write refused", { src: "http", path, why: needToken }); return send(req, res, 403, { error: needToken }); }
 
     if (path === "/__health") return send(req, res, 200, { ok: true, suite: name, pid: process.pid, uptime: Math.round(process.uptime()) });
     if (path === "/api/log" && req.method === "POST") {

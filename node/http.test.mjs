@@ -20,3 +20,6 @@ test("error answers are problem+json with a request id and no stack", async () =
   assert.match(p.body.request_id, /^[0-9a-f-]{36}$/);
   assert.equal(problem(req, res, 404, "<p>x</p>", "text/html").type, "text/html");
 });
+
+// G5: one CSP source (guard config), no second copy
+{ const { SECURITY_HEADERS } = await import("./http.mjs"); const { config } = await import("./guard.mjs"); assert.equal(SECURITY_HEADERS["Content-Security-Policy"], config.csp); }
