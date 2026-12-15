@@ -39,7 +39,8 @@ export function writeStorageConfig(patch) {
   return next;
 }
 
-/** The folder for one app's user data (created). legacy: paths of the old location whose content is copied in once. */
+/** The folder for one app's user data (created). legacy: path(s) of the old location whose content is copied in once.
+ * @param {{ suite: string, app: string, legacy?: string | string[] }} o */
 export function userDataDir({ suite, app, legacy = [] }) {
   const dir = join(suiteRoot(suite), app);
   const fresh = !existsSync(dir);
