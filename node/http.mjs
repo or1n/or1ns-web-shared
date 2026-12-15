@@ -8,6 +8,7 @@ import { extname, join, normalize, sep } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { STATUS_CODES } from "node:http";
 import { gzipSync } from "node:zlib";
+import { config } from "./guard.mjs";
 
 export const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -24,7 +25,7 @@ export const SECURITY_HEADERS = {
   "Referrer-Policy": "same-origin",
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Resource-Policy": "same-origin",
-  "Content-Security-Policy": "default-src 'self'; img-src 'self' data: https://maplestory.io; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://maplestory.io; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; require-trusted-types-for 'script'; trusted-types lit-html",
+  "Content-Security-Policy": config.csp,   // one source: shared/node/guard.mjs (settings in shared/security.json)
 };
 
 export function send(res, status, body, type = "application/json; charset=utf-8") {
