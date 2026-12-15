@@ -12,6 +12,7 @@
 //   5. fallback (the hub's own routes), else 404
 //   Every request is logged (method, path, status, time) and an error becomes a logged 500, never a crash.
 import { createServer } from "node:http";
+import { monitorEventLoopDelay } from "node:perf_hooks";
 import { readFile } from "node:fs/promises";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,6 +37,9 @@ export function cleanBrowserEntries(body) {
 }
 
 /** The routes every suite server answers itself (G12). Exported so scripts/gen-api.mjs can list them. @param {{ name: string, log: any, metrics: any }} o */
+// B10: how late the event loop runs its timers (a blocked loop makes every request wait); sampled every 20 ms, read by /metrics
+const loopDelay = monitorEventLoopDelay({ resolution: 20 }); loopDelay.enable();
+
 export function kernelRoutes({ name, log, metrics }) {
   return createRouteTable()
     .add({ method: "GET", path: "/__health", summary: "Is this suite up (ok, pid, uptime).", handler: (req, res, c) => c.send(req, res, 200, { ok: true, suite: name, pid: process.pid, uptime: Math.round(process.uptime()) }) })
@@ -43,6 +47,7 @@ export function kernelRoutes({ name, log, metrics }) {
       const lines = ["# TYPE msc_http_requests_total counter", ...Object.entries(metrics.classes).map(([k, n]) => `msc_http_requests_total{suite="${name}",code="${k}"} ${n}`),
         "# TYPE msc_http_request_duration_seconds summary", `msc_http_request_duration_seconds_sum{suite="${name}"} ${metrics.seconds.toFixed(4)}`, `msc_http_request_duration_seconds_count{suite="${name}"} ${metrics.count}`,
         "# TYPE msc_process_uptime_seconds gauge", `msc_process_uptime_seconds{suite="${name}"} ${Math.round(process.uptime())}`,
+        "# TYPE msc_event_loop_delay_seconds gauge", `msc_event_loop_delay_seconds{suite="${name}",quantile="0.99"} ${(loopDelay.percentile(99) / 1e9).toFixed(4)}`, `msc_event_loop_delay_seconds{suite="${name}",quantile="max"} ${(loopDelay.max / 1e9).toFixed(4)}`,
         "# TYPE msc_process_resident_memory_bytes gauge", `msc_process_resident_memory_bytes{suite="${name}"} ${process.memoryUsage().rss}`];
       return c.send(req, res, 200, lines.join("\n") + "\n", "text/plain; version=0.0.4; charset=utf-8");
     } })
