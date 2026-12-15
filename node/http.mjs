@@ -99,6 +99,24 @@ export function requestId(req, res) {
 }
 
 /**
+ * G14: a static file read once, with its ETag and gzip made once, and re-read only when its change time or size changes.
+ * Without this every page load re-read, re-hashed and re-compressed each shared script. Memory is capped (64 MiB, then the cache restarts).
+ * @returns {Promise<{ stamp: string, body: Buffer, tag: string, gz: Buffer | null }>}
+ */
+const FILE_CACHE = new Map(); let fileCacheBytes = 0;
+export async function cachedFile(file) {
+  const s = await stat(file), stamp = `${s.mtimeMs}|${s.size}`;
+  const hit = FILE_CACHE.get(file);
+  if (hit && hit.stamp === stamp) return hit;
+  const body = await readFile(file);
+  if (fileCacheBytes + body.length > 64 * 1024 * 1024) { FILE_CACHE.clear(); fileCacheBytes = 0; }
+  if (hit) fileCacheBytes -= hit.body.length;
+  const e = { stamp, body, tag: `"${createHash("sha1").update(body).digest("base64url")}"`, gz: null };
+  FILE_CACHE.set(file, e); fileCacheBytes += body.length;
+  return e;
+}
+
+/**
  * An error answer as RFC 9457 problem+json (A9): title, status, detail and request_id, never a stack or a file path.
  * `error` stays as well, so pages that read it keep working.
  */
@@ -120,14 +138,14 @@ export function sendProblem(req, res, status, detail) {
 
 /** @param {{ allowOrigin?: (origin: string | undefined) => string | null }} [options] */
 export function makeSend({ allowOrigin = () => null } = {}) {
-  return function sendTo(req, res, status, body, type = "application/json; charset=utf-8") {
+  return function sendTo(req, res, status, body, type = "application/json; charset=utf-8", pre = null) {
     if (status >= 400) ({ body, type } = problem(req, res, status, body, type));
     // a route that chose its own caching (res.setHeader("Cache-Control", ...)) keeps it; everything else is never cached
     const headers = { "Content-Type": type, "Cache-Control": String(res.getHeader("Cache-Control") || "no-store"), "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin" };
     if (!res.hasHeader("Content-Security-Policy")) headers["Content-Security-Policy"] = SECURITY_HEADERS["Content-Security-Policy"];
     const origin = allowOrigin(req.headers.origin);
     if (origin) Object.assign(headers, { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Local-App", "Access-Control-Allow-Private-Network": "true" });
-    sendFast(req, res, status, headers, body);
+    sendFast(req, res, status, headers, body, pre);
   };
 }
 
@@ -136,17 +154,17 @@ export function makeSend({ allowOrigin = () => null } = {}) {
  * (304, no body) instead of downloading it again; anything over 2 KB of text is sent gzip-compressed when the browser accepts it.
  * Data stays private to this PC: "no-cache" means "check first", never "use an old copy unasked".
  */
-export function sendFast(req, res, status, headers, body) {
+export function sendFast(req, res, status, headers, body, pre = null) {
   let buf = typeof body === "string" || Buffer.isBuffer(body) ? Buffer.from(body) : Buffer.from(JSON.stringify(body));
   const text = /json|text|javascript|svg|xml/i.test(String(headers["Content-Type"] || ""));
   if (req.method === "GET" && status === 200 && text) {
-    const tag = `"${createHash("sha1").update(buf).digest("base64url")}"`;
+    const tag = pre?.tag ?? `"${createHash("sha1").update(buf).digest("base64url")}"`;
     headers.ETag = tag;
     if (headers["Cache-Control"] === "no-store") headers["Cache-Control"] = "private, no-cache";
     if (req.headers["if-none-match"] === tag) { delete headers["Content-Type"]; res.writeHead(304, headers); res.end(); return; }
   }
   if (text && buf.length > 2048 && /\bgzip\b/.test(String(req.headers["accept-encoding"] || ""))) {
-    buf = gzipSync(buf, { level: 5 });
+    buf = pre ? (pre.gz ??= gzipSync(buf, { level: 5 })) : gzipSync(buf, { level: 5 });   // a cached file is compressed once, not per request
     headers["Content-Encoding"] = "gzip"; headers.Vary = headers.Vary ? headers.Vary + ", Accept-Encoding" : "Accept-Encoding";
   }
   headers["Content-Length"] = buf.length;

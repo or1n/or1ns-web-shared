@@ -17,7 +17,8 @@ import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { shield, config as guardConfig } from "./guard.mjs";
 import { authFromConfig } from "./auth/index.mjs";
-import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES, requestId } from "./http.mjs";
+import { createRouteTable } from "./route-table.mjs";
+import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES, requestId, cachedFile } from "./http.mjs";
 import { createLog, errorData } from "./log.mjs";
 import { tokenRefusal } from "./write-token.mjs";
 
@@ -34,10 +35,32 @@ export function cleanBrowserEntries(body) {
   })).filter((e) => e.msg);
 }
 
+/** The routes every suite server answers itself (G12). Exported so scripts/gen-api.mjs can list them. @param {{ name: string, log: any, metrics: any }} o */
+export function kernelRoutes({ name, log, metrics }) {
+  return createRouteTable()
+    .add({ method: "GET", path: "/__health", summary: "Is this suite up (ok, pid, uptime).", handler: (req, res, c) => c.send(req, res, 200, { ok: true, suite: name, pid: process.pid, uptime: Math.round(process.uptime()) }) })
+    .add({ method: "GET", path: "/metrics", summary: "Prometheus text: request counts by class, duration, uptime, memory.", handler: (req, res, c) => {
+      const lines = ["# TYPE msc_http_requests_total counter", ...Object.entries(metrics.classes).map(([k, n]) => `msc_http_requests_total{suite="${name}",code="${k}"} ${n}`),
+        "# TYPE msc_http_request_duration_seconds summary", `msc_http_request_duration_seconds_sum{suite="${name}"} ${metrics.seconds.toFixed(4)}`, `msc_http_request_duration_seconds_count{suite="${name}"} ${metrics.count}`,
+        "# TYPE msc_process_uptime_seconds gauge", `msc_process_uptime_seconds{suite="${name}"} ${Math.round(process.uptime())}`,
+        "# TYPE msc_process_resident_memory_bytes gauge", `msc_process_resident_memory_bytes{suite="${name}"} ${process.memoryUsage().rss}`];
+      return c.send(req, res, 200, lines.join("\n") + "\n", "text/plain; version=0.0.4; charset=utf-8");
+    } })
+    .add({ method: "POST", path: "/api/log", summary: "Page errors and notes from the browser go to the server log (cut to plain fields).", limit: 256 * 1024, handler: (req, res, c) => {
+      for (const { level, msg, ...rest } of cleanBrowserEntries(c.body)) log[level](msg, { ...rest, src: "browser" });
+      return c.send(req, res, 204, "");
+    } })
+    .add({ method: "GET", path: "/api/log", summary: "The newest log lines (n, level, src, q).", handler: (req, res, c) => {
+      const q = c.url.searchParams;
+      return c.send(req, res, 200, { file: log.file(), lines: log.tail({ n: Number(q.get("n")) || 200, level: q.get("level") || "debug", src: q.get("src"), q: q.get("q") }) });
+    } });
+}
+
 export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null, auth = authFromConfig(guardConfig) }) {
   const log = createLog({ dir: logDir, name, catchProcess: true });
   const send = makeSend({ allowOrigin });
   const metrics = { classes: { "2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0 }, seconds: 0, count: 0 };   // H7: counters for /metrics (Prometheus text format)
+  const kernel = kernelRoutes({ name, log, metrics });
   const byPrefix = new Map(apps.map((a) => [a.prefix, a]));
 
   function appOf(req, path) {
@@ -63,29 +86,13 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
     if (auth && await auth.handle(req, res, path)) return;   // C1: login mode only (shared/security.json auth.mode), otherwise null
     if (needToken) { log.warn("write refused", { src: "http", path, why: needToken }); return send(req, res, 403, { error: needToken }); }
 
-    if (path === "/__health") return send(req, res, 200, { ok: true, suite: name, pid: process.pid, uptime: Math.round(process.uptime()) });
-    if (path === "/metrics" && req.method === "GET") {
-      const lines = ["# TYPE msc_http_requests_total counter", ...Object.entries(metrics.classes).map(([c, n]) => `msc_http_requests_total{suite="${name}",code="${c}"} ${n}`),
-        "# TYPE msc_http_request_duration_seconds summary", `msc_http_request_duration_seconds_sum{suite="${name}"} ${metrics.seconds.toFixed(4)}`, `msc_http_request_duration_seconds_count{suite="${name}"} ${metrics.count}`,
-        "# TYPE msc_process_uptime_seconds gauge", `msc_process_uptime_seconds{suite="${name}"} ${Math.round(process.uptime())}`,
-        "# TYPE msc_process_resident_memory_bytes gauge", `msc_process_resident_memory_bytes{suite="${name}"} ${process.memoryUsage().rss}`];
-      return send(req, res, 200, lines.join("\n") + "\n", "text/plain; version=0.0.4; charset=utf-8");
-    }
-    if (path === "/api/log" && req.method === "POST") {
-      let body; try { body = JSON.parse(await readBody(req, 256 * 1024)); } catch { return send(req, res, 400, { error: "bad JSON" }); }
-      for (const { level, msg, ...rest } of cleanBrowserEntries(body)) log[level](msg, { ...rest, src: "browser" });
-      return send(req, res, 204, "");
-    }
-    if (path === "/api/log" && req.method === "GET") {
-      const q = url.searchParams;
-      return send(req, res, 200, { file: log.file(), lines: log.tail({ n: Number(q.get("n")) || 200, level: q.get("level") || "debug", src: q.get("src"), q: q.get("q") }) });
-    }
+    if (await kernel.dispatch(req, res, path, { send: (...x) => send(...x), url })) return;   // G12: /__health, /metrics, /api/log
     if (path.startsWith("/shared/")) {
       const rel = path.slice("/shared/".length);
       if (!isSharedAsset(rel) && rel !== "apps.json") return send(req, res, 403, "Forbidden", "text/plain; charset=utf-8");
       // vendored libraries change only through scripts/vendor-update.mjs: let the browser keep them an hour
       res.setHeader("Cache-Control", rel.startsWith("vendor/") ? "public, max-age=3600" : "no-cache");
-      try { return send(req, res, 200, await readFile(join(SHARED, rel)), TYPES[extname(rel).toLowerCase()] || "application/octet-stream"); }
+      try { const e = await cachedFile(join(SHARED, rel)); return send(req, res, 200, e.body, TYPES[extname(rel).toLowerCase()] || "application/octet-stream", e); }
       catch { return send(req, res, 404, "Not found", "text/plain; charset=utf-8"); }
     }
     if ((path === "/" || path === "/index.html") && home) { res.writeHead(302, { Location: home }); return res.end(); }
