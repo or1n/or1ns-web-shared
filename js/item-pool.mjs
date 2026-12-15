@@ -3,10 +3,14 @@
 //   groups: [{ label, types: [...] }] (the type filter's columns; types in no group go to "Other"), onChange(ids) }) -> { ids(), set(ids) }.
 // Filters are on/off chips, never a dropdown: types in columns of related slots with All / None, classes (Any = all-class) the same way. Picked items show as small icons in a strip above the table (click one to drop it).
 // The choice is kept in localStorage under storeKey (an app's central-store prefix makes it follow the hub).
+// Optional stat filter (D1): give items `statValues` ({ watk: 12, luk: 3 ... }, numbers) and `price`, and the picker adds a "filter by stats" panel (all/any, saved filters,
+// price per point), kept under storeKey + ".stats". Items without statValues are not filtered by it.
 // Drawn with lit-html: every change redraws through one diffed render, so focus and typing in the search box are kept.
 import { bindSort } from "./bento.mjs";
 import { html, live, draw as paint } from "./view.mjs";
 import { tableView } from "./table-view.mjs";
+import { statFilterView, loadStatFilter, storeStatFilter } from "./stat-filter-view.mjs";
+import { matches, pricePerPoint, STATS } from "./stat-filter.mjs";
 
 const ago = (t) => { const h = (Date.now() - Date.parse(t)) / 36e5; return !Number.isFinite(h) ? "never" : h < 1 ? Math.round(h * 60) + " min" : h < 48 ? Math.round(h) + " h" : Math.round(h / 24) + " d"; };
 
@@ -16,6 +20,9 @@ export function mountItemPool(host, { items, storeKey, presets = [], groups = []
   try { picked = new Set((JSON.parse(localStorage.getItem(storeKey)) || []).map(Number)); } catch { /* none or blocked */ }
   const byId = new Map(items.map((i) => [Number(i.id), i])), sort = { key: "category", dir: 1 };
   let lvMin = "", lvMax = "", stripAll = false, q = "";
+  const hasStats = items.some((i) => i.statValues), sKey = storeKey + ".stats", SF = loadStatFilter(sKey);
+  const rowOf = (i) => ({ name: i.name, level: i.level, price: i.price, stats: i.statValues || {} });
+  const saveSF = () => { storeStatFilter(sKey, SF); draw(); };
   const jobOf = (i) => i.job || "Any";
   const types = [...new Set(items.map((i) => i.category).filter(Boolean))].sort(), jobs = [...new Set(items.map(jobOf))].sort();
   const grouped = new Set(groups.flatMap((g) => g.types));
@@ -37,14 +44,16 @@ export function mountItemPool(host, { items, storeKey, presets = [], groups = []
     const on = picked.has(Number(i.id));
     return html`<button type="button" class=${`icon-toggle${sm ? " icon-toggle--sm" : ""}`} data-pool=${i.id} aria-pressed=${String(on)} title=${`${i.name}${sm ? " (click to drop)" : on ? ": picked, click to drop" : ": click to pick"}`}>${i.icon ? html`<img src=${i.icon} alt="" loading="lazy">` : i.name.slice(0, 2)}</button>`;
   };
-  const shown = () => items.filter((i) => typeOn.has(i.category) && jobOn.has(jobOf(i)) && (!q || `${i.name} ${i.stats || ""}`.toLowerCase().includes(q.toLowerCase())) && (lvMin === "" || (i.level ?? 0) >= +lvMin) && (lvMax === "" || (i.level ?? 0) <= +lvMax));
-  const columns = [
+  const shown = () => items.filter((i) => typeOn.has(i.category) && jobOn.has(jobOf(i)) && (!hasStats || !i.statValues || matches(rowOf(i), SF.filter)) && (!q || `${i.name} ${i.stats || ""}`.toLowerCase().includes(q.toLowerCase())) && (lvMin === "" || (i.level ?? 0) >= +lvMin) && (lvMax === "" || (i.level ?? 0) <= +lvMax));
+  const columnsNow = () => [
     { key: "pick", label: "Pick", value: (i) => (picked.has(Number(i.id)) ? "picked" : "not picked"), cell: (i) => icon(i) },
     { key: "name", label: "Item" },
     { key: "category", label: "Type" },
     { key: "job", label: "Class", value: (i) => i.job || "Any" },
     { key: "level", label: "Level", num: true },
-    ...(items.some((i) => i.stats) ? [{ key: "stats", label: "Stats and slots", value: (i) => i.stats || "" }] : []),   /* the item's default stats, one line */
+    ...(items.some((i) => i.stats) ? [{ key: "stats", label: "Stats and slots", value: (i) => i.stats || "" }] : []),
+    ...(hasStats && items.some((i) => i.price != null) ? [{ key: "price", label: "Usual price", num: true, value: (i) => i.price ?? null }] : []),
+    ...(hasStats && SF.perPoint && items.some((i) => i.price != null) ? [{ key: "pp", label: `Price per ${(STATS.find(([k]) => k === SF.perPoint) || [0, SF.perPoint])[1]}`, num: true, value: (i) => { const v = pricePerPoint(rowOf(i), SF.perPoint); return v === null ? null : Math.round(v); } }] : []),   /* the item's default stats, one line */
     { key: "scannedAt", label: "Last scan", value: (i) => (i.scannedAt ? -Date.parse(i.scannedAt) : null), cell: (i) => ago(i.scannedAt) },
   ];
   function strip() {
@@ -56,6 +65,7 @@ export function mountItemPool(host, { items, storeKey, presets = [], groups = []
     paint(html`<div class="stack">
       <div data-pool-strip>${strip()}</div>
       ${filters()}
+      ${hasStats ? statFilterView({ filter: SF.filter, perPoint: SF.perPoint, saved: SF.saved, onFilter: (f) => { SF.filter = f; saveSF(); }, onPerPoint: (s) => { SF.perPoint = s; saveSF(); }, onSaved: (l) => { SF.saved = l; saveSF(); } }) : ""}
       <div class="form-row">
         <label class="field"><span class="field__label">Level from</span><input class="input input--num" type="number" min="0" max="200" data-pool-lv="min" .value=${live(lvMin)} style="inline-size:6ch"></label>
         <label class="field"><span class="field__label">to</span><input class="input input--num" type="number" min="0" max="200" data-pool-lv="max" .value=${live(lvMax)} style="inline-size:6ch"></label>
@@ -64,7 +74,7 @@ export function mountItemPool(host, { items, storeKey, presets = [], groups = []
         <button type="button" class="btn btn--sm btn--ghost" data-pool-all="0" title="Drop every row the filters show">Drop all shown</button>
         <button type="button" class="btn btn--sm btn--ghost" data-pool-clear title="Drop every picked item">Clear</button>
       </div>
-      <div data-pool-table>${tableView({ columns, rows, sort, filters: false, rowKey: (i) => i.id, empty: q ? "No items match." : "No items: every type or class is switched off." })}</div></div>`, host);
+      <div data-pool-table>${tableView({ columns: columnsNow(), rows, sort, filters: false, rowKey: (i) => i.id, empty: q ? "No items match." : "No items: every type or class is switched off." })}</div></div>`, host);
   }
   const visibleIds = () => shown().map((i) => Number(i.id));
   host.addEventListener("click", (e) => {
