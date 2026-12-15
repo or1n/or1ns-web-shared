@@ -25,8 +25,9 @@ async function call(path, { method = "GET", body, ttl = 30000, timeout = 5000 } 
     });
     if (!resp.ok) {
       let detail = "";
-      try { detail = (await resp.json()).error || ""; } catch { /* no body */ }
-      throw new Error(`hub answered HTTP ${resp.status} for ${path}${detail ? ": " + detail : ""}`);
+      let rid = resp.headers.get("X-Request-Id") || "";   // B4: the id that is also in the hub log line of this failure
+      try { const j = await resp.json(); detail = j.error || ""; rid = j.request_id || rid; } catch { /* no body */ }
+      throw Object.assign(new Error(`hub answered HTTP ${resp.status} for ${path}${detail ? ": " + detail : ""}${rid ? ` (ref ${rid.slice(0, 8)})` : ""}`), { requestId: rid });
     }
     const data = await resp.json();
     if (key) cache.set(key, { at: Date.now(), data });
