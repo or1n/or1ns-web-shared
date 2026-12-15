@@ -14,6 +14,8 @@ const DEFAULTS = {
   enabled: true,
   // the host may be a reverse proxy later: list its address here and the real client comes from X-Forwarded-For
   trustProxy: [],
+  // extra Host names a loopback client may use (a reverse proxy on this PC, a NAS name); localhost and 127.x are always allowed
+  allowedHosts: [],
   // human pace: a page load fires 20-40 requests at once (scripts, styles, data), then little. Tune per kind of request.
   page: { burst: 80, perMinute: 240 },     // everything that is not /api
   api: { burst: 40, perMinute: 90 },       // /api/* from a non-host address
@@ -38,6 +40,16 @@ const buckets = new Map();      // address -> { tokens, at, strikes, blockedUnti
 const LOOPBACK = /^(::1|127\.\d+\.\d+\.\d+|::ffff:127\.\d+\.\d+\.\d+)$/;
 
 export const isHost = (addr) => LOOPBACK.test(addr || "");
+
+/**
+ * DNS-rebinding defence: a page on another site can point its own name at 127.0.0.1 and then read local data as "same origin".
+ * Its requests still carry that other name in Host, so a loopback client must use a loopback name (or one listed in config.allowedHosts).
+ */
+export function hostAllowed(hostHeader) {
+  const h = String(hostHeader || "").toLowerCase().replace(/:\d+$/, "").replace(/^\[|\]$/g, "");
+  if (!h) return false;
+  return h === "localhost" || h === "::1" || /^127\.\d+\.\d+\.\d+$/.test(h) || h.endsWith(".localhost") || (config.allowedHosts || []).includes(h);
+}
 export function clientAddress(req) {
   const a = req.socket?.remoteAddress || "";
   if (config.trustProxy.includes(a)) { const x = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim(); if (x) return x; }
@@ -98,7 +110,10 @@ export function shield(req, res) {
   const url = req.url || "/", path = url.split("?")[0];
   if (path === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }); res.end(ROBOTS); return true; }
   const addr = clientAddress(req);
-  if (isHost(addr)) return false;
+  if (isHost(addr)) {
+    if (!hostAllowed(req.headers.host)) { res.writeHead(421, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Unknown host name.\n"); return true; }
+    return false;
+  }
   if (agentBlocked(req.headers["user-agent"])) { res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Automated access is not allowed.\n"); return true; }
   const kind = req.method !== "GET" && req.method !== "HEAD" ? "writeApi" : path.startsWith("/api/") ? "api" : "page";
   const wait = take(addr, kind);

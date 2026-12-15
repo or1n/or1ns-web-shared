@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { take, agentBlocked, isHost, privacyHeaders, config } from "./guard.mjs";
+import { take, agentBlocked, isHost, hostAllowed, privacyHeaders, config } from "./guard.mjs";
 
 assert.ok(isHost("127.0.0.1") && isHost("::1") && isHost("::ffff:127.0.0.1"));
 assert.ok(!isHost("192.168.1.20"));
@@ -20,6 +20,9 @@ assert.ok(wait >= 1);
 for (let i = 0; i < 30; i++) take("10.0.0.3", "writeApi", t0);
 assert.ok(take("10.0.0.3", "page", t0 + 1000) > 0, "blocked address is refused on every kind of request");
 assert.ok(privacyHeaders()["X-Robots-Tag"].includes("noindex"));
+// DNS rebinding: a loopback client must name a loopback host
+assert.ok(hostAllowed("127.0.0.1:8770") && hostAllowed("localhost:8780") && hostAllowed("[::1]:8790") && hostAllowed("app.localhost"));
+assert.ok(!hostAllowed("evil.example") && !hostAllowed("evil.example:8770") && !hostAllowed("") && !hostAllowed(undefined) && !hostAllowed("127.0.0.1.evil.example"));
 console.log("guard tests passed");
 
 // Trusted Types: only these policies may exist. "app-worker" is shared/js/worker-url.mjs (same-origin .js workers).
