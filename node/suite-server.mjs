@@ -36,6 +36,7 @@ export function cleanBrowserEntries(body) {
 export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null }) {
   const log = createLog({ dir: logDir, name, catchProcess: true });
   const send = makeSend({ allowOrigin });
+  const metrics = { classes: { "2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0 }, seconds: 0, count: 0 };   // H7: counters for /metrics (Prometheus text format)
   const byPrefix = new Map(apps.map((a) => [a.prefix, a]));
 
   function appOf(req, path) {
@@ -50,7 +51,7 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
   async function handle(req, res) {
     const t0 = performance.now();
     requestId(req, res);   // every answer carries X-Request-Id, and its log line the same id
-    res.on("finish", () => { const ms = Math.round(performance.now() - t0); if (res.statusCode >= 500 || ms > 3000 || process.env.LOG_REQUESTS === "1") log[res.statusCode >= 500 ? "error" : ms > 3000 ? "warn" : "info"](`${req.method} ${req.url} ${res.statusCode} ${ms} ms`, { src: "http", request_id: req.requestId, method: req.method, route: String(req.url || "").split("?")[0], status: res.statusCode, duration_ms: ms }); });
+    res.on("finish", () => { const ms = Math.round(performance.now() - t0); metrics.count++; metrics.seconds += (performance.now() - t0) / 1000; metrics.classes[`${Math.floor(res.statusCode / 100)}xx`] = (metrics.classes[`${Math.floor(res.statusCode / 100)}xx`] || 0) + 1; if (res.statusCode >= 500 || ms > 3000 || process.env.LOG_REQUESTS === "1") log[res.statusCode >= 500 ? "error" : ms > 3000 ? "warn" : "info"](`${req.method} ${req.url} ${res.statusCode} ${ms} ms`, { src: "http", request_id: req.requestId, method: req.method, route: String(req.url || "").split("?")[0], status: res.statusCode, duration_ms: ms }); });
     if (shield(req, res)) return;
     const refused = writeRefusal(req, allowOrigin);
     if (refused) { log.warn("write refused", { src: "http", path: req.url, why: refused }); return send(req, res, 403, { error: refused }); }
@@ -61,6 +62,13 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
     if (needToken) { log.warn("write refused", { src: "http", path, why: needToken }); return send(req, res, 403, { error: needToken }); }
 
     if (path === "/__health") return send(req, res, 200, { ok: true, suite: name, pid: process.pid, uptime: Math.round(process.uptime()) });
+    if (path === "/metrics" && req.method === "GET") {
+      const lines = ["# TYPE msc_http_requests_total counter", ...Object.entries(metrics.classes).map(([c, n]) => `msc_http_requests_total{suite="${name}",code="${c}"} ${n}`),
+        "# TYPE msc_http_request_duration_seconds summary", `msc_http_request_duration_seconds_sum{suite="${name}"} ${metrics.seconds.toFixed(4)}`, `msc_http_request_duration_seconds_count{suite="${name}"} ${metrics.count}`,
+        "# TYPE msc_process_uptime_seconds gauge", `msc_process_uptime_seconds{suite="${name}"} ${Math.round(process.uptime())}`,
+        "# TYPE msc_process_resident_memory_bytes gauge", `msc_process_resident_memory_bytes{suite="${name}"} ${process.memoryUsage().rss}`];
+      return send(req, res, 200, lines.join("\n") + "\n", "text/plain; version=0.0.4; charset=utf-8");
+    }
     if (path === "/api/log" && req.method === "POST") {
       let body; try { body = JSON.parse(await readBody(req, 256 * 1024)); } catch { return send(req, res, 400, { error: "bad JSON" }); }
       for (const { level, msg, ...rest } of cleanBrowserEntries(body)) log[level](msg, { ...rest, src: "browser" });
