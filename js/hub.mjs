@@ -2,8 +2,9 @@
 // ask the Chrome extension for new data, and show where data came from, so all apps share one database.
 // Works from any local app: the hub allows 127.0.0.1 and localhost origins. GET answers are cached for 30 seconds.
 // the MSClassic suite on this same machine name (127.0.0.1, localhost or a NAS name)
-export const HUB_ORIGIN = typeof location !== "undefined" ? `${location.protocol}//${location.hostname}:8770` : "";
-const BASE = (typeof location !== "undefined" && location.port === "8770") ? "" : HUB_ORIGIN;
+import { HUB_ORIGIN, ON_HUB } from "./hub-origin.mjs";
+export { HUB_ORIGIN };
+const BASE = ON_HUB ? "" : HUB_ORIGIN;
 const cache = new Map();
 
 /** Absolute URL of something the hub serves (an icon path like /data/icons/cozy/85.png, an API path). */
