@@ -23,6 +23,7 @@ test("a suite routes by prefix and by referer, serves shared files, logs and ref
     assert.equal((await fetch(B + "/shared/js/view.mjs")).status, 200);
     assert.equal((await fetch(B + "/shared/node/http.mjs")).status, 403);
     assert.equal((await fetch(B + "/boom")).status, 500);
+    { const m = await (await fetch(B + "/metrics")).text(); assert.match(m, /msc_http_requests_total\{suite="t",code="5xx"\} 1/); assert.match(m, /msc_process_uptime_seconds/); }
     assert.equal((await fetch(B + "/api/log", { method: "POST", headers: { Origin: "https://evil.example", "Content-Type": "text/plain" }, body: "{}" })).status, 403);
     assert.equal((await fetch(B + "/api/log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ level: "error", msg: "page broke", app: "demo" }) })).status, 204);
     const lines = (await (await fetch(B + "/api/log?level=error")).json()).lines;
