@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { writeRefusal, localOrigin } from "./http.mjs";
+import { writeRefusal, localOrigin, cachedFile } from "./http.mjs";
+import { mkdtempSync, writeFileSync, utimesSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join as pjoin } from "node:path";
 const r = (method, headers = {}) => ({ method, headers });
 test("reads are always allowed", () => assert.equal(writeRefusal(r("GET", { origin: "https://evil.example" })), ""));
 test("a write from another site is refused", () => assert.match(writeRefusal(r("POST", { origin: "https://evil.example" })), /refused/));
@@ -23,3 +26,13 @@ test("error answers are problem+json with a request id and no stack", async () =
 
 // G5: one CSP source (guard config), no second copy
 { const { SECURITY_HEADERS } = await import("./http.mjs"); const { config } = await import("./guard.mjs"); assert.equal(SECURITY_HEADERS["Content-Security-Policy"], config.csp); }
+
+test("cachedFile reads once, and again only when the file changes", async () => {
+  const f = pjoin(mkdtempSync(pjoin(tmpdir(), "cf-")), "a.js");
+  writeFileSync(f, "one");
+  const a = await cachedFile(f), b = await cachedFile(f);
+  assert.equal(a, b, "same entry while the file is unchanged");
+  writeFileSync(f, "two!"); utimesSync(f, new Date(), new Date(Date.now() + 5000));
+  const c = await cachedFile(f);
+  assert.notEqual(c, a); assert.equal(c.body.toString(), "two!"); assert.notEqual(c.tag, a.tag);
+});
