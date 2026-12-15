@@ -6,10 +6,12 @@ import { readBody } from "./http.mjs";
 
 /** @typedef {{ method: string, path: string, summary: string, limit?: number, body?: (v: unknown, p: string) => any, handler: (req: any, res: any, ctx: any) => any }} Route */
 
+/** "/api/x/:id" or "/api/x/:id(\d+|by)" (a part with its own pattern). */
 const compile = (path) => {
-  const names = [];
-  const re = new RegExp("^" + path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/:(\w+)/g, (_, n) => { names.push(n); return "([^/]+)"; }) + "$");
-  return { re, names };
+  const names = [], esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  let re = "", last = 0;
+  for (const m of path.matchAll(/:(\w+)(\([^)]*\))?/g)) { re += esc(path.slice(last, m.index)) + (m[2] || "([^/]+)"); names.push(m[1]); last = m.index + m[0].length; }
+  return { re: new RegExp("^" + re + esc(path.slice(last)) + "$"), names };
 };
 
 export function createRouteTable() {

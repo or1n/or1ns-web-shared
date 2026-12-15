@@ -31,3 +31,12 @@ test("openApi lists every route with params and the body limit", () => {
   assert.equal(doc.paths["/api/x/{id}"].get.parameters[0].name, "id");
   assert.equal(doc.paths["/api/w"].post["x-max-body-bytes"], 99);
 });
+
+test("a part can carry its own pattern, and other text is matched literally", async () => {
+  const t = createRouteTable().add({ method: "GET", path: "/api/i/:id(\\d+|by)", summary: "i", handler: (q, r, c) => c.send(q, r, 200, c.params.id) });
+  const m = mk();
+  assert.equal(await t.dispatch(req("GET"), {}, "/api/i/42", m), true);
+  assert.equal(await t.dispatch(req("GET"), {}, "/api/i/by", m), true);
+  assert.equal(await t.dispatch(req("GET"), {}, "/api/i/relink", m), false, "outside the pattern");
+  assert.equal(await t.dispatch(req("GET"), {}, "/apiXi/42", m), false, "dots and slashes are literal");
+});
