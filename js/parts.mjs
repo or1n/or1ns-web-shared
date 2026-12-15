@@ -4,6 +4,7 @@
 import { html, nothing } from "./view.mjs";
 
 /** A bento tile: title, body (template or text), optional sub line, id, extra class and header tools. */
+/** @param {any} title @param {any} body @param {{ sub?: any, id?: any, cls?: string, tools?: any }} [o] */
 export const tileView = (title, body, { sub = nothing, id = nothing, cls = "", tools = nothing } = {}) => html`
   <section class=${`tile-surface ${cls}`} id=${id}>
     <header class="tile__head"><div><h2 class="tile__title">${title}</h2>${sub === nothing || sub === "" ? nothing : html`<p class="tile__sub">${sub}</p>`}</div>${tools === nothing || tools === "" ? nothing : html`<div class="cluster">${tools}</div>`}</header>

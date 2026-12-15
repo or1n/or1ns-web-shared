@@ -36,6 +36,7 @@ export const ageClass = (iso, freshH = 6, agingH = 48) => {
 };
 
 /** A tile: a titled surface. body is HTML. */
+/** @param {any} title @param {any} body @param {{ sub?: any, id?: any, cls?: string, tools?: any }} [o] */
 export const tile = (title, body, { sub = "", id = "", cls = "", tools = "" } = {}) => `
   <section class="tile-surface ${esc(cls)}"${id ? ` id="${esc(id)}"` : ""}>
     <header class="tile__head"><div><h2 class="tile__title">${esc(title)}</h2>${sub ? `<p class="tile__sub">${sub}</p>` : ""}</div>${tools ? `<div class="cluster">${tools}</div>` : ""}</header>
