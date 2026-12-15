@@ -41,6 +41,19 @@ async function call(path, { method = "GET", body, ttl = 30000, timeout = 5000 } 
 export const hub = (path, opts) => call(path, opts);
 /** @param {string} path @param {unknown} body @param {{ ttl?: number, timeout?: number }} [opts] */
 export const hubPost = (path, body, opts) => call(path, { ...opts, method: "POST", body });
+/**
+ * A list route that answers in pages (B3: /api/items, /api/equip, /api/prices/list ...): follows next_cursor and returns the first answer with all the rows
+ * in `items`, so callers keep reading `.items` as before.
+ * @param {string} path @param {{ ttl?: number, timeout?: number }} [opts]
+ */
+export async function hubAll(path, opts) {
+  const rows = []; let cursor = "", first = null, guard = 0;
+  do {
+    const r = await call(cursor ? `${path}${path.includes("?") ? "&" : "?"}cursor=${cursor}` : path, opts);
+    first ??= r; rows.push(...(r.items || [])); cursor = r.next_cursor || "";
+  } while (cursor && ++guard < 500);
+  return { ...first, items: rows, next_cursor: null };
+}
 export const hubOnline = () => call("/api/version", { ttl: 4000, timeout: 1500 }).then(() => true, () => false);
 
 // ---- reading ----
@@ -61,11 +74,11 @@ export const hubGameScrolls = () => call("/api/game/scrolls?limit=5000", { ttl: 
 export const GAME_CREDIT = "MapleStory and all its art, sprites, icons and game data are by Nexon (originally Wizet). Extracted from the MapleStory Classic client at C:/Nexon/Library/maplestorycw with our own extractor (msclassic/apps/hub/tools/wz: PKG1 .wz reader and encrypted .ms packs, ms-file.mjs ported from WzComparerR2, MIT), by or1n. Used non-commercially; all rights Nexon.";
 export const GAME_SOURCE = { name: "MapleStory Classic client (Nexon, originally Wizet)", url: HUB_ORIGIN + "/hub/game.html#credit", used: GAME_CREDIT };
 export const hubOverview = () => call("/api/overview", { ttl: 10000 });
-export const hubEquip = (category) => call(`/api/equip?${qs({ category })}`).then((r) => r.items);
+export const hubEquip = (category) => hubAll(`/api/equip?${qs({ category })}`).then((r) => r.items);
 export const hubItemStats = (names) => call(`/api/item-stats?names=${encodeURIComponent(names.join("|"))}`).then((r) => r.stats);
 /** Newest price per item: { source, category, count, newest, oldest, items: [{ id, name, usual, listed, sold, trend_pct, last_seen, captured_at, icon_url }] } */
 /** @param {{ category?: string, source?: string, crate?: string, sub?: string }} [o] */
-export const hubPriceList = ({ category, source = "cozy.markets", crate, sub } = {}) => call(`/api/prices/list?${qs({ category, source, crate, sub })}`, { ttl: 8000 });
+export const hubPriceList = ({ category, source = "cozy.markets", crate, sub } = {}) => hubAll(`/api/prices/list?${qs({ category, source, crate, sub })}`, { ttl: 8000 });
 export const hubSources = () => call("/api/sources").then((r) => r.sources);
 export const hubPrefs = (keys) => call(`/api/prefs?keys=${keys.join(",")}`, { ttl: 0 }).then((r) => r.prefs);
 export const hubSetPref = (key, value) => call("/api/prefs", { method: "POST", body: { key, value } }).catch(() => null);
