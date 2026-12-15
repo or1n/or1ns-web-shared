@@ -15,7 +15,8 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { shield } from "./guard.mjs";
+import { shield, config as guardConfig } from "./guard.mjs";
+import { authFromConfig } from "./auth/index.mjs";
 import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES, requestId } from "./http.mjs";
 import { createLog, errorData } from "./log.mjs";
 import { tokenRefusal } from "./write-token.mjs";
@@ -33,7 +34,7 @@ export function cleanBrowserEntries(body) {
   })).filter((e) => e.msg);
 }
 
-export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null }) {
+export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null, auth = authFromConfig(guardConfig) }) {
   const log = createLog({ dir: logDir, name, catchProcess: true });
   const send = makeSend({ allowOrigin });
   const metrics = { classes: { "2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0 }, seconds: 0, count: 0 };   // H7: counters for /metrics (Prometheus text format)
@@ -59,6 +60,7 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
     let path; try { path = decodeURIComponent(url.pathname); } catch { return send(req, res, 400, { error: "bad address" }); }
     if (path.includes("\0")) return send(req, res, 400, { error: "bad address" });
     const needToken = tokenRefusal(req, path);
+    if (auth && await auth.handle(req, res, path)) return;   // C1: login mode only (shared/security.json auth.mode), otherwise null
     if (needToken) { log.warn("write refused", { src: "http", path, why: needToken }); return send(req, res, 403, { error: needToken }); }
 
     if (path === "/__health") return send(req, res, 200, { ok: true, suite: name, pid: process.pid, uptime: Math.round(process.uptime()) });
