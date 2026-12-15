@@ -67,17 +67,6 @@
       "suite": "msclassic"
     },
     {
-      "id": "gear",
-      "name": "Gear Scanner",
-      "title": "MSClassic Gear Scanner",
-      "tagline": "Scan a category once, filter it offline",
-      "url": "http://127.0.0.1:8770/hub/gear.html",
-      "port": 8770,
-      "glyph": "⚔",
-      "icon": "/shared/assets/app-icons/claw.png",
-      "suite": "msclassic"
-    },
-    {
       "id": "buffs",
       "name": "Buff Watch",
       "title": "MSClassic Buff Watch",
