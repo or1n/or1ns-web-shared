@@ -47,6 +47,7 @@ export function kernelRoutes({ name, log, metrics }) {
       const lines = ["# TYPE msc_http_requests_total counter", ...Object.entries(metrics.classes).map(([k, n]) => `msc_http_requests_total{suite="${name}",code="${k}"} ${n}`),
         "# TYPE msc_http_request_duration_seconds summary", `msc_http_request_duration_seconds_sum{suite="${name}"} ${metrics.seconds.toFixed(4)}`, `msc_http_request_duration_seconds_count{suite="${name}"} ${metrics.count}`,
         "# TYPE msc_process_uptime_seconds gauge", `msc_process_uptime_seconds{suite="${name}"} ${Math.round(process.uptime())}`,
+        "# TYPE msc_http_response_bytes_total counter", `msc_http_response_bytes_total{suite="${name}"} ${metrics.bytes}`, `msc_http_response_bytes_max{suite="${name}"} ${metrics.biggest}`,
         "# TYPE msc_event_loop_delay_seconds gauge", `msc_event_loop_delay_seconds{suite="${name}",quantile="0.99"} ${(loopDelay.percentile(99) / 1e9).toFixed(4)}`, `msc_event_loop_delay_seconds{suite="${name}",quantile="max"} ${(loopDelay.max / 1e9).toFixed(4)}`,
         "# TYPE msc_process_resident_memory_bytes gauge", `msc_process_resident_memory_bytes{suite="${name}"} ${process.memoryUsage().rss}`];
       return c.send(req, res, 200, lines.join("\n") + "\n", "text/plain; version=0.0.4; charset=utf-8");
@@ -64,7 +65,7 @@ export function kernelRoutes({ name, log, metrics }) {
 export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null, auth = authFromConfig(guardConfig) }) {
   const log = createLog({ dir: logDir, name, catchProcess: true });
   const send = makeSend({ allowOrigin });
-  const metrics = { classes: { "2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0 }, seconds: 0, count: 0 };   // H7: counters for /metrics (Prometheus text format)
+  const metrics = { classes: { "2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0 }, seconds: 0, count: 0, bytes: 0, biggest: 0 };   // H7: counters for /metrics (Prometheus text format)
   const kernel = kernelRoutes({ name, log, metrics });
   const byPrefix = new Map(apps.map((a) => [a.prefix, a]));
 
@@ -78,9 +79,9 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
   }
 
   async function handle(req, res) {
-    const t0 = performance.now();
+    const t0 = performance.now(), w0 = req.socket?.bytesWritten || 0;
     requestId(req, res);   // every answer carries X-Request-Id, and its log line the same id
-    res.on("finish", () => { const ms = Math.round(performance.now() - t0); metrics.count++; metrics.seconds += (performance.now() - t0) / 1000; metrics.classes[`${Math.floor(res.statusCode / 100)}xx`] = (metrics.classes[`${Math.floor(res.statusCode / 100)}xx`] || 0) + 1; if (res.statusCode >= 500 || ms > 3000 || process.env.LOG_REQUESTS === "1") log[res.statusCode >= 500 ? "error" : ms > 3000 ? "warn" : "info"](`${req.method} ${req.url} ${res.statusCode} ${ms} ms`, { src: "http", request_id: req.requestId, method: req.method, route: String(req.url || "").split("?")[0], status: res.statusCode, duration_ms: ms }); });
+    res.on("finish", () => { const ms = Math.round(performance.now() - t0); const sent = Math.max(0, (req.socket?.bytesWritten || 0) - w0); metrics.bytes += sent; if (sent > metrics.biggest) metrics.biggest = sent; if (sent > 8 * 1024 * 1024) log.warn(`big response: ${req.method} ${String(req.url).split("?")[0]} ${(sent / 1048576).toFixed(1)} MiB (page it: B3)`, { src: "http", route: String(req.url).split("?")[0], bytes: sent }); metrics.count++; metrics.seconds += (performance.now() - t0) / 1000; metrics.classes[`${Math.floor(res.statusCode / 100)}xx`] = (metrics.classes[`${Math.floor(res.statusCode / 100)}xx`] || 0) + 1; if (res.statusCode >= 500 || ms > 3000 || process.env.LOG_REQUESTS === "1") log[res.statusCode >= 500 ? "error" : ms > 3000 ? "warn" : "info"](`${req.method} ${req.url} ${res.statusCode} ${ms} ms`, { src: "http", request_id: req.requestId, method: req.method, route: String(req.url || "").split("?")[0], status: res.statusCode, duration_ms: ms }); });
     if (shield(req, res)) return;
     const refused = writeRefusal(req, allowOrigin);
     if (refused) { log.warn("write refused", { src: "http", path: req.url, why: refused }); return send(req, res, 403, { error: refused }); }
