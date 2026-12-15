@@ -56,6 +56,17 @@
       "suite": "msclassic"
     },
     {
+      "id": "vitals",
+      "name": "Vitals",
+      "title": "MSClassic Vitals",
+      "tagline": "HP, MP and EXP rate from your screen",
+      "url": "http://127.0.0.1:8770/hub/vitals.html",
+      "port": 8770,
+      "glyph": "❤",
+      "icon": "/shared/assets/app-icons/haste.png",
+      "suite": "msclassic"
+    },
+    {
       "id": "buffs",
       "name": "Buff Watch",
       "title": "MSClassic Buff Watch",
