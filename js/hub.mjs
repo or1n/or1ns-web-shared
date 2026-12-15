@@ -50,7 +50,8 @@ export const hubItems = ({ category, q, limit = 200 } = {}) => call(`/api/items?
 export const hubItem = (id) => call(`/api/items/${Number(id)}`);
 export const hubPrices = (ids) => call(`/api/prices?ids=${ids.join(",")}`).then((r) => r.prices);
 export const hubCategories = () => call("/api/categories").then((r) => r.categories);
-export const hubLatestScans = () => call("/api/db/latest", { ttl: 15000 }).then((r) => r.scans);
+/** The newest scan of every item. The hub answers in pages (B3); this follows next_cursor and returns them all. */
+export const hubLatestScans = async () => { const out = []; let cursor = ""; do { const r = await call(`/api/db/latest?limit=200${cursor ? "&cursor=" + cursor : ""}`, { ttl: 15000 }); out.push(...r.scans); cursor = r.next_cursor; } while (cursor); return out; };
 // ---- game client data (hub /api/game/*): item ids are the game's own ----
 /** Game items by id prefix (147 = claws, 207 = stars, 200 = potions), kind or cash; full records with req, stats, stat_range, slots, icon.
  *  @param {{ prefix?: number | string, kind?: string, cash?: number, q?: string, full?: number, limit?: number }} [o] */
