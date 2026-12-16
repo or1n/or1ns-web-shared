@@ -18,4 +18,5 @@ assert.equal(tokenRefusal(r("POST", { "x-msc-token": t }), "/api/shutdown", t), 
 assert.equal(tokenRefusal(r("POST", { origin: "http://localhost:8770" }), "/api/shutdown", t), "", "a page is judged by writeRefusal");
 assert.equal(tokenRefusal(r("POST"), "/api/items/scan", t), "", "other routes are not token routes");
 assert.ok(tokenRefusal(r("POST"), "/api/feedback", t));
+for (const p of ["/api/buffwatch/press", "/api/buffwatch/command", "/api/buffwatch/arm", "/api/overlay/alert"]) { assert.ok(tokenRefusal(r("POST"), p, t), p); assert.equal(tokenRefusal(r("POST", { "x-msc-token": t }), p, t), ""); assert.equal(tokenRefusal(r("POST", { origin: "http://localhost:8770" }), p, t), "", "the page itself is judged by writeRefusal"); }
 console.log("write-token tests passed");

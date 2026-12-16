@@ -8,7 +8,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { readLocalRoot } from "./userdir.mjs";
 
-export const TOKEN_PATHS = ["/api/shutdown", "/api/buffwatch/open", "/api/feedback"];
+// everything that stops the hub, opens a folder, files a bug report with your GitHub login, or drives the overlays and the buff alerts from outside a web page
+export const TOKEN_PATHS = ["/api/shutdown", "/api/buffwatch/open", "/api/feedback", "/api/buffwatch/press", "/api/buffwatch/command", "/api/buffwatch/arm", "/api/overlay/alert"];
 export const tokenFile = () => join(readLocalRoot(), "write-token");
 
 let cached = "";
