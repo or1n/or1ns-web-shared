@@ -45,17 +45,6 @@
       "icon": "/shared/assets/app-icons/market.png"
     },
     {
-      "id": "potions",
-      "name": "Potion Market",
-      "title": "MSClassic Potion Market",
-      "tagline": "Meso per HP and MP",
-      "url": "http://127.0.0.1:8770/potions/",
-      "port": 8770,
-      "glyph": "⚗",
-      "icon": "/shared/assets/app-icons/potion.png",
-      "suite": "msclassic"
-    },
-    {
       "id": "vitals",
       "name": "Vitals",
       "title": "MSClassic Vitals",

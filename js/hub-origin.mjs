@@ -3,7 +3,7 @@
 // port on this page's machine name (127.0.0.1, localhost, *.localhost or a NAS name). The port must equal shared/apps.json suites.msclassic.port;
 // shared/js/hub-origin.test.mjs checks that, so changing the port in apps.json fails the test until this is updated.
 /** The first path part of every page the MSClassic suite (the hub's own port) serves; a page under one of them reaches the hub with a relative address on any port (a container maps 8770 to another host port). */
-export const HUB_PATHS = ["hub", "sin-builder", "scroll-lab", "nx-portfolio", "compass", "potions"];
+export const HUB_PATHS = ["hub", "sin-builder", "scroll-lab", "nx-portfolio", "compass"];
 export const HUB_PORT = 8770;
 
 /** @param {{ protocol: string, hostname: string, port: string } | undefined} loc @param {string} [override] */
