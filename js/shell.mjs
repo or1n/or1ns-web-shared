@@ -19,6 +19,7 @@ import { initLiveReload } from "./live-reload.mjs";
 import { enableCollapse } from "./collapse.mjs";
 import { startControls } from "./inputs.mjs";
 import { loading } from "./loading.mjs";
+import { watchGameStatus } from "./game-status.mjs";
 export { loading };
 import { hub, hubOnline, hubOverview, hubPrefs, hubSetPref as hubSetPrefRaw, extensionVersion } from "./hub.mjs";
 import { getPref, setPref } from "./suite-prefs.mjs";
@@ -307,6 +308,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
     dotExt.title = v ? `Chrome extension ${v} is active on this page` : "Extension not detected on this page. Install or enable MSClassic Market Export in Chrome.";
   };
   if (!personal) {
+    watchGameStatus();
     paintDots();
     setInterval(paintDots, 8000);
     new MutationObserver(paintDots).observe(document.documentElement, { attributes: true, attributeFilter: ["data-msc-extension"] });
