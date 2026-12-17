@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { statOf, normalizeFilter, matches, pricePerPoint, filterRows, describe, savedFilters } from "./stat-filter.mjs";
+import { statOf, normalizeFilter, matches, pricePerPoint, filterRows, describe, savedFilters, toHubRules } from "./stat-filter.mjs";
 
 const rows = [
   { name: "A", price: 100000, stats: { luk: 3, watk: { value: 20 } }, level: 40 },
@@ -47,4 +47,9 @@ test("describe and saved filters", () => {
   assert.equal(savedFilters.add(list, "  ", {}).length, 1, "no name, no save");
   assert.equal(savedFilters.remove(list, "Cheap LUK").length, 0);
   assert.deepEqual(savedFilters.normalize([{ name: "x", filter: 5 }, { nope: 1 }, null]), [{ name: "x", filter: { join: "all", rules: [] } }]);
+});
+
+test("toHubRules: the filter as the hub's rule text, junk dropped", () => {
+  assert.deepEqual(toHubRules({ join: "any", rules: [{ stat: "luk", op: ">=", value: 5 }, { stat: "dex", op: "<=", value: 3 }, { stat: "bogus", op: ">=", value: 1 }, { stat: "slots", op: "!=", value: 0 }] }), { stats: "luk>=5,dex<=3,slots!=0", match: "any" });
+  assert.deepEqual(toHubRules(null), { stats: "", match: "all" });
 });

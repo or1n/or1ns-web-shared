@@ -27,6 +27,16 @@ export function normalizeFilter(raw) {
 
 const test = { ">=": (a, b) => a >= b, "<=": (a, b) => a <= b, "=": (a, b) => a === b, ">": (a, b) => a > b, "<": (a, b) => a < b, "!=": (a, b) => a !== b };
 
+/**
+ * The filter as the hub's rule text: `stats=luk>=5,dex<=3` and `match=all|any` (GET /api/hunt, /api/hunt-stats). The hub runs the rules on the stored listing stats
+ * (lib/hunt-stats.mjs), so every app and the extension ask the one engine with the one format.
+ * @param {any} filter @returns {{ stats: string, match: "all" | "any" }}
+ */
+export function toHubRules(filter) {
+  const f = normalizeFilter(filter);
+  return { stats: f.rules.map((r) => `${r.stat}${r.op}${r.value}`).join(","), match: f.join === "any" ? "any" : "all" };
+}
+
 /** True when the row passes the filter. A row that lacks a stat fails a rule on it (except "not", which a missing stat satisfies). An empty filter passes everything. */
 export function matches(row, filter) {
   const f = normalizeFilter(filter);
