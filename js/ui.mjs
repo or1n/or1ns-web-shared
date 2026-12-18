@@ -5,6 +5,7 @@ import { html, render } from "./view.mjs";
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /** Light/dark toggle. Remembers the choice per app under key. The button says what a click does next. */
+/** @param {{ button?: HTMLElement | null, icon?: HTMLElement | null, key?: string }} o */
 export function initTheme({ button, icon, key = "theme" }) {
   const apply = (t) => {
     document.documentElement.dataset.theme = t;

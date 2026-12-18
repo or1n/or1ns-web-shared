@@ -62,7 +62,7 @@ function ensureLayout(frame) {
 const NAV = ["top", "left", "right"];
 const NAV_LABEL = { top: "Top bar", left: "Left menu", right: "Right menu" };
 
-/** @param {{ appId?: string, liveInputs?: boolean, footer?: { sources?: any[], [k: string]: any }, theme?: boolean, cursor?: boolean, liveReload?: boolean, defaultShape?: string, defaultNav?: string, themeKey?: string, arrange?: string[] }} [o] */
+/** @param {{ appId?: string, liveInputs?: boolean, footer?: { sources?: any[], [k: string]: any }, theme?: boolean, cursor?: boolean, liveReload?: boolean, defaultShape?: string, defaultNav?: string, themeKey?: string, arrange?: (string | { at: string, flatten?: string[], block?: string })[] }} [o] */
 export async function initShell({ appId, liveInputs = false, footer = {}, theme = true, cursor = true, liveReload = true, defaultShape = "sharp", defaultNav = "top", themeKey = "msclassic.theme", arrange = [] } = {}) {
   autoBento(appId, arrange);
   try { initTableScroll(); } catch { /* hints are optional */ }   // every scrolling table says there is more, and when it ends   // blocks (tiles) in every view can be moved and resized by the user: one shared mechanism for every app
