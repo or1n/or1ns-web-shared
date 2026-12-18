@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 934 486" width="934" height="486" role="img" aria-label="Safety measures on every request" font-family="Segoe UI, system-ui, -apple-system, sans-serif">
+<title>Safety measures on every request</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
+<rect width="934" height="486" rx="14" fill="#0d1117"/>
+<text x="30" y="34" fill="#f0f6fc" font-size="19" font-weight="700">Safety measures on every request</text>
+<text x="30" y="54" fill="#8b949e" font-size="13">Checked in this order by the shared suite server before any app code runs</text>
+<path d="M244 103H360" fill="none" stroke="#9aa7b4" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M574 103H690" fill="none" stroke="#9aa7b4" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M797 136V188" fill="none" stroke="#9aa7b4" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M690 221H574" fill="none" stroke="#9aa7b4" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M360 221H244" fill="none" stroke="#9aa7b4" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M137 254V306" fill="none" stroke="#9aa7b4" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M244 339H360" fill="none" stroke="#8b949e" stroke-width="1.8" stroke-dasharray="8 5" marker-end="url(#a)"/>
+<path d="M797 254V306" fill="none" stroke="#f85149" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#a)"/>
+<rect x="30" y="70" width="214" height="66" rx="9" fill="#161b22" stroke="#8b949e" stroke-width="1.6"/>
+<rect x="30" y="80" width="4" height="46" rx="2" fill="#8b949e"/>
+<text x="46" y="97" fill="#f0f6fc" font-size="14.5" font-weight="650">Request</text>
+<text x="46" y="116" fill="#a9b4c0" font-size="11.5">browser, extension, script</text>
+<rect x="360" y="70" width="214" height="66" rx="9" fill="#161b22" stroke="#bc8cff" stroke-width="1.6"/>
+<rect x="360" y="80" width="4" height="46" rx="2" fill="#bc8cff"/>
+<text x="376" y="97" fill="#f0f6fc" font-size="14.5" font-weight="650">Loopback guard</text>
+<text x="376" y="112" fill="#a9b4c0" font-size="11.5">127.0.0.1 only</text>
+<text x="376" y="126" fill="#a9b4c0" font-size="11.5">others rate limited, blocked</text>
+<rect x="690" y="70" width="214" height="66" rx="9" fill="#161b22" stroke="#bc8cff" stroke-width="1.6"/>
+<rect x="690" y="80" width="4" height="46" rx="2" fill="#bc8cff"/>
+<text x="706" y="97" fill="#f0f6fc" font-size="14.5" font-weight="650">Headers and CSP</text>
+<text x="706" y="112" fill="#a9b4c0" font-size="11.5">own-origin scripts</text>
+<text x="706" y="126" fill="#a9b4c0" font-size="11.5">Trusted Types required</text>
+<rect x="690" y="188" width="214" height="66" rx="9" fill="#161b22" stroke="#bc8cff" stroke-width="1.6"/>
+<rect x="690" y="198" width="4" height="46" rx="2" fill="#bc8cff"/>
+<text x="706" y="215" fill="#f0f6fc" font-size="14.5" font-weight="650">Cross-site write check</text>
+<text x="706" y="230" fill="#a9b4c0" font-size="11.5">POST, PUT, DELETE need</text>
+<text x="706" y="244" fill="#a9b4c0" font-size="11.5">a local Origin</text>
+<rect x="360" y="188" width="214" height="66" rx="9" fill="#161b22" stroke="#bc8cff" stroke-width="1.6"/>
+<rect x="360" y="198" width="4" height="46" rx="2" fill="#bc8cff"/>
+<text x="376" y="215" fill="#f0f6fc" font-size="14.5" font-weight="650">Write token</text>
+<text x="376" y="230" fill="#a9b4c0" font-size="11.5">random file in user dir</text>
+<text x="376" y="244" fill="#a9b4c0" font-size="11.5">for scripts without Origin</text>
+<rect x="30" y="188" width="214" height="66" rx="9" fill="#161b22" stroke="#f85149" stroke-width="1.6"/>
+<rect x="30" y="198" width="4" height="46" rx="2" fill="#f85149"/>
+<text x="46" y="215" fill="#f0f6fc" font-size="14.5" font-weight="650">Shape gate</text>
+<text x="46" y="230" fill="#a9b4c0" font-size="11.5">declared body shape</text>
+<text x="46" y="244" fill="#a9b4c0" font-size="11.5">size and field caps</text>
+<rect x="30" y="306" width="214" height="66" rx="9" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/>
+<rect x="30" y="316" width="4" height="46" rx="2" fill="#f0883e"/>
+<text x="46" y="333" fill="#f0f6fc" font-size="14.5" font-weight="650">App handler</text>
+<text x="46" y="348" fill="#a9b4c0" font-size="11.5">no SELECT *</text>
+<text x="46" y="362" fill="#a9b4c0" font-size="11.5">declared fields only</text>
+<rect x="360" y="306" width="214" height="66" rx="9" fill="#161b22" stroke="#8b949e" stroke-width="1.6"/>
+<rect x="360" y="316" width="4" height="46" rx="2" fill="#8b949e"/>
+<text x="376" y="333" fill="#f0f6fc" font-size="14.5" font-weight="650">Secret-free exports</text>
+<text x="376" y="348" fill="#a9b4c0" font-size="11.5">secret scan in checks</text>
+<text x="376" y="362" fill="#a9b4c0" font-size="11.5">no tokens in VITE_/PUBLIC_</text>
+<rect x="690" y="306" width="214" height="66" rx="9" fill="none" stroke="#f85149" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="690" y="316" width="4" height="46" rx="2" fill="#f85149"/>
+<text x="706" y="333" fill="#f0f6fc" font-size="14.5" font-weight="650">Refused</text>
+<text x="706" y="348" fill="#a9b4c0" font-size="11.5">403, 413, 429</text>
+<text x="706" y="362" fill="#a9b4c0" font-size="11.5">logged, never a crash</text>
+<path d="M30 464h34" stroke="#9aa7b4" stroke-width="1.8" marker-end="url(#a)"/><text x="72" y="468" fill="#8b949e" font-size="11.5">data flow</text>
+<path d="M150 464h34" stroke="#8b949e" stroke-width="1.8" stroke-dasharray="8 5" marker-end="url(#a)"/><text x="192" y="468" fill="#8b949e" font-size="11.5">read only / optional</text>
+<path d="M330 464h34" stroke="#f85149" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#a)"/><text x="372" y="468" fill="#8b949e" font-size="11.5">never / refused</text>
+</svg>

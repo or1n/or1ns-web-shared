@@ -1,8 +1,42 @@
 # Shared UI and UX (or1ns-web-shared)
 
+**Shared design system, browser parts and server helpers for every web app**
+
 <!-- shared:begin -->
 > **How this is made.** I'm a software developer (or1n). I build and learn in the open and use AI coding assistants, mainly Claude (Anthropic), to draft, review and explain code. I design, test and decide every change myself. This is stated openly.
 <!-- shared:end -->
+
+<!-- showcase:begin -->
+
+![Public after history clean-up](https://img.shields.io/badge/Public%20after-history%20clean--up-8b949e?style=for-the-badge&logo=github)
+
+**MSClassic:** Hub (Wiki) (public after history clean-up) · [Sin Builder](https://github.com/or1n/or1ns-web-msclassic-sin-builder) · [Scroll Lab](https://github.com/or1n/or1ns-web-msclassic-scroll-lab) · [Market](https://github.com/or1n/or1ns-web-msclassic-market) · NX Portfolio (public after history clean-up) · [Chrome extension](https://github.com/or1n/or1ns-web-msclassic-market-chromium-extension) · [Tray](https://github.com/or1n/or1ns-web-msclassic-tray)  
+**Personal:** [Planner](https://github.com/or1n/or1ns-web-personal-planner) · Resume Builder (public after history clean-up) · [Invoices](https://github.com/or1n/or1ns-web-personal-invoices) · [Expense Splitter](https://github.com/or1n/or1ns-web-personal-splitter) · [App Inventory](https://github.com/or1n/or1ns-web-personal-app-inventory) · [Tray](https://github.com/or1n/or1ns-web-personal-tray)  
+**Monoframe:** [Monoframe site](https://github.com/or1n/or1ns-web-monoframe)  
+**Shared base:** Shared UI/UX library (public after history clean-up)
+
+**Theme.** The library has two styles: `maple-pixel` (only for the MapleStory Classic web apps, MWatch and the Chrome extension) and `standard` (flat, no pixel art, for Personal and Monoframe). Both show a loading screen.
+
+### How a page starts with the shared library
+
+![How a page starts with the shared library](docs/diagrams/page-start.svg)
+
+### Screenshots
+
+| Screenshot (planned) | File | What it shows |
+| --- | --- | --- |
+| 01-loader | `docs/screenshots/01-loader.png` | Loading screen, pixel and flat variants |
+| 02-tables | `docs/screenshots/02-tables.png` | A table with keyed rows |
+| 99-light | `docs/screenshots/99-light.png` | Light theme |
+
+Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
+<!-- screenshot slot: uncomment when the files exist
+![01-loader.png](docs/screenshots/01-loader.png)
+![02-tables.png](docs/screenshots/02-tables.png)
+![99-light.png](docs/screenshots/99-light.png)
+-->
+
+<!-- showcase:end -->
 
 The styling, layout, behaviour and server parts that every web app in this workspace uses (MSClassic, Personal, Monoframe). Apps keep only their own data and maths; there is no game logic here.
 
@@ -48,3 +82,17 @@ Full guide (folder map, options, rules for contributing): [docs/GUIDE.md](docs/G
 ## Themes: pixel style is MSClassic only
 
 The shared library offers a style switch: `maple-pixel` (MapleStory sprites, MSClassic suite, MWatch, Chrome extension) or `standard` (flat, no pixel art: Personal and Monoframe, each with its own loading screen). See `design/maple/README.md`.
+
+## Schematics
+
+How a page starts with this library, and the story every repo tells (server holds vs browser holds, safety measures, backup).
+
+![How a page starts](docs/diagrams/page-start.svg)
+
+![Architecture](docs/diagrams/architecture.svg)
+
+![Server vs browser](docs/diagrams/server-vs-browser.svg)
+
+![Safety measures](docs/diagrams/safety.svg)
+
+![Backup, export and import](docs/diagrams/backup-export-import.svg)
