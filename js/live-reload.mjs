@@ -4,7 +4,7 @@
 export function initLiveReload({ interval = 1500, path = "/__build" } = {}) {
   try { if (localStorage.getItem("msclassic.livereload") === "off") return; } catch { /* storage blocked */ }
   let token = null, wasDown = false, misses = 0;
-  // a page busy with something a reload would end (Buff Watch while it watches a screen share) sets window.__holdReload:
+  // a page busy with something a reload would end (Maple Watch while it watches a screen share) sets window.__holdReload:
   // the update then waits, with a note, until the page says it is free
   let held = null;
   const reload = () => {
