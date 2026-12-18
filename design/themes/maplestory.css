@@ -64,3 +64,6 @@ body { background: radial-gradient(ellipse at top, var(--bg-2), var(--bg) 60%) f
 .ms-window__head { background: linear-gradient(var(--ms-head-1), var(--ms-head-2)); color: var(--ms-head-ink); border-bottom: 2px solid var(--ms-frame); flex-wrap: wrap; gap: var(--space-3); }
 .ms-window__head .tile__title { color: var(--ms-head-ink); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); letter-spacing: 0.02em; }
 .ms-window__head .muted { color: color-mix(in srgb, var(--ms-head-ink) 80%, transparent); }
+
+/* Opt-in game font (shared/js/game-font.mjs sets html[data-font=game]): headings, table heads, badges and numbers only; dense text stays on the system font. */
+:root[data-font="game"] :is(h1, h2, h3, h4, th, .badge, .num, .stat__value, [data-game-font]) { font-family: var(--font-game); letter-spacing: 0; }

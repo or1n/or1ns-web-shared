@@ -68,3 +68,30 @@ test("served page: ETag 304, linked file immutable only with its current fingerp
     assert.ok(!/view\.mjs\?v=/.test(html));
   } finally { suite.server.close(); }
 });
+
+import { serveAppFile } from "./asset-links.mjs";
+
+test("serveAppFile (Personal and Monoframe apps): page fingerprinted, 304, js/css immutable only with the current ?v, other types and escapes as before", async () => {
+  const root = site(), dir = mkdtempSync(join(tmpdir(), "suite-"));
+  writeFileSync(join(root, "logo.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>");
+  const app = { prefix: "p", handler: async (req, res) => {
+    try { return await serveAppFile(req, res, root, new URL(req.url, "http://x").pathname.replace(/^\//, "") || "index.html", SHARED); }
+    catch { return req.suite.send(req, res, 404, "Not found", "text/plain; charset=utf-8"); }
+  } };
+  const suite = createSuite({ name: "sa", port: 18895, logDir: dir, apps: [app] });
+  await suite.listen();
+  const B = "http://127.0.0.1:18895/p";
+  try {
+    const page = await fetch(`${B}/index.html`);
+    const html = await page.text(), fp = fingerprint(await cachedFile(join(root, "js", "main.mjs")));
+    assert.equal(page.headers.get("cache-control"), "no-cache");
+    assert.ok(html.includes(`src="js/main.mjs?v=${fp}"`));
+    assert.equal((await fetch(`${B}/index.html`, { headers: { "if-none-match": page.headers.get("etag") } })).status, 304);
+    assert.match((await fetch(`${B}/js/main.mjs?v=${fp}`)).headers.get("cache-control"), /immutable/);
+    assert.equal((await fetch(`${B}/js/main.mjs?v=old`)).headers.get("cache-control"), "no-cache");
+    assert.equal((await fetch(`${B}/js/main.mjs`)).headers.get("cache-control"), "no-cache");
+    assert.equal((await fetch(`${B}/logo.svg`)).status, 200);
+    assert.equal((await fetch(`${B}/missing.html`)).status, 404);
+    assert.equal((await fetch(`${B}/..%2f..%2fsecret.js`)).status, 404);
+  } finally { suite.server.close(); suite.server.closeAllConnections?.(); }
+});

@@ -27,3 +27,14 @@ console.log("guard tests passed");
 
 // Trusted Types: only these policies may exist. "app-worker" is shared/js/worker-url.mjs (same-origin .js workers).
 assert.match(config.csp, /trusted-types lit-html app-worker/);
+
+// CSP: no remote scripts, connections or fonts; no plugins; images only from named hosts (no blanket https:)
+{ const { test } = await import("node:test"); const assert = (await import("node:assert/strict")).default; const { config } = await import("./guard.mjs");
+  test("CSP is tight", () => {
+    const d = Object.fromEntries(config.csp.split(";").map((x) => x.trim().split(/\s+/)).filter((x) => x[0]).map(([k, ...v]) => [k, v]));
+    assert.deepEqual(d["connect-src"], ["'self'"]); assert.deepEqual(d["font-src"], ["'self'"]); assert.deepEqual(d["script-src"], ["'self'"]);
+    assert.deepEqual(d["object-src"], ["'none'"]); assert.deepEqual(d["frame-src"], ["'self'"]);
+    assert.ok(!d["img-src"].includes("https:"), "no blanket https: images"); assert.ok(!config.csp.includes("googleapis"), "no Google Fonts host");
+    assert.ok(d["require-trusted-types-for"]);
+  });
+}

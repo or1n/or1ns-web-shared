@@ -9,7 +9,7 @@
 // For the same reason a /shared/js/ module used as a <script type="module" src> is left alone (other modules import it plainly).
 import { createHash } from "node:crypto";
 import { join, dirname, normalize, sep, extname } from "node:path";
-import { cachedFile, fingerprint, isSharedAsset } from "./http.mjs";
+import { cachedFile, fingerprint, isSharedAsset, makeSend, serveFile, servable, TYPES } from "./http.mjs";
 
 const TAG = /<(script|link)\b[^>]*>/gi;
 const ATTR = { script: /(\ssrc\s*=\s*)(["'])([^"']*)\2/i, link: /(\shref\s*=\s*)(["'])([^"']*)\2/i };
@@ -81,4 +81,29 @@ export async function linkedHtml(htmlFile, root, sharedRoot) {
 export function fileCacheControl(file, v, entry) {
   if (v && ASSET.test(extname(file)) && v === fingerprint(entry)) return "public, max-age=31536000, immutable";
   return "no-cache";
+}
+
+/**
+ * One app file for a suite app (Personal, Monoframe): a page goes through linkedHtml, js/mjs/css get fileCacheControl,
+ * everything else is served as before. Same folder rules as serveFile (never outside base, only servable types).
+ * The answer goes out through req.suite.send (CSP, ETag, 304, gzip/brotli); a missing file throws ENOENT like serveFile.
+ * @param {any} req @param {any} res @param {string} base the app folder @param {string} rel path under it @param {string} sharedRoot the shared folder
+ */
+export async function serveAppFile(req, res, base, rel, sharedRoot) {
+  const file = normalize(join(base, rel));
+  const plain = (status, text) => (req.suite?.send ?? makeSend())(req, res, status, text, "text/plain; charset=utf-8");
+  if (file !== base && !file.startsWith(base + sep)) return plain(403, "Forbidden");
+  if (!servable(file.slice(base.length))) return plain(404, "Not found");
+  const ext = extname(file).toLowerCase(), send = req.suite?.send ?? makeSend();
+  if (ext === ".html" && req.method === "GET") {
+    const page = await linkedHtml(file, base, sharedRoot);
+    res.setHeader("Cache-Control", "no-cache");
+    return send(req, res, 200, page.body, TYPES[ext], page);
+  }
+  if ((ext === ".js" || ext === ".mjs" || ext === ".css") && (req.method === "GET" || req.method === "HEAD")) {
+    const e = await cachedFile(file);
+    res.setHeader("Cache-Control", fileCacheControl(file, new URL(req.url, "http://x").searchParams.get("v"), e));
+    return send(req, res, 200, e.body, TYPES[ext], e);
+  }
+  return serveFile(res, base, rel);
 }

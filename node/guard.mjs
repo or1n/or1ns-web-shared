@@ -24,7 +24,8 @@ const DEFAULTS = {
   blockAgents: ["curl", "wget", "python-requests", "python-urllib", "scrapy", "httpx", "aiohttp", "go-http-client", "okhttp", "java/", "libwww", "node-fetch", "axios", "headlesschrome", "phantomjs", "puppeteer", "playwright", "selenium", "httrack", "semrush", "ahrefs", "mj12bot", "dotbot", "petalbot", "bytespider", "gptbot", "ccbot", "claudebot", "anthropic-ai", "perplexitybot", "amazonbot",
     "google-extended", "applebot-extended", "meta-externalagent", "oai-searchbot", "chatgpt-user", "cohere-ai", "diffbot", "imagesiftbot", "omgili", "youbot"],
   allowEmptyAgent: false,
-  csp: "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https:; script-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types lit-html app-worker",
+  // images: own files plus the game-art and market hosts the pages show; scripts, connections, fonts, frames and workers: own origin only (CORS blocks other sites anyway)
+  csp: "default-src 'self'; img-src 'self' data: blob: https://maplestory.io https://cdn.meowdb.com https://meowdb.com https://cozy.markets https://meso.watch https://msclassicfashion.com https://g.nexonstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; script-src 'self'; object-src 'none'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types lit-html app-worker",
 };
 
 function loadConfig() {
