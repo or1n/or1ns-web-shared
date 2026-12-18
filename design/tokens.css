@@ -5,9 +5,15 @@
    Dark is the default. Light is set with <html data-theme="light">.
    ========================================================================== */
 
+/* Opt-in game font: Galmuri11 (SIL OFL 1.1, Lee Minseo), Latin + digits subset, self-hosted. Licence: fonts/OFL-Galmuri.txt.
+   File names carry the version, so the server may cache them for a year. Not loaded until an element uses --font-game. */
+@font-face { font-family: "Galmuri11"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/galmuri11-latin-400.woff2") format("woff2"); }
+@font-face { font-family: "Galmuri11"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/galmuri11-latin-700.woff2") format("woff2"); }
+
 :root {
   /* Type */
   --font-ui: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-game: "Galmuri11", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;   /* opt-in pixel face for headings, numbers, labels: html[data-font="game"] */
   --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
   --text-xs: 0.72rem;
   --text-sm: 0.8rem;

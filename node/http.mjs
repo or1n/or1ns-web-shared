@@ -200,11 +200,12 @@ export function writeRefusal(req, allowOrigin = localOrigin) {
  *  - a request with ?v=<fingerprint> where the fingerprint is this file's current one: kept for a year, never re-asked (immutable);
  *    a wrong or old fingerprint is not trusted: it revalidates, so a dev edit shows at once.
  *  - icons, cursor sheet and other pictures: a day, and a week more of stale-while-revalidate (the ETag settles it in the background).
- *  - fonts: a week. Everything else (HTML, CSS, JS modules): ETag revalidation (no-cache), 304 when unchanged.
+ *  - design/fonts/*: a year, immutable (the file name carries the version); other fonts: a week. Everything else (HTML, CSS, JS modules): ETag revalidation (no-cache), 304 when unchanged.
  * @param {string} rel path under /shared/ @param {string | null} v the ?v value @param {{ tag: string }} entry from cachedFile
  */
 export function sharedCacheControl(rel, v, entry) {
   if (rel.startsWith("vendor/")) return "public, max-age=3600";
+  if (rel.startsWith("design/fonts/")) return "public, max-age=31536000, immutable";   // version is in the file name
   if (v && v === fingerprint(entry)) return "public, max-age=31536000, immutable";
   if (/\.(png|webp|gif|jpe?g|svg|ico)$/i.test(rel)) return "public, max-age=86400, stale-while-revalidate=604800";
   if (/\.(woff2?|ttf|otf)$/i.test(rel)) return "public, max-age=604800";

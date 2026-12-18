@@ -32,6 +32,8 @@ export function initLiveReload({ interval = 1500, path = "/__build" } = {}) {
       if (++misses > 2) wasDown = true;
     }
   };
-  tick();
-  setInterval(tick, interval);
+  // the first check waits until the page has loaded and gone quiet, so it never competes with the page's own first requests
+  const start = () => { tick(); setInterval(tick, interval); };
+  if (document.readyState === "complete") setTimeout(start, interval);
+  else addEventListener("load", () => setTimeout(start, interval), { once: true });
 }
