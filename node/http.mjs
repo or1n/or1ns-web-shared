@@ -7,7 +7,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { STATUS_CODES } from "node:http";
-import { gzipSync } from "node:zlib";
+import { gzipSync, brotliCompressSync, constants } from "node:zlib";
 import { config } from "./guard.mjs";
 
 export const TYPES = {
@@ -163,6 +163,11 @@ export function sendFast(req, res, status, headers, body, pre = null) {
     if (headers["Cache-Control"] === "no-store") headers["Cache-Control"] = "private, no-cache";
     if (req.headers["if-none-match"] === tag) { delete headers["Content-Type"]; res.writeHead(304, headers); res.end(); return; }
   }
+  // an answer that is kept (pre) is compressed once with brotli when the browser takes it: about 15-25 % smaller than gzip, and the cost is paid once
+  if (pre && text && buf.length > 2048 && /\bbr\b/.test(String(req.headers["accept-encoding"] || ""))) {
+    buf = (pre.br ??= brotliCompressSync(buf, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }));
+    headers["Content-Encoding"] = "br"; headers.Vary = headers.Vary ? headers.Vary + ", Accept-Encoding" : "Accept-Encoding";
+  } else
   if (text && buf.length > 2048 && /\bgzip\b/.test(String(req.headers["accept-encoding"] || ""))) {
     buf = pre ? (pre.gz ??= gzipSync(buf, { level: 5 })) : gzipSync(buf, { level: 5 });   // a cached file is compressed once, not per request
     headers["Content-Encoding"] = "gzip"; headers.Vary = headers.Vary ? headers.Vary + ", Accept-Encoding" : "Accept-Encoding";

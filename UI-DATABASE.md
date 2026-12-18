@@ -123,6 +123,7 @@ and `forms.css` instead of `ui.css`, and so get the same parts in their own colo
 | Drag and drop | `drag.mjs` `initReorder`, `initDropZone` | keyboard Alt+↑/↓ | cash |
 | Cursor | `cursor.mjs` `initCursor` | theme `maplestory` or `system` | all |
 | Loading screen | `loading.mjs` | ring with %, step label, never traps the page | all |
+| Page loader | `loader.mjs` `startLoad({ label })` returns `{ step(text, done, total), done(), fail(err) }`; `hub-progress.mjs` `withLoader(label, [[what, (hub) => hub.hub(path)], ...])`; maths in `load-math.mjs`; CSS `.page-loader` in `design/shell.css` | freezes (inert) and dims/blurs the page, pixel-art bar, percentage, time left from the running average of finished steps, live line of what the back end is doing (aria-live polite, role=progressbar); reduced motion keeps no blur or bar easing; removed after 30 s at most | opt-in, any app |
 | CSV | `csv.mjs` | number parsing (`9.89M`, `−5%`), file reading | pots, cash |
 | Images | `image.mjs` `trimImage` | pad, max | cash |
 | Hub client | `hub.mjs` | items, prices, prefs, ask the extension | all MapleStory apps |
@@ -176,3 +177,7 @@ Every table header and every sort chip toggles ascending / descending when click
 | Piece | Where | Rules | Used by |
 |---|---|---|---|
 | Series toggle | `design/components.css` `.series-toggles > button.chip-toggle[style="--series:<colour>"][aria-pressed]` | One chip per line, in the line's colour. On: swatch filled, coloured outline and glow, check mark. Off: faded, dashed, struck through. "All" and "None" buttons after them. The chosen set is remembered. | market |
+
+## Cursor never disappears
+
+`cursor.mjs` hides the system cursor (`html.has-sprite-cursor`) only while the sprite is drawn. The class is removed on pointer leave, window blur, tab hidden, pointercancel, a touch/pen pointer and a sprite image error. Check: `grep -rn "cursor: *none" shared` must show only that one rule; every `cursor: url(...)` needs a keyword after it.
