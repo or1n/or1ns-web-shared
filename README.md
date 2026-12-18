@@ -4,25 +4,29 @@
 > **How this is made.** I'm a software developer (or1n). I build and learn in the open and use AI coding assistants, mainly Claude (Anthropic), to draft, review and explain code. I design, test and decide every change myself. This is stated openly.
 <!-- shared:end -->
 
-The styling, layout and shared behaviour that every web app in this workspace uses: header, side and top layouts, cursors, tables, inputs, feedback, themes and charts.
+The styling, layout, behaviour and server parts that every web app in this workspace uses (MSClassic, Personal, Monoframe). Apps keep only their own data and maths; there is no game logic here.
 
 ## Quick start
-1. Link the design CSS and the shell script from your app's page.
-2. Call `initShell({ appId: "your-app" })`.
-3. Use the shared parts (tables, inputs, dialogs) instead of writing your own.
+1. Link the design CSS (`design/ui.css`) and call `initShell({ appId: "your-app" })` from `js/shell.mjs`.
+2. Use the shared parts (tables, inputs, dialogs, loader) instead of writing your own.
+3. Every option is listed in [UI-DATABASE.md](UI-DATABASE.md).
 
-## Parts
-- **Design:** `design/*.css` (tokens, layout, components, forms, themes)
-- **Behaviour:** `js/*.mjs` (shell, tables, inputs, dialogs, undo, drag, charts)
+## Layout
+- `design/*.css`: tokens, layout, components, forms, themes, site kit; `design/cursors/`: the cursor frames and one sprite sheet.
+- `js/*.mjs`: browser parts (shell, tables, inputs, dialogs, charts, loader, hub client).
+- `node/*.mjs`: server parts, Node built-ins only. `vendor/lit-html` is copied in by `scripts/vendor-update.mjs`.
+- `tray/`: the C# tray program used by both the MSClassic and Personal trays.
 
-## Server parts
-- **Node:** `node/*.mjs`: `http.mjs` (send, gzip + ETag, static files), `guard.mjs` (the shield every server runs first), `suite-server.mjs` (one server per suite with apps mounted by path), `userdir.mjs` (user data and the optional server copy), `log.mjs`, `schema.mjs`.
-- **Vendor:** `vendor/lit-html` (copied by `scripts/vendor-update.mjs`; no unsafe-html on purpose).
-
-## Rules
-- Draw only with lit-html through `js/view.mjs`; Trusted Types is enforced, so raw HTML writes throw.
-- Big tables through `tableView` (`js/table-view.mjs`), which draws them in chunks.
-- Every option and part is listed in [UI-DATABASE.md](UI-DATABASE.md).
+## What this repo does, and how
+- **Drawing: lit-html only.** All views go through `js/view.mjs` (`draw`, `fresh`). The CSP sets `require-trusted-types-for 'script'` with the policies `lit-html` and `app-worker`, so a raw `innerHTML` write throws; `tableView` (`js/table-view.mjs`) draws big tables in chunks with keyed rows.
+- **Loader overlay.** `js/loader.mjs` (`startLoad` -> `step`, `done`, `fail`) freezes and dims the page with a pixel bar and percentage; `js/load-math.mjs` works out percent and time left from the average of finished steps (tested); `js/hub-progress.mjs` (`withLoader`) runs hub requests in parallel and counts each as it finishes. It removes itself after 30 s at most.
+- **Cursor.** `js/cursor.mjs` draws the MapleStory cursor from one sprite sheet (`sheet.png` + `sheet.json`, one request instead of about 30) and hides the system cursor only while the sprite is drawn; it is shown again on pointer leave, blur, hidden tab, touch or pen, and a sprite error, so the cursor never disappears.
+- **Staying in place.** `js/keep-position.mjs` (`keepPosition`, `reserve`; offset maths tested) keeps the scroll position, the anchor row's place, focus and caret when data is added, changed or removed.
+- **Caching.** `sharedCacheControl` (`node/http.mjs`): `?v=<fingerprint>` that matches the file is `max-age=31536000, immutable`; a wrong or missing `v` on HTML, CSS and JS is `no-cache` (ETag, 304); pictures are 1 day plus 7 days stale-while-revalidate; fonts 1 week; `vendor/` 1 hour. `GET /shared/__v?p=a,b` returns the fingerprints (up to 100 files). Answers kept in memory are brotli-compressed once, otherwise gzip.
+- **First paint.** `js/early-ui.js` is a plain script in `<head>`. It reads the layout cache (`localStorage["msc.ui.v1"]`) and the theme cookie and sets theme, shape, nav and collapsed state before the first render. The hub's saved settings stay the truth and refresh the cache after load.
+- **Suite server.** `node/suite-server.mjs` (`createSuite`) is the one server every suite runs. In order: `guard.mjs` (privacy headers, the CSP, robots, scraper refusal, a token-bucket rate limit for anyone but this PC with a timed block after repeated offences), the cross-site write check (`writeRefusal`: a POST, PUT or DELETE needs a local Origin), the write token for sensitive routes (`write-token.mjs`, a random file in the user data folder, for scripts that send no Origin), then `/__health`, `/api/log`, `/shared/`, the app by path prefix and a fallback. Every request is logged and an error becomes a logged 500, never a crash.
+- **Game-status banner.** `js/game-status.mjs` asks the hub whether the game files may be out of date (the game changed since the last extract, or sites listed names the files lack). It offers an extract, and a "Review the names" window to mark a name as not in the game, a different spelling or not an item (`/api/game/triage`, reversible). A "Not now" is remembered for six hours.
+- **Data on the server.** `node/userdir.mjs` keeps user data in AppData with an optional copy to a server folder; `node/versioned-json.mjs` writes JSON files with a schema number and migrations.
 
 ## Tests
 `node scripts/check.mjs` from `web-apps` (tests next to the code as `*.test.mjs`, plus type check, lint, raw HTML count and secret scan).
@@ -31,6 +35,4 @@ The styling, layout and shared behaviour that every web app in this workspace us
 [SECURITY.md](SECURITY.md) here, and the workspace policy in the umbrella repo.
 
 ## More
-Full guide (folder map, options, rules for contributing, changes): [docs/GUIDE.md](docs/GUIDE.md)
-
-Caching and first paint (cursor sheet, `?v=` fingerprints, `early-ui.js` layout cache): see the "Speed" section of `UI-DATABASE.md`.
+Full guide (folder map, options, rules for contributing): [docs/GUIDE.md](docs/GUIDE.md). Caching, cursor and first paint details: the "Speed" and "Cursor never disappears" sections of [UI-DATABASE.md](UI-DATABASE.md).
