@@ -25,7 +25,7 @@ const DEFAULTS = {
     "google-extended", "applebot-extended", "meta-externalagent", "oai-searchbot", "chatgpt-user", "cohere-ai", "diffbot", "imagesiftbot", "omgili", "youbot"],
   allowEmptyAgent: false,
   // images: own files plus the game-art and market hosts the pages show; scripts, connections, fonts, frames and workers: own origin only (CORS blocks other sites anyway)
-  csp: "default-src 'self'; img-src 'self' data: blob: https://maplestory.io https://cdn.meowdb.com https://meowdb.com https://cozy.markets https://meso.watch https://msclassicfashion.com https://g.nexonstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; script-src 'self'; object-src 'none'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types lit-html app-worker",
+  csp: "default-src 'self'; img-src 'self' data: blob: https://maplestory.io https://cdn.meowdb.com https://meowdb.com https://cozy.markets https://meso.watch https://msclassicfashion.com https://g.nexonstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://maplestory.io; script-src 'self'; object-src 'none'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types lit-html app-worker",
 };
 
 function loadConfig() {
