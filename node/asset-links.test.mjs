@@ -1,0 +1,70 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, writeFileSync, utimesSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { linkedHtml } from "./asset-links.mjs";
+import { cachedFile, fingerprint } from "./http.mjs";
+
+const HERE = new URL(".", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const SHARED = join(HERE, "..");
+
+function site() {
+  const root = mkdtempSync(join(tmpdir(), "links-"));
+  mkdirSync(join(root, "js"));
+  writeFileSync(join(root, "app.css"), "a{}"); writeFileSync(join(root, "js", "main.mjs"), "export {}");
+  writeFileSync(join(root, "index.html"), [
+    '<link rel="stylesheet" href="/shared/design/ui.css?v=1">', '<link rel="stylesheet" href="app.css">',
+    '<script type="module" src="js/main.mjs"></script>', '<script type="module" src="/shared/js/view.mjs"></script>',
+    '<script src="https://x.example/a.js"></script>', '<link rel="icon" href="a.js">', '<script src="/other/a.js"></script>',
+  ].join("\n"));
+  return root;
+}
+
+test("links get the file's fingerprint; external, other-absolute, icons and shared modules stay as written", async () => {
+  const root = site();
+  const out = (await linkedHtml(join(root, "index.html"), root, SHARED)).body.toString();
+  const ui = fingerprint(await cachedFile(join(SHARED, "design", "ui.css")));
+  assert.ok(out.includes(`href="/shared/design/ui.css?v=${ui}"`));
+  assert.ok(out.includes(`href="app.css?v=${fingerprint(await cachedFile(join(root, "app.css")))}"`));
+  assert.ok(out.includes(`src="js/main.mjs?v=${fingerprint(await cachedFile(join(root, "js", "main.mjs")))}"`));
+  assert.ok(out.includes('src="/shared/js/view.mjs"'));
+  assert.ok(out.includes('src="https://x.example/a.js"') && out.includes('href="a.js"') && out.includes('src="/other/a.js"'));
+});
+
+test("an edited linked file changes the page and its fingerprint; unchanged returns the same remembered entry", async () => {
+  const root = site(), page = join(root, "index.html");
+  const a = await linkedHtml(page, root, SHARED), again = await linkedHtml(page, root, SHARED);
+  assert.equal(a, again);
+  writeFileSync(join(root, "app.css"), "a{color:red}");
+  const t = new Date(Date.now() + 5000); utimesSync(join(root, "app.css"), t, t);
+  const b = await linkedHtml(page, root, SHARED);
+  assert.notEqual(a.tag, b.tag);
+  assert.notEqual(a.body.toString(), b.body.toString());
+});
+
+import { createSuite } from "./suite-server.mjs";
+import { makeSend } from "./http.mjs";
+import { fileCacheControl } from "./asset-links.mjs";
+
+test("served page: ETag 304, linked file immutable only with its current fingerprint, a shared module is one address", async () => {
+  const root = site(), dir = mkdtempSync(join(tmpdir(), "suite-"));
+  const send = makeSend();
+  const app = { prefix: "t", handler: async (req, res) => {
+    const u = new URL(req.url, "http://x"), file = join(root, u.pathname);
+    if (file.endsWith(".html")) { const p = await linkedHtml(file, root, SHARED); res.setHeader("Cache-Control", "no-cache"); return send(req, res, 200, p.body, "text/html; charset=utf-8", p); }
+    const e = await cachedFile(file); res.setHeader("Cache-Control", fileCacheControl(file, u.searchParams.get("v"), e)); return send(req, res, 200, e.body, "text/css", e);
+  } };
+  const suite = createSuite({ name: "l", port: 18897, logDir: dir, apps: [app] });
+  await suite.listen();
+  const B = "http://127.0.0.1:18897";
+  try {
+    const r = await fetch(B + "/t/index.html"), html = await r.text();
+    assert.equal((await fetch(B + "/t/index.html", { headers: { "If-None-Match": r.headers.get("etag") } })).status, 304);
+    const href = /href="(app\.css\?v=[\w-]+)"/.exec(html)[1];
+    assert.match((await fetch(B + "/t/" + href)).headers.get("cache-control"), /immutable/);
+    assert.equal((await fetch(B + "/t/app.css?v=old")).headers.get("cache-control"), "no-cache");
+    // the shared module is addressed one way only (no ?v anywhere), so importing it from two places loads it once
+    assert.ok(!/view\.mjs\?v=/.test(html));
+  } finally { suite.server.close(); }
+});

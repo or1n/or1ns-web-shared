@@ -67,12 +67,49 @@ export async function keepPosition(root, fn, opts = {}) {
   try { result = await fn(); }
   finally {
     await Promise.resolve();
-    await new Promise((r) => (typeof requestAnimationFrame === "function" ? requestAnimationFrame(() => r(undefined)) : setTimeout(r, 0)));
+    // a hidden tab never fires requestAnimationFrame: race it with a timer so the restore still runs
+    await new Promise((r) => {
+      let done = false; const go = () => { if (!done) { done = true; r(undefined); } };
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(go);
+      setTimeout(go, 120);
+    });
     release();
   }
   if (!before) return result;
-  let node = anchor.isConnected ? anchor : (focusSel && document.querySelector(focusSel)) || (dataKey != null && root.querySelector(`[data-key="${CSS.escape(dataKey)}"]`)) || null;
+  const find = () => (anchor.isConnected ? anchor : (focusSel && document.querySelector(focusSel)) || (dataKey != null && root.querySelector(`[data-key="${CSS.escape(dataKey)}"]`)) || null);
+  let node = find();
   if (!node) { for (const [s, t, l] of saved) { s.scrollTop = t; s.scrollLeft = l; } return result; }
+  restore(node, scrollers, before);
+  if (focusSel && node !== document.activeElement) {
+    try { node.focus({ preventScroll: true }); if (sel && "setSelectionRange" in node && sel.s != null) node.setSelectionRange(sel.s, sel.e); } catch { /* not focusable */ }
+  }
+  follow(find, scrollers, before);
+  return result;
+}
+
+/** Late layout (images, fonts, lazy parts) can still move things after the first restore: keep correcting for about a second,
+ * and stop at once when the user scrolls, types or clicks. */
+function follow(find, scrollers, before) {
+  if (typeof setTimeout !== "function" || typeof addEventListener !== "function") return;
+  let stop = false;
+  const off = () => { stop = true; };
+  const evs = ["wheel", "touchstart", "keydown", "pointerdown"];
+  for (const e of evs) addEventListener(e, off, { once: true, passive: true, capture: true });
+  const step = (i) => {
+    const wait = [60, 120, 200, 300, 400][i];
+    if (wait == null || stop) { for (const e of evs) removeEventListener(e, off, true); return; }
+    setTimeout(() => {
+      if (stop) { for (const e of evs) removeEventListener(e, off, true); return; }
+      const node = find();
+      if (node) restore(node, scrollers, before);
+      step(i + 1);
+    }, wait);
+  };
+  step(0);
+}
+
+/** Bring node back to its old viewport offset by scrolling its scrollers. */
+function restore(node, scrollers, before) {
   const now = node.getBoundingClientRect();
   const { dy, dx } = offsetDelta(before, { top: now.top, left: now.left });
   if (dy || dx) {
@@ -87,10 +124,6 @@ export async function keepPosition(root, fn, opts = {}) {
       if (!d2.dy && !d2.dx) break;
     }
   }
-  if (focusSel && node !== document.activeElement) {
-    try { node.focus({ preventScroll: true }); if (sel && "setSelectionRange" in node && sel.s != null) node.setSelectionRange(sel.s, sel.e); } catch { /* not focusable */ }
-  }
-  return result;
 }
 
 /** A selector that finds the same control after a redraw: id, name, or data-key + tag. @param {any} el */

@@ -34,9 +34,9 @@ test("a suite routes by prefix and by referer, serves shared files, logs and ref
 
 test("/shared caching: fingerprinted links are immutable, wrong ones and modules revalidate, pictures keep a day, 304 on ETag", async () => {
   const dir = mkdtempSync(join(tmpdir(), "suite-"));
-  const suite = createSuite({ name: "c", port: 18898, logDir: dir });
+  const suite = createSuite({ name: "c", port: 18896, logDir: dir });
   await suite.listen();
-  const B = "http://127.0.0.1:18898";
+  const B = "http://127.0.0.1:18896";
   try {
     const fp = (await (await fetch(B + "/shared/__v?p=js/view.mjs,design/cursors/maplestory/sheet.png,../x")).json());
     assert.match(fp["js/view.mjs"], /^[\w-]{10}$/); assert.equal(fp["../x"], undefined);
