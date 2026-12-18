@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 934 486" width="934" height="486" role="img" aria-label="How a page starts with the shared library" font-family="Segoe UI, system-ui, -apple-system, sans-serif">
+<title>How a page starts with the shared library</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
+<rect width="934" height="486" rx="14" fill="#0d1117"/>
+<text x="30" y="34" fill="#f0f6fc" font-size="19" font-weight="700">How a page starts with the shared library</text>
+<text x="30" y="54" fill="#8b949e" font-size="13">Fast first paint, one loader, lit-html only</text>
+<path d="M244 103H360" fill="none" stroke="#9aa7b4" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M574 103H690" fill="none" stroke="#9aa7b4" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M797 136V188" fill="none" stroke="#9aa7b4" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M690 221H574" fill="none" stroke="#9aa7b4" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M360 221H244" fill="none" stroke="#9aa7b4" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M467 254V306" fill="none" stroke="#8b949e" stroke-width="1.8" stroke-dasharray="8 5" marker-end="url(#a)"/>
+<rect x="30" y="70" width="214" height="66" rx="9" fill="#161b22" stroke="#bc8cff" stroke-width="1.6"/>
+<rect x="30" y="80" width="4" height="46" rx="2" fill="#bc8cff"/>
+<text x="46" y="97" fill="#f0f6fc" font-size="14.5" font-weight="650">early-ui.js</text>
+<text x="46" y="112" fill="#a9b4c0" font-size="11.5">theme, shape, nav from cache</text>
+<text x="46" y="126" fill="#a9b4c0" font-size="11.5">before first render</text>
+<rect x="360" y="70" width="214" height="66" rx="9" fill="#161b22" stroke="#bc8cff" stroke-width="1.6"/>
+<rect x="360" y="80" width="4" height="46" rx="2" fill="#bc8cff"/>
+<text x="376" y="97" fill="#f0f6fc" font-size="14.5" font-weight="650">initShell(appId)</text>
+<text x="376" y="116" fill="#a9b4c0" font-size="11.5">layout, menu, bento blocks</text>
+<rect x="690" y="70" width="214" height="66" rx="9" fill="#161b22" stroke="#bc8cff" stroke-width="1.6"/>
+<rect x="690" y="80" width="4" height="46" rx="2" fill="#bc8cff"/>
+<text x="706" y="97" fill="#f0f6fc" font-size="14.5" font-weight="650">loader.mjs</text>
+<text x="706" y="112" fill="#a9b4c0" font-size="11.5">bar, percent, time left</text>
+<text x="706" y="126" fill="#a9b4c0" font-size="11.5">pixel or flat per theme</text>
+<rect x="690" y="188" width="214" height="66" rx="9" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/>
+<rect x="690" y="198" width="4" height="46" rx="2" fill="#f0883e"/>
+<text x="706" y="215" fill="#f0f6fc" font-size="14.5" font-weight="650">Hub / app API</text>
+<text x="706" y="230" fill="#a9b4c0" font-size="11.5">requests run in parallel</text>
+<text x="706" y="244" fill="#a9b4c0" font-size="11.5">each counts as it ends</text>
+<rect x="360" y="188" width="214" height="66" rx="9" fill="#161b22" stroke="#bc8cff" stroke-width="1.6"/>
+<rect x="360" y="198" width="4" height="46" rx="2" fill="#bc8cff"/>
+<text x="376" y="215" fill="#f0f6fc" font-size="14.5" font-weight="650">view.mjs (lit-html)</text>
+<text x="376" y="230" fill="#a9b4c0" font-size="11.5">draw(), fresh()</text>
+<text x="376" y="244" fill="#a9b4c0" font-size="11.5">Trusted Types policy</text>
+<rect x="30" y="188" width="214" height="66" rx="9" fill="#161b22" stroke="#bc8cff" stroke-width="1.6"/>
+<rect x="30" y="198" width="4" height="46" rx="2" fill="#bc8cff"/>
+<text x="46" y="215" fill="#f0f6fc" font-size="14.5" font-weight="650">keep-position</text>
+<text x="46" y="230" fill="#a9b4c0" font-size="11.5">scroll, focus, caret</text>
+<text x="46" y="244" fill="#a9b4c0" font-size="11.5">stay put after edits</text>
+<rect x="360" y="306" width="214" height="66" rx="9" fill="#161b22" stroke="#bc8cff" stroke-width="1.6"/>
+<rect x="360" y="316" width="4" height="46" rx="2" fill="#bc8cff"/>
+<text x="376" y="333" fill="#f0f6fc" font-size="14.5" font-weight="650">app-prefs</text>
+<text x="376" y="348" fill="#a9b4c0" font-size="11.5">localStorage + server doc</text>
+<text x="376" y="362" fill="#a9b4c0" font-size="11.5">newest updated_at wins</text>
+<rect x="613.4" y="202" width="37.2" height="17" rx="4" fill="#0d1117" fill-opacity=".92"/>
+<text x="619.4" y="214" fill="#d0d7de" font-size="11.5">JSON</text>
+<path d="M30 464h34" stroke="#9aa7b4" stroke-width="1.8" marker-end="url(#a)"/><text x="72" y="468" fill="#8b949e" font-size="11.5">data flow</text>
+<path d="M150 464h34" stroke="#8b949e" stroke-width="1.8" stroke-dasharray="8 5" marker-end="url(#a)"/><text x="192" y="468" fill="#8b949e" font-size="11.5">read only / optional</text>
+<path d="M330 464h34" stroke="#f85149" stroke-width="1.8" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#a)"/><text x="372" y="468" fill="#8b949e" font-size="11.5">never / refused</text>
+</svg>
