@@ -18,13 +18,13 @@ module is called: [`README.md`](README.md).
 8. Maths lives in its own module with no DOM (`formulas/`, `lib/`, or an app's `*-math.mjs`) and has a `*.test.mjs` next to it.
 9. Saved settings go through localStorage as before; the shell's `central-store.mjs` keeps them in the hub (suite keys shared).
    Server-side JSON files are written with `node/versioned-json.mjs` (schema number and migrations).
-10. Ship a change with `node scripts/release.mjs <folder> "message"`: it runs tests, type check and lint, bumps the version and tags, commits and pushes.
+10. Ship a change with `node scripts/release.mjs <folder> "message"`: it runs tests, type check and lint, bumps `VERSION`, refreshes the local `?v=` tags, commits only the named files and pushes (`--no-push`, `--skip-check` exist).
 
 ## Layers
 
 | Layer | Files | Holds |
 | --- | --- | --- |
-| Bundle | `design/ui.css` | the whole design in one link, in the right order (MapleStory apps: Wiki, Sin Builder, Scroll Lab, Potion Market, NX Portfolio) |
+| Bundle | `design/ui.css` | the whole design in one link, in the right order (MapleStory apps: Wiki, Sin Builder, Scroll Lab, Market, NX Portfolio; Potion Market is archived) |
 | Tokens | `design/tokens.css` | colours (light and dark), type, space, sizes, corners, motion |
 | Themes | `design/themes/maplestory.css` | the MapleStory colours, light and dark, incl. `--hp` `--mp` |
 | Layout | `design/layout.css` | page frame, bento grid, tiles (`.tile-surface`), stacks, clusters; grid items may shrink so a page never grows sideways |
