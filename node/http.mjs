@@ -157,7 +157,7 @@ export function makeSend({ allowOrigin = () => null } = {}) {
 export function sendFast(req, res, status, headers, body, pre = null) {
   let buf = typeof body === "string" || Buffer.isBuffer(body) ? Buffer.from(body) : Buffer.from(JSON.stringify(body));
   const text = /json|text|javascript|svg|xml/i.test(String(headers["Content-Type"] || ""));
-  if (req.method === "GET" && status === 200 && text) {
+  if (req.method === "GET" && status === 200 && (text || (pre?.tag && headers["Cache-Control"] !== "no-store"))) {   // a kept picture gets an ETag too: 304 instead of the bytes
     const tag = pre?.tag ?? `"${createHash("sha1").update(buf).digest("base64url")}"`;
     headers.ETag = tag;
     if (headers["Cache-Control"] === "no-store") headers["Cache-Control"] = "private, no-cache";
@@ -195,4 +195,22 @@ export function writeRefusal(req, allowOrigin = localOrigin) {
 }
 
 /** The shared folders a page may load (design, scripts, icons, vendored libraries); everything else in shared stays private. */
+/**
+ * Cache rule for a /shared file (the one place; apps and tests use it too).
+ *  - a request with ?v=<fingerprint> where the fingerprint is this file's current one: kept for a year, never re-asked (immutable);
+ *    a wrong or old fingerprint is not trusted: it revalidates, so a dev edit shows at once.
+ *  - icons, cursor sheet and other pictures: a day, and a week more of stale-while-revalidate (the ETag settles it in the background).
+ *  - fonts: a week. Everything else (HTML, CSS, JS modules): ETag revalidation (no-cache), 304 when unchanged.
+ * @param {string} rel path under /shared/ @param {string | null} v the ?v value @param {{ tag: string }} entry from cachedFile
+ */
+export function sharedCacheControl(rel, v, entry) {
+  if (rel.startsWith("vendor/")) return "public, max-age=3600";
+  if (v && v === fingerprint(entry)) return "public, max-age=31536000, immutable";
+  if (/\.(png|webp|gif|jpe?g|svg|ico)$/i.test(rel)) return "public, max-age=86400, stale-while-revalidate=604800";
+  if (/\.(woff2?|ttf|otf)$/i.test(rel)) return "public, max-age=604800";
+  return "no-cache";
+}
+/** The short fingerprint of a cached file (what ?v= must be): the first 10 characters of its content hash. */
+export const fingerprint = (entry) => String(entry.tag).replace(/"/g, "").slice(0, 10);
+
 export const isSharedAsset = (rel) => /^(design|js|assets|vendor)\/[\w./-]+$/.test(String(rel)) && !String(rel).includes("..");

@@ -32,7 +32,11 @@ const el = (tag, cls, content) => { const e = document.createElement(tag); if (c
 const appIcon = (a) => a.icon ? html`<img src=${a.icon} alt="" class="app-link__ico" width="24" height="24">` : html`<span class="app-link__ico app-link__glyph" aria-hidden="true">${a.glyph || a.name[0]}</span>`;
 const store = {
   get(k, d) { try { return localStorage.getItem("msclassic." + k) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem("msclassic." + k, v); } catch { /* storage blocked */ } },
+  set(k, v) {
+    try { localStorage.setItem("msclassic." + k, v); } catch { /* storage blocked */ }
+    // first-paint copy for /shared/js/early-ui.js (the hub prefs stay the truth; initShell refreshes this after load)
+    if (k === "nav" || k === "shape" || k === "collapsed") { try { const c = JSON.parse(localStorage.getItem("msc.ui.v1") || "null"); localStorage.setItem("msc.ui.v1", JSON.stringify({ ...(c?.v === 1 ? c : {}), v: 1, [k]: String(v) })); } catch { /* storage blocked */ } }
+  },
 };
 
 // ---- structure: .frame > .app-layout > (.topbar + .app-content), then #site-footer ----
@@ -205,7 +209,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
     actions.append(appsMenu);
     const tb0 = document.getElementById("theme-btn"); if (tb0 && actions.contains(tb0)) dots.before(tb0);
   }
-  setCollapsed(collapsed, false);
+  setCollapsed(collapsed, false); store.set("nav", nav); store.set("shape", shape);
 
   // cursor size: reuse the app's own slider when it has one, else make one
   const group = view.querySelector("#vm-cursor");

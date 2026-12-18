@@ -1,0 +1,28 @@
+// First-paint cache of the user's layout choices. Load it as a plain script in <head> BEFORE the css/modules (no inline script: CSP):
+//   <script src="/shared/js/early-ui.js"></script>
+// It reads the cache the shell keeps (localStorage "msc.ui.v1": { v:1, nav, shape, collapsed }) plus the theme cookie, and sets
+// html[data-theme], html[data-shape] at once and .frame[data-nav|data-collapsed] the moment that element is parsed, so the page
+// opens already in the user's layout with no flash. The hub prefs (/api/prefs) stay the truth: the shell refreshes this cache after load.
+// Anything missing, broken or of another version is ignored (the page then paints with its defaults, as before).
+(function () {
+  var root = document.documentElement, ui = {};
+  try { var raw = JSON.parse(localStorage.getItem("msc.ui.v1") || "null"); if (raw && raw.v === 1) ui = raw; } catch { /* blocked or broken */ }
+  var theme = null;
+  try { var m = document.cookie.match(/(?:^|; )suite_theme=([^;]*)/); theme = m ? decodeURIComponent(m[1]) : localStorage.getItem("suite_theme"); } catch { /* blocked */ }
+  if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+  if (ui.shape === "soft" || ui.shape === "sharp") root.dataset.shape = ui.shape;
+  var nav = ui.nav === "left" || ui.nav === "right" || ui.nav === "top" ? ui.nav : null;
+  var collapsed = ui.collapsed === "1" ? "1" : ui.collapsed === "0" ? "0" : null;
+  if (!nav && !collapsed) return;
+  function apply() {
+    var f = document.querySelector(".frame");
+    if (!f) return false;
+    if (nav) f.dataset.nav = nav;
+    if (collapsed) f.dataset.collapsed = collapsed;
+    return true;
+  }
+  if (apply()) return;
+  var mo = new MutationObserver(function () { if (apply()) mo.disconnect(); });
+  mo.observe(root, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", function () { mo.disconnect(); apply(); });
+})();

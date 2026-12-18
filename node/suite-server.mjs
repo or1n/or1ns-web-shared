@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import { shield, config as guardConfig } from "./guard.mjs";
 import { authFromConfig } from "./auth/index.mjs";
 import { createRouteTable } from "./route-table.mjs";
-import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES, requestId, cachedFile } from "./http.mjs";
+import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES, requestId, cachedFile, sharedCacheControl, fingerprint } from "./http.mjs";
 import { createLog, errorData } from "./log.mjs";
 import { tokenRefusal } from "./write-token.mjs";
 
@@ -95,10 +95,14 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
     if (await kernel.dispatch(req, res, path, { send: (...x) => send(...x), url })) return;   // G12: /__health, /metrics, /api/log
     if (path.startsWith("/shared/")) {
       const rel = path.slice("/shared/".length);
+      if (rel === "__v") {   // GET /shared/__v?p=js/a.mjs,design/b.css  ->  { "js/a.mjs": "<fingerprint>" }: what to put after ?v= (max 100 files)
+        const out = {};
+        for (const p of String(url.searchParams.get("p") || "").split(",").slice(0, 100)) if (isSharedAsset(p)) { try { out[p] = fingerprint(await cachedFile(join(SHARED, p))); } catch { /* missing file: left out */ } }
+        res.setHeader("Cache-Control", "no-cache");
+        return send(req, res, 200, out);
+      }
       if (!isSharedAsset(rel) && rel !== "apps.json") return send(req, res, 403, "Forbidden", "text/plain; charset=utf-8");
-      // vendored libraries change only through scripts/vendor-update.mjs: let the browser keep them an hour
-      res.setHeader("Cache-Control", rel.startsWith("vendor/") ? "public, max-age=3600" : "no-cache");
-      try { const e = await cachedFile(join(SHARED, rel)); return send(req, res, 200, e.body, TYPES[extname(rel).toLowerCase()] || "application/octet-stream", e); }
+      try { const e = await cachedFile(join(SHARED, rel)); res.setHeader("Cache-Control", sharedCacheControl(rel, url.searchParams.get("v"), e)); return send(req, res, 200, e.body, TYPES[extname(rel).toLowerCase()] || "application/octet-stream", e); }
       catch { return send(req, res, 404, "Not found", "text/plain; charset=utf-8"); }
     }
     if ((path === "/" || path === "/index.html") && home) { res.writeHead(302, { Location: home }); return res.end(); }

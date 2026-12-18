@@ -31,3 +31,25 @@ test("a suite routes by prefix and by referer, serves shared files, logs and ref
     assert.ok(lines.some((l) => /boom/.test(JSON.stringify(l))));
   } finally { suite.server.close(); }
 });
+
+test("/shared caching: fingerprinted links are immutable, wrong ones and modules revalidate, pictures keep a day, 304 on ETag", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "suite-"));
+  const suite = createSuite({ name: "c", port: 18898, logDir: dir });
+  await suite.listen();
+  const B = "http://127.0.0.1:18898";
+  try {
+    const fp = (await (await fetch(B + "/shared/__v?p=js/view.mjs,design/cursors/maplestory/sheet.png,../x")).json());
+    assert.match(fp["js/view.mjs"], /^[\w-]{10}$/); assert.equal(fp["../x"], undefined);
+    const ok = await fetch(B + "/shared/js/view.mjs?v=" + fp["js/view.mjs"]);
+    assert.match(ok.headers.get("cache-control"), /max-age=31536000, immutable/);
+    assert.equal((await fetch(B + "/shared/js/view.mjs?v=stale")).headers.get("cache-control"), "no-cache");
+    const plain = await fetch(B + "/shared/js/view.mjs");
+    assert.equal(plain.headers.get("cache-control"), "no-cache");
+    const again = await fetch(B + "/shared/js/view.mjs", { headers: { "If-None-Match": plain.headers.get("etag") } });
+    assert.equal(again.status, 304);
+    const png = await fetch(B + "/shared/design/cursors/maplestory/sheet.png");
+    assert.match(png.headers.get("cache-control"), /max-age=86400, stale-while-revalidate=604800/);
+    assert.ok(png.headers.get("etag"));
+    assert.equal((await fetch(B + "/shared/design/cursors/maplestory/sheet.png", { headers: { "If-None-Match": png.headers.get("etag") } })).status, 304);
+  } finally { suite.server.close(); }
+});
