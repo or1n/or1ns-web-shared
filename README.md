@@ -44,3 +44,7 @@ Full guide (folder map, options, rules for contributing): [docs/GUIDE.md](docs/G
 ## Game font (opt-in) and CSP
 - `design/fonts/galmuri11-latin-400.woff2` and `-700.woff2` (about 5 KB each, Latin and digits) are Galmuri11 by Lee Minseo, licensed SIL OFL 1.1 (`design/fonts/OFL-Galmuri.txt`). It is a bitmap-style face in the spirit of the game's Dotum UI; no Nexon files are used. Switch: `setGameFont(true)` from `js/game-font.mjs` (preloads the bold file, sets `html[data-font="game"]`); it styles headings, table heads, badges and numbers only. Token: `--font-game`. System fonts stay the default. Font files are served with a one-year immutable cache.
 - CSP (single source `node/guard.mjs`): scripts, connections, fonts, frames and workers are own-origin only; `object-src 'none'`; images only from `maplestory.io`, `cdn.meowdb.com`, `meowdb.com`, `cozy.markets`, `meso.watch`, `msclassicfashion.com`, `g.nexonstatic.com`. `style-src` still has `'unsafe-inline'` (inline style elements and style attributes remain in about 90 places); there is no CSP report route yet.
+
+## Themes: pixel style is MSClassic only
+
+The shared library offers a style switch: `maple-pixel` (MapleStory sprites, MSClassic suite, MWatch, Chrome extension) or `standard` (flat, no pixel art: Personal and Monoframe, each with its own loading screen). See `design/maple/README.md`.

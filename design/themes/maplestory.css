@@ -3,53 +3,46 @@
    brown frames, gold meso. Load after components.css and before the app's own CSS:
      <link rel="stylesheet" href="/shared/design/themes/maplestory.css">
    Apps add only meaning colours of their own (e.g. HP red, MP blue), never new base colours. */
+@import url("../tokens/maple-tokens.generated.css");
+@import url("../maple/demo/atlas.css");
+@import url("/data/sprites/ui-atlas/atlas.css");   /* private game art from the hub (404 on a public clone: the demo stand-ins stay) */
 :root[data-theme="light"] {
-  --hp: #c42b2b; --mp: #1d64b5;   /* HP and MP: potions, scrolls, stats */
-  --bg: #f3e7cf;
-  --bg-2: #ead9b8;
-  --panel: #fffaf0;
-  --panel-2: #fbefd6;
-  --border: #d9b98a;
-  --fg: #3b2410;
-  --muted: #86654a;
-  --accent: #e0761f;
-  --accent-ink: #ffffff;
-  --link: #a8531a;
-  --good: #2f7a3b;
-  --bad: #b53a2a;
-  --ms-head-1: #f59a3c;
-  --ms-head-2: #d9661a;
-  --ms-head-ink: #ffffff;
-  --ms-frame: #8a5526;
-  --ms-gold: #c99412;
+  --hp: var(--ms-hp); --mp: var(--ms-mp);   /* HP and MP: potions, scrolls, stats */
+  --bg: var(--ms-bg);
+  --bg-2: var(--ms-bg-2);
+  --panel: var(--ms-surface);
+  --panel-2: var(--ms-surface-2);
+  --border: var(--ms-line);
+  --fg: var(--ms-ink);
+  --muted: var(--ms-ink-muted);
+  --accent: var(--ms-accent);
+  --accent-ink: var(--ms-accent-ink);
+  --link: var(--ms-link);
+  --good: var(--ms-good);
+  --bad: var(--ms-bad);
 }
 /* Dark: neutral charcoal in three steps with a cool blue-grey outline (after msclassicfashion.com), one warm orange accent, readable text,
    tinted meaning colours. Not an inverted light theme: different hues, flatter borders, translucent cards. */
 :root[data-theme="dark"] {
-  --hp: #ff8b82; --mp: #79c0ff;
-  --bg: #151718;
-  --bg-2: #1b1d1e;
-  --panel: #202325;
-  --panel-2: #292d30;
-  --border: #2c394d;
-  --fg: #e6e3de;
-  --muted: #9b968f;
-  --accent: #f0952e;
-  --accent-ink: #1a1206;
-  --link: #ffc47a;
-  --good: #7ee787;
+  --hp: var(--ms-hp); --mp: var(--ms-mp);
+  --bg: var(--ms-bg);
+  --bg-2: var(--ms-bg-2);
+  --panel: var(--ms-surface);
+  --panel-2: var(--ms-surface-2);
+  --border: var(--ms-line);
+  --fg: var(--ms-ink);
+  --muted: var(--ms-ink-muted);
+  --accent: var(--ms-accent);
+  --accent-ink: var(--ms-accent-ink);
+  --link: var(--ms-link);
+  --good: var(--ms-good);
   --good-bg: rgba(63, 185, 80, 0.16);
-  --warn: #e3b341;
+  --warn: var(--ms-warn);
   --warn-bg: rgba(210, 153, 34, 0.16);
-  --bad: #ff8b82;
+  --bad: var(--ms-bad);
   --bad-bg: rgba(248, 81, 73, 0.16);
-  --info: #79c0ff;
-  --info-bg: rgba(56, 139, 253, 0.16);
-  --ms-head-1: #d9811f;
-  --ms-head-2: #a85a12;
-  --ms-head-ink: #fff6e8;
-  --ms-frame: #4a3520;
-  --ms-gold: #f7c657;
+  --info: var(--ms-info);
+  --info-bg: rgba(56, 139, 253, 0.16);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   --accent-bg: rgba(240, 149, 46, 0.16);
 }
