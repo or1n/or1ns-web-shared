@@ -402,6 +402,7 @@ html[data-cursor] body { cursor: var(--cursor, auto); }
 html[data-cursor] :is(a, button, label, select, summary, .tab, [role="tab"], [data-info]) { cursor: var(--cursor-hand, pointer); }
 html[data-cursor] input[type="range"], html[data-cursor] [draggable="true"] { cursor: var(--cursor-grab, grab); }
 html[data-cursor][data-loading], html[data-cursor] [aria-busy="true"] { cursor: var(--cursor-busy, progress); }
+/* Hidden only while the sprite is drawn: cursor.mjs adds .has-sprite-cursor on show and removes it on leave/blur/hide/error, so the pointer can never vanish. */
 html.has-sprite-cursor, html.has-sprite-cursor * { cursor: none !important; }
 html.has-sprite-cursor :is(input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="file"]), textarea, [contenteditable="true"]) { cursor: text !important; }
 .sprite-cursor { position: fixed; top: 0; left: 0; z-index: 2147483647; pointer-events: none; will-change: transform; }

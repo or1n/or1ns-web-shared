@@ -124,10 +124,16 @@ export async function initCursor(options = {}) {
   // Native drop-downs and date pickers are drawn by the system above every page element, so the
   // page draws its own instead (pickers.mjs), and the theme cursor stays visible over them.
   if (o.pickers !== false) initPickers();
-  document.documentElement.classList.add("has-sprite-cursor");
   document.documentElement.dataset.cursor = theme;
+  // The system cursor is hidden ONLY while the sprite is really drawn (see syncNative); every other time it is back.
+  const root = document.documentElement;
+  const syncNative = () => root.classList.toggle("has-sprite-cursor", shown && !el.hidden && img.complete !== false && !spriteBroken);
+  let spriteBroken = false;
+  img.addEventListener("error", () => { spriteBroken = true; syncNative(); });
+  img.addEventListener("load", () => { spriteBroken = false; });
 
   let x = -100, y = -100, shown = false;
+  const hideSprite = () => { shown = false; el.hidden = true; syncNative(); };
   /** @type {ReturnType<typeof setTimeout> | 0} */ let timer = 0;
   let name = "", step = 0, once = null;
   let pressed = false, pressedAt = 0, releaseTimer = /** @type {ReturnType<typeof setTimeout> | 0} */ (0);
@@ -178,6 +184,7 @@ export async function initCursor(options = {}) {
     const t = over;
     const inText = !!t?.closest?.(o.text);
     el.hidden = !shown || inText;
+    syncNative();
     if (inText) return;
     if (dragKind === "slider") return name === "pickup" && once ? undefined : setState("hold");
     if (dragKind === "scrollbar-v") return setState("scroll_v");
@@ -196,7 +203,7 @@ export async function initCursor(options = {}) {
   };
 
   document.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse") { el.hidden = true; shown = false; return; }
+    if (e.pointerType !== "mouse") { hideSprite(); return; }
     x = e.clientX; y = e.clientY; over = e.target; shown = true; lastEvent = e;
     // a dialog that closed may still hold the cursor (it then stays invisible): move it back out
     const ph = el.parentNode; if (!el.isConnected || (/** @type {Element} */ (ph)?.tagName === "DIALOG" && !/** @type {HTMLDetailsElement} */ (ph).open)) (([...document.querySelectorAll("dialog[open]")].pop()) || document.body).appendChild(el);
@@ -229,7 +236,11 @@ export async function initCursor(options = {}) {
   // a native drag (HTML drag and drop) swallows pointerup: end the press when it ends
   document.addEventListener("dragend", release, true);
   document.addEventListener("drop", release, true);
-  window.addEventListener("blur", () => { pressed = false; dragKind = ""; once = null; decide(); });
+  window.addEventListener("blur", () => { pressed = false; dragKind = ""; once = null; hideSprite(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { pressed = false; dragKind = ""; once = null; hideSprite(); } });
+  document.addEventListener("pointercancel", hideSprite, true);
+  document.addEventListener("mouseleave", hideSprite);
+  window.addEventListener("pagehide", hideSprite);
 
   document.addEventListener("wheel", (e) => {
     scrolling = e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) ? "h" : "v";
@@ -240,7 +251,7 @@ export async function initCursor(options = {}) {
   // during a native drag the page gets dragover instead of pointermove: keep the cursor following
   document.addEventListener("dragover", (e) => { x = e.clientX; y = e.clientY; place(); }, { passive: true });
 
-  document.documentElement.addEventListener("pointerleave", () => { shown = false; el.hidden = true; });
+  document.documentElement.addEventListener("pointerleave", hideSprite);
   document.addEventListener("pointerover", (e) => { over = e.target; if (shown) decide(); }, { passive: true });
 
   // A modal dialog sits in the browser's top layer: the cursor moves into it while it is open.
@@ -255,6 +266,7 @@ export async function initCursor(options = {}) {
   document.addEventListener("close", () => { const h = host(); if (el.parentNode !== h) h.appendChild(el); if (shown) decide(); }, true);
 
   el.hidden = true;
+  syncNative();
   setState("point");
   return true;
 }
