@@ -81,3 +81,15 @@
   --ms-p-gauge-frame: url("/shared/design/maple/demo/parts/gauge-frame.png"); --ms-p-gauge-frame-w: 117; --ms-p-gauge-frame-h: 16;
   --ms-p-gauge-fill: url("/shared/design/maple/demo/parts/gauge-fill.png"); --ms-p-gauge-fill-w: 115; --ms-p-gauge-fill-h: 14;
 }
+
+.ms-d { display: inline-block; vertical-align: top; image-rendering: pixelated; background-image: var(--ms-atlas); background-repeat: no-repeat; background-size: calc(256px * var(--ms-scale, 1)) calc(83px * var(--ms-scale, 1)); }
+.ms-d0 { width: calc(8px * var(--ms-scale, 1)); height: calc(11px * var(--ms-scale, 1)); background-position: calc(-230px * var(--ms-scale, 1)) calc(-0px * var(--ms-scale, 1)); }
+.ms-d1 { width: calc(5px * var(--ms-scale, 1)); height: calc(11px * var(--ms-scale, 1)); background-position: calc(-238px * var(--ms-scale, 1)) calc(-0px * var(--ms-scale, 1)); }
+.ms-d2 { width: calc(8px * var(--ms-scale, 1)); height: calc(11px * var(--ms-scale, 1)); background-position: calc(-243px * var(--ms-scale, 1)) calc(-0px * var(--ms-scale, 1)); }
+.ms-d3 { width: calc(8px * var(--ms-scale, 1)); height: calc(11px * var(--ms-scale, 1)); background-position: calc(-0px * var(--ms-scale, 1)) calc(-19px * var(--ms-scale, 1)); }
+.ms-d4 { width: calc(8px * var(--ms-scale, 1)); height: calc(11px * var(--ms-scale, 1)); background-position: calc(-8px * var(--ms-scale, 1)) calc(-19px * var(--ms-scale, 1)); }
+.ms-d5 { width: calc(8px * var(--ms-scale, 1)); height: calc(11px * var(--ms-scale, 1)); background-position: calc(-16px * var(--ms-scale, 1)) calc(-19px * var(--ms-scale, 1)); }
+.ms-d6 { width: calc(8px * var(--ms-scale, 1)); height: calc(11px * var(--ms-scale, 1)); background-position: calc(-24px * var(--ms-scale, 1)) calc(-19px * var(--ms-scale, 1)); }
+.ms-d7 { width: calc(8px * var(--ms-scale, 1)); height: calc(11px * var(--ms-scale, 1)); background-position: calc(-32px * var(--ms-scale, 1)) calc(-19px * var(--ms-scale, 1)); }
+.ms-d8 { width: calc(8px * var(--ms-scale, 1)); height: calc(11px * var(--ms-scale, 1)); background-position: calc(-40px * var(--ms-scale, 1)) calc(-19px * var(--ms-scale, 1)); }
+.ms-d9 { width: calc(8px * var(--ms-scale, 1)); height: calc(11px * var(--ms-scale, 1)); background-position: calc(-48px * var(--ms-scale, 1)) calc(-19px * var(--ms-scale, 1)); }

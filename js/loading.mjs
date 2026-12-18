@@ -5,14 +5,17 @@
 //   loading.done();                         // removes the veil (also removed by itself after 15 s, so a bug never traps the page)
 // loading.track(promise, "Label") counts a task: the bar moves as the tracked tasks finish.
 /** @type {ReturnType<typeof setTimeout> | 0} */ let timer = 0;
+let gauge = null;
 let el = null, ring = null, pctEl = null, labelEl = null, value = 0, shown = 0, raf = 0, tasks = 0, doneTasks = 0;
 const C = 2 * Math.PI * 34;
 import { html, render } from "./view.mjs";
 function ensure() {
   if (el) return;
   el = document.createElement("div"); el.className = "loading-veil"; el.setAttribute("role", "progressbar"); el.setAttribute("aria-label", "Loading"); el.setAttribute("aria-valuemin", "0"); el.setAttribute("aria-valuemax", "100");
-  render(html`<div class="loading-box"><svg viewBox="0 0 80 80" width="96" height="96" aria-hidden="true"><circle class="loading-track" cx="40" cy="40" r="34"/><circle class="loading-fill" cx="40" cy="40" r="34" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><b class="loading-pct">0%</b><span class="loading-label">Loading…</span></div>`, el);
+  render(html`<div class="loading-box"><svg viewBox="0 0 80 80" width="96" height="96" aria-hidden="true"><circle class="loading-track" cx="40" cy="40" r="34"/><circle class="loading-fill" cx="40" cy="40" r="34" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><div class="ms-gauge loading-gauge" aria-hidden="true"><i></i></div><b class="loading-pct">0%</b><span class="loading-label">Loading…</span></div>`, el);
+  if (document.documentElement.dataset.uiStyle === "maple-pixel") el.classList.add("is-pixel");   // MSClassic suite: the game gauge instead of the ring
   (document.body || document.documentElement).append(el);
+  gauge = el.querySelector(".loading-gauge > i");
   ring = el.querySelector(".loading-fill"); pctEl = el.querySelector(".loading-pct"); labelEl = el.querySelector(".loading-label");
   document.documentElement.setAttribute("data-loading", "");
   clearTimeout(timer); timer = setTimeout(() => loading.done(), 15000);
@@ -20,7 +23,7 @@ function ensure() {
 function paint() {
   if (!el || !ring) { raf = 0; return; }   // the veil was removed while a frame was still queued
   shown += (value - shown) * 0.25; if (Math.abs(value - shown) < 0.003) shown = value;
-  ring.style.strokeDashoffset = String(C * (1 - shown)); const p = Math.round(shown * 100); pctEl.textContent = p + "%"; el.setAttribute("aria-valuenow", String(p));
+  ring.style.strokeDashoffset = String(C * (1 - shown)); const p = Math.round(shown * 100); pctEl.textContent = p + "%"; gauge?.style.setProperty("--p", String(p)); el.setAttribute("aria-valuenow", String(p));
   raf = shown === value ? 0 : (document.hidden ? (shown = value, 0) : requestAnimationFrame(paint));
 }
 export const loading = {
