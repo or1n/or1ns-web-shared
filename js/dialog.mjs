@@ -20,7 +20,7 @@ function dialogEl() {
  * Resolves to true/false for a question, the typed text / null for an input, or { checked } / false with a check box.
  * `text`, `list` (an array of lines), `note` and `html` (a lit template made by the app) fill the body.
  */
-export function ask({ title, text = "", list = [], note = "", ok = "OK", cancel = "Cancel", tone = "primary", input = null, check = null, html = "", wide = false }) {
+export function ask({ title, text = "", list = [], note = "", ok = "OK", cancel = "Cancel", tone = "primary", input = null, check = null, html = /** @type {any} */ (""), wide = false }) {
   const d = dialogEl();
   d.classList.toggle("ask--wide", !!wide); // wide: room for a chart or a table
   // drawn with lit-html: every value is text, never markup. `html` is a lit template made by the app; it is drawn anew in its own

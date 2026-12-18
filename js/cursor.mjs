@@ -87,16 +87,27 @@ export async function initCursor(options = {}) {
   const theme = o.theme ?? "maplestory";
   const BASE = o.base ? new URL(o.base, location.href) : THEMES[theme];
   if (!BASE || started || !matchMedia("(pointer: fine)").matches) return false;
-  let meta;
-  try { meta = await (await fetch(new URL("cursors.json", BASE))).json(); } catch { return false; }
+  // One request each for the frame list and the packed sheet (sheet.png: all frames in one image, cached for a year via ?v=).
+  let meta, sheetMeta = null;
+  try {
+    const [m, s] = await Promise.all([fetch(new URL("cursors.json", BASE)).then((r) => r.json()), fetch(new URL("../sheet.json", BASE)).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+    meta = m; sheetMeta = s && s.at && s.w ? s : null;
+  } catch { return false; }
   const want = ["point", "clickable", "press", "pickup", "hold", "scroll_v", "scroll_h", "arrows_v", "arrows_h", "house", "busy"];
   const cursors = {};
   for (const name of want) if (meta[name]) cursors[name] = meta[name];
   if (!cursors.point) return false;
   started = true;
 
+  // Sheet mode: decode the one image once; if it fails, fall back to the single frames below.
+  let sheetUrl = "";
+  if (sheetMeta && o.base === undefined) {
+    sheetUrl = new URL("../sheet.png?v=" + encodeURIComponent(sheetMeta.v || ""), BASE).href;
+    const ok = await new Promise((res) => { const im = new Image(); im.onload = () => res(true); im.onerror = () => res(false); im.src = sheetUrl; });
+    if (!ok || Object.values(cursors).some((c) => c.frames.some((f) => !sheetMeta.at[f.src]))) sheetUrl = "";
+  }
   // Preload every frame, so a state change never shows a blank cursor.
-  await Promise.all(Object.values(cursors).flatMap((c) => c.frames.map((f) => new Promise((res) => {
+  if (!sheetUrl) await Promise.all(Object.values(cursors).flatMap((c) => c.frames.map((f) => new Promise((res) => {
     f.url = new URL(f.src, BASE).href;
     const img = new Image();
     img.onload = img.onerror = res;
@@ -110,6 +121,8 @@ export async function initCursor(options = {}) {
   img.alt = "";
   img.draggable = false;
   el.appendChild(img);
+  const box = document.createElement("div");   // sheet mode: one background image, moved with background-position
+  if (sheetUrl) { img.hidden = true; box.style.backgroundImage = `url("${sheetUrl}")`; box.style.backgroundRepeat = "no-repeat"; el.appendChild(box); }
   document.body.appendChild(el);
   // Always in front (mandatory): the cursor lives in the browser's top layer, and goes back on top
   // whenever a dialog, menu, tooltip or picker opens there after it.
@@ -127,7 +140,7 @@ export async function initCursor(options = {}) {
   document.documentElement.dataset.cursor = theme;
   // The system cursor is hidden ONLY while the sprite is really drawn (see syncNative); every other time it is back.
   const root = document.documentElement;
-  const syncNative = () => root.classList.toggle("has-sprite-cursor", shown && !el.hidden && img.complete !== false && !spriteBroken);
+  const syncNative = () => root.classList.toggle("has-sprite-cursor", shown && !el.hidden && (sheetUrl || img.complete !== false) && !spriteBroken);
   let spriteBroken = false;
   img.addEventListener("error", () => { spriteBroken = true; syncNative(); });
   img.addEventListener("load", () => { spriteBroken = false; });
@@ -150,10 +163,18 @@ export async function initCursor(options = {}) {
   const showFrame = () => {
     const c = cursors[name];
     const f = c.frames[step % c.frames.length];
-    img.src = f.url;
-    img.width = f.w * o.scale;
-    img.height = f.h * o.scale;
-    img.style.imageRendering = renderingFor(o.scale);
+    if (sheetUrl) {
+      const [sx, sy] = sheetMeta.at[f.src];
+      box.style.width = f.w * o.scale + "px"; box.style.height = f.h * o.scale + "px";
+      box.style.backgroundSize = `${sheetMeta.w * o.scale}px ${sheetMeta.h * o.scale}px`;
+      box.style.backgroundPosition = `${-sx * o.scale}px ${-sy * o.scale}px`;
+      box.style.imageRendering = renderingFor(o.scale);
+    } else {
+      img.src = f.url;
+      img.width = f.w * o.scale;
+      img.height = f.h * o.scale;
+      img.style.imageRendering = renderingFor(o.scale);
+    }
     place();
     clearTimeout(timer);
     if (c.frames.length < 2) return;

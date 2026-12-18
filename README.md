@@ -32,3 +32,5 @@ The styling, layout and shared behaviour that every web app in this workspace us
 
 ## More
 Full guide (folder map, options, rules for contributing, changes): [docs/GUIDE.md](docs/GUIDE.md)
+
+Caching and first paint (cursor sheet, `?v=` fingerprints, `early-ui.js` layout cache): see the "Speed" section of `UI-DATABASE.md`.
