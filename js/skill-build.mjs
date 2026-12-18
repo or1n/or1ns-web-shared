@@ -1,4 +1,4 @@
-// Skill build: a character's skills per job with the skill points it can spend. One table for every app (Sin Builder, Buff Watch).
+// Skill build: a character's skills per job with the skill points it can spend. One table for every app (Sin Builder, Maple Watch).
 // Data comes from the hub (/api/skill-build: job line, SP per job, max levels, icons, buff lengths per level); the limits come from
 // the hub's formulas (/formulas/jobs.mjs), so both apps cap levels the same way. Levels are kept by skill name: { "Haste": 20 }.
 import { clampLevels } from "/formulas/jobs.mjs";
