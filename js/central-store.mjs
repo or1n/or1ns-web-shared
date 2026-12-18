@@ -10,6 +10,8 @@
 import { HUB_ORIGIN, ON_HUB } from "./hub-origin.mjs";
 const HUB = typeof location === "undefined" || ON_HUB ? "" : HUB_ORIGIN;   // same origin on the hub
 const SUITE_KEYS = ["msclassic.", "ui.", "theme", "suite_", "bento.arrange", "collapse", "cursor"];   // shared by every app
+// Kept as one timestamped settings document per app (app-prefs.mjs, hub /api/prefs/doc): never also mirrored here, or two copies would disagree.
+const DOC_KEYS = /^(sin-builder\.state\.v3|scroll-lab\.v2|compass\.)/;
 const NEVER = /cache|livereload|errors?$|^__|debug/i;                                                  // local only: big or per-browser
 
 const q = new URL(import.meta.url).searchParams;
@@ -25,7 +27,7 @@ const PREFIXES = (q.get("prefix") || "").split(",").filter(Boolean);
 export function ownerOf(key, { explicitApp = null, prefixes = [], pageApp = "home" } = {}) {
   const k = String(key);
   if (explicitApp) return prefixes.some((p) => k.startsWith(p)) ? explicitApp : null;
-  if (NEVER.test(k)) return null;
+  if (NEVER.test(k) || DOC_KEYS.test(k)) return null;
   return SUITE_KEYS.some((p) => k.startsWith(p)) ? "suite" : pageApp.replace(/[^a-z0-9-]/gi, "").slice(0, 40) || "home";
 }
 const owner = (k) => ownerOf(k, { explicitApp: explicit ? q.get("app") : null, prefixes: PREFIXES, pageApp: PAGE_APP });

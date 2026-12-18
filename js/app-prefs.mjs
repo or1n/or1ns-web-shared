@@ -9,11 +9,18 @@ const url = (app, profile) => `/api/prefs/doc/${app}?profile=${encodeURIComponen
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 
-/** @param {{ app: string, readLocal: () => (object | null), writeLocal: (doc: object) => void, profile?: string, debounceMs?: number, fetchFn?: typeof fetch }} o */
-export function appPrefs({ app, readLocal, writeLocal, profile = "default", debounceMs = 700, fetchFn = (u, o) => fetch(u, o) }) {
+/** @param {{ app: string, readLocal: () => (object | null), writeLocal: (doc: object) => void, profile?: string, retryMs?: number, onStatus?: (state: 'saving' | 'saved' | 'offline' | 'failed', text: string) => void, debounceMs?: number, fetchFn?: typeof fetch }} o */
+export function appPrefs({ app, readLocal, writeLocal, profile = "default", debounceMs = 700, retryMs = 8000, onStatus = () => {}, fetchFn = (u, o) => fetch(u, o) }) {
   let timer = null, pending = null;
   const localAt = () => lsGet(AT(app, profile));
-  const push = async (doc, at) => {
+  // feedback: onStatus("saving" | "saved" | "offline" | "failed", text); a failed or offline write is retried once after retryMs
+  const report = (r, doc, at) => { if (r === "pushed" || r === "hub") onStatus("saved", r === "hub" ? "Newer copy loaded from the hub" : "Saved to the hub"); else { onStatus(r, r === "offline" ? "Hub not reachable: kept in this browser, retrying" : "Hub refused the save: retrying"); if (retryMs > 0) setTimeout(() => { if (!pending) push(doc, at, true); }, retryMs); } return r; };
+  const push = async (doc, at, retried = false) => {
+    onStatus("saving", "Saving to the hub");
+    const r = await send(doc, at);
+    return retried ? (r === "pushed" || r === "hub" ? report(r) : (onStatus(r, "Not saved to the hub: it stays in this browser until the hub is back"), r)) : report(r, doc, at);
+  };
+  const send = async (doc, at) => {
     try {
       const r = await fetchFn(url(app, profile), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: 1, doc, updated_at: at }) });
       if (r.status === 409) { const j = await r.json(); if (j?.stored?.doc) { writeLocal(j.stored.doc); lsSet(AT(app, profile), j.stored.updated_at); return "hub"; } }

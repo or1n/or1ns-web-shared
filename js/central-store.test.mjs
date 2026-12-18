@@ -11,3 +11,8 @@ test("explicit mode keeps only its prefixes", () => {
   assert.equal(ownerOf("msc.buffWatch.x", { explicitApp: "bw", prefixes: ["msc.buffWatch."] }), "bw");
   assert.equal(ownerOf("other", { explicitApp: "bw", prefixes: ["msc.buffWatch."] }), null);
 });
+test("keys that have a settings document are not mirrored a second time", () => {
+  for (const k of ["sin-builder.state.v3", "scroll-lab.v2", "compass.filter"]) assert.equal(ownerOf(k, { pageApp: "x" }), null, k);
+  assert.equal(ownerOf("sin-builder.scanPoolOpen", { pageApp: "sin-funding" }), "sin-funding");
+  assert.equal(ownerOf("msclassic.theme", { pageApp: "market-compass" }), "suite");
+});
