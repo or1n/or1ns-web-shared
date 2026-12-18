@@ -1,0 +1,84 @@
+// Fingerprinted links in served HTML. A page links "/shared/design/ui.css" or "js/main.mjs"; this adds ?v=<fingerprint of that file>
+// at serve time, so sharedCacheControl / fileCacheControl can keep it for a year (immutable) and an edit still shows at once
+// (the file's fingerprint changes, so the page's link changes, and the HTML itself is revalidated with an ETag).
+//
+// What is rewritten: <script src> and <link href> that point to .js .mjs .css, either under /shared/ or relative to the page's own folder.
+// What is NOT rewritten: external URLs, other absolute paths, anything with a query other than a plain ?v=, and JS imports inside modules.
+// Imports stay plain on purpose: a module is identified by its full address, so one import written with ?v and another without would
+// load (and run) the same file twice, and a dependency's new fingerprint would not reach an importer that is already kept as immutable.
+// For the same reason a /shared/js/ module used as a <script type="module" src> is left alone (other modules import it plainly).
+import { createHash } from "node:crypto";
+import { join, dirname, normalize, sep, extname } from "node:path";
+import { cachedFile, fingerprint, isSharedAsset } from "./http.mjs";
+
+const TAG = /<(script|link)\b[^>]*>/gi;
+const ATTR = { script: /(\ssrc\s*=\s*)(["'])([^"']*)\2/i, link: /(\shref\s*=\s*)(["'])([^"']*)\2/i };
+const ASSET = /\.(m?js|css)$/i;
+const MEMO = new Map();   // html file -> { stamp, deps: [[file, stamp]], out: { body, tag } }
+
+/** Splits a link into its path and whether it may be rewritten: plain ?v=... or no query; never a scheme, //host or #fragment. */
+function splitLink(value) {
+  if (!value || /^[a-z][a-z0-9+.-]*:|^\/\/|#/i.test(value)) return null;
+  const m = /^([^?]*)(\?v=[\w.-]*)?$/.exec(value);
+  return m && ASSET.test(m[1]) ? m[1] : null;
+}
+
+/** The file on disk for a link, or null when it points outside what this page may use. */
+function fileFor(link, htmlFile, root, sharedRoot) {
+  if (link.startsWith("/")) {
+    if (!link.startsWith("/shared/")) return null;
+    const rel = link.slice(8);
+    return isSharedAsset(rel) ? join(sharedRoot, rel) : null;
+  }
+  const f = normalize(join(dirname(htmlFile), link));
+  return f.startsWith(root + sep) ? f : null;
+}
+
+/**
+ * The page with fingerprinted links, remembered until the page or one of the files it links to changes.
+ * @param {string} htmlFile @param {string} root the folder this page is served from @param {string} sharedRoot the shared folder
+ * @returns {Promise<{ body: Buffer, tag: string, gz: any, br: any }>} an entry for sendFast (its own ETag, compressed once)
+ */
+export async function linkedHtml(htmlFile, root, sharedRoot) {
+  const page = await cachedFile(htmlFile);
+  const hit = MEMO.get(htmlFile);
+  if (hit && hit.stamp === page.stamp) {
+    let same = true;
+    for (const [f, st] of hit.deps) { try { if ((await cachedFile(f)).stamp !== st) { same = false; break; } } catch { same = false; break; } }
+    if (same) return hit.out;
+  }
+  const deps = [];
+  const parts = [], text = page.body.toString("utf8");
+  let last = 0;
+  for (const m of text.matchAll(TAG)) {
+    const tag = m[0], kind = m[1].toLowerCase();
+    parts.push(text.slice(last, m.index)); last = m.index + tag.length;
+    let out = tag;
+    const a = ATTR[kind].exec(tag);
+    const isLink = kind === "script" || /\brel\s*=\s*["']?(stylesheet|modulepreload)/i.test(tag);
+    const path = a && isLink ? splitLink(a[3]) : null;
+    if (path) {
+      const file = fileFor(path, htmlFile, root, sharedRoot);
+      const sharedModule = /type\s*=\s*["']module["']/i.test(tag) && path.startsWith("/shared/js/");
+      if (file && !sharedModule) {
+        try {
+          const e = await cachedFile(file);
+          deps.push([file, e.stamp]);
+          out = tag.replace(ATTR[kind], (_s, pre, q) => `${pre}${q}${path}?v=${fingerprint(e)}${q}`);
+        } catch { /* missing file: the link stays as written */ }
+      }
+    }
+    parts.push(out);
+  }
+  parts.push(text.slice(last));
+  const body = Buffer.from(parts.join(""));
+  const out = { body, tag: `"${createHash("sha1").update(body).digest("base64url")}"`, gz: null, br: null, stamp: page.stamp };
+  MEMO.set(htmlFile, { stamp: page.stamp, deps, out });
+  return out;
+}
+
+/** Cache rule for an app's own js/css file: kept a year when ?v is its current fingerprint, else revalidated (ETag, 304). */
+export function fileCacheControl(file, v, entry) {
+  if (v && ASSET.test(extname(file)) && v === fingerprint(entry)) return "public, max-age=31536000, immutable";
+  return "no-cache";
+}
