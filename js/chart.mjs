@@ -1,6 +1,6 @@
 // Shared, dependency-free SVG line chart (shared/design/components.css .chart). Colour a series with a class that sets --c; add "is-dashed" for a dashed line.
 // One or more series over time, with dated ticks, a legend and a tooltip per point.
-import { html, svg, nothing, draw } from "./view.mjs";
+import { html, svg, nothing, draw, sty } from "./view.mjs";
 const day = (t) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 export const COLORS = ["#4cc38a", "#f2b01e", "#5aa9ff", "#ff7a7a", "#b48cff", "#35d0c7", "#ff9f43", "#e66fbd", "#a3d65c", "#8aa0b8"];
 const when = (t) => new Date(t).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -14,7 +14,7 @@ export const seriesColor = (i) => `hsl(${Math.round((i * 137.508) % 360)} 70% 58
  */
 export function pointsTable(s, { format = (y) => String(y), dateHeader = "Date", valueHeader = "Price", noteHeader = "Note" } = {}) {
   const rows = [...s.points].reverse().map((p) => html`<tr><td>${new Date(p.t).toLocaleDateString()}</td><td class="num">${format(p.y)}</td><td>${p.note || ""}</td></tr>`);
-  return html`<div class="data-table"><h3 class="small"><span style=${`color:${s.color || "var(--accent)"}`}>●</span> ${s.name}: ${s.points.length} points</h3><table class="sort-table"><thead><tr><th>${dateHeader}</th><th class="num">${valueHeader}</th><th>${noteHeader}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return html`<div class="data-table"><h3 class="small"><span ${sty(`color:${s.color || "var(--accent)"}`)}>●</span> ${s.name}: ${s.points.length} points</h3><table class="sort-table"><thead><tr><th>${dateHeader}</th><th class="num">${valueHeader}</th><th>${noteHeader}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 /** Nice round tick values between lo and hi. */
@@ -81,12 +81,12 @@ export function renderSeriesChart(el, series, opts = {}) {
   const lines = series.map((s) => {
     const d = s.points.map((p, i) => `${i ? "L" : "M"}${f1(sx(p.t))},${f1(sy(p.y))}`).join(" ");
     const dots = (opts.dots === false || (opts.dots !== true && s.points.length > 80)) ? nothing : s.points.map((p) => svg`<circle data-series=${String(s.key)} cx=${f1(sx(p.t))} cy=${f1(sy(p.y))} r="4"><title>${s.name} · ${when(p.t)}: ${fmt(p.y)} ${unit}${p.note ? ` (${p.note})` : ""}</title></circle>`);
-    return svg`<g class=${`series ${s.cls || ""}${dim(s) ? " is-dim" : ""}`} style=${cvar(s)}><path d=${d} class="line"/><g class="dots">${dots}</g></g>`;
+    return svg`<g class=${`series ${s.cls || ""}${dim(s) ? " is-dim" : ""}`} ${sty(cvar(s))}><path d=${d} class="line"/><g class="dots">${dots}</g></g>`;
   });
   const legend = series.length > 1
     ? html`<ul class="chart-legend">${series.map((s) => {
         const inner = html`<span class="swatch" aria-hidden="true"></span>${s.name}`;
-        return html`<li class=${`${s.cls || ""}${dim(s) ? " is-off" : ""}`} style=${cvar(s)}>${clickable ? html`<button type="button" data-series=${String(s.key)} aria-pressed=${String(!dim(s))}>${inner}</button>` : inner}</li>`;
+        return html`<li class=${`${s.cls || ""}${dim(s) ? " is-off" : ""}`} ${sty(cvar(s))}>${clickable ? html`<button type="button" data-series=${String(s.key)} aria-pressed=${String(!dim(s))}>${inner}</button>` : inner}</li>`;
       })}</ul>`
     : nothing;
   const note = xTicks.length === 1 ? html`<p class="small muted">One import so far. Import again later to see a trend.</p>` : nothing;

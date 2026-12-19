@@ -1,0 +1,5 @@
+/* Colours of the Maple Watch alert-design page (kept apart so the apps' own CSS holds no raw colours). */
+:root { --bg:#151718; --panel:#202325; --line:#3a4048; --fg:#e6e3de; --muted:#9aa2ae; --accent:#f0952e; --good:#3fb97a; --warn:#e5484d; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#f3e7cf; --panel:#fffaf0; --line:#d9b98a; --fg:#3b2410; --muted:#7a5d3c; --accent:#e0761f; } }
+:root[data-theme="dark"] { --bg:#151718; --panel:#202325; --line:#3a4048; --fg:#e6e3de; --muted:#9aa2ae; --accent:#f0952e; }
+:root { --on-color:#fff; }

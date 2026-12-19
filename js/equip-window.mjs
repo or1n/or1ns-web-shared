@@ -11,7 +11,7 @@
 //     selected: "hat",                                                          highlighted slot
 //     onChange(slotKey, name), onSelect(slotKey), onStarsClick()
 //   })
-import { html, nothing, fresh } from "./view.mjs";
+import { html, nothing, fresh, sty } from "./view.mjs";
 
 // Grid placement (column, row, height), 1-based, from the Equip tab of the game window.
 export const EQUIP_LAYOUT = {
@@ -46,7 +46,7 @@ export function renderEquipWindow(host, opts = {}) {
     const style = `grid-column:${cell.col}/span ${cell.w || 1};grid-row:${cell.row}/span ${cell.h || 1}`;
     const selected = opts.selected === key ? " is-selected" : "";
     if (cell.kind === "stars") {
-      return html`<div class=${"eqw-slot eqw-stars" + selected} style=${style} data-slot=${key} tabindex="0" role="button" aria-label=${`Stars: ${stars.total} in ${stars.sets} sets`}>
+      return html`<div class=${"eqw-slot eqw-stars" + selected} ${sty(style)} data-slot=${key} tabindex="0" role="button" aria-label=${`Stars: ${stars.total} in ${stars.sets} sets`}>
         <div class="eqw-slot__top"><span class="eqw-label">${cell.label}</span>${stars.watk != null ? html`<span class="eqw-price">W.ATK +${stars.watk}</span>` : nothing}</div>
         <div><div class="eqw-stars__count">${Number(stars.total || 0).toLocaleString("en-US")}</div><div class="eqw-stars__sets">${stars.sets} set(s) × ${stars.perSet}</div></div>
         <div class="stat-chips"></div>
@@ -58,7 +58,7 @@ export function renderEquipWindow(host, opts = {}) {
     const select = list.length
       ? html`<select class="eqw-name" data-f="name" aria-label=${cell.label + " item"}><option value="">empty</option>${list.map((c) => html`<option value=${c.name} ?selected=${c.name === worn}>${c.label ?? c.name}${c.level != null ? " · Lv" + c.level : ""}</option>`)}</select>`
       : html`<input class="eqw-name" data-f="name" placeholder="empty" aria-label=${cell.label + " item"} .value=${worn}>`;
-    return html`<div class=${"eqw-slot" + (worn ? " is-filled" : "") + selected} style=${style} data-slot=${key} tabindex="0" role="button">
+    return html`<div class=${"eqw-slot" + (worn ? " is-filled" : "") + selected} ${sty(style)} data-slot=${key} tabindex="0" role="button">
       <div class="eqw-slot__top"><span class="eqw-label">${cell.label}</span>${pick?.price ? html`<span class="eqw-price" title="Usual price">${Number(pick.price).toLocaleString("en-US")}</span>` : nothing}</div>
       <div class="eqw-slot__main">${icon(pick?.icon)}${select}</div>
       ${chips(pick?.stats)}

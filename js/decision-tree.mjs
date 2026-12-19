@@ -9,7 +9,7 @@
 //   outcomeList([{ p, title, note, value, tone }])
 //   stepHead(n, title, sub)      numbered section head
 //   kpiBlock([{ value, label, tone }])
-import { html, nothing } from "./view.mjs";
+import { html, nothing, sty } from "./view.mjs";
 
 const pc = (p) => (p >= 0.995 ? "100%" : p < 0.0005 ? "<0.1%" : (p * 100).toFixed(p < 0.1 ? 1 : 0).replace(/\.0$/, "") + "%");
 // "4 slots left, +3 Jump" is shown on two lines
@@ -38,7 +38,7 @@ function renumber(root) {
 }
 export const decisionTree = (root) => html`<div class="dt-scroll"><div class="dt" role="tree">${node(renumber(root))}</div></div>`;
 
-export const outcomeList = (rows) => html`<ul class="outcomes">${rows.map((r) => html`<li class=${"outcome outcome--" + (r.tone || "sell")}><span class="outcome__p">${pc(r.p)}</span><span class="outcome__bar" aria-hidden="true"><i style=${"width:" + Math.max(2, Math.min(100, r.p * 100)) + "%"}></i></span><span class="outcome__what"><b>${r.title}</b>${r.note ? html`<small>${r.note}</small>` : nothing}</span><span class="outcome__value">${r.value ?? ""}</span></li>`)}</ul>`;
+export const outcomeList = (rows) => html`<ul class="outcomes">${rows.map((r) => html`<li class=${"outcome outcome--" + (r.tone || "sell")}><span class="outcome__p">${pc(r.p)}</span><span class="outcome__bar" aria-hidden="true"><i ${sty("width:" + Math.max(2, Math.min(100, r.p * 100)) + "%")}></i></span><span class="outcome__what"><b>${r.title}</b>${r.note ? html`<small>${r.note}</small>` : nothing}</span><span class="outcome__value">${r.value ?? ""}</span></li>`)}</ul>`;
 
 export const stepHead = (n, title, sub = "") => html`<header class="step-head"><span class="step-head__n">${n}</span><div><h3 class="step-head__t">${title}</h3>${sub ? html`<p class="step-head__s">${sub}</p>` : nothing}</div></header>`;
 

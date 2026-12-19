@@ -7,7 +7,7 @@
 // price per point), kept under storeKey + ".stats". Items without statValues are not filtered by it.
 // Drawn with lit-html: every change redraws through one diffed render, so focus and typing in the search box are kept.
 import { bindSort } from "./bento.mjs";
-import { html, live, draw as paint } from "./view.mjs";
+import { html, live, draw as paint, sty } from "./view.mjs";
 import { tableView } from "./table-view.mjs";
 import { statFilterView, loadStatFilter, storeStatFilter } from "./stat-filter-view.mjs";
 import { matches, pricePerPoint, STATS } from "./stat-filter.mjs";
@@ -35,7 +35,7 @@ export function mountItemPool(host, { items, storeKey, presets = [], groups = []
   const count = (pred) => items.filter(pred).length;
   const chip = (kind, v, on, n) => html`<button type="button" class="chip-toggle btn--sm" data-pool-kind=${kind} data-pool-v=${v} aria-pressed=${String(on)} title=${on ? "Shown: click to hide" : "Hidden: click to show"}>${v} <span class="muted">${n}</span></button>`;
   const filters = () => html`<div class="pool-filters">
-      <div class="pool-filters__row"><input type="search" class="input" data-pool-q placeholder="Find by name or stat (e.g. LUK)" .value=${live(q)} aria-label="Find items by name or stat" style="inline-size:min(100%,22rem)"></div>
+      <div class="pool-filters__row"><input type="search" class="input" data-pool-q placeholder="Find by name or stat (e.g. LUK)" .value=${live(q)} aria-label="Find items by name or stat" ${sty("inline-size:min(100%,22rem)")}></div>
       <div class="pool-filters__row"><span class="field__label">Types</span><button type="button" class="btn btn--sm" data-pool-tall="1">All</button><button type="button" class="btn btn--sm btn--ghost" data-pool-tall="0">None</button></div>
       <div class="pool-groups">${cols.map((g) => html`<div class="pool-group"><span class="small muted">${g.label}</span>${g.types.map((t) => chip("t", t, typeOn.has(t), count((i) => i.category === t)))}</div>`)}</div>
       <div class="pool-filters__row"><span class="field__label">Class</span>${jobs.map((j) => chip("j", j, jobOn.has(j), count((i) => jobOf(i) === j)))}</div></div>`;
@@ -58,7 +58,7 @@ export function mountItemPool(host, { items, storeKey, presets = [], groups = []
   ];
   function strip() {
     const sel = [...picked].map((id) => byId.get(id)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
-    return html`<div class="stack" style="gap:var(--space-1)"><span class="small"><b>${sel.length}</b> of ${items.length} items picked${sel.length ? "" : ": nothing picked, so the scan uses the default set"}</span>${sel.length ? html`<div class="icon-toggles">${sel.slice(0, stripAll ? sel.length : 60).map((i) => icon(i, true))}${sel.length > 60 ? html`<button type="button" class="btn btn--sm btn--ghost" data-pool-strip-all>${stripAll ? "Show fewer" : `+${sel.length - 60} more: show all`}</button>` : ""}</div>` : ""}</div>`;
+    return html`<div class="stack" ${sty("gap:var(--space-1)")}><span class="small"><b>${sel.length}</b> of ${items.length} items picked${sel.length ? "" : ": nothing picked, so the scan uses the default set"}</span>${sel.length ? html`<div class="icon-toggles">${sel.slice(0, stripAll ? sel.length : 60).map((i) => icon(i, true))}${sel.length > 60 ? html`<button type="button" class="btn btn--sm btn--ghost" data-pool-strip-all>${stripAll ? "Show fewer" : `+${sel.length - 60} more: show all`}</button>` : ""}</div>` : ""}</div>`;
   }
   function draw() {
     const rows = shown();
@@ -67,8 +67,8 @@ export function mountItemPool(host, { items, storeKey, presets = [], groups = []
       ${filters()}
       ${hasStats ? statFilterView({ filter: SF.filter, perPoint: SF.perPoint, saved: SF.saved, onFilter: (f) => { SF.filter = f; saveSF(); }, onPerPoint: (s) => { SF.perPoint = s; saveSF(); }, onSaved: (l) => { SF.saved = l; saveSF(); } }) : ""}
       <div class="form-row">
-        <label class="field"><span class="field__label">Level from</span><input class="input input--num" type="number" min="0" max="200" data-pool-lv="min" .value=${live(lvMin)} style="inline-size:6ch"></label>
-        <label class="field"><span class="field__label">to</span><input class="input input--num" type="number" min="0" max="200" data-pool-lv="max" .value=${live(lvMax)} style="inline-size:6ch"></label>
+        <label class="field"><span class="field__label">Level from</span><input class="input input--num" type="number" min="0" max="200" data-pool-lv="min" .value=${live(lvMin)} ${sty("inline-size:6ch")}></label>
+        <label class="field"><span class="field__label">to</span><input class="input input--num" type="number" min="0" max="200" data-pool-lv="max" .value=${live(lvMax)} ${sty("inline-size:6ch")}></label>
         ${presets.map((p, k) => html`<button type="button" class="btn btn--sm" data-pool-preset=${k} title=${p.title || ""}>${p.label}</button>`)}
         <button type="button" class="btn btn--sm" data-pool-all="1" title="Pick every row the filters show">Pick all shown</button>
         <button type="button" class="btn btn--sm btn--ghost" data-pool-all="0" title="Drop every row the filters show">Drop all shown</button>

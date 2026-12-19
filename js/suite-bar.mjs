@@ -16,7 +16,8 @@ export const PERSONAL = [
 ];
 import { getPref, setPref, applyPrefs, tr } from "./suite-prefs.mjs";
 import { mountReportBug } from "./report-bug.mjs";
-import { html, nothing, render, fresh } from "./view.mjs";
+import { html, nothing, render, fresh, sty } from "./view.mjs";
+import { adoptCss } from "./css-sheet.mjs";
 
 const CSS = `
 .suite-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;padding:.4rem .9rem;font:14px/1.3 system-ui,"Segoe UI",sans-serif;
@@ -45,11 +46,11 @@ export function mountSuiteBar({ appId, header = null } = {}) {
   if (document.querySelector(".suite-bar")) return;
   applyPrefs();
   mountReportBug(appId);
-  const st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+  adoptCss(CSS, document, window, "suite-bar-css");
   const bar = document.createElement("nav"); bar.className = "suite-bar"; bar.setAttribute("aria-label", "Personal apps");
   const draw = () => {
     const t = (k) => tr(T, k), dark = getPref("theme") !== "light", nl = getPref("lang") === "nl";
-    render(html`<span class="suite-bar__label">${t("label")}</span>${PERSONAL.map((a) => html`<a href=${a.url} aria-current=${a.id === appId ? "page" : nothing}><span aria-hidden="true">${a.glyph}</span>${t(a.id)}</a>`)}<span class="suite-bar__space"></span><button type="button" data-lang-toggle title=${t("langTip")} aria-label=${t("langTip")}><b>${nl ? "NL" : "EN"}</b><span aria-hidden="true" style="opacity:.55">${nl ? "EN" : "NL"}</span></button><button type="button" data-theme-toggle title=${t("themeTip")} aria-pressed=${String(dark)}><span aria-hidden="true">${dark ? "☾" : "☀"}</span>${t(dark ? "dark" : "light")}</button><button type="button" data-storage title=${t("storageTip")}>${t("storage")}</button>`, bar);
+    render(html`<span class="suite-bar__label">${t("label")}</span>${PERSONAL.map((a) => html`<a href=${a.url} aria-current=${a.id === appId ? "page" : nothing}><span aria-hidden="true">${a.glyph}</span>${t(a.id)}</a>`)}<span class="suite-bar__space"></span><button type="button" data-lang-toggle title=${t("langTip")} aria-label=${t("langTip")}><b>${nl ? "NL" : "EN"}</b><span aria-hidden="true" ${sty("opacity:.55")}>${nl ? "EN" : "NL"}</span></button><button type="button" data-theme-toggle title=${t("themeTip")} aria-pressed=${String(dark)}><span aria-hidden="true">${dark ? "☾" : "☀"}</span>${t(dark ? "dark" : "light")}</button><button type="button" data-storage title=${t("storageTip")}>${t("storage")}</button>`, bar);
   };
   draw();
   document.body.prepend(bar);
@@ -77,7 +78,7 @@ export async function storageDialog(header = null, base = "") {
       <p>On this PC: <code>${s.local}</code>. Nothing needs the server to work.</p>
       <label><span><input type="checkbox" id="sd-on" ?checked=${!!s.mirror.enabled}> Also save a copy to the server folder (about once a minute, changed files only)</span></label>
       <label>Server folder<input type="text" id="sd-root" .value=${s.mirror.root || ""}></label>
-      <p class="small" style="opacity:.7;margin:.25rem 0">Copy goes to <code>${s.serverFolder}</code>. Later this can be a NAS share (for example <code>${String.raw`\\nas\share\userdata`}</code>).</p>
+      <p class="small" ${sty("opacity:.7;margin:.25rem 0")}>Copy goes to <code>${s.serverFolder}</code>. Later this can be a NAS share (for example <code>${String.raw`\\nas\share\userdata`}</code>).</p>
       <div class="row"><button type="button" id="sd-save">Save setting</button><button type="button" id="sd-sync">Copy to server now</button><button type="button" id="sd-pull">Get from server</button><button type="button" id="sd-close">Close</button></div>
       <p id="sd-msg" role="status">${msg}</p>`, d);
     /** @type {HTMLElement} */ (d.querySelector("#sd-close")).onclick = () => d.close();
