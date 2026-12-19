@@ -67,6 +67,29 @@ Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; 
 
 The styling, layout, behaviour and server parts that every web app in this workspace uses (MSClassic, Personal, Monoframe). Apps keep only their own data and maths; there is no game logic here.
 
+## Features
+
+### Interface parts
+- Tables, inputs, dialogs, charts and a design gallery with buttons, window, controls and gauge.
+- Big tables drawn in chunks with keyed rows.
+- Light and dark themes, plus a pixel style for the MapleStory apps and a flat style for the others.
+
+### Loading and feedback
+- A loader overlay with a bar, percentage and time left, based on the average of finished steps.
+- Hub requests run in parallel and count each one as it finishes.
+
+### Comfort
+- The page keeps its scroll position, focus and caret when data is added, changed or removed.
+- A MapleStory cursor drawn from one sprite sheet that never disappears.
+- Theme and layout set before the first paint.
+- A game-status banner that offers an extract and a "Review the names" window.
+
+### Server parts
+- One suite server with a guard, a rate limit, the CSP and cross-site write checks.
+- Caching with fingerprinted links and brotli or gzip answers.
+- User data in AppData with an optional server copy, and versioned JSON files.
+- A shared C# tray program for the MSClassic and Personal trays.
+
 ## Quick start
 1. Link the design CSS (`design/ui.css`) and call `initShell({ appId: "your-app" })` from `js/shell.mjs`.
 2. Use the shared parts (tables, inputs, dialogs, loader) instead of writing your own.
