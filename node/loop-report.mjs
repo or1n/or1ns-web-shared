@@ -3,8 +3,9 @@
 import { writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-/** One sample in milliseconds from a perf_hooks histogram. @param {{ percentile: (p: number) => number, max: number }} h */
-export const loopSample = (h) => ({ p50_ms: +(h.percentile(50) / 1e6).toFixed(2), p99_ms: +(h.percentile(99) / 1e6).toFixed(2), max_ms: +(h.max / 1e6).toFixed(2) });
+/** One sample in milliseconds from a perf_hooks histogram. The histogram measures the timer period too, so the sampling resolution is taken off: 0 means the loop was never late.
+ * @param {{ percentile: (p: number) => number, max: number }} h @param {number} [resolutionMs] */
+export const loopSample = (h, resolutionMs = 20) => { const late = (ns) => +Math.max(0, ns / 1e6 - resolutionMs).toFixed(2); return { p50_ms: late(h.percentile(50)), p99_ms: late(h.percentile(99)), max_ms: late(h.max) }; };
 
 /** Add a sample to the baseline document (keeps the last 24, and the worst p99). @param {any} doc @param {ReturnType<typeof loopSample>} s @param {string} at */
 export function addSample(doc, s, at) {
