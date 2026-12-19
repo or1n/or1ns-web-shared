@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { loopSample, addSample } from "./loop-report.mjs";
 
 test("loopSample turns nanoseconds into milliseconds", () => {
-  const h = { percentile: (p) => (p === 99 ? 12_340_000 : 1_000_000), max: 50_000_000 };
-  assert.deepEqual(loopSample(h), { p50_ms: 1, p99_ms: 12.34, max_ms: 50 });
+  const h = { percentile: (p) => (p === 99 ? 32_340_000 : 20_000_000), max: 70_000_000 };
+  assert.deepEqual(loopSample(h), { p50_ms: 0, p99_ms: 12.34, max_ms: 50 });
 });
 test("addSample keeps 24 samples and the worst p99", () => {
   let doc = null;
