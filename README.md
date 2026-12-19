@@ -23,18 +23,24 @@
 
 ### Screenshots
 
-| Screenshot (planned) | File | What it shows |
+| Screenshot | File | What it shows |
 | --- | --- | --- |
-| 01-loader | `docs/screenshots/01-loader.png` | Loading screen, pixel and flat variants |
-| 02-tables | `docs/screenshots/02-tables.png` | A table with keyed rows |
+| 01-loader | `docs/screenshots/01-loader.png` | Loading screen |
+| 02-gallery-buttons | `docs/screenshots/02-gallery-buttons.png` | Gallery: buttons |
+| 03-gallery-window | `docs/screenshots/03-gallery-window.png` | Gallery: window |
+| 04-gallery-controls | `docs/screenshots/04-gallery-controls.png` | Gallery: controls |
+| 05-gallery-gauge | `docs/screenshots/05-gallery-gauge.png` | Gallery: gauge |
 | 99-light | `docs/screenshots/99-light.png` | Light theme |
 
 Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
-<!-- screenshot slot: uncomment when the files exist
+
 ![01-loader.png](docs/screenshots/01-loader.png)
-![02-tables.png](docs/screenshots/02-tables.png)
+![02-gallery-buttons.png](docs/screenshots/02-gallery-buttons.png)
+![03-gallery-window.png](docs/screenshots/03-gallery-window.png)
+![04-gallery-controls.png](docs/screenshots/04-gallery-controls.png)
+![05-gallery-gauge.png](docs/screenshots/05-gallery-gauge.png)
 ![99-light.png](docs/screenshots/99-light.png)
--->
+
 
 <!-- showcase:end -->
 
