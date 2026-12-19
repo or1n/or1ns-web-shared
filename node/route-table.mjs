@@ -14,6 +14,8 @@ const compile = (path) => {
   return { re: new RegExp("^" + re + esc(path.slice(last)) + "$"), names };
 };
 
+// A server may read the body once before routing (the hub shape-checks what the extension posts and keeps it in req.bodyPromise); the table then
+// uses that copy, because a request stream cannot be read twice. Without it, the route reads the stream with its own size limit.
 export function createRouteTable() {
   /** @type {Array<Route & { re: RegExp, names: string[], limit: number }>} */
   const routes = [];
@@ -34,7 +36,7 @@ export function createRouteTable() {
         let body;
         if (!["GET", "HEAD", "OPTIONS"].includes(r.method)) {
           let raw;
-          try { raw = await readBody(req, r.limit); } catch (e) { ctx.send(req, res, /** @type {any} */ (e)?.status === 413 ? 413 : 400, { error: "body too large" }); return true; }
+          try { raw = await (req.bodyPromise ?? readBody(req, r.limit)); } catch (e) { ctx.send(req, res, /** @type {any} */ (e)?.status === 413 ? 413 : 400, { error: "body too large" }); return true; }
           try { body = raw.trim() ? JSON.parse(raw) : {}; } catch { ctx.send(req, res, 400, { error: "bad JSON" }); return true; }
           if (r.body) { const v = r.body(body, ""); if (v.ok !== true) { ctx.send(req, res, 400, { error: /** @type {any} */ (v).error }); return true; } }
         }
