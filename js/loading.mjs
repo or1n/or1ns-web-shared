@@ -14,7 +14,7 @@ import { formatRemaining } from "./load-math.mjs";
 function ensure() {
   if (el) return;
   el = document.createElement("div"); el.className = "loading-veil"; el.setAttribute("role", "progressbar"); el.setAttribute("aria-label", "Loading"); el.setAttribute("aria-valuemin", "0"); el.setAttribute("aria-valuemax", "100");
-  render(html`<div class="loading-box"><b class="loading-title">${(document.title || "Loading").split(/\s[·|–-]\s/)[0]}</b><svg viewBox="0 0 80 80" width="96" height="96" aria-hidden="true"><circle class="loading-track" cx="40" cy="40" r="34"/><circle class="loading-fill" cx="40" cy="40" r="34" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><div class="ms-gauge loading-gauge" aria-hidden="true"><i></i></div><b class="loading-pct">0%</b><span class="loading-left">…</span><span class="loading-label">Loading…</span></div>`, el);
+  render(html`<div class="loading-box"><b class="loading-title">${(document.title || "Loading").split(/\s[·|–-]\s/)[0]}</b><div class="loading-ring"><svg viewBox="0 0 80 80" width="96" height="96" aria-hidden="true"><circle class="loading-track" cx="40" cy="40" r="34"/><circle class="loading-fill" cx="40" cy="40" r="34" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" transform="rotate(-90 40 40)"/></svg><b class="loading-pct">0%</b></div><div class="ms-gauge loading-gauge" aria-hidden="true"><i></i></div><span class="loading-left">…</span><span class="loading-label">Loading…</span></div>`, el);
   started = performance.now();
   (document.body || document.documentElement).append(el);
   gauge = el.querySelector(".loading-gauge > i");
