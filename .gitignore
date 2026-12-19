@@ -7,3 +7,8 @@ node_modules/
 data/
 private/
 captures/
+
+# Game art stays local (own extract); the hub serves it
+design/cursors/maplestory/game/
+design/cursors/maplestory/frames/
+design/icons/maplestory/
