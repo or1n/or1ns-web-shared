@@ -23,24 +23,45 @@
 
 ### Screenshots
 
-| Screenshot | File | What it shows |
-| --- | --- | --- |
-| 01-loader | `docs/screenshots/01-loader.png` | Loading screen |
-| 02-gallery-buttons | `docs/screenshots/02-gallery-buttons.png` | Gallery: buttons |
-| 03-gallery-window | `docs/screenshots/03-gallery-window.png` | Gallery: window |
-| 04-gallery-controls | `docs/screenshots/04-gallery-controls.png` | Gallery: controls |
-| 05-gallery-gauge | `docs/screenshots/05-gallery-gauge.png` | Gallery: gauge |
-| 99-light | `docs/screenshots/99-light.png` | Light theme |
+**Stack.** Plain ES modules and CSS custom properties built from one token file (`design/tokens/maple.tokens.json`), plus the suite server (Node 26, `node:http`) that serves every app.
+
+#### Loading screen
+
+The pixel loading bar with percent and time left.
+
+<img src="docs/screenshots/01-loader.png" width="352" alt="Loading screen">
+
+#### Gallery: buttons
+
+Buttons in every state, drawn from the game's own UI sprites.
+
+<img src="docs/screenshots/02-gallery-buttons.png" width="900" alt="Gallery: buttons">
+
+#### Gallery: window
+
+A window frame with title bar and tabs.
+
+<img src="docs/screenshots/03-gallery-window.png" width="900" alt="Gallery: window">
+
+#### Gallery: controls
+
+Checkboxes, selects and tooltips.
+
+<img src="docs/screenshots/04-gallery-controls.png" width="900" alt="Gallery: controls">
+
+#### Gallery: gauge
+
+HP, MP and EXP gauges with sprite digits.
+
+<img src="docs/screenshots/05-gallery-gauge.png" width="900" alt="Gallery: gauge">
+
+#### Light theme
+
+The gallery in the light theme.
+
+<img src="docs/screenshots/99-light.png" width="900" alt="Light theme">
 
 Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
-
-![01-loader.png](docs/screenshots/01-loader.png)
-![02-gallery-buttons.png](docs/screenshots/02-gallery-buttons.png)
-![03-gallery-window.png](docs/screenshots/03-gallery-window.png)
-![04-gallery-controls.png](docs/screenshots/04-gallery-controls.png)
-![05-gallery-gauge.png](docs/screenshots/05-gallery-gauge.png)
-![99-light.png](docs/screenshots/99-light.png)
-
 
 <!-- showcase:end -->
 
