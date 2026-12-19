@@ -21,8 +21,11 @@ export function emptyState({ kind = "none", what = "results", hint, onClear } = 
   </div>`;
 }
 
-/** Failed request. @param {{ message?: string, requestId?: string, onRetry?: () => void }} [o] */
-export function errorBanner({ message = "Something went wrong.", requestId, onRetry } = {}) {
+/** Failed request. Pass `error` (from hub.mjs) to show its message and the request id that is also in the hub log line.
+ * @param {{ message?: string, error?: any, requestId?: string, onRetry?: () => void }} [o] */
+export function errorBanner({ message = "Something went wrong.", error, requestId, onRetry } = {}) {
+  requestId ||= error?.requestId || "";
+  if (error?.message) message = (message === "Something went wrong." ? "" : message + ": ") + String(error.message).replace(/ [(]ref [0-9a-f]+[)]$/, "");
   return html`<div class="error-banner" role="alert">
     <span>${message}</span>
     ${requestId ? html`<code class="request-id">Request ${requestId}</code>` : nothing}

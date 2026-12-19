@@ -33,7 +33,7 @@ async function call(path, { method = "GET", body, ttl = 30000, timeout = 5000 } 
     if (key) cache.set(key, { at: Date.now(), data });
     return data;
   } catch (err) {
-    throw new Error(err.name === "AbortError" ? "the hub did not answer (switch it on in the tray)" : err.message);
+    throw Object.assign(new Error(err.name === "AbortError" ? "the hub did not answer (switch it on in the tray)" : err.message), { requestId: err.requestId || "" });
   } finally { clearTimeout(timer); }
 }
 
