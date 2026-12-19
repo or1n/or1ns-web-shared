@@ -11,7 +11,7 @@
 import { arrange, move, resize } from "./bento-math.mjs";
 export { arrange, move, resize };
 
-import { html, render } from "./view.mjs";
+import { html, render, sty } from "./view.mjs";
 const slug = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 
 /**
@@ -107,7 +107,7 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
     if (!map) { map = document.createElement("div"); map.className = "bento-map"; map.setAttribute("aria-hidden", "true"); document.body.appendChild(map); }
     const by = new Map(blocks().map((x) => [x.dataset.bentoId, x]));
     map.style.setProperty("--cols", cols);
-    render(html`<div class="bento-map__t">Layout</div><div class="bento-map__g">${state.order.map((id) => html`<div class=${"bento-map__b" + (id === activeId ? " is-active" : "")} data-map=${id} style=${`grid-column:span ${state.span[id] || 1}`}>${nameOf(by.get(id))}</div>`)}</div>`, map);
+    render(html`<div class="bento-map__t">Layout</div><div class="bento-map__g">${state.order.map((id) => html`<div class=${"bento-map__b" + (id === activeId ? " is-active" : "")} data-map=${id} ${sty(`grid-column:span ${state.span[id] || 1}`)}>${nameOf(by.get(id))}</div>`)}</div>`, map);
   }
   let drag = null, raf = 0;
   const hit = (x, y) => { let best = null, bd = Infinity; for (const el of blocks()) { if (el.dataset.bentoId === drag.id) continue; const r = el.getBoundingClientRect(); if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return el; const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (d < bd) { bd = d; best = el; } } return best; };

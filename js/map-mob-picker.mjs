@@ -2,7 +2,7 @@
 // game files, via the hub). The caller says what to show next to each monster (for Sin Builder: hit chance and casts to kill) and what to do when one is chosen.
 //   const mp = mountMapMobPicker(host, { storeKey: "sin-builder.mobPick", columns: (mob) => [{ label: "Hit chance", cell: html\`...\` }], onPick: (mob) => {...}, selectedId: () => mob id });
 //   mp.refresh()   redraws (call it when the numbers in the extra columns change)
-import { html, draw, nothing } from "./view.mjs";
+import { html, draw, nothing, sty } from "./view.mjs";
 import { hub, hubUrl } from "./hub.mjs";
 import { tableView } from "./table-view.mjs";
 
@@ -21,7 +21,7 @@ export function groupMaps(maps) {
   return [...regions.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
-const icon = (mob) => html`<img class="mob-ico" src=${hubUrl(`/data/sprites/mobs/${mob.id}/icon.png`)} alt="" width="40" height="40" loading="lazy" decoding="async" style="image-rendering:pixelated;object-fit:contain" @error=${(e) => { e.target.style.visibility = "hidden"; }}>`;
+const icon = (mob) => html`<img class="mob-ico" src=${hubUrl(`/data/sprites/mobs/${mob.id}/icon.png`)} alt="" width="40" height="40" loading="lazy" decoding="async" ${sty("image-rendering:pixelated;object-fit:contain")} @error=${(e) => { e.target.style.visibility = "hidden"; }}>`;
 
 /**
  * @param {HTMLElement} host
@@ -64,9 +64,9 @@ export function mountMapMobPicker(host, { storeKey, columns = () => [], onPick =
       ${r ? html`<div class="pool-filters__row"><span class="field__label">Area</span>${[...r.streets.values()].map((x) => chip(`${x.name} (${x.maps.length})`, x.name === S.street, () => pickStreet(x.name)))}</div>` : nothing}
       ${s ? html`<div class="pool-filters__row"><span class="field__label">Map</span>${s.maps.map((m) => chip(`${m.name} · ${m.mobs}`, m.id === S.mapId, () => loadMap(m.id), `${m.mobs} kinds of monster`))}</div>` : nothing}
       ${S.loading ? html`<p class="small muted" role="status">${S.loading}</p>` : nothing}
-      ${S.map ? html`<div class="form-row" style="align-items:center">
-        <img src=${hubUrl(`/data/sprites/map/minimap/${S.map.id}.png`)} alt=${`Minimap of ${S.map.name}`} loading="lazy" style="max-block-size:140px;max-inline-size:240px;image-rendering:auto;object-fit:contain" @error=${(e) => { e.target.style.display = "none"; }}>
-        <div class="stack" style="gap:var(--space-1)"><b>${S.map.name}</b><span class="small muted">${S.map.street || ""} · ${S.map.region || ""}</span>
+      ${S.map ? html`<div class="form-row" ${sty("align-items:center")}>
+        <img src=${hubUrl(`/data/sprites/map/minimap/${S.map.id}.png`)} alt=${`Minimap of ${S.map.name}`} loading="lazy" ${sty("max-block-size:140px;max-inline-size:240px;image-rendering:auto;object-fit:contain")} @error=${(e) => { e.target.style.display = "none"; }}>
+        <div class="stack" ${sty("gap:var(--space-1)")}><b>${S.map.name}</b><span class="small muted">${S.map.street || ""} · ${S.map.region || ""}</span>
           <div class="form-row">${S.mobs.map((m) => html`<button type="button" class=${"icon-toggle" + (selectedId() === m.id ? " is-on" : "")} aria-pressed=${String(selectedId() === m.id)} title=${`${m.name}, level ${m.level}`} @click=${() => { onPick(m); paint(); }}>${icon(m)}</button>`)}</div></div></div>` : nothing}
       ${S.mobs.length ? tableView({ columns: cols, rows: S.mobs, sort: null, filters: false, rowKey: (m) => m.id, empty: "" }) : (S.map && !S.loading ? html`<p class="empty">No monsters read for this map.</p>` : html`<p class="small muted">Choose a region, an area and a map to see its monsters.</p>`)}
     </div>`, host);

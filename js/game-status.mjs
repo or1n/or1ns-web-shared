@@ -49,17 +49,17 @@ export async function reviewNames() {
   const paint = () => {
     const q = key(state.q), list = state.rows.filter((r) => !q || key(r.name).includes(q)), pages = Math.max(1, Math.ceil(list.length / PAGE));
     state.page = Math.min(state.page, pages - 1); const rows = list.slice(state.page * PAGE, state.page * PAGE + PAGE);
-    view.render(view.html`<div class="ask__form" style="min-width:min(46rem,92vw)"><h2>Unmatched names (${state.rows.length})</h2>
+    view.render(view.html`<div class="ask__form" ${view.sty("min-width:min(46rem,92vw)")}><h2>Unmatched names (${state.rows.length})</h2>
       <p>The hub already sorts these by itself. Only click when it got one wrong.</p>
       <input type="search" aria-label="Search the names" placeholder="Search names" .value=${state.q} @input=${(e) => { state.q = e.target.value; state.page = 0; paint(); const el = /** @type {HTMLInputElement | null} */ (d.querySelector("input[type=search]")); el?.focus(); }}>
-      <div style="height:26rem;overflow:auto" role="list">${view.repeat(rows, (r) => key(r.name), (r) => { const k = key(r.name), dec = state.decided.get(k);
-        return view.html`<div role="listitem" style="display:flex;gap:.4rem;align-items:center;min-height:2.2rem;border-bottom:1px solid #8884"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title=${r.name}>${r.name}</span>
+      <div ${view.sty("height:26rem;overflow:auto")} role="list">${view.repeat(rows, (r) => key(r.name), (r) => { const k = key(r.name), dec = state.decided.get(k);
+        return view.html`<div role="listitem" ${view.sty("display:flex;gap:.4rem;align-items:center;min-height:2.2rem;border-bottom:1px solid #8884")}><span ${view.sty("flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap")} title=${r.name}>${r.name}</span>
           ${dec ? view.html`<em>${dec}</em><button type="button" @click=${() => send("undo", r.name)}>Undo</button>` : view.html`
             <button type="button" @click=${() => send("ignore", r.name)}>Not in the game</button>
             <button type="button" @click=${() => { state.pick = r.name; state.hits = []; state.hq = ""; paint(); }}>Different spelling</button>
             <button type="button" @click=${() => send("not_item", r.name)}>Not an item</button>`}</div>`; })}</div>
-      <div style="display:flex;gap:.5rem;align-items:center;min-height:2.2rem"><button type="button" ?disabled=${state.page === 0} @click=${() => { state.page--; paint(); }}>Back</button><span>Page ${state.page + 1} of ${pages}</span><button type="button" ?disabled=${state.page >= pages - 1} @click=${() => { state.page++; paint(); }}>Next</button><span style="flex:1"></span><button type="button" @click=${() => d.close()}>Close</button></div>
-      <div style="min-height:11rem">${state.pick ? view.html`<p>Which game item is "${state.pick}"?</p><input type="search" aria-label="Search the game items" placeholder="Search the game items" @input=${(e) => search(e.target.value.trim())}>
+      <div ${view.sty("display:flex;gap:.5rem;align-items:center;min-height:2.2rem")}><button type="button" ?disabled=${state.page === 0} @click=${() => { state.page--; paint(); }}>Back</button><span>Page ${state.page + 1} of ${pages}</span><button type="button" ?disabled=${state.page >= pages - 1} @click=${() => { state.page++; paint(); }}>Next</button><span ${view.sty("flex:1")}></span><button type="button" @click=${() => d.close()}>Close</button></div>
+      <div ${view.sty("min-height:11rem")}>${state.pick ? view.html`<p>Which game item is "${state.pick}"?</p><input type="search" aria-label="Search the game items" placeholder="Search the game items" @input=${(e) => search(e.target.value.trim())}>
         <div role="list">${state.hits.map((h) => view.html`<div role="listitem"><button type="button" @click=${() => send("alias", state.pick, { item_id: Number(h.id), game_name: h.name })}>${h.name} (#${h.id})</button></div>`)}</div>
         <button type="button" @click=${() => { state.pick = null; paint(); }}>Cancel</button>` : view.nothing}</div></div>`, d);
   };

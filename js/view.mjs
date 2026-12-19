@@ -7,6 +7,7 @@
 // There is deliberately no unsafeHTML here. Trusted markup that the app itself made (an SVG icon constant) goes in with svgIcon().
 import "./no-dom.mjs";   // first, so node:test can import screens
 export { html, svg, render, nothing, noChange } from "../vendor/lit-html/lit-html.js";
+import { noChange } from "../vendor/lit-html/lit-html.js";
 export { repeat } from "../vendor/lit-html/directives/repeat.js";
 export { classMap } from "../vendor/lit-html/directives/class-map.js";
 export { styleMap } from "../vendor/lit-html/directives/style-map.js";
@@ -35,3 +36,26 @@ export function fresh(template, host) {
   (/** @type {any} */ (host))._$litPart$ = undefined;
   litRender(template, host);
 }
+
+// Inline styles, the CSP way. The page policy has no style-src 'unsafe-inline', so a style="..." attribute that the parser reads
+// from markup (or lit-html sets with setAttribute) is refused. sty() sets the same text through the CSSOM (element.style.cssText),
+// which the policy allows. Put it on the element: <div ${sty("width:5px")}>, <i ${sty(`width:${pct}%`)}>. Custom properties work too.
+// Prefer a class for anything fixed; use sty() for values that come from data.
+import { Directive, directive, PartType } from "../vendor/lit-html/directive.js";
+class StyleText extends Directive {
+  /** @type {string | undefined} */ #last;
+  /** @param {any} info */
+  constructor(info) {
+    super(info);
+    if (info.type !== PartType.ELEMENT) throw new Error("sty() goes on an element, like <div ${sty('width:5px')}>");
+  }
+  /** @param {unknown} _css */ render(_css) { return noChange; }
+  /** @param {any} part @param {[unknown]} args */
+  update(part, [css]) {
+    const text = css == null || css === false || typeof css === "symbol" ? "" : String(css);
+    if (text !== this.#last) { this.#last = text; part.element.style.cssText = text; }
+    return noChange;
+  }
+}
+/** Sets an element's inline style through the CSSOM (allowed by the CSP). @type {(css: unknown) => unknown} */
+export const sty = directive(StyleText);

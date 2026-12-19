@@ -2,7 +2,7 @@
 // Data comes from the hub (/api/skill-build: job line, SP per job, max levels, icons, buff lengths per level); the limits come from
 // the hub's formulas (/formulas/jobs.mjs), so both apps cap levels the same way. Levels are kept by skill name: { "Haste": 20 }.
 import { clampLevels } from "/formulas/jobs.mjs";
-import { html, nothing } from "./view.mjs";
+import { html, nothing, sty } from "./view.mjs";
 
 const cache = new Map();
 
@@ -39,7 +39,7 @@ export function skillBuildView(data, levels, opts = {}) {
     };
     return html`<div class="skill-col">${head}${list.length ? html`<div class="skill-cards">${list.map(card)}</div>` : html`<p class="small muted">No skills.</p>`}</div>`;
   };
-  return html`<div class="skill-build" style=${`--skb-cols:${data.jobs.length}`}>${data.jobs.map(col)}</div>${data.note && data.jobs.some((j) => j.sp == null) ? html`<p class="small muted">${data.note}</p>` : nothing}`;
+  return html`<div class="skill-build" ${sty(`--skb-cols:${data.jobs.length}`)}>${data.jobs.map(col)}</div>${data.note && data.jobs.some((j) => j.sp == null) ? html`<p class="small muted">${data.note}</p>` : nothing}`;
 }
 
 /** Level boxes: a change is clamped to what fits, then onChange(levels) gets the whole build. */

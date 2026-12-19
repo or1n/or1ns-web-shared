@@ -7,7 +7,7 @@
 
 export const MAKER = { name: "or1n", github: "https://github.com/or1n" };
 
-import { html, render, nothing, fresh } from "./view.mjs";
+import { html, render, nothing, fresh, sty } from "./view.mjs";
 let appsCache = null;
 export async function loadApps() {
   if (appsCache) return appsCache;
@@ -40,7 +40,7 @@ export async function renderFooter(host, config = {}) {
     <div class="footer__grid">
       <section class="footer__col" aria-label="About">
         <h2>About</h2>
-        <p class="small" style="margin:0">${config.about || "A MapleStory Classic tool that runs on your PC. Your data stays on your computer."}</p>
+        <p class="small" ${sty("margin:0")}>${config.about || "A MapleStory Classic tool that runs on your PC. Your data stays on your computer."}</p>
       </section>
       <section class="footer__col" aria-label="Data sources">
         <h2>Data sources</h2>

@@ -2,7 +2,7 @@
 // "Add condition", a "price per point of" choice, and saved filters (pick one, save the current one under a name, delete). It owns no state: the caller keeps
 // the filter and redraws when a callback fires. loadStatFilter / storeStatFilter keep it in localStorage under a key (the shell's central-store makes it follow the hub).
 // Used by: item-pool.mjs (Sin Builder's scan picker). Maths: stat-filter.mjs.
-import { html, live, ref } from "./view.mjs";
+import { html, live, ref, sty } from "./view.mjs";
 import { OPS, STATS, normalizeFilter, describe, savedFilters } from "./stat-filter.mjs";
 
 /** @param {string} key @returns {{ filter: any, perPoint: string, saved: any[] }} */
@@ -20,7 +20,7 @@ export function statFilterView({ filter, perPoint = "", saved = [], stats = STAT
   const f = normalizeFilter(filter), emit = (next) => onFilter(normalizeFilter(next));
   const setRule = (i, patch) => emit({ ...f, rules: f.rules.map((r, n) => (n === i ? { ...r, ...patch } : r)) });
   let nameBox = /** @type {HTMLInputElement | null} */ (null);
-  return html`<div class="stat-filter stack" style="gap:var(--space-2)" role="group" aria-label="Filter by stats">
+  return html`<div class="stat-filter stack" ${sty("gap:var(--space-2)")} role="group" aria-label="Filter by stats">
     <div class="form-row">
       <label class="field"><span class="field__label">Show items that match</span>
         <select class="select" @change=${(e) => emit({ ...f, join: /** @type {any} */ (e.target).value })} .value=${live(f.join)}><option value="all">all of these</option><option value="any">any of these</option></select></label>
@@ -30,7 +30,7 @@ export function statFilterView({ filter, perPoint = "", saved = [], stats = STAT
     ${f.rules.map((r, i) => html`<div class="form-row" data-rule=${i}>
       <select class="select" aria-label=${`Stat ${i + 1}`} @change=${(e) => setRule(i, { stat: /** @type {any} */ (e.target).value })} .value=${live(r.stat)}>${stats.map(([k, l]) => html`<option value=${k}>${l}</option>`)}</select>
       <select class="select" aria-label=${`How ${i + 1}`} @change=${(e) => setRule(i, { op: /** @type {any} */ (e.target).value })} .value=${live(r.op)}>${OPS.map(([k, l]) => html`<option value=${k}>${l}</option>`)}</select>
-      <input class="input input--num" type="number" aria-label=${`Value ${i + 1}`} style="inline-size:7ch" .value=${live(String(r.value))} @change=${(e) => setRule(i, { value: /** @type {any} */ (e.target).value })}>
+      <input class="input input--num" type="number" aria-label=${`Value ${i + 1}`} ${sty("inline-size:7ch")} .value=${live(String(r.value))} @change=${(e) => setRule(i, { value: /** @type {any} */ (e.target).value })}>
       <button type="button" class="btn btn--sm btn--ghost" aria-label=${`Remove condition ${i + 1}`} @click=${() => emit({ ...f, rules: f.rules.filter((_, n) => n !== i) })}>Remove</button>
     </div>`)}
     ${onPerPoint ? html`<label class="field"><span class="field__label">Show the price per point of</span>
@@ -38,7 +38,7 @@ export function statFilterView({ filter, perPoint = "", saved = [], stats = STAT
     ${onSaved ? html`<div class="form-row">
       <label class="field"><span class="field__label">Saved filters</span>
         <select class="select" @change=${(e) => { const s = saved.find((x) => x.name === /** @type {any} */ (e.target).value); if (s) emit(s.filter); /** @type {any} */ (e.target).value = ""; }}><option value="">Load one ...</option>${saved.map((s) => html`<option value=${s.name} title=${describe(s.filter)}>${s.name}</option>`)}</select></label>
-      <label class="field"><span class="field__label">Save this one as</span><input class="input" type="text" maxlength="60" placeholder="a name" ${ref((el) => { nameBox = /** @type {HTMLInputElement} */ (el); })} style="inline-size:14ch"></label>
+      <label class="field"><span class="field__label">Save this one as</span><input class="input" type="text" maxlength="60" placeholder="a name" ${ref((el) => { nameBox = /** @type {HTMLInputElement} */ (el); })} ${sty("inline-size:14ch")}></label>
       <button type="button" class="btn btn--sm" ?disabled=${!f.rules.length} @click=${() => { const n = nameBox?.value || ""; if (n.trim()) { onSaved(savedFilters.add(saved, n, f)); if (nameBox) nameBox.value = ""; } }}>Save</button>
       ${saved.length ? html`<select class="select" aria-label="Delete a saved filter" @change=${(e) => { const v = /** @type {any} */ (e.target).value; if (v) onSaved(savedFilters.remove(saved, v)); /** @type {any} */ (e.target).value = ""; }}><option value="">Delete one ...</option>${saved.map((s) => html`<option value=${s.name}>${s.name}</option>`)}</select>` : ""}
     </div>` : ""}

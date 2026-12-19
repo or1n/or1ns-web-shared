@@ -6,7 +6,7 @@
 // The app supplies the tree, the columns and two renderers; this module only arranges them.
 //
 // Node shape: { kind, id, name, subtitle?, why?, children? (container), item? or app? (leaf) }
-import { html } from "./view.mjs";
+import { html, sty } from "./view.mjs";
 
 const leafOf = (n) => n.item ?? n.app;
 
@@ -35,7 +35,7 @@ function headView(columns, sort) {
   return columns.map((c) => {
     const aria = sort.column === c.key ? (sort.dir > 0 ? "ascending" : "descending") : "none";
     const tip = c.tip ? `${c.tip} Click to sort.` : `Sort by ${c.label}.`;
-    return html`<th scope="col" class=${c.cls || ""} aria-sort=${aria} style=${`width:${c.width || "auto"}`}>
+    return html`<th scope="col" class=${c.cls || ""} aria-sort=${aria} ${sty(`width:${c.width || "auto"}`)}>
       <button type="button" class="tt-sort" data-sort=${c.key} title=${tip}>${c.label}</button></th>`;
   });
 }
@@ -62,6 +62,6 @@ export function treeTableView({ tree, open, columns, sort, cell, groupCell, labe
     return html`<tbody class=${cls} data-block=${top.id}>${rows}</tbody>`;
   });
   return html`<div class="table-wrap"><table class=${`sort-table tree-table${tableClass ? " " + tableClass : ""}`} aria-label=${label}>
-    <colgroup>${columns.map((c) => html`<col style=${`width:${c.width || "auto"}`}>`)}</colgroup>
+    <colgroup>${columns.map((c) => html`<col ${sty(`width:${c.width || "auto"}`)}>`)}</colgroup>
     <thead><tr>${headView(columns, sort)}</tr></thead>${body}</table></div>`;
 }
