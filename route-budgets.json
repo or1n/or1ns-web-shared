@@ -1,0 +1,19 @@
+{
+  "_note": "Largest allowed answer in bytes per hub GET route (measured 2026-12-19 on this PC, about 1.6x headroom). scripts/doctor.mjs fails a route above its budget.",
+  "/api/equip": 3800000,
+  "/api/inflation": 4400000,
+  "/api/data-gaps": 1200000,
+  "/api/prices/list": 500000,
+  "/api/market-calibration": 480000,
+  "/api/reference": 430000,
+  "/api/crafting": 310000,
+  "/api/npc-shops": 240000,
+  "/api/crate-index": 170000,
+  "/api/jobs": 220000,
+  "/api/scanned-items": 160000,
+  "/api/buffs": 70000,
+  "/api/crates": 70000,
+  "/api/scan-plan": 70000,
+  "/api/coverage": 45000,
+  "/api/looks-catalog": 22000
+}
