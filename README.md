@@ -21,51 +21,33 @@
 
 ![How a page starts with the shared library](docs/diagrams/page-start.svg)
 
-### Screenshots
+<img src="docs/screenshots/02-gallery-buttons.png" width="900" alt="The component gallery">
 
 **Stack.** Plain ES modules and CSS custom properties built from one token file (`design/tokens/maple.tokens.json`), plus the suite server (Node 26, `node:http`) that serves every app.
-
-#### Loading screen
-
-The pixel loading bar with percent and time left.
-
-<img src="docs/screenshots/01-loader.png" width="352" alt="Loading screen">
-
-#### Gallery: buttons
-
-Buttons in every state, drawn from the game's own UI sprites.
-
-<img src="docs/screenshots/02-gallery-buttons.png" width="900" alt="Gallery: buttons">
-
-#### Gallery: window
-
-A window frame with title bar and tabs.
-
-<img src="docs/screenshots/03-gallery-window.png" width="900" alt="Gallery: window">
-
-#### Gallery: controls
-
-Checkboxes, selects and tooltips.
-
-<img src="docs/screenshots/04-gallery-controls.png" width="900" alt="Gallery: controls">
-
-#### Gallery: gauge
-
-HP, MP and EXP gauges with sprite digits.
-
-<img src="docs/screenshots/05-gallery-gauge.png" width="900" alt="Gallery: gauge">
-
-#### Light theme
-
-The gallery in the light theme.
-
-<img src="docs/screenshots/99-light.png" width="900" alt="Light theme">
-
-Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
 
 <!-- showcase:end -->
 
 The styling, layout, behaviour and server parts that every web app in this workspace uses (MSClassic, Personal, Monoframe). Apps keep only their own data and maths; there is no game logic here.
+
+## Features gallery
+
+### Loading screen
+The circle loader with percent, time left and what the server is doing.
+
+<img src="docs/screenshots/01-loader.png" width="352" alt="Loading screen">
+
+### Buttons
+<img src="docs/screenshots/02-gallery-buttons.png" width="900" alt="Gallery: buttons">
+
+### Window
+<img src="docs/screenshots/03-gallery-window.png" width="900" alt="Gallery: window">
+
+### Controls
+<img src="docs/screenshots/04-gallery-controls.png" width="900" alt="Gallery: controls">
+
+### Gauge
+<img src="docs/screenshots/05-gallery-gauge.png" width="900" alt="Gallery: gauge">
+
 
 ## Features
 
