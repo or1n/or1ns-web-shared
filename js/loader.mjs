@@ -1,4 +1,4 @@
-// Page / panel loading overlay with a MapleStory-style pixel bar, percentage, time left and a live line of what the back end is doing.
+// Page / panel loading overlay with a ring, percentage, time left and a live line of what the back end is doing.
 // Pages that never call it are unaffected. Styles: design/shell.css (.page-loader).
 //
 //   import { startLoad } from "/shared/js/loader.mjs";
@@ -35,10 +35,14 @@ export function startLoad({ label = "Loading", maxMs = 30000 } = {}) {
     const left = failed ? null : estimateRemainingMs({ durations, done, total });
     host.setAttribute("aria-valuenow", String(pct));
     host.setAttribute("aria-valuetext", failed ? `Failed: ${failed}` : `${pct} percent, ${formatRemaining(left)}`);
+    const C = 2 * Math.PI * 34;
     render(html`<div class="page-loader__box ${failed ? "is-failed" : ""}">
       <b class="page-loader__title">${label}</b>
-      <div class="page-loader__bar" aria-hidden="true"><i class="page-loader__fill" style="transform: scaleX(${pct / 100})"></i></div>
-      <div class="page-loader__meta" aria-hidden="true"><span>${pct}%</span><span>${failed ? "failed" : formatRemaining(left)}</span></div>
+      <div class="page-loader__ring" aria-hidden="true">
+        <svg viewBox="0 0 80 80" width="132" height="132"><circle class="loading-track" cx="40" cy="40" r="34"/><circle class="loading-fill" cx="40" cy="40" r="34" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}" transform="rotate(-90 40 40)"/></svg>
+        <span class="page-loader__pct">${pct}%</span>
+      </div>
+      <div class="page-loader__meta" aria-hidden="true"><span>${failed ? "failed" : formatRemaining(left)}</span></div>
       <p class="page-loader__now" aria-live="polite">${failed ? `Failed: ${failed}` : text}</p>
     </div>`, host);
   };

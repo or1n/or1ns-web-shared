@@ -296,17 +296,16 @@ html[data-shell="minimal"] .topbar { background: transparent !important; border:
 html[data-page-loading] body > :not(.page-loader):not(.sprite-cursor) { opacity: .45; filter: blur(2px); pointer-events: none; user-select: none; }
 .page-loader { position: fixed; inset: 0; z-index: 2100; display: grid; place-items: center; cursor: progress; }
 .page-loader__box { display: grid; gap: var(--space-2, .5rem); min-width: min(22rem, 90vw); padding: var(--space-4, 1rem); background: var(--panel, #222); color: inherit; border: 3px solid var(--accent, #f90); box-shadow: 0 0 0 2px #000, 0 12px 40px rgb(0 0 0 / .5); image-rendering: pixelated; }
-.page-loader__bar { height: 18px; padding: 2px; background: var(--ms-bg-2, var(--bg-2, #1b1b2b)); border: 2px solid var(--ms-frame, #000); box-shadow: inset 0 0 0 2px var(--ms-line, #5b5b7a); overflow: hidden; }
-.page-loader__fill { display: block; height: 100%; transform-origin: left center; transition: transform .25s steps(8, end); background: repeating-linear-gradient(90deg, var(--ms-gold, #ffb53a) 0 6px, var(--ms-accent, #ff8a00) 6px 8px); }
-.page-loader__meta { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; font-weight: 700; }
-.page-loader__now { margin: 0; color: var(--muted, #aaa); font-size: var(--text-sm, .85rem); }
+.page-loader__title { text-align: center; font-size: 1.05rem; }
+.page-loader__ring { position: relative; display: grid; place-items: center; justify-self: center; }
+.page-loader__ring svg { display: block; }
+.page-loader__pct { position: absolute; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.page-loader__fill { display: none; }
+.page-loader__meta { display: flex; justify-content: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+.page-loader__now { margin: 0; text-align: center; color: var(--muted, #aaa); font-size: var(--text-sm, .85rem); }
 .page-loader__box.is-failed { border-color: var(--ms-bad, var(--bad, #d33)); }
-/* MapleStory suite: the game's own gauge sprite (frame + fill), scaled by --ms-scale; Personal and Monoframe keep the plain bar above */
-:root[data-ui-style="maple-pixel"] .page-loader__bar { height: calc(16px * var(--ms-scale, 1)); padding: 0; border: 0; box-shadow: none; overflow: visible; background: none; border-image: var(--ms-p-gauge-frame) 0 4 fill / 0 calc(4px * var(--ms-scale, 1)) stretch; border-style: solid; border-width: 0 calc(4px * var(--ms-scale, 1)); image-rendering: pixelated; }
-:root[data-ui-style="maple-pixel"] .page-loader__fill { background: var(--ms-p-gauge-fill) 0 0 / 100% 100%; box-shadow: none; image-rendering: pixelated; margin: calc(1px * var(--ms-scale, 1)) 0; height: calc(14px * var(--ms-scale, 1)); }
 @media (prefers-reduced-motion: reduce) { .page-loader__fill { transition: none; } html[data-page-loading] body > :not(.page-loader) { filter: none; } }
 
-/* loading veil in the MapleStory suite: gauge sprite instead of the ring (Personal and Monoframe keep the ring) */
-.loading-veil:not(.is-pixel) .loading-gauge { display: none; }
-.loading-veil.is-pixel svg { display: none; }
-.loading-veil.is-pixel .loading-gauge { width: min(20rem, 80vw); }
+.loading-gauge { display: none; }
+.loading-title { font-size: 1.05rem; text-align: center; }
+.loading-left { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 700; }
