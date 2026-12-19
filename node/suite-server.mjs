@@ -21,6 +21,7 @@ import { authFromConfig } from "./auth/index.mjs";
 import { createRouteTable } from "./route-table.mjs";
 import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES, requestId, cachedFile, sharedCacheControl, fingerprint } from "./http.mjs";
 import { createLog, errorData } from "./log.mjs";
+import { startLoopReport } from "./loop-report.mjs";
 import { tokenRefusal } from "./write-token.mjs";
 
 const SHARED = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -64,6 +65,7 @@ export function kernelRoutes({ name, log, metrics }) {
 
 export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null, auth = authFromConfig(guardConfig) }) {
   const log = createLog({ dir: logDir, name, catchProcess: true });
+  startLoopReport({ histogram: loopDelay, log, dir: logDir, name });   // B10: p99 event-loop delay in the log and a baseline file
   const send = makeSend({ allowOrigin });
   const metrics = { classes: { "2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0 }, seconds: 0, count: 0, bytes: 0, biggest: 0 };   // H7: counters for /metrics (Prometheus text format)
   const kernel = kernelRoutes({ name, log, metrics });
