@@ -16,6 +16,9 @@ test("errorBanner shows request_id and retry only when given", () => {
   const t = text(errorBanner({ message: "Down", requestId: "r-1", onRetry() {} }));
   assert.match(t, /r-1/); assert.match(t, /Retry/);
   assert.doesNotMatch(text(errorBanner({})), /Request|Retry/);
+  const e = Object.assign(new Error("hub answered HTTP 500 (ref abcd1234)"), { requestId: "abcd1234-0000" });
+  const t2 = text(errorBanner({ message: "Could not read the hunt", error: e }));
+  assert.match(t2, /Could not read the hunt: hub answered HTTP 500/); assert.match(t2, /abcd1234-0000/); assert.doesNotMatch(t2, /ref abcd1234/);
 });
 test("freshnessBadge shows age and marks stale", () => {
   const now = 10_000_000;
