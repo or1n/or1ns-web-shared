@@ -163,7 +163,7 @@
 :root[data-ui-style="maple-pixel"] .ms-btn:disabled { border-image-source: var(--ms-p-btn-disabled); opacity: 1; }
 :root[data-ui-style="maple-pixel"] .ms-window { border: calc(13px * var(--s)) solid transparent; border-image: var(--ms-p-frame-tip) 13 fill / calc(13px * var(--s)) stretch; background: none; }
 /* data windows (tiles with tables and charts): keep the frame sprite but not its blue centre, so the content sits on the dark panel */
-:root[data-ui-style="maple-pixel"] .tile-surface.ms-window { border-image-slice: 13; background: var(--ms-surface); }
+:root[data-ui-style="maple-pixel"] .tile-surface.ms-window { border: var(--border-w, 1px) solid var(--line); border-image: none; background: var(--ms-surface); }   /* a content tile is not a game window: no navy frame sprite round it */
 :root[data-ui-style="maple-pixel"] .ms-window__bar { background: var(--ms-p-titlebar-normal) 0 0 / 100% 100%; border-image: var(--ms-p-titlebar-normal) 0 8 fill / 0 calc(8px * var(--s)) stretch; min-height: calc(30px * var(--s)); display: flex; align-items: center; }
 :root[data-ui-style="maple-pixel"] .ms-gauge { height: calc(16px * var(--s)); border: 0; border-image: var(--ms-p-gauge-frame) 0 4 fill / 0 calc(4px * var(--s)) stretch; background: none; position: relative; }
 :root[data-ui-style="maple-pixel"] .ms-gauge > i { position: absolute; inset: calc(1px * var(--s)) auto calc(1px * var(--s)) calc(1px * var(--s)); width: calc((var(--p, 0) / 100) * (100% - 2px * var(--s))); height: auto; background: var(--ms-p-gauge-fill) 0 0 / 100% 100%; image-rendering: pixelated; }
