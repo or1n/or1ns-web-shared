@@ -5,6 +5,7 @@
 //
 // Items: { name, formula (plain text; line breaks kept), note?, live?: [[label, value], ...] }. Every value goes in as text (lit-html). Style: design/math.css.
 import { html, nothing, render as litRender } from "./view.mjs";
+import { hub } from "./hub.mjs";
 
 export function mathLogicHtml({ intro = "", sections = [] } = {}) {
   const item = (i) => html`<div class="math__item"><span class="math__name">${i.name}</span><pre class="math__formula">${i.formula}</pre>${i.note ? html`<p class="math__note">${i.note}</p>` : nothing}${(i.live || []).length ? html`<span class="math__live">${i.live.map(([k, v], n) => html`${n ? " · " : ""}${k} <b>${v}</b>`)}</span>` : nothing}</div>`;
@@ -12,9 +13,12 @@ export function mathLogicHtml({ intro = "", sections = [] } = {}) {
 }
 export const mathLogicView = mathLogicHtml;
 
+/** One panel of the hub, computed on the server (GET /api/math-panel/:id: compass, lab, sin, nx, potions), as a lit template. */
+export const mathPanelView = async (id) => mathLogicHtml(await hub("/api/math-panel/" + encodeURIComponent(id), { ttl: 0 }));
+
 /**
  * Put "Math and logic" at the bottom of an app, under every view (not as a tab): a collapsible panel that draws its content when opened, so live
- * numbers are current. render() returns a lit template from mathLogicHtml (or a promise of it). Content comes from the hub (hub/formulas/math/*.mjs), the same for every app and the Wiki.
+ * numbers are current. render() returns a lit template from mathLogicHtml (or a promise of it). Content comes from the hub (/api/math-panel/:id, built from hub/formulas/math/*.mjs), the same for every app and the Wiki.
  * @param {{ render?: () => unknown, label?: string }} [o]
  */
 export function addMathPanel({ render, label = "Math and logic" } = {}) {
