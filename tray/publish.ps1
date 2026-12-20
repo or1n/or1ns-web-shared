@@ -21,9 +21,12 @@ $trays = @(
 )
 foreach ($t in $trays) {
   if ($Only -and $t.Suite -ne $Only) { continue }
-  $out = Join-Path $here ("dist\" + $t.Suite)
-  dotnet publish "$here\MSClassicTray.csproj" -c Release -r win-x64 -p:Platform=x64 @($t.Extra) -o $out | Out-Null
-  if ($LASTEXITCODE -ne 0) { throw "build failed for $($t.Name)" }
+  # -BuildOnly builds into dist\_check: a tray that is running from dist\<suite> keeps its files locked, which used to make the copy fail with only "build failed".
+  $out = Join-Path $here ($(if ($BuildOnly) { "dist\_check\" } else { "dist\" }) + $t.Suite)
+  $log = Join-Path $webApps ("data\logs\tray-build-" + $t.Suite + ".log")
+  New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
+  dotnet publish "$here\MSClassicTray.csproj" -c Release -r win-x64 -p:Platform=x64 @($t.Extra) -o $out *> $log
+  if ($LASTEXITCODE -ne 0) { throw "build failed for $($t.Name): $((Select-String -Path $log -Pattern 'error|MSB3026' | Select-Object -First 3 | ForEach-Object { $_.Line.Trim() }) -join ' | ') (full log: $log)" }
   if ($BuildOnly) { "Built: $out\$($t.Exe).exe"; continue }
   $dest = Join-Path $env:LOCALAPPDATA ("Programs\" + $t.Folder)
   Get-Process $t.Exe -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dest*" } | Stop-Process -Force
