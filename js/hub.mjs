@@ -58,8 +58,8 @@ export const hubOnline = () => call("/api/version", { ttl: 4000, timeout: 1500 }
 
 // ---- reading ----
 const qs = (o) => { const p = new URLSearchParams(); for (const [k, v] of Object.entries(o)) if (v !== undefined && v !== null && v !== "") p.set(k, v); return p.toString(); };
-/** @param {{ category?: string, q?: string, limit?: number }} [o] */
-export const hubItems = ({ category, q, limit = 200 } = {}) => call(`/api/items?${qs({ category, q, limit })}`).then((r) => r.items);
+/** @param {{ category?: string, q?: string, limit?: number, fields?: string }} [o] */
+export const hubItems = ({ category, q, limit = 200, fields } = {}) => call(`/api/items?${qs({ category, q, limit, fields })}`).then((r) => r.items);
 export const hubItem = (id) => call(`/api/items/${Number(id)}`);
 export const hubPrices = (ids) => call(`/api/prices?ids=${ids.join(",")}`).then((r) => r.prices);
 export const hubCategories = () => call("/api/categories").then((r) => r.categories);

@@ -34,3 +34,18 @@ export function pageOf(rows, { limit, offset }, { budgetBytes = Infinity } = {})
   }
   return { items, total: rows.length, next_cursor: i < rows.length ? enc(i) : null };
 }
+
+/**
+ * The one call a list route makes: reads ?limit= ?cursor= ?fields=, projects each row to the declared fields that were asked for
+ * (none asked = all declared; `key` is always kept), and cuts one page within the byte budget.
+ * Row fields outside `declared` never leave, even when asked for.
+ * @param {any[]} rows @param {URL} url
+ * @param {{ loopback: boolean, declared: string[], key?: string, defaultLimit?: number, maxLoopback?: number, maxRemote?: number, budgetLoopback?: number, budgetRemote?: number }} o
+ * @returns {{ items: any[], total: number, next_cursor: string | null }}
+ */
+export function paged(rows, url, { loopback, declared, key = "id", defaultLimit = 100, maxLoopback = 5000, maxRemote = 100, budgetLoopback = 4 * 1024 * 1024, budgetRemote = 256 * 1024 }) {
+  const asked = String(url.searchParams.get("fields") || "").split(",").map((s) => s.trim()).filter((f) => declared.includes(f));
+  const use = asked.length ? [...new Set(declared.includes(key) ? [key, ...asked] : asked)] : declared;
+  const shaped = rows.map((r) => { const o = {}; for (const f of use) if (f in r) o[f] = r[f]; return o; });
+  return pageOf(shaped, pageParams(url, { loopback, defaultLimit, maxLoopback, maxRemote }), { budgetBytes: loopback ? budgetLoopback : budgetRemote });
+}
