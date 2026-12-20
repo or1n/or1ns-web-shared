@@ -13,6 +13,7 @@ export const PERSONAL = [
   { id: "invoices", name: "Invoices and Quotes", glyph: "€", url: at(8780, "/invoices/") },
   { id: "splitter", name: "Expense Splitter", glyph: "⇄", url: at(8780, "/splitter/") },
   { id: "app-inventory", name: "App Inventory", glyph: "▦", url: at(8780, "/app-inventory/") },
+  { id: "home-inventory", name: "Home Inventory", glyph: "⌂", url: at(8780, "/home-inventory/") },
 ];
 import { getPref, setPref, applyPrefs, tr } from "./suite-prefs.mjs";
 import { mountReportBug } from "./report-bug.mjs";
