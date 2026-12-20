@@ -4,7 +4,7 @@
 //   - app switcher (apps come from /shared/apps.json) and status dots for the hub and the Chrome extension
 //   - footer inside the frame width (sources with their age), jump buttons, live reload when code changes
 // One call per page, after the page's own markup exists:
-//   await initShell({ appId: "potions", footer: { sources: [...] }, theme: false, cursor: false })
+//   await initShell({ appId: "sin-builder", footer: { sources: [...] }, theme: false, cursor: false })
 // An app that already starts its own theme or cursor passes theme: false / cursor: false so nothing starts twice.
 import "./central-store.mjs";   // first: saved settings come from the hub before anything reads them
 import "./server-log.mjs";
