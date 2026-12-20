@@ -158,7 +158,7 @@
 @media (forced-colors: active) { .ms-btn, .ms-tab, .ms-window { border-color: CanvasText; } }
 
 /* sprite mode */
-:root[data-ui-style="maple-pixel"] .ms-btn { color: #fff; text-shadow: 0 1px 0 rgb(0 0 0 / .6); background: none; border: calc(5px * var(--s)) solid transparent; border-image: var(--ms-p-btn-normal) 5 fill / calc(5px * var(--s)) stretch; min-height: 0; padding: calc(3px * var(--s)) calc(6px * var(--s)); }
+:root[data-ui-style="maple-pixel"] .ms-btn { color: #fff; text-shadow: 0 1px 0 rgb(0 0 0 / .6); background: var(--ms-frame); border: calc(5px * var(--s)) solid transparent; border-image: var(--ms-p-btn-normal) 5 fill / calc(5px * var(--s)) stretch; min-height: 0; padding: calc(3px * var(--s)) calc(6px * var(--s)); }
 :root[data-ui-style="maple-pixel"] .ms-btn:hover:not(:disabled) { border-image-source: var(--ms-p-btn-hover); filter: none; }
 :root[data-ui-style="maple-pixel"] .ms-btn:active:not(:disabled) { border-image-source: var(--ms-p-btn-pressed); filter: none; }
 :root[data-ui-style="maple-pixel"] .ms-btn:disabled { border-image-source: var(--ms-p-btn-disabled); opacity: 1; }
@@ -183,3 +183,8 @@
 .ms-panel { --s: var(--ms-scale, 1); padding: calc(8px * var(--s)); color: var(--ms-ink, inherit); background: var(--ms-surface, var(--panel)); border: calc(2px * var(--s)) solid var(--ms-frame, var(--border)); border-radius: 0; }
 :root[data-ui-style="maple-pixel"] .ms-tip { border: calc(13px * var(--ms-scale, 1)) solid transparent; border-image: var(--ms-p-frame-tip) 13 fill / calc(13px * var(--ms-scale, 1)) stretch; background: none; }
 :root[data-ui-style="maple-pixel"] .ms-panel { border: calc(13px * var(--ms-scale, 1)) solid transparent; border-image: var(--ms-p-frame-tip) 13 fill / calc(13px * var(--ms-scale, 1)) stretch; background: none; }
+
+/* E6: shared item icon (js/item-icon.mjs). Pixel art stays crisp; a missing picture is a dashed "?" box of the same size. */
+.item-icon { image-rendering: pixelated; object-fit: contain; flex: none; vertical-align: middle; }
+.item-icon--empty { display: inline-grid; place-items: center; box-sizing: border-box; border: 1px dashed var(--border); color: var(--muted); font-size: .7rem; }
+.item-ic-link { display: inline-block; line-height: 0; }

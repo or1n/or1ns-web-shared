@@ -1,7 +1,7 @@
 /* ---- Base ------------------------------------------------------------- */
 *, *::before, *::after { border-radius: var(--radius) !important; box-sizing: border-box; }
 html, body { margin: 0; }
-body { font-family: var(--font-ui); font-size: var(--text-base); background: var(--bg); color: var(--fg); min-height: 100vh; line-height: 1.45; }
+body { font-family: var(--font-ui); font-size: var(--text-base); background: var(--bg); color: var(--fg); min-height: 100vh; display: flow-root; line-height: 1.45; }
 h1, h2, h3 { margin: 0; line-height: 1.2; }
 h1 { font-size: var(--text-lg); letter-spacing: 0.02em; }
 h2 { font-size: var(--text-md); }

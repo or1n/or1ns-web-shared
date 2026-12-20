@@ -32,6 +32,8 @@ function setup(wrap) {
     const can = wrap.scrollHeight > wrap.clientHeight + 4, top = wrap.scrollTop <= 1, bottom = wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 2;
     frame.classList.toggle("is-scrollable", can); frame.classList.toggle("at-top", top); frame.classList.toggle("at-bottom", bottom);
     menu.hidden = !can;
+    // a box that can scroll must be reachable by keyboard (WCAG 2.1.1): focusable region with a name, as soon as it overflows at all
+    if (wrap.scrollHeight > wrap.clientHeight || wrap.scrollWidth > wrap.clientWidth) { wrap.tabIndex = 0; wrap.setAttribute("role", "region"); if (!wrap.hasAttribute("aria-label")) wrap.setAttribute("aria-label", "Table, scrollable"); }
     if (!can) return;
     const r = rows(), total = r.length; let first = 0, last = 0;
     if (total) { const t0 = wrap.getBoundingClientRect().top, b0 = wrap.getBoundingClientRect().bottom; const head = wrap.querySelector("thead")?.getBoundingClientRect().height || 0; r.forEach((tr, i) => { const q = tr.getBoundingClientRect(); if (q.bottom > t0 + head + 2 && q.top < b0 - 2) { if (!first) first = i + 1; last = i + 1; } }); }
