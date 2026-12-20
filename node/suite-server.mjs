@@ -26,6 +26,15 @@ import { tokenRefusal } from "./write-token.mjs";
 
 const SHARED = join(dirname(fileURLToPath(import.meta.url)), "..");
 
+/** Shape of a /api/log body: one entry, a list of entries (at most 200) or { entries: [...] }. @type {(v: unknown, p: string) => any} */
+const logBody = (v, p) => {
+  const plain = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+  if (Array.isArray(v)) return v.length <= 200 && v.every(plain) ? { ok: true, value: v } : { ok: false, error: (p || "body") + ": a list of at most 200 entries" };
+  if (!plain(v)) return { ok: false, error: (p || "body") + ": must be an entry or a list" };
+  const e = /** @type {any} */ (v).entries;
+  return e === undefined || (Array.isArray(e) && e.length <= 200 && e.every(plain)) ? { ok: true, value: v } : { ok: false, error: (p || "body") + ".entries: a list of at most 200 entries" };
+};
+
 /** Reads what a page sends to /api/log: one entry or a list. Only plain text fields are kept, each cut short. */
 export function cleanBrowserEntries(body) {
   const list = Array.isArray(body) ? body : Array.isArray(body?.entries) ? body.entries : [body];
@@ -53,7 +62,7 @@ export function kernelRoutes({ name, log, metrics }) {
         "# TYPE msc_process_resident_memory_bytes gauge", `msc_process_resident_memory_bytes{suite="${name}"} ${process.memoryUsage().rss}`];
       return c.send(req, res, 200, lines.join("\n") + "\n", "text/plain; version=0.0.4; charset=utf-8");
     } })
-    .add({ method: "POST", path: "/api/log", summary: "Page errors and notes from the browser go to the server log (cut to plain fields).", limit: 256 * 1024, handler: (req, res, c) => {
+    .add({ method: "POST", path: "/api/log", body: logBody, summary: "Page errors and notes from the browser go to the server log (cut to plain fields).", limit: 256 * 1024, handler: (req, res, c) => {
       for (const { level, msg, ...rest } of cleanBrowserEntries(c.body)) log[level](msg, { ...rest, src: "browser" });
       return c.send(req, res, 204, "");
     } })
