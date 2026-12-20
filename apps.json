@@ -121,6 +121,17 @@
       "suite": "personal"
     },
     {
+      "id": "home-inventory",
+      "name": "Home Inventory",
+      "title": "Home Inventory",
+      "tagline": "Where everything is, room by room",
+      "url": "http://127.0.0.1:8780/home-inventory/",
+      "port": 8780,
+      "glyph": "⌂",
+      "suite": "personal",
+      "header": "x-home-inventory-app"
+    },
+    {
       "id": "monoframe",
       "name": "Monoframe",
       "title": "Monoframe",
