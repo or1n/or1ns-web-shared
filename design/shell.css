@@ -263,15 +263,6 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 .source-bar__window { padding: 0 var(--space-2); border: var(--border-w) solid var(--border); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .source-bar__main { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
 
-/* ---- Loading screen (js/loading.mjs): 50% grey blur over the page, ring with the percentage in the middle ---- */
-.loading-veil { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; background: rgb(128 128 128 / .5); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); cursor: progress; transition: opacity .25s ease; }
-.loading-veil.is-done { opacity: 0; pointer-events: none; }
-.loading-box { position: relative; display: grid; place-items: center; gap: var(--space-2); padding: var(--space-4) var(--space-5, 1.5rem); background: var(--panel); border: var(--border-w) solid var(--accent); box-shadow: 0 12px 40px rgb(0 0 0 / .5); min-width: 11rem; }
-.loading-box svg { display: block; }
-.loading-track { fill: none; stroke: var(--panel-2); stroke-width: 7; } .loading-fill { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; }
-.loading-ring { position: relative; display: grid; place-items: center; }
-.loading-pct { position: absolute; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
-.loading-label { color: var(--muted); font-size: var(--text-sm, .85rem); text-align: center; }
 
 /* header controls: three fixed rows (buttons, cursor size, status lights), the same in every app */
 .hdr-controls { display: grid; gap: .45rem; justify-items: start; }
@@ -293,20 +284,4 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 [data-shell="minimal"] .frame > *, [data-shell="minimal"] main { background: transparent; }
 html[data-shell="minimal"] .topbar { background: transparent !important; border: 0 !important; box-shadow: none !important; }
 
-/* ---- Page loader (js/loader.mjs): frozen, dimmed page; pixel-art bar; only transform/opacity animate ---- */
-html[data-page-loading] body > :not(.page-loader):not(.sprite-cursor) { opacity: .45; filter: blur(2px); pointer-events: none; user-select: none; }
-.page-loader { position: fixed; inset: 0; z-index: 2100; display: grid; place-items: center; cursor: progress; }
-.page-loader__box { display: grid; gap: var(--space-2, .5rem); min-width: min(22rem, 90vw); padding: var(--space-4, 1rem); background: var(--panel, #222); color: inherit; border: 3px solid var(--accent, #f90); box-shadow: 0 0 0 2px #000, 0 12px 40px rgb(0 0 0 / .5); image-rendering: pixelated; }
-.page-loader__title { text-align: center; font-size: 1.05rem; }
-.page-loader__ring { position: relative; display: grid; place-items: center; justify-self: center; }
-.page-loader__ring svg { display: block; }
-.page-loader__pct { position: absolute; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.page-loader__fill { display: none; }
-.page-loader__meta { display: flex; justify-content: center; font-variant-numeric: tabular-nums; font-weight: 700; }
-.page-loader__now { margin: 0; text-align: center; color: var(--muted, #aaa); font-size: var(--text-sm, .85rem); }
-.page-loader__box.is-failed { border-color: var(--ms-bad, var(--bad, #d33)); }
-@media (prefers-reduced-motion: reduce) { .page-loader__fill { transition: none; } html[data-page-loading] body > :not(.page-loader) { filter: none; } }
 
-.loading-gauge { display: none; }
-.loading-title { font-size: 1.05rem; text-align: center; }
-.loading-left { color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 700; }

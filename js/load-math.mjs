@@ -18,6 +18,7 @@ export function estimateRemainingMs({ durations, done, total }) {
   const list = (durations || []).filter((d) => Number.isFinite(d) && d >= 0);
   if (!list.length) return null;
   const avg = list.reduce((a, b) => a + b, 0) / list.length;
+  if (!(avg > 0)) return null;   // steps that finished instantly say nothing about the rest
   return Math.round(avg * left);
 }
 
@@ -30,4 +31,41 @@ export function formatRemaining(ms) {
   if (s < 60) return `about ${s} s`;
   const m = Math.floor(s / 60);
   return `about ${m} min ${s % 60} s`;
+}
+
+/**
+ * The state behind the page loader, without any DOM: what is loading, steps done of total, the back-end line, time left.
+ * Counts (`step(text, done, total)`) are real request/step counts; `fraction(text, 0..1)` is for stages that have no count.
+ * Once a count is given, fractions only change the text, so the two never fight.
+ * @param {() => number} [now]
+ */
+export function createProgress(now = () => performance.now()) {
+  let text = "Loading", backend = "", done = 0, total = 0, counted = false, failed = "", last = now();
+  /** @type {number[]} */ const durations = [];
+  /** Move on: text, steps done, steps total, optional back-end line. @param {string} [msg] @param {number} [d] @param {number} [t] @param {string} [be] */
+  function step(msg, d, t, be) {
+    if (msg) text = msg;
+    if (typeof be === "string") backend = be;
+    if (typeof t === "number") { if (!counted && t > 0) { done = 0; durations.length = 0; last = now(); } counted = counted || t > 0; total = t; }
+    if (typeof d === "number") {
+      const gained = Math.max(0, d - done), at = now();
+      for (let i = 0; i < gained; i++) durations.push((at - last) / gained);
+      if (gained > 0) last = at;
+      done = Math.min(d, total || d);
+    }
+  }
+  return {
+    step,
+    /** @param {string} msg @param {number} f 0..1 */
+    fraction(msg, f) { if (msg) text = msg; if (counted || typeof f !== "number") return; const d = Math.max(done, Math.round(Math.min(1, Math.max(0, f)) * 100)); const was = total; total = 100; if (!was) last = now(); step(undefined, d); },
+    /** @param {string} be */ setBackend(be) { backend = be; },
+    /** Reuse for the next stage of the same page: new text, counts start again. @param {string} msg */
+    restart(msg) { text = msg; backend = ""; done = 0; total = 0; counted = false; failed = ""; durations.length = 0; last = now(); },
+    /** @param {string} msg */ fail(msg) { failed = msg; },
+    finish() { done = total || done; },
+    snapshot() {
+      const pct = failed ? 100 : percent(done, total);
+      return { counted, text: failed ? `Failed: ${failed}` : text, backend, pct, done, total, failed, leftMs: failed ? null : estimateRemainingMs({ durations, done, total }) };
+    },
+  };
 }

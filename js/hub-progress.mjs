@@ -16,11 +16,13 @@ export async function withLoader(label, jobs) {
   const load = startLoad({ label });
   const total = jobs.length;
   let finished = 0;
-  load.step(`${label} (0 of ${total} requests)`, 0, total);
+  const pending = new Set(jobs.map(([w]) => w));
+  load.step(`${label} (0 of ${total} requests)`, 0, total, `Hub is answering: ${jobs.map(([w]) => w).join(", ")}`);
   try {
     const out = await Promise.all(jobs.map(([what, run]) => run(hubApi).then((v) => {
       finished++;
-      load.step(`${label}: ${what} (${finished} of ${total} requests)`, finished, total);
+      pending.delete(what);
+      load.step(`${label}: read ${what} (${finished} of ${total} requests)`, finished, total, pending.size ? `Hub is still answering: ${[...pending].join(", ")}` : "Hub answered every request");
       return v;
     })));
     load.done();
