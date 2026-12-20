@@ -1,0 +1,261 @@
+/* ---- Pixel icons: game art at exactly 100 % ---------------------------------------------------
+   The box (--icon-box) is fixed so rows line up; the picture inside is drawn at its own size, centred,
+   never stretched or shrunk (object-fit: none). Set --icon-box on a parent to change the box. */
+.pixel-icon { width: var(--icon-box); height: var(--icon-box); object-fit: none; object-position: center; image-rendering: pixelated; flex: 0 0 auto; vertical-align: middle; }
+
+/* ---- Page-drawn drop-downs and date pickers (js/pickers.mjs) ----------------------------------
+   Used wherever a theme cursor is on, so the cursor stays in front of every list and calendar. */
+.pick-native { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden; }
+.pick-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-2); text-align: left; cursor: pointer; }
+.pick-btn::after { content: ""; flex: 0 0 auto; width: 0; height: 0; border: 4px solid transparent; border-top: 5px solid currentColor; border-bottom: 0; opacity: 0.7; }
+.pick-btn__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.pick-pop { position: fixed; inset: auto; margin: 0; padding: var(--space-1); max-height: min(60vh, 22rem); overflow: auto; color: var(--fg); background: var(--panel); border: var(--border-w) solid var(--border); box-shadow: var(--shadow-pop); font: inherit; }
+.pick-opt { padding: var(--space-1) var(--space-2); white-space: nowrap; cursor: pointer; }
+.pick-opt.is-active { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.pick-opt[aria-selected="true"] { font-weight: 600; }
+.pick-opt[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.pick-date::-webkit-calendar-picker-indicator { display: none; }
+.pick-cal-btn { display: inline-grid; place-items: center; width: var(--control-h); height: var(--control-h); margin-left: -1px; padding: 0; color: var(--fg); background: var(--bg-2); border: var(--border-w) solid var(--border); cursor: pointer; vertical-align: middle; }
+.pick-cal-btn:hover { border-color: var(--accent); }
+.pick-cal-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.cal { padding: var(--space-2); }
+.cal__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
+.cal__title { font-weight: 600; }
+.cal__grid { display: grid; grid-template-columns: repeat(7, 2rem); gap: 2px; }
+.cal__dow { text-align: center; font-size: var(--text-sm); color: var(--muted); }
+.cal__day, .cal__nav, .cal__today { height: 2rem; font: inherit; color: var(--fg); background: none; border: var(--border-w) solid transparent; cursor: pointer; }
+.cal__nav { width: 2rem; }
+.cal__day:hover, .cal__nav:hover, .cal__today:hover { border-color: var(--accent); }
+.cal__day.is-today { border-color: var(--border); }
+.cal__day.is-selected { color: var(--accent-ink); background: var(--accent); }
+.cal__day:disabled { opacity: 0.35; cursor: not-allowed; }
+.cal__foot { margin-top: var(--space-2); text-align: right; }
+
+/* The theme cursor is a top-layer popover: undo the browser's popover box so it is only the picture. */
+.sprite-cursor[popover] { inset: 0 auto auto 0; margin: 0; padding: 0; border: 0; background: none; overflow: visible; width: auto; height: auto; color: inherit; }
+
+/* ---- Profiles: a person with a picture (Cash Portfolio, Planner) ----------------------------------------------
+   .profile-btn in the top bar; .avatar (round, or square in .profile-btn); .avatar--big is the upload circle;
+   .avatar--pixel keeps pixel art sharp; .profile-chip to switch; .profile-edit lays out picture + fields. */
+.profile-btn { display: inline-flex; align-items: center; gap: var(--space-2); padding: 3px var(--space-3) 3px 3px; border: var(--border-w) solid var(--border); background: var(--panel); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.profile-btn:hover { border-color: var(--accent); }
+.profile-btn .avatar { width: 40px; height: 40px; }
+.profile-btn__text { display: grid; line-height: 1.2; }
+.avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto; overflow: hidden; border-radius: 50%; background: var(--panel-2); border: var(--border-w) solid var(--border); color: var(--accent); font-weight: 700; }
+.avatar__img { width: 100%; height: 100%; object-fit: cover; }
+.avatar--pixel .avatar__img { object-fit: contain; image-rendering: pixelated; }
+.avatar--big { width: 104px; height: 104px; cursor: pointer; border: 2px dashed var(--accent); font-size: 2rem; }
+.avatar--big:hover { background: color-mix(in srgb, var(--accent) 10%, var(--panel-2)); }
+.profile-edit { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4); align-items: center; }
+.profile-list { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.profile-chip { display: inline-flex; align-items: center; gap: var(--space-2); padding: 3px var(--space-3) 3px 3px; border: var(--border-w) solid var(--border); background: var(--panel-2); color: var(--fg); font: inherit; cursor: pointer; }
+.profile-chip:hover { border-color: var(--accent); }
+.profile-chip .avatar { width: 32px; height: 32px; }
+.profile-chip--new { padding: 6px var(--space-3); color: var(--accent); font-weight: 600; }
+
+/* Line icons (24×24 SVG paths, stroked in the text colour): <svg class="ico" viewBox="0 0 24 24">…</svg> */
+.ico { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- Forms and editors (shared by every app) ---------------------------------
+   .form-grid     responsive grid of .field labels (auto-fill, no breakpoints)
+   .row-edit      one editable list row: text, number, button
+   .slot-grid     a grid of framed slots, e.g. an equipment window
+   .slot          one framed slot card; .slot__label is its title line
+   .text-warn     warning text colour (uses --warn); .text-big: emphasised result line */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--space-3); margin-block: var(--space-2); }
+.form-grid .field input, .form-grid .field select { width: 100%; min-width: 0; }
+.row-edit { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; margin-block: var(--space-1); }
+@container (max-width: 30rem) { .row-edit { grid-template-columns: 1fr; } }
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-2); }
+.slot { display: grid; gap: var(--space-1); padding: var(--space-2); background: var(--panel-2); border: var(--border-w) solid var(--border); min-width: 0; }
+.slot__label { display: flex; justify-content: space-between; gap: var(--space-2); font-weight: 800; font-size: var(--text-sm); }
+.slot__label small { color: var(--muted); font-weight: 400; }
+.slot-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); }
+.text-warn { color: var(--warn); }
+.text-big { font-size: var(--text-lg); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ---- Units you can see: a coin before every price and a clock before every age, so no number is just a number ---- */
+:root { --ico-meso: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23f2b01e' stroke='%23a56a00' stroke-width='1.2'/%3E%3Ccircle cx='8' cy='8' r='4.2' fill='none' stroke='%23a56a00' stroke-width='1'/%3E%3C/svg%3E"); --ico-time: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239aa4b2' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6.2'/%3E%3Cpath d='M8 4.5V8l2.4 1.6'/%3E%3C/svg%3E"); }
+.pp-price::before, .pp-tile__price::before, .listing-info__price::before, .meso-val::before, .sort-table td.is-meso::before { content: ""; display: inline-block; width: .95em; height: .95em; margin-right: .3em; vertical-align: -.12em; background: var(--ico-meso) center / contain no-repeat; }
+.age::before, .time-val::before, .sort-table td.is-time::before { content: ""; display: inline-block; width: .95em; height: .95em; margin-right: .3em; vertical-align: -.12em; background: var(--ico-time) center / contain no-repeat; }
+
+/* ---- Base sizes so every row, button and box lines up ---- */
+:root { --control-h: 2.25rem; --row-h: 2.5rem; --btn-h: 2.25rem; --btn-h-sm: 1.9rem; --icon-sm: 1.5rem; --icon-md: 2rem; --icon-lg: 2.75rem; }
+.btn { min-height: var(--btn-h); } .btn--sm { min-height: var(--btn-h-sm); }
+.sort-table tbody td { height: var(--row-h); }
+.item-icon, .pp-icon { width: var(--icon-md); height: var(--icon-md); object-fit: contain; image-rendering: pixelated; }
+.item-icon--lg { width: var(--icon-lg); height: var(--icon-lg); }
+
+/* ---- patterns shared by every app (an app sets only its own value) ---- */
+/* Views (the screens an app switches between with tabs): hidden until active. An app chooses how its active view lays out with
+   --view-display (block, flex, grid) and --view-gap on :root; defaults are block and no gap. */
+.view { display: none; min-width: 0; }   /* min-width 0: a wide table scrolls inside its wrap instead of widening the page */
+.view.is-active { display: var(--view-display, block); gap: var(--view-gap, 0); }
+.view.stack { flex-direction: column; }
+/* Cursor size control (View menu and toolbars) */
+.cursor-size { display: inline-flex; align-items: center; gap: 6px; }
+.cursor-size input { width: 72px; }
+.cursor-size output { min-width: 3.2em; text-align: right; }
+/* Key figure boxes */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-2); }
+.kpi { border: var(--border-w) solid var(--border); padding: var(--space-2); }
+.kpi b { display: block; font-size: 1.25rem; }
+.kpi small { color: var(--muted); }
+/* A row of fields that lines up on the bottom edge */
+.form-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; }
+
+/* ---- Rank list: entries in an order (a leaderboard, a best-first ranking). One markup, two variants:
+   .rank-list--card  a tall card per entry: position badge, picture, name, value   (profiles, people)
+   .rank-list--row   a compact clickable row: icon, name, text, value               (items)
+   Entry: .rank-item (a <li> or a <button>) holding .rank-pos .rank-who/.rank-main .rank-val; states .is-me .is-selected .is-good.
+   Colours of the 1st to 3rd place come from --medal-1..3 (tokens). ---- */
+:root { --medal-1: #e7b416; --medal-2: #c9ced6; --medal-3: #c98a4b; }
+.rank-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--space-4); }
+.rank-board { border: var(--border-w) solid var(--border); background: var(--panel-2); padding: var(--space-3); }
+.rank-board__title { margin: 0 0 var(--space-2); font-size: var(--text-md); color: var(--accent); }
+.rank-head { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: var(--space-3) 0; }
+.rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.rank-item { position: relative; display: grid; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); width: 100%; box-sizing: border-box; text-align: left; color: inherit; font: inherit; background: var(--panel); border: var(--border-w) solid var(--border); transition: border-color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease), transform var(--dur-hover) var(--ease); }
+.rank-item.is-me { border-color: var(--accent); }
+.rank-item.is-good { background: var(--good-bg); }
+.rank-list--card .rank-item { grid-template-columns: 144px 1fr; }
+.rank-list--card .avatar { width: 144px; height: 144px; border-radius: 0; background: var(--panel-2); font-size: 3rem; }
+.rank-list--card .rank-pos { position: absolute; left: 6px; top: 6px; }
+.rank-list--row .rank-item { grid-template-columns: var(--row-icon, 52px) 1fr auto; border-left: 4px solid var(--medal-1); padding: var(--space-2) var(--space-3); cursor: pointer; }
+.rank-list--row .rank-item:hover, .rank-list--row .rank-item.is-selected { border-color: var(--accent); background: color-mix(in srgb, var(--panel), var(--accent) 6%); }
+.rank-list--row .rank-item:hover { transform: translateX(2px); }
+.rank-list--row .rank-item:active { background: var(--panel-2); transform: none; }
+.rank-list--row .rank-item:focus-visible { outline: var(--focus-w) solid var(--accent); outline-offset: 2px; }
+.rank-list--row .rank-item.is-good { background: var(--good-bg); }
+.rank-pos { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; font-weight: 800; background: var(--bg-2); }
+.rank-pos--1 { background: var(--medal-1); color: #3b2410; }
+.rank-pos--2 { background: var(--medal-2); color: #2a2e35; }
+.rank-pos--3 { background: var(--medal-3); color: #2d1a08; }
+.rank-who, .rank-main { display: grid; gap: 2px; min-width: 0; }
+.rank-who .strong { font-size: 1.25rem; }
+.rank-name { font-weight: 700; }
+.rank-desc, .rank-meta { color: var(--muted); font-size: 0.84rem; }
+.rank-val { font-variant-numeric: tabular-nums; }
+.rank-list--card .rank-val { font-size: 1.15rem; font-weight: 700; }
+.rank-list--row .rank-val { text-align: right; }
+.rank-val .big { font-size: 1.15rem; font-weight: 800; }
+.rank-item.is-good .rank-val .big { color: var(--good); font-weight: 900; }
+
+/* ---- Eye (hide / show) button: bento.mjs eyeButton(). Sizes --sm --md --lg; --overlay sits in its parent's corner and shows on hover or focus. ---- */
+.eye-btn { --eye-size: 2.125rem; display: inline-grid; place-items: center; flex: 0 0 auto; width: var(--eye-size); height: var(--eye-size); padding: 0; cursor: pointer; color: var(--muted); background: var(--panel-2); border: var(--border-w) solid var(--border); transition: color var(--dur-hover) var(--ease), border-color var(--dur-hover) var(--ease), background-color var(--dur-hover) var(--ease), transform var(--dur-press) var(--ease), opacity var(--dur-hover) var(--ease); }
+.eye-btn svg { width: 56%; height: 56%; display: block; }
+.eye-btn--sm { --eye-size: 1.5rem; }
+.eye-btn--lg { --eye-size: 2.75rem; }
+.eye-btn:hover { color: var(--bad); border-color: var(--bad); background: var(--bad-bg); }
+.eye-btn.is-hidden { color: color-mix(in srgb, var(--muted) 70%, transparent); border-style: dashed; }
+.eye-btn.is-hidden:hover { color: var(--good); border-color: var(--good); background: var(--good-bg); border-style: solid; }
+.eye-btn:active { transform: scale(0.92); }
+.eye-btn:focus-visible { outline: var(--focus-w) solid var(--accent); outline-offset: 2px; }
+.eye-btn--overlay { position: absolute; top: 2px; right: 2px; opacity: 0; background: color-mix(in srgb, var(--panel) 85%, transparent); }
+:hover > .eye-btn--overlay, .eye-btn--overlay:focus-visible, .eye-btn--overlay.is-hidden { opacity: 1; }
+@media (hover: none) { .eye-btn--overlay { opacity: 1; } }
+
+.data-table th.num .tt-sort { margin-left: auto; }
+.data-table tr[draggable="true"] { cursor: grab; }
+.data-table tr[draggable="true"]:hover > td { background: var(--panel-2); }
+.data-table tr.is-owned > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+
+/* ---- Character tile: a picture of a character (pixel art) on a soft glow, from the Sin Builder. One part, options:
+   .avatar-tile            the framed tile (square corners, like every tile)
+   .avatar-tile--round     round frame (profile pictures)
+   .character-view         the character image inside it; size with --cv-size (default 170px), or .character-view--sm / --lg
+   .avatar-row             the row that holds the image and anything next to it
+   (.avatar is the small round profile picture; see above) ---- */
+.avatar-tile { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-3); overflow: visible; background: radial-gradient(circle at 50% 55%, var(--accent-bg, rgba(240, 149, 46, 0.15)), transparent 65%), var(--panel); }
+.avatar-tile--round { border-radius: 50%; overflow: hidden; aspect-ratio: 1; align-content: center; }
+.avatar-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.character-view { width: auto; height: var(--cv-size, 170px); min-width: 96px; image-rendering: pixelated; object-fit: contain; transition: opacity var(--dur-enter) var(--ease); }
+.character-view--sm { --cv-size: 72px; min-width: 0; }
+.character-view--lg { --cv-size: 240px; }
+
+/* header tabs that are links (Data and scanning, Algorithms): no underline, same look as the buttons */
+a.tab, a.tab:hover, a.tab:focus, a.tab:visited { text-decoration: none; }
+
+/* Tabs and segment buttons that are links look the same as button tabs: no underline. */
+a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
+
+/* ---- Icon toggles: pick zero or one option per group by its icon (buffs, skills). Variants: --sm; a group is a .icon-toggles row ---- */
+.cols-4 { display: grid; gap: var(--space-3); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .cols-4 { grid-template-columns: 1fr; } }
+.icon-toggles { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
+.icon-toggle { inline-size: 2.5rem; block-size: 2.5rem; padding: 2px; border: 1px solid var(--border, #8884); border-radius: 8px; background: var(--surface-2, transparent); cursor: pointer; opacity: .45; filter: grayscale(.8); transition: opacity .12s, filter .12s, border-color .12s; }
+.icon-toggle img { inline-size: 100%; block-size: 100%; object-fit: contain; image-rendering: pixelated; }
+.icon-toggle:hover, .icon-toggle:focus-visible { opacity: .85; filter: none; }
+.icon-toggle[aria-pressed="true"] { opacity: 1; filter: none; border-color: var(--accent, #3a8); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #3a8) 35%, transparent); }
+.icon-toggle--sm { inline-size: 2rem; block-size: 2rem; }
+.skill-row { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; min-inline-size: 0; padding-block: 2px; }
+.skill-row__text { min-inline-size: 0; overflow-wrap: anywhere; }
+.skill-row input { inline-size: 2.6rem; min-inline-size: 0; box-sizing: border-box; text-align: center; }
+.skill-row .stepper { display: inline-flex; max-inline-size: 100%; }
+.skill-col, .buff-col { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; }   /* groups (a job, a kind of buff) get room between them */
+.buff-col > .field { margin: 0; }
+.skill-head { margin: 0 0 var(--space-1); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); justify-content: space-between; }
+.skill-row img { inline-size: 2rem; block-size: 2rem; image-rendering: pixelated; }
+
+/* Skill cards: big icon, name under it, a small level box with − and +, then the max (like the Add buffs tiles) */
+.skill-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--space-2); }
+.skill-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-2) 4px; border: 1px solid var(--border, #8884); border-radius: 8px; text-align: center; min-inline-size: 0; opacity: .7; }
+.skill-card.is-set { opacity: 1; border-color: var(--accent, #3a8); }
+.skill-card.is-flash { box-shadow: 0 0 0 3px var(--accent, #3a8); }
+.skill-card img, .skill-card__noicon { inline-size: 2.75rem; block-size: 2.75rem; image-rendering: pixelated; object-fit: contain; }
+.skill-card__name { font-size: .8rem; line-height: 1.15; overflow-wrap: anywhere; }
+.skill-card__step { display: inline-flex; align-items: center; gap: 2px; }
+.skill-card__step input { inline-size: 2.4rem; text-align: center; padding-inline: 2px; box-sizing: border-box; }
+.skill-card__step .btn { min-inline-size: 1.6rem; padding-inline: 0; }
+/* Collapsible sections (js/collapse.mjs): any [data-collapse] closes on its first heading, remembered per app */
+[data-collapse] > .collapse-head { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; user-select: none; }
+[data-collapse] > .collapse-head::after { content: "▾"; margin-inline-start: auto; transition: transform .12s; }
+[data-collapse].is-collapsed > .collapse-head::after { transform: rotate(-90deg); }
+[data-collapse].is-collapsed > :not(.collapse-head) { display: none !important; }
+/* A buff this class or level cannot use: shown, greyed */
+.is-unusable { opacity: .45; filter: grayscale(1); }
+
+/* Skill build (js/skill-build.mjs): one column per job of the character's line, side by side while they fit */
+.skill-build { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); min-inline-size: 0; }
+
+/* Price range (js/price-range.mjs): its own row, two fixed columns (box over slider), so nothing moves when numbers change */
+.price-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); inline-size: 100%; margin-block: var(--space-2); }
+.price-range__end { display: grid; grid-template-columns: 8rem minmax(0, 1fr); grid-template-rows: auto auto; gap: 2px var(--space-2); align-items: center; min-inline-size: 0; }
+.price-range__end .field__label { grid-column: 1 / -1; }
+.price-range__end input[type="number"] { inline-size: 100%; box-sizing: border-box; }
+@media (max-width: 640px) { .price-range { grid-template-columns: 1fr; } }
+
+/* No page may scroll past its footer: hidden helper controls (the native select behind a picker) are positioned inside
+   their own box, and every scrolling table box is a containing block, so nothing absolute can leak below the page. */
+:has(> .pick-native) { position: relative; }
+.pick-native { inset: 0 auto auto 0; }
+.table-wrap, .tile__body, .table-frame { position: relative; }
+
+/* ---- Item pool picker (js/item-pool.mjs): the icon in the Pick column toggles; a picked row is tinted, the whole row is clickable ---- */
+[data-pool-table] tbody tr { cursor: pointer; }
+[data-pool-table] tbody tr:has([data-pool][aria-pressed="true"]) td { background: color-mix(in srgb, var(--accent, #3a8) 14%, transparent); }
+[data-pool-table] .icon-toggle { inline-size: 2rem; block-size: 2rem; }
+
+/* Item pool filters (js/item-pool.mjs): on/off chips in columns of related types, no dropdowns */
+.pool-filters { display: grid; gap: var(--space-2); }
+.pool-filters__row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.pool-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-2) var(--space-3); }
+.pool-group { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1); }
+.pool-group .chip-toggle { justify-content: space-between; text-align: left; min-height: 1.9rem; padding-block: 0; }
+
+/* Skeleton screens (shared/js/skeleton.mjs): grey shapes with a soft sweep; no motion when the user asks for less */
+.skel { display: block; height: 0.9em; border-radius: var(--radius-1, 4px); background: linear-gradient(90deg, var(--surface-2, #8882) 25%, var(--surface-3, #aaa3) 50%, var(--surface-2, #8882) 75%) 0 0 / 300% 100%; animation: skel-sweep 1.4s ease-in-out infinite; }
+.skel-lines { display: grid; gap: var(--space-2, 0.5rem); }
+.skel-table { display: grid; gap: var(--space-2, 0.5rem); }
+.skel-row { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: var(--space-3, 0.75rem); }
+@keyframes skel-sweep { to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+/* Data states (shared/js/data-states.mjs) */
+.empty-state { padding: 24px; text-align: center; opacity: .8; }
+.error-banner { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border: 1px solid currentColor; border-radius: 6px; }
+.error-banner .request-id { margin-left: auto; font-size: .85em; opacity: .7; }
+.freshness { font-size: .85em; opacity: .8; }
+.freshness.stale { opacity: 1; font-weight: 600; }
