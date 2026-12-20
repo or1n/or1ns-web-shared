@@ -1,8 +1,13 @@
-// The citizenship and crafting box, the same in every app (Sin Builder, Scroll Lab). The data and the rules live in the hub's
-// /formulas/npc.mjs (towns, grades, discounts, crafts); this draws them with lit-html. Bind it with bindCitizenBox(host, onChange).
+// The citizenship and crafting box, the same in every app (Sin Builder, Scroll Lab). The tables (towns, grades, discounts, crafts) come from
+// the hub's /api/citizen-tables (fetched once, before this module is ready); this draws them with lit-html. Bind it with bindCitizenBox from citizen.mjs.
 //   import { citizenBoxView } from "/shared/js/citizen-box.mjs";  fresh(citizenBoxView(), host);
 import { html } from "./view.mjs";
-import { TOWNS, GRADE_NAMES, CRAFTS, shopDiscountPct, getCitizen } from "/formulas/npc.mjs";
+import { getCitizen } from "./citizen.mjs";
+
+/** @type {{ towns: string[], gradeNames: string[], crafts: string[][], discounts: number[] }} */
+const T = await fetch("/api/citizen-tables").then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).catch(() => ({ towns: [], gradeNames: [], crafts: [], discounts: [] }));
+const TOWNS = T.towns, GRADE_NAMES = T.gradeNames, CRAFTS = T.crafts;
+const shopDiscountPct = (g) => T.discounts[Math.max(0, Math.min(10, Math.floor(Number(g) || 0)))] ?? 0;
 
 export function citizenBoxView(c = getCitizen()) {
   const towns = [["", "None"], ...TOWNS.map((t) => [t, t.replace(/ City$/, "")])];

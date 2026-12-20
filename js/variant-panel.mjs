@@ -1,5 +1,5 @@
 // Clean stat variants of one equip (below average, base, above average) and what each is worth to buy, scroll and resell.
-// One panel for the hub, Scroll Lab and the Sin Builder. The maths lives in the hub (formulas/scroll/variants.mjs, engine.mjs);
+// One panel for the hub, Scroll Lab and the Sin Builder. The maths runs on the hub (POST /api/variants/routes);
 // the data comes from the hub's /api/variants (every scan of 30 days + every sale with stats, base stats from cozy.markets and meowdb.com),
 // /api/listings (the item's price per slots and stat) and the scroll set with today's scroll prices (scrolls-catalog.mjs).
 import { hub } from "./hub.mjs";
@@ -8,10 +8,13 @@ import { html, draw } from "./view.mjs";
 import { tableView } from "./table-view.mjs";
 import { scrollMarket } from "./scroll-market.mjs";
 import { scrollSet, usable, norm, FAMILY, STAT_LABEL } from "./scrolls-catalog.mjs";
-import { buildMarket, buildCost, cleanListings, strictMarket } from "/formulas/scroll/engine.mjs";
-import { npcPricesFor, getCitizen } from "/formulas/npc.mjs";
-import { variantRoutes, soldAwareMarket } from "/formulas/scroll/variants.mjs";
+import { loadNpcPrices } from "./citizen.mjs";
 
+async function postStats(stats) {
+  const r = await fetch("/api/variants/routes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ stats }) });
+  if (!r.ok) throw new Error(`variant maths: hub answered ${r.status}`);
+  return (await r.json()).stats;
+}
 const SLOT = { claw: "claw", dagger: "dagger", bow: "bow", crossbow: "crossbow", spear: "spear", polearm: "polearm", wand: "wand", staff: "staff", shield: "shield",
   gloves: "gloves", cape: "cape", earring: "earring", hat: "hat", top: "top", bottom: "bottom", overall: "overall", shoes: "shoes" };
 const catalogStat = (k) => (k === "critDamage" ? "critDmg" : k);
@@ -25,7 +28,7 @@ async function scrollData() {
     try { const f = await (await fetch("/data/knowledge/scrolls.json", { cache: "no-store" })).json(); facts = Object.fromEntries(f.scrolls.map((x) => [norm(x.name), x])); } catch { /* optional */ }
     try { kbRows = (await (await fetch("/data/knowledge/sin.json", { cache: "no-store" })).json()).scrolls || []; } catch { /* optional */ }
     // some Lesser scrolls are cheaper at an NPC shop: the cheaper of the two is used, as in Scroll Lab and the Sin Builder
-    let npc = null; try { npc = npcPricesFor((await hub("/api/npc-shops", { ttl: 600000 })).shops || [], getCitizen()); } catch { /* no shop data */ }
+    let npc = null; try { npc = await loadNpcPrices(); } catch { /* no shop data */ }
     return { hubScrolls, market, facts, kbRows, npc }; })();
   return SCROLLS;
 }
@@ -56,24 +59,17 @@ export async function mountVariantPanel(host, opts = {}) {
     for (const k of want) if (!books[k]) books[k] = (await hub(`/api/variants?item_id=${itemId}&stat=${k}`, { ttl: 60000 })).books[k];
     // resale prices from the same 30 days of asks the variants come from (each listing once), not only the latest scan
     const rows = (first.obs || []).filter((o) => o.kind === "ask").map((o) => ({ price: o.price, slots: o.slots, stats: o.stats }));
-    const parts = [];
+    const parts = [], jobs = [];
     for (const k of want) {
       const book = books[k]; if (!book) continue;
       const set = scrolls ? scrolls : sl ? usable(scrollSet({ slot: sl, stat: catalogStat(k), hubScrolls: sc.hubScrolls, market: sc.market, facts: sc.facts, kbRows: sc.kbRows, npc: sc.npc })) : [];
-      const statRows = book.base === 0 ? rows.map((r) => (Number.isFinite(r.stats?.[k]) || !Number.isFinite(r.slots) ? r : { ...r, stats: { ...r.stats, [k]: 0 } })) : rows;
-      // resale as Scroll Lab values it: outliers fenced out, a sale pays what sales showed against asks, unlisted states only at the NPC price
-      const kept = cleanListings(statRows, { stat: k }).kept;
-      const asked = strictMarket(buildMarket(kept, { stat: k, maxSlots: book.slots, minListings: 3, sellFactor: sellFactor(first.item) }), { npc: Number(first.base.npc_price) || 0, scrolls: set });
-      const sold = (first.obs || []).filter((o) => o.kind === "sold").map((o) => ({ price: o.price, slots: o.slots, stats: book.base === 0 && !Number.isFinite(o.stats?.[k]) ? { ...o.stats, [k]: 0 } : o.stats }));
-      const market = soldAwareMarket(asked, sold, { stat: k });
-      const routes0 = set.length ? variantRoutes({ book, scrolls: set, market }) : book.variants.map((v) => ({ ...v, buy: v.price }));
-      const fin = (x) => (Number.isFinite(x) ? x : null);
-      const routes = routes0.map((r) => ({ ...r, value: fin(r.value), profit: fin(r.profit), firsts: (r.firsts || []).map((f) => ({ ...f, profit: fin(f.profit) })) }));
-      let reach = null;
-      if (target != null && set.length) {
-        const starts = [...book.variants.map((v) => ({ ...v, s: book.slots })), ...(book.scrolled || [])].filter((v) => v.price > 0).map((v) => ({ s: v.s, g: v.g, price: v.price, min: v.askMin ?? v.price }));   // clean, partly or fully scrolled: whichever is cheapest
-        reach = starts.length ? buildCost({ starts, scrolls: set, market, target }) : null;
-      }
+      const sold = (first.obs || []).filter((o) => o.kind === "sold").map((o) => ({ price: o.price, slots: o.slots, stats: o.stats }));
+      jobs.push({ k, book, set, sold });
+    }
+    // resale as Scroll Lab values it (outliers fenced out, sales against asks, unlisted states only at the NPC price) and every route: worked out by the hub
+    const calc = await postStats(jobs.map((j) => ({ stat: j.k, book: j.book, scrolls: j.set, asks: rows, sold: j.sold, npcPrice: Number(first.base.npc_price) || 0, sellFactor: sellFactor(first.item), target })));
+    for (const { k, book, set } of jobs) {
+      const { routes, scrRoutes, reach } = calc.find((c) => c.stat === k);
       const name = STAT_LABEL[catalogStat(k)] || k;
       /** @type {{ key: string, label: string, num?: boolean, title?: string, value?: (r: any) => unknown, cell: (r: any) => unknown }[]} */
       const cols = [
@@ -87,9 +83,6 @@ export async function mountVariantPanel(host, opts = {}) {
         { key: "gain", label: `Expected +${name}`, num: true, cell: (r) => (r.gain != null ? fmt(r.gain, 1) : "—") },
         { key: "firstScroll", label: "Slot 1", title: "Each scroll on the first slot, then the best plan; best first", value: (r) => r.firsts?.[0]?.profit, cell: (r) => (r.firsts?.length ? r.firsts.slice(0, 4).map((f, i) => html`${i ? html`<br>` : ""}${f.scroll}: ${f.profit != null ? meso(f.profit) : "—"}`) : r.firstScroll || "") },
       );
-      const fixR = (r) => ({ ...r, value: fin(r.value), profit: fin(r.profit), firsts: (r.firsts || []).map((f) => ({ ...f, profit: fin(f.profit) })) });
-      const scr = (book.scrolled || []).filter((v) => v.price > 0);
-      const scrRoutes = (set.length ? variantRoutes({ book, scrolls: set, market, rows: scr }) : scr.map((v) => ({ ...v, buy: v.price }))).map(fixR);
       const scrCols = [{ key: "s", label: "State", num: true, value: (r) => r.s * 1000 + r.g, cell: (r) => `${r.label}: ${name} ${r.g}, ${r.s}/${book.slots} slots left` }, ...cols.slice(1)];
       parts.push(html`<h4>${name} <span class="small muted">base ${book.base}, ${book.slots} slots; market showed ${book.range ? `${book.range.min >= 0 ? "+" : ""}${book.range.min} to +${book.range.max}` : "no clean item"}</span></h4>
         ${tableView({ columns: cols, rows: routes.filter((r) => shown()[kindOf(r)]), sort: { key: "delta", dir: 1 }, empty: "No clean item of the variants you picked was listed or sold in 30 days." })}
