@@ -67,7 +67,7 @@ export async function mountVariantPanel(host, opts = {}) {
       jobs.push({ k, book, set, sold });
     }
     // resale as Scroll Lab values it (outliers fenced out, sales against asks, unlisted states only at the NPC price) and every route: worked out by the hub
-    const calc = await postStats(jobs.map((j) => ({ stat: j.k, book: j.book, scrolls: j.set, asks: rows, sold: j.sold, npcPrice: Number(first.base.npc_price) || 0, sellFactor: sellFactor(first.item), target })));
+    const calc = !jobs.length ? [] : await postStats(jobs.map((j) => ({ stat: j.k, book: j.book, scrolls: j.set, asks: rows, sold: j.sold, npcPrice: Number(first.base.npc_price) || 0, sellFactor: sellFactor(first.item), target })));
     for (const { k, book, set } of jobs) {
       const { routes, scrRoutes, reach } = calc.find((c) => c.stat === k);
       const name = STAT_LABEL[catalogStat(k)] || k;
