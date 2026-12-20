@@ -172,3 +172,13 @@
 :root[data-ui-style="maple-pixel"] ::-webkit-scrollbar-thumb { background: var(--ms-p-scr-thumb0) repeat-y 0 0 / 100% calc(12px * var(--ms-scale, 1)); }
 :root[data-ui-style="maple-pixel"] ::-webkit-scrollbar-thumb:hover { background-image: var(--ms-p-scr-thumb1); }
 :root[data-ui-style="maple-pixel"] ::-webkit-scrollbar-thumb:active { background-image: var(--ms-p-scr-thumb2); }
+
+/* E5: item slot and panel. .ms-slot frames one item icon (--ms-slot: size in game px, default 36); data-grade 1..4 tints the inner edge. .ms-panel is a framed block
+   (no title bar) for stats and notes; both fall back to flat token styling without the atlas. */
+.ms-slot { --s: var(--ms-scale, 1); display: inline-grid; place-items: center; box-sizing: border-box; width: calc(var(--ms-slot, 36px) * var(--s)); height: calc(var(--ms-slot, 36px) * var(--s)); padding: calc(2px * var(--s)); background: var(--ms-bg-2, var(--panel-2)); border: calc(2px * var(--s)) solid var(--ms-frame, var(--border)); box-shadow: inset 0 0 0 calc(1px * var(--s)) var(--ms-slot-edge, transparent); image-rendering: pixelated; vertical-align: middle; }
+.ms-slot > img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.ms-slot[data-grade="1"] { --ms-slot-edge: var(--ms-accent, #4a90d9); } .ms-slot[data-grade="2"] { --ms-slot-edge: var(--ms-gold, #d9a441); }
+.ms-slot[data-grade="3"] { --ms-slot-edge: var(--ms-purple, #9b6fd1); } .ms-slot[data-grade="4"] { --ms-slot-edge: var(--ms-green, #4cc38a); }
+.ms-panel { --s: var(--ms-scale, 1); padding: calc(8px * var(--s)); color: var(--ms-ink, inherit); background: var(--ms-surface, var(--panel)); border: calc(2px * var(--s)) solid var(--ms-frame, var(--border)); border-radius: 0; }
+:root[data-ui-style="maple-pixel"] .ms-tip { border: calc(13px * var(--ms-scale, 1)) solid transparent; border-image: var(--ms-p-frame-tip) 13 fill / calc(13px * var(--ms-scale, 1)) stretch; background: none; }
+:root[data-ui-style="maple-pixel"] .ms-panel { border: calc(13px * var(--ms-scale, 1)) solid transparent; border-image: var(--ms-p-frame-tip) 13 fill / calc(13px * var(--ms-scale, 1)) stretch; background: none; }

@@ -259,3 +259,5 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 .error-banner .request-id { margin-left: auto; font-size: .85em; opacity: .7; }
 .freshness { font-size: .85em; opacity: .8; }
 .freshness.stale { opacity: 1; font-weight: 600; }
+.item-link { color: inherit; text-decoration: underline dotted; text-underline-offset: 0.2em; }
+.item-link:hover, .item-link:focus-visible { color: var(--accent); text-decoration-style: solid; }
