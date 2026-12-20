@@ -1,49 +1,55 @@
-// Page / panel loading overlay with a ring, percentage, time left and a live line of what the back end is doing.
-// Pages that never call it are unaffected. Styles: design/shell.css (.page-loader).
+// THE loader for every MSClassic page and app (and Personal / Monoframe where they load from the hub): one ring, the percentage,
+// the time left, what is loading right now and what the back end is doing. Driven by real counts and steps, never by a timer.
+// Styles: design/shell.css (.page-loader). The older `loading` object (loading.mjs) is a thin front for the same single loader.
 //
 //   import { startLoad } from "/shared/js/loader.mjs";
 //   const load = startLoad({ label: "Loading catalog" });
-//   load.step("Reading items", 1, 7);   // text, steps done, steps total
-//   load.done();                        // or load.fail(err)
+//   load.step("Reading items and prices", 1, 7, "Hub: /api/items");   // what, steps done, steps total, back-end line
+//   load.done();                                                        // or load.fail(err)
 //
-// While it shows, the rest of the page is inert (frozen) and dimmed/blurred. Safety: removed by itself after `maxMs` (default 30 s).
+// There is only ever one loader on a page: asking for a second one reuses it with the new title. While it shows, the page is
+// inert (frozen) and dimmed. Safety: removed by itself after `maxMs` (default 30 s) so a bug never traps the page.
 import { html, render } from "./view.mjs";
-import { loading as veil } from "./loading.mjs";
-import { percent, estimateRemainingMs, formatRemaining } from "./load-math.mjs";
+import { createProgress, formatRemaining } from "./load-math.mjs";
+import { adoptCss } from "./css-sheet.mjs";
+import { LOADER_CSS } from "./loader-css.mjs";
 
-/** @param {{ label?: string, maxMs?: number }} [o] */
-export function startLoad({ label = "Loading", maxMs = 30000 } = {}) {
+const R = 34, C = 2 * Math.PI * R;
+/** @type {ReturnType<typeof make> | null} */ let current = null;
+
+/** @param {string} label @param {number} maxMs */
+function make(label, maxMs) {
+  adoptCss(LOADER_CSS, document, window, "page-loader");
   const root = document.documentElement;
-  try { veil.done(); } catch { /* the older grey veil is replaced by this one: never two at once */ }
   const host = document.createElement("div");
   host.className = "page-loader";
   host.setAttribute("role", "progressbar");
-  host.setAttribute("aria-label", label);
   host.setAttribute("aria-valuemin", "0");
   host.setAttribute("aria-valuemax", "100");
-  const frozen = /** @type {HTMLElement[]} */ ([...document.body.children].filter((n) => n instanceof HTMLElement && !n.inert && !n.classList.contains("sprite-cursor") && !n.classList.contains("loading-veil")));
+  const frozen = /** @type {HTMLElement[]} */ ([...document.body.children].filter((n) => n instanceof HTMLElement && !n.inert && !n.classList.contains("sprite-cursor")));
   for (const n of frozen) n.inert = true;
   root.setAttribute("data-page-loading", "");
+  root.setAttribute("data-loading", "");
   document.body.append(host);
-
-  let text = label, done = 0, total = 0, last = performance.now(), closed = false, failed = "";
-  /** @type {number[]} */ const durations = [];
+  const prog = createProgress();
+  let title = label, closed = false, guardMs = maxMs;
   /** @type {ReturnType<typeof setTimeout>} */ let guard;
 
   const draw = () => {
-    const pct = failed ? 100 : percent(done, total);
-    const left = failed ? null : estimateRemainingMs({ durations, done, total });
-    host.setAttribute("aria-valuenow", String(pct));
-    host.setAttribute("aria-valuetext", failed ? `Failed: ${failed}` : `${pct} percent, ${formatRemaining(left)}`);
-    const C = 2 * Math.PI * 34;
-    render(html`<div class="page-loader__box ${failed ? "is-failed" : ""}">
-      <b class="page-loader__title">${label}</b>
+    if (closed) return;
+    const s = prog.snapshot();
+    host.setAttribute("aria-label", title);
+    host.setAttribute("aria-valuenow", String(s.pct));
+    host.setAttribute("aria-valuetext", s.failed ? s.text : `${s.pct} percent, ${formatRemaining(s.leftMs)}. ${s.text}`);
+    render(html`<div class="page-loader__box ${s.failed ? "is-failed" : ""}">
+      <b class="page-loader__title">${title}</b>
       <div class="page-loader__ring" aria-hidden="true">
-        <svg viewBox="0 0 80 80" width="132" height="132"><circle class="loading-track" cx="40" cy="40" r="34"/><circle class="loading-fill" cx="40" cy="40" r="34" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct / 100)).toFixed(1)}" transform="rotate(-90 40 40)"/></svg>
-        <span class="page-loader__pct">${pct}%</span>
+        <svg viewBox="0 0 80 80" width="132" height="132"><circle class="loading-track" cx="40" cy="40" r=${R}/><circle class="loading-fill" cx="40" cy="40" r=${R} stroke-dasharray=${C.toFixed(1)} stroke-dashoffset=${(C * (1 - s.pct / 100)).toFixed(1)} transform="rotate(-90 40 40)"/></svg>
+        <span class="page-loader__pct">${s.pct}%</span>
       </div>
-      <div class="page-loader__meta" aria-hidden="true"><span>${failed ? "failed" : formatRemaining(left)}</span></div>
-      <p class="page-loader__now" aria-live="polite">${failed ? `Failed: ${failed}` : text}</p>
+      <div class="page-loader__meta" aria-hidden="true"><span>${s.failed ? "failed" : formatRemaining(s.leftMs)}</span></div>
+      <p class="page-loader__now" aria-live="polite">${s.text}</p>
+      ${s.backend ? html`<p class="page-loader__backend">${s.backend}</p>` : ""}
     </div>`, host);
   };
   const close = () => {
@@ -52,36 +58,45 @@ export function startLoad({ label = "Loading", maxMs = 30000 } = {}) {
     host.remove();
     for (const n of frozen) n.inert = false;
     root.removeAttribute("data-page-loading");
+    root.removeAttribute("data-loading");
+    if (current === api) current = null;
   };
-  guard = setTimeout(close, maxMs);
-  draw();
-
-  return {
-    /** @param {string} [msg] @param {number} [doneCount] @param {number} [totalCount] */
-    step(msg, doneCount, totalCount) {
-      if (closed) return;
-      if (msg) text = msg;
-      if (typeof totalCount === "number") total = totalCount;
-      if (typeof doneCount === "number") {
-        const now = performance.now();
-        const gained = Math.max(0, doneCount - done);
-        if (gained > 0) for (let i = 0; i < gained; i++) durations.push((now - last) / gained);
-        if (gained > 0) last = now;
-        done = doneCount;
-      }
-      draw();
+  const arm = () => { clearTimeout(guard); guard = setTimeout(close, guardMs); };
+  const api = {
+    /** What is loading, steps done of total, and what the back end is doing. @param {string} [msg] @param {number} [d] @param {number} [t] @param {string} [backend] */
+    step(msg, d, t, backend) { if (closed) return; prog.step(msg, d, t, backend); draw(); },
+    /** A stage with no count (0..1); ignored for the percentage once counts are in use. @param {string} msg @param {number} f */
+    fraction(msg, f) { if (closed) return; prog.fraction(msg, f); draw(); },
+    /** Count one promise as a step: the percentage moves when it settles. @template T @param {Promise<T>} p @param {string} what @param {string} [backend] @returns {Promise<T>} */
+    track(p, what, backend) {
+      const s0 = prog.snapshot();
+      prog.step(what, s0.counted ? s0.done : 0, (s0.counted ? s0.total : 0) + 1, backend); draw();
+      const fin = () => { const s = prog.snapshot(); prog.step(undefined, s.done + 1, s.total); draw(); };
+      return Promise.resolve(p).then((v) => { fin(); return v; }, (e) => { fin(); throw e; });
     },
-    done() { if (closed) return; done = total || done; draw(); close(); },
+    /** Same loader, new title and fresh counts (the next stage of the page). @param {string} [newLabel] @param {number} [ms] */
+    reuse(newLabel, ms) { if (closed) return; if (newLabel) title = newLabel; if (ms) guardMs = ms; prog.restart(newLabel || title); arm(); draw(); },
+    done() { if (closed) return; prog.finish(); draw(); close(); },
     /** @param {unknown} err */
     fail(err) {
       if (closed) return;
-      failed = String(/** @type {{ message?: string }} */ (err)?.message || err || "error");
-      draw();
-      clearTimeout(guard);
-      guard = setTimeout(close, 2500);
+      prog.fail(String(/** @type {{ message?: string }} */ (err)?.message || err || "error"));
+      draw(); guardMs = 2500; arm();
       for (const n of frozen) n.inert = false;   // let the user act again at once
       root.removeAttribute("data-page-loading");
     },
     get active() { return !closed; },
   };
+  arm(); draw();
+  return api;
 }
+
+/** Start the page's loader, or reuse the one that is already showing. @param {{ label?: string, maxMs?: number }} [o] */
+export function startLoad({ label = "Loading", maxMs = 30000 } = {}) {
+  if (current?.active) { current.reuse(label, maxMs); return current; }
+  current = make(label, maxMs);
+  return current;
+}
+
+/** The loader that is showing now, if any. */
+export function activeLoad() { return current?.active ? current : null; }
