@@ -124,7 +124,7 @@ input::placeholder { color: var(--muted); opacity: .8; }
    (<br><small class="muted">) for the detail instead of an extra column; numbers stay on one line. */
 .sort-table--fit { inline-size: 100%; table-layout: auto; --table-min: 0; min-inline-size: 0; }
 .sort-table--fit th, .sort-table--fit th .tt-sort { white-space: normal; line-height: 1.15; }
-.sort-table--fit td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+.sort-table--fit td { white-space: normal; overflow-wrap: break-word; vertical-align: top; }
 .sort-table--fit td small { display: inline-block; line-height: 1.2; }
 .sort-table--fit td.num > :first-child { white-space: nowrap; }
 

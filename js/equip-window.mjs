@@ -66,7 +66,7 @@ export function renderEquipWindow(host, opts = {}) {
     </div>`;
   });
 
-  fresh(html`<div class="eqw ms-panel" role="group" aria-label="Equipment inventory">
+  fresh(html`<div class="eqw ms-panel ms-panel--game" role="group" aria-label="Equipment inventory">
     <div class="eqw__head"><span>EQUIPMENT INVENTORY</span><span aria-hidden="true">✕</span></div>
     <div class="eqw__tabs" aria-hidden="true"><span class="eqw__tab is-on">Equip</span><span class="eqw__tab">Deco</span><span class="eqw__tab">Beauty</span></div>
     <div class="eqw__body">${PAPER}<div class="eqw__grid">${cells}</div></div>

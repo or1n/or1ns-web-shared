@@ -84,8 +84,13 @@
 :root { --control-h: 2.25rem; --row-h: 2.5rem; --btn-h: 2.25rem; --btn-h-sm: 1.9rem; --icon-sm: 1.5rem; --icon-md: 2rem; --icon-lg: 2.75rem; }
 .btn { min-height: var(--btn-h); } .btn--sm { min-height: var(--btn-h-sm); }
 .sort-table tbody td { height: var(--row-h); }
-.item-icon, .pp-icon { width: var(--icon-md); height: var(--icon-md); object-fit: contain; image-rendering: pixelated; }
-.item-icon--lg { width: var(--icon-lg); height: var(--icon-lg); }
+/* The ONE item icon definition (js/item-icon.mjs sets --icon-size from its size option; no app overrides the width). */
+.item-icon, .pp-icon { --icon-size: var(--icon-md); width: var(--icon-size); height: var(--icon-size); min-width: var(--icon-size); object-fit: contain; image-rendering: pixelated; flex: none; vertical-align: middle; }
+.item-icon--lg { --icon-size: var(--icon-lg); }
+.item-icon--empty { display: inline-grid; place-items: center; box-sizing: border-box; border: 1px dashed var(--border); color: var(--muted); font-size: .7rem; }
+.icon-cell { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.icon-cell > :not(.item-icon):not(.noicon):not(.ms-slot) { min-width: 0; overflow-wrap: break-word; }
+.sort-table td:has(> .icon-cell), .sort-table td.icon-col { min-inline-size: calc(var(--icon-md) + 9rem); }
 
 /* ---- patterns shared by every app (an app sets only its own value) ---- */
 /* Views (the screens an app switches between with tabs): hidden until active. An app chooses how its active view lays out with

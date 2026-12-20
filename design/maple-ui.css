@@ -12,9 +12,7 @@
 :root[data-theme="dark"] { --st-pink: #b83c6d; --st-green: #7a8e22; --st-blue: #3f6ca5; --st-cell: #3b352a; --st-cell-ink: #f1e6d0; }
 
 /* ---- Item icon: the game's art, crisp ---- */
-.item-icon { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; flex: 0 0 auto; }
-.item-icon--lg { width: 64px; height: 64px; }
-.item-icon--empty { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px dashed var(--border); color: var(--muted); font-size: 0.7rem; }
+/* item icon size: components-app.css (single definition) */
 .stat-chips { display: flex; flex-wrap: wrap; gap: 3px; }
 .stat-chip { display: inline-flex; gap: 0.25rem; align-items: baseline; padding: 0 0.4rem; font-size: 0.68rem; font-weight: 700; line-height: 1.5; background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border)); color: var(--fg); white-space: nowrap; }
 .stat-chip--good { background: var(--good-bg); border-color: color-mix(in srgb, var(--good) 40%, transparent); }
@@ -180,11 +178,9 @@
 .ms-slot > img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .ms-slot[data-grade="1"] { --ms-slot-edge: var(--ms-accent, #4a90d9); } .ms-slot[data-grade="2"] { --ms-slot-edge: var(--ms-gold, #d9a441); }
 .ms-slot[data-grade="3"] { --ms-slot-edge: var(--ms-purple, #9b6fd1); } .ms-slot[data-grade="4"] { --ms-slot-edge: var(--ms-green, #4cc38a); }
-.ms-panel { --s: var(--ms-scale, 1); padding: calc(8px * var(--s)); color: var(--ms-ink, inherit); background: var(--ms-surface, var(--panel)); border: calc(2px * var(--s)) solid var(--ms-frame, var(--border)); border-radius: 0; }
+.ms-panel--game { --s: var(--ms-scale, 1); padding: calc(8px * var(--s)); color: var(--ms-ink, inherit); background: var(--ms-surface, var(--panel)); border: calc(2px * var(--s)) solid var(--ms-frame, var(--border)); border-radius: 0; }
 :root[data-ui-style="maple-pixel"] .ms-tip { border: calc(13px * var(--ms-scale, 1)) solid transparent; border-image: var(--ms-p-frame-tip) 13 fill / calc(13px * var(--ms-scale, 1)) stretch; background: none; }
-:root[data-ui-style="maple-pixel"] .ms-panel { border: calc(13px * var(--ms-scale, 1)) solid transparent; border-image: var(--ms-p-frame-tip) 13 fill / calc(13px * var(--ms-scale, 1)) stretch; background: none; }
+:root[data-ui-style="maple-pixel"] .ms-panel--game { border: calc(13px * var(--ms-scale, 1)) solid transparent; border-image: var(--ms-p-frame-tip) 13 fill / calc(13px * var(--ms-scale, 1)) stretch; background: none; }
 
 /* E6: shared item icon (js/item-icon.mjs). Pixel art stays crisp; a missing picture is a dashed "?" box of the same size. */
-.item-icon { image-rendering: pixelated; object-fit: contain; flex: none; vertical-align: middle; }
-.item-icon--empty { display: inline-grid; place-items: center; box-sizing: border-box; border: 1px dashed var(--border); color: var(--muted); font-size: .7rem; }
 .item-ic-link { display: inline-block; line-height: 0; }
