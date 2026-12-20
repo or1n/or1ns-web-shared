@@ -5,13 +5,33 @@
 import { html, live, ref, sty } from "./view.mjs";
 import { OPS, STATS, normalizeFilter, describe, savedFilters } from "./stat-filter.mjs";
 
-/** @param {string} key @returns {{ filter: any, perPoint: string, saved: any[] }} */
-export function loadStatFilter(key) {
-  try { const j = JSON.parse(localStorage.getItem(key) || "{}"); return { filter: normalizeFilter(j.filter), perPoint: STATS.some(([k]) => k === j.perPoint) ? j.perPoint : "", saved: savedFilters.normalize(j.saved) }; }
-  catch { return { filter: normalizeFilter(null), perPoint: "", saved: [] }; }
+const HUB = "/api/saved-filters";
+/** Loads the filter from localStorage; the saved list also comes from the hub (GET ${HUB}) when it has one, then onHydrate(state) runs so the caller can redraw.
+ * @param {string} key @param {(s: { filter: any, perPoint: string, saved: any[] }) => void} [onHydrate] @returns {{ filter: any, perPoint: string, saved: any[] }} */
+export function loadStatFilter(key, onHydrate) {
+  let st;
+  try { const j = JSON.parse(localStorage.getItem(key) || "{}"); st = { filter: normalizeFilter(j.filter), perPoint: STATS.some(([k]) => k === j.perPoint) ? j.perPoint : "", saved: savedFilters.normalize(j.saved) }; }
+  catch { st = { filter: normalizeFilter(null), perPoint: "", saved: [] }; }
+  if (onHydrate && typeof fetch === "function") {
+    fetch(HUB, { headers: { accept: "application/json" } }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (!j) return;
+      const server = savedFilters.normalize(j.saved);
+      if (server.length) { st.saved = server; storeStatFilter(key, st, false); onHydrate(st); }
+      else if (st.saved.length) putSaved(st.saved);   // first run: push what this browser already had
+    }).catch(() => { /* hub offline: localStorage stays the copy */ });
+  }
+  return st;
 }
-/** @param {string} key @param {{ filter: any, perPoint: string, saved: any[] }} s */
-export function storeStatFilter(key, s) { try { localStorage.setItem(key, JSON.stringify({ filter: s.filter, perPoint: s.perPoint, saved: s.saved })); } catch { /* blocked */ } }
+/** @param {any[]} saved */
+function putSaved(saved) {
+  if (typeof fetch !== "function") return;
+  fetch(HUB, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ saved }) }).catch(() => { /* offline: localStorage copy stays */ });
+}
+/** @param {string} key @param {{ filter: any, perPoint: string, saved: any[] }} s @param {boolean} [sync] */
+export function storeStatFilter(key, s, sync = true) {
+  try { localStorage.setItem(key, JSON.stringify({ filter: s.filter, perPoint: s.perPoint, saved: s.saved })); } catch { /* blocked */ }
+  if (sync) putSaved(s.saved);
+}
 
 /**
  * @param {{ filter: any, perPoint?: string, saved?: any[], stats?: Array<[string, string]>, onFilter: (f: any) => void, onPerPoint?: (stat: string) => void, onSaved?: (list: any[]) => void }} o
