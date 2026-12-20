@@ -104,6 +104,7 @@ and `forms.css` instead of `ui.css`, and so get the same parts in their own colo
 | Item slot | `.ms-slot > img`, `--ms-slot` (size in game px, default 36), `data-grade` 1 to 4 (inner edge tint) | one item icon in a framed square; the icon is the hub's own `/data/icons/game/<game id>.png`, scaled pixelated | hub item page |
 | Gauge, check, select, digits | `.ms-gauge > i[--p]`, `.ms-check`, `.ms-select`, `.ms-num > .ms-d0..9` | percent via `--p`; digits are atlas sprites | loaders, hub |
 | Item link | `js/item-link.mjs` `itemHref({ id, name })`, `itemLink(item, text?)` | `<a class="item-link">` to `/hub/item.html?id=` (or `?name=`, looked up by exact name); text defaults to the name | market, sin-builder, scroll-lab |
+| Item icon | `js/item-icon.mjs` `itemIcon(item, { size, frame, grade, alt, eager, href, cls })`, `iconSrc(raw)` | The game-extract picture through the hub (`/data/icons/game/..`, `/api/icon?src=`; other sites give none): lazy, crisp pixels, a dashed "?" box when missing or on load error, optional `.ms-slot` frame and grade. Art credit: Nexon | scroll-lab, sin-builder, market, nx-portfolio, hub wiki and item page |
 | Equipment window | `equip-window.mjs` | slots, picker per slot, price, stats | sin-builder |
 | Stat window | `stat-window.mjs` | coloured labels, cream cells, editable rows | sin-builder |
 | Piece picker | `piece-picker.mjs` | filters refresh live; `always` / `pin` pieces | sin-builder |
@@ -209,3 +210,9 @@ Every table header and every sort chip toggles ascending / descending when click
 ## Maple-look kit (ROADMAP E5)
 
 Source of the art: only the hub's own game extract (`msclassic/apps/hub/data/sprites/ui`), built into a private, git-ignored atlas by `hub/tools/build-ui-atlas.mjs`; the committed `design/maple/demo/` holds flat stand-ins. Scaling is free but always sharp (`image-rendering: pixelated`, `--ms-scale`). No 3rd or 4th job art. Options are in the table above (Plans and game windows); colours come from `design/tokens/maple.tokens.json` and reach C# through `MapleTokens.xaml` (MWatch). Everything is class-based or adopted through `js/css-sheet.mjs`, so the CSP needs no inline style.
+
+## Item icons, panels and blue (2026-12)
+- **One item icon size:** `.item-icon` is defined once, in `design/components-app.css`, and sized by `--icon-size` (default `--icon-md`, `--icon-lg` for `.item-icon--lg`). `itemIcon(item, { size })` (js/item-icon.mjs) sets `--icon-size` for you. Apps never set `.item-icon { width }`; to change a context set `--icon-size` (sin-builder `.bcell`, `.st-compact`). Icons never shrink (`flex: none`) and stay pixelated.
+- **Item name column:** `.icon-cell` (shared) holds icon + name; table cells with it get a minimum width, and `.sort-table--fit` cells break only at word boundaries (`overflow-wrap: break-word`).
+- **Panels:** plain `.ms-panel` is palette-based (`--panel`, `--border`). The game's tooltip sprite frame is only on `.ms-panel--game` (equipment window); never put it on content blocks.
+- **Blue:** the dark border token `line` is neutral (#363a3e), no blue tint. Blue is allowed only as `--info` / `--mp` / `--st-blue` / item grade 1 (semantic). `design/no-raw-blue.test.mjs` fails when a CSS file gains a raw blue hex beyond `no-raw-blue.known.json`.
