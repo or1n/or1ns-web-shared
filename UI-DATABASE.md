@@ -96,6 +96,14 @@ and `forms.css` instead of `ui.css`, and so get the same parts in their own colo
 | Outcome list | `outcomeList(rows)`, `.outcomes` | every way something can end: probability, bar, what happens, value | scroll-lab |
 | Step head | `stepHead(n, title, sub)` | numbered section heading | scroll-lab |
 | KPI block | `kpiBlock(items)`, `.kpis--block` | big value + label, tone `good` / `bad` | scroll-lab |
+| Maple button | `.ms-btn` (`design/maple-ui.css`) | states normal / hover / pressed / disabled; `aria-busy="true"` shows progress; sprite frame in `data-ui-style="maple-pixel"`, flat tokens otherwise; size by `--ms-scale` (any factor, pixelated) | hub item page |
+| Maple tabs | `.ms-tab[aria-selected]` | on / off tab; sprite fill in maple-pixel mode | maple-ui demo |
+| Maple window | `.ms-window` + `.ms-window__bar` + `.ms-window__body` | title bar (drag-bar sprite) and 9-slice frame; `.tile-surface.ms-window` keeps a flat frame for data tiles | hub |
+| Maple panel | `.ms-panel` | framed block without a title bar; 9-slice `frame-tip` sprite in maple-pixel mode | hub item page |
+| Maple tooltip | `.ms-tip` | gold-edged tooltip frame; 9-slice sprite in maple-pixel mode | extension, hub |
+| Item slot | `.ms-slot > img`, `--ms-slot` (size in game px, default 36), `data-grade` 1 to 4 (inner edge tint) | one item icon in a framed square; the icon is the hub's own `/data/icons/game/<game id>.png`, scaled pixelated | hub item page |
+| Gauge, check, select, digits | `.ms-gauge > i[--p]`, `.ms-check`, `.ms-select`, `.ms-num > .ms-d0..9` | percent via `--p`; digits are atlas sprites | loaders, hub |
+| Item link | `js/item-link.mjs` `itemHref({ id, name })`, `itemLink(item, text?)` | `<a class="item-link">` to `/hub/item.html?id=` (or `?name=`, looked up by exact name); text defaults to the name | market, sin-builder, scroll-lab |
 | Equipment window | `equip-window.mjs` | slots, picker per slot, price, stats | sin-builder |
 | Stat window | `stat-window.mjs` | coloured labels, cream cells, editable rows | sin-builder |
 | Piece picker | `piece-picker.mjs` | filters refresh live; `always` / `pin` pieces | sin-builder |
@@ -197,3 +205,7 @@ Every table header and every sort chip toggles ascending / descending when click
 - **HTTP rules for `/shared/` (`sharedCacheControl` in `node/http.mjs`):** `?v=<fingerprint>` equal to the file's current fingerprint = `max-age=31536000, immutable`; a wrong `v` or no `v` on HTML/CSS/JS = `no-cache` (ETag, 304), so dev edits show at once. Pictures and icons = 1 day + 7 days stale-while-revalidate, ETag too. Fonts 1 week. `vendor/` 1 hour. Brotli unchanged. Get fingerprints with `GET /shared/__v?p=js/a.mjs,design/x.css` (max 100 paths). An app's own icon route (for example the hub's `/data/icons`) should use the same `sharedCacheControl`-style header.
 - **Layout cache (`js/early-ui.js`):** a plain external script in `<head>` (no inline script). It reads `localStorage["msc.ui.v1"]` = `{ v:1, nav, shape, collapsed }` and the theme cookie, and sets `html[data-theme]`, `html[data-shape]` and `.frame[data-nav|data-collapsed]` before first render. `shell.mjs` writes the cache whenever a choice changes and after it seeds; the hub prefs (`/api/prefs`) remain the truth and update it after load. A missing, broken or other-version value is ignored. Cursor size keeps its own key (`cursor-scale`), section collapse keeps `msc.collapsed.v1`; both are read synchronously at init.
 - **Service worker:** not used. HTTP caching above gives the repeat-visit gain; a worker would also pin stale shell files while several agents edit shared files, and `serviceWorker.register` is a Trusted Types sink that needs an extra policy.
+
+## Maple-look kit (ROADMAP E5)
+
+Source of the art: only the hub's own game extract (`msclassic/apps/hub/data/sprites/ui`), built into a private, git-ignored atlas by `hub/tools/build-ui-atlas.mjs`; the committed `design/maple/demo/` holds flat stand-ins. Scaling is free but always sharp (`image-rendering: pixelated`, `--ms-scale`). No 3rd or 4th job art. Options are in the table above (Plans and game windows); colours come from `design/tokens/maple.tokens.json` and reach C# through `MapleTokens.xaml` (MWatch). Everything is class-based or adopted through `js/css-sheet.mjs`, so the CSP needs no inline style.
