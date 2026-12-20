@@ -285,3 +285,7 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 html[data-shell="minimal"] .topbar { background: transparent !important; border: 0 !important; box-shadow: none !important; }
 
 
+
+/* the app name and the language switch keep a readable contrast on light and dark (WCAG 1.4.3) */
+:root[data-theme="light"] .brand__game { color: color-mix(in srgb, var(--accent) 65%, #000); }
+[data-lang-toggle] > .muted { color: var(--fg); }

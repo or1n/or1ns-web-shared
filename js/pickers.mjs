@@ -86,7 +86,8 @@ export function enhanceSelect(select) {
   // A <label for> pointing at the select now focuses the button.
   if (select.id) document.querySelectorAll(`label[for="${CSS.escape(select.id)}"]`).forEach((l) => l.addEventListener("click", (e) => { e.preventDefault(); btn.focus(); }));
 
-  const render = () => { label.textContent = select.selectedOptions[0]?.textContent.trim() || " "; };
+  // the button's name holds the visible text too (WCAG 2.5.3, e.g. "Preset: Default"), not only the native control's aria-label
+  const render = () => { label.textContent = select.selectedOptions[0]?.textContent.trim() || " "; const n = select.getAttribute("aria-label"), t = label.textContent.trim(); if (n && t) btn.setAttribute("aria-label", `${n}: ${t}`); };
   mirror(select, btn, render);
 
   const open = () => {
