@@ -143,7 +143,7 @@ a:hover { text-decoration-thickness: 2px; }
   content: ""; display: inline-grid; place-items: center; flex: 0 0 auto; width: 0.9rem; height: 0.9rem;
   font-size: 0.72rem; font-weight: 900; line-height: 1; border: 1.5px solid var(--series); background: transparent;
 }
-.chip-toggle[aria-pressed="false"] { opacity: .55; border-style: dashed; text-decoration: line-through; text-decoration-thickness: 1px; }
+.chip-toggle[aria-pressed="false"] { opacity: .95; border-style: dashed; text-decoration: line-through; text-decoration-thickness: 1px; }
 .chip-toggle[aria-pressed="true"] { --c-bg: color-mix(in srgb, var(--series) 16%, var(--panel)); --c-fg: var(--fg); --c-bd: var(--series); --c-state: var(--series); box-shadow: 0 0 0 1px var(--series), 0 0 10px color-mix(in srgb, var(--series) 55%, transparent); }
 .chip-toggle[aria-pressed="true"]::before { content: "\2713"; background: var(--series); color: #fff; border-color: var(--series); }
 .series-toggles { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
