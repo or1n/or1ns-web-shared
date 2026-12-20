@@ -178,7 +178,11 @@ export function sendFast(req, res, status, headers, body, pre = null) {
 }
 
 /** Origins on this PC: any port of 127.0.0.1 / localhost. */
-export const localOrigin = (o) => (o && /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(o) ? o : null);
+export const localOrigin = (o) => {
+  if (!o) return null;
+  if (/^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(o)) return o;
+  return (config.publicOrigins || []).includes(o) ? o : null;   // https://name when a suite is served behind a proxy (default: none)
+};
 
 /**
  * Cross-site request forgery check for anything that changes data. A browser on another site can send a POST to this PC
