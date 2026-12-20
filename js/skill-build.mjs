@@ -1,7 +1,6 @@
 // Skill build: a character's skills per job with the skill points it can spend. One table for every app (Sin Builder, Maple Watch).
 // Data comes from the hub (/api/skill-build: job line, SP per job, max levels, icons, buff lengths per level); the limits come from
-// the hub's formulas (/formulas/jobs.mjs), so both apps cap levels the same way. Levels are kept by skill name: { "Haste": 20 }.
-import { clampLevels } from "/formulas/jobs.mjs";
+// the same answer's limits (max level per skill, SP per job), so both apps cap levels the same way. Levels are kept by skill name: { "Haste": 20 }.
 import { html, nothing, sty } from "./view.mjs";
 
 const cache = new Map();
@@ -18,7 +17,14 @@ export async function loadSkillBuild(job, level) {
 const byJob = (data) => Object.fromEntries(data.jobs.map((j) => [j.job, j.skills]));
 const spOf = (data) => Object.fromEntries(data.jobs.map((j) => [j.job, j.sp]));
 /** Levels that fit: no skill above its max, no job above its SP. */
-export const fitLevels = (data, levels) => clampLevels(levels || {}, byJob(data), spOf(data));
+export function fitLevels(data, levels) {
+  const out = {}, sp = spOf(data);
+  for (const [job, list] of Object.entries(byJob(data))) {
+    let room = sp[job] == null ? Infinity : sp[job];   // the hub sends null when a job's points are not known
+    for (const s of list) { const v = Math.max(0, Math.min(s.max || 0, Math.floor(Number(levels?.[s.name]) || 0), room)); if (v) out[s.name] = v; room -= v; }
+  }
+  return out;
+}
 export const usedSP = (data, levels, job) => (data.jobs.find((j) => j.job === job)?.skills || []).reduce((a, s) => a + (Number(levels?.[s.name]) || 0), 0);
 /** Seconds a buff lasts at the level in the build (null when the hub has no table for it). */
 export function buffSeconds(skill, level) { const t = skill?.durations; if (!t || !level) return null; return t[Math.min(t.length, level) - 1] ?? null; }
