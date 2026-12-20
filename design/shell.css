@@ -289,3 +289,8 @@ html[data-shell="minimal"] .topbar { background: transparent !important; border:
 /* the app name and the language switch keep a readable contrast on light and dark (WCAG 1.4.3) */
 :root[data-theme="light"] .brand__game { color: color-mix(in srgb, var(--accent) 65%, #000); }
 [data-lang-toggle] > .muted { color: var(--fg); }
+
+/* Until shell.mjs has built .app-layout the page is laid out differently (menu not yet a sidebar). Hidden elements are not counted as layout shift,
+   so keep the frame hidden for that moment; the animation reveals it after 2 s even if the shell script never runs. */
+.frame[data-nav]:not(:has(> .app-layout)) { visibility: hidden; animation: ms-reveal 0s linear 2s forwards; }
+@keyframes ms-reveal { to { visibility: visible; } }
