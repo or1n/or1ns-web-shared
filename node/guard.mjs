@@ -106,7 +106,9 @@ export function shield(req, res) {
   for (const [k, v] of Object.entries(privacyHeaders())) { try { res.setHeader(k, v); } catch { /* already sent */ } }
   try {
     res.removeHeader("Server"); res.removeHeader("X-Powered-By");
-    if (req.socket?.encrypted) res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");   // HSTS only over HTTPS
+    // HTTPS directly, or through a proxy we trust that says the browser used https (C11)
+    const viaProxy = config.trustProxy.includes(req.socket?.remoteAddress || "") && String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() === "https";
+    if (req.socket?.encrypted || viaProxy) res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");   // HSTS only over HTTPS
   } catch { /* already sent */ }
   const url = req.url || "/", path = url.split("?")[0];
   if (path === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }); res.end(ROBOTS); return true; }
