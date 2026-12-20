@@ -15,5 +15,6 @@
   "/api/crates": 70000,
   "/api/scan-plan": 70000,
   "/api/coverage": 45000,
-  "/api/looks-catalog": 22000
+  "/api/looks-catalog": 22000,
+  "/api/items/search?q=potion&limit=50": 1700
 }

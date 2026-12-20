@@ -19,7 +19,7 @@ let SCROLLS = null, CAL = null;
 // states with no sale of their own: asks times the category's sold/ask ratio (the item-wide one is skewed by its most-listed states)
 const sellFactor = (item) => CAL?.priors?.[item.category] ?? CAL?.priors?._all ?? 1;
 async function scrollData() {
-  if (!SCROLLS) SCROLLS = (async () => { const hubScrolls = (await hub("/api/items?category=Scrolls&limit=500", { ttl: 60000 })).items || []; let market = null; try { market = await scrollMarket(hubScrolls); } catch { /* usual prices then */ }
+  if (!SCROLLS) SCROLLS = (async () => { const hubScrolls = (await hub("/api/items?category=Scrolls&limit=500&fields=id,name,usual", { ttl: 60000 })).items || []; let market = null; try { market = await scrollMarket(hubScrolls); } catch { /* usual prices then */ }
     // odds and gains: henesys.gg item pages (scrolls.json) and the workbook rows (sin.json), the same files Scroll Lab reads
     let facts = {}, kbRows = [];
     try { const f = await (await fetch("/data/knowledge/scrolls.json", { cache: "no-store" })).json(); facts = Object.fromEntries(f.scrolls.map((x) => [norm(x.name), x])); } catch { /* optional */ }
