@@ -6,15 +6,14 @@
 //    so you can add to one instead of opening a copy. If GitHub is offline the hub keeps the report and sends it later.
 // Without a hub (an app on its own server) it opens GitHub's "new issue" page with your text filled in and the picture on the clipboard.
 //
-//   import { mountReportBug } from "/shared/js/report-bug.mjs";  mountReportBug("potions");
-//   or: <script type="module" src="/shared/js/report-bug.mjs?app=potions"></script>
+//   import { mountReportBug } from "/shared/js/report-bug.mjs";  mountReportBug("nx");
+//   or: <script type="module" src="/shared/js/report-bug.mjs?app=nx"></script>
 //   Version shown in reports: <meta name="app-version" content="1.2.3"> or window.APP_VERSION.
 export const REPOS = {
   "sin-builder": "or1ns-web-msclassic-sin-builder",
   "scroll-lab": "or1ns-web-msclassic-scroll-lab",
   nx: "or1ns-web-msclassic-nx-portfolio",
   "market-compass": "or1ns-web-msclassic-market",
-  potions: "or1ns-web-msclassic-potion-market",
   buffs: "or1ns-web-msclassic-hub",
   wiki: "or1ns-web-msclassic-hub",
   hub: "or1ns-web-msclassic-hub",
@@ -24,7 +23,7 @@ export const REPOS = {
   splitter: "or1ns-web-personal-splitter",
   "app-inventory": "or1ns-web-personal-app-inventory",
   monoframe: "or1ns-web-monoframe",
-  bwatcher: "or1ns-web-apps",
+  mwatch: "or1ns-web-apps",
 };
 const OWNER = "or1n";
 const KINDS = [["bug", "Bug"], ["feature", "Feature request"], ["effect", "Unexpected effect"]];

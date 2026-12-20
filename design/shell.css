@@ -210,7 +210,7 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 .page-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-bottom: var(--space-2); }
 .topbar__actions .dots { margin-left: 0; }
 
-/* Tabs that live in the page instead of the header (Potion Market): a small segmented control */
+/* Tabs that live in the page instead of the header (for example Scroll Lab): a small segmented control */
 .inpage-tabs { display: inline-flex; gap: 2px; padding: 3px; border: var(--border-w) solid var(--border); border-radius: var(--radius, 8px); background: var(--panel); margin: var(--space-2) 0; }
 .inpage-tabs .tab { display: inline-flex; align-items: center; gap: 6px; height: 2.1rem; padding: 0 var(--space-3); border: 0; border-radius: calc(var(--radius, 8px) - 2px); }
 .inpage-tabs .tab img { image-rendering: pixelated; }

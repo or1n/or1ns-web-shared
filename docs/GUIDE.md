@@ -222,7 +222,6 @@ HTML, CSS and JavaScript (ES modules, no build step); Node.js for the tests.
 | [or1ns-web-msclassic-sin-builder](https://github.com/or1n/or1ns-web-msclassic-sin-builder) | uses this repo |
 | [or1ns-web-msclassic-scroll-lab](https://github.com/or1n/or1ns-web-msclassic-scroll-lab) | uses this repo |
 | [or1ns-web-msclassic-nx-portfolio](https://github.com/or1n/or1ns-web-msclassic-nx-portfolio) | uses this repo |
-| [or1ns-web-msclassic-potion-market](https://github.com/or1n/or1ns-web-msclassic-potion-market) | uses this repo |
 
 ## Data and privacy
 

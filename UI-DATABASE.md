@@ -24,7 +24,7 @@ module is called: [`README.md`](README.md).
 
 | Layer | Files | Holds |
 | --- | --- | --- |
-| Bundle | `design/ui.css` | the whole design in one link, in the right order (MapleStory apps: Wiki, Sin Builder, Scroll Lab, Market, NX Portfolio; Potion Market is archived) |
+| Bundle | `design/ui.css` | the whole design in one link, in the right order (MapleStory apps: Wiki, Sin Builder, Scroll Lab, Market, NX Portfolio) |
 | Tokens | `design/tokens.css` | colours (light and dark), type, space, sizes, corners, motion |
 | Themes | `design/themes/maplestory.css` | the MapleStory colours, light and dark, incl. `--hp` `--mp` |
 | Layout | `design/layout.css` | page frame, bento grid, tiles (`.tile-surface`), stacks, clusters; grid items may shrink so a page never grows sideways |
@@ -173,7 +173,7 @@ Every table header and every sort chip toggles ascending / descending when click
 
 | Piece | Where | Rules | Used by |
 |---|---|---|---|
-| Skill build table | `js/skill-build.mjs` (`loadSkillBuild`, `bindSkillBuild`, `fitLevels`, `buffSeconds`), `design/components.css` `.skill-build`, `.skill-col`, `.skill-row` | Data only from the hub `/api/skill-build?job&level` (job line, SP per job, max levels, icons, buff seconds per level). Levels are kept by skill name. A level box can never go above the skill's max or the job's SP left (limits from hub `formulas/jobs.mjs`). One column per job of the line (Beginner, 1st, 2nd, …), "SP used of total" in each head. | sin-builder, buff-watch |
+| Skill build table | `js/skill-build.mjs` (`loadSkillBuild`, `bindSkillBuild`, `fitLevels`, `buffSeconds`), `design/components.css` `.skill-build`, `.skill-col`, `.skill-row` | Data only from the hub `/api/skill-build?job&level` (job line, SP per job, max levels, icons, buff seconds per level). Levels are kept by skill name. A level box can never go above the skill's max or the job's SP left (limits from hub `formulas/jobs.mjs`). One column per job of the line (Beginner, 1st, 2nd, …), "SP used of total" in each head. | sin-builder, mwatch |
 
 ### Layout rules for character pages
 - The character comes first: name, level, job and its skill build sit at the top of the column they belong to, before anything that depends on them.

@@ -1,5 +1,5 @@
 // Source bar: says where a set of data came from, how old it is, and gets new data through the Chrome extension.
-// One component for every app (Potion Market, NX Portfolio, Sin Builder).
+// One component for every app (NX Portfolio, Sin Builder).
 //
 //   const bar = mountSourceBar(host, {
 //     label: "Prices",
