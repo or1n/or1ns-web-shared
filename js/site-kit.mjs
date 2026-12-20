@@ -3,7 +3,7 @@
 //   initSite({ key: "monoframe", langs: ["en", "nl"], render: (lang) => { ...draw the page in that language... } });
 //
 // What it does
-//   theme     dark / light, stored in localStorage (<key>.theme); the first visit follows prefers-color-scheme.
+//   theme     dark / light, stored in localStorage (<key>.theme); the first visit is dark.
 //   language  stored in localStorage (<key>.lang); <html lang> is kept in sync; switching re-renders without a reload.
 //             The first visit follows the browser language when it is one of `langs`.
 //   dock      buttons with [data-sk-theme], [data-sk-lang="xx"] anywhere in the page are wired up.
@@ -52,13 +52,12 @@ export function initSite({ key = "site", langs = ["en"], render = () => {} } = {
   const root = document.documentElement;
 
   // ---- theme ----
-  const sysDark = matchMedia("(prefers-color-scheme: dark)").matches;
   const applyTheme = (t) => {
     root.dataset.theme = t;
     document.querySelectorAll("[data-sk-theme]").forEach((b) => { b.setAttribute("aria-pressed", String(t === "dark")); /** @type {HTMLElement} */ (b).dataset.state = t; });
     set(key + ".theme", t);
   };
-  applyTheme(get(key + ".theme") || (sysDark ? "dark" : "light"));
+  applyTheme(get(key + ".theme") || "dark");   // default: dark; a stored choice wins
 
   // ---- language ----
   const browser = (navigator.language || "en").slice(0, 2).toLowerCase();

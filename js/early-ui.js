@@ -9,12 +9,12 @@
   try { var raw = JSON.parse(localStorage.getItem("msc.ui.v1") || "null"); if (raw && raw.v === 1) ui = raw; } catch { /* blocked or broken */ }
   var theme = null;
   try { var m = document.cookie.match(/(?:^|; )suite_theme=([^;]*)/); theme = m ? decodeURIComponent(m[1]) : localStorage.getItem("suite_theme"); } catch { /* blocked */ }
-  if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+  root.dataset.theme = theme === "light" ? "light" : "dark";   // default: dark; a stored choice wins
   if (ui.shape === "soft" || ui.shape === "sharp") root.dataset.shape = ui.shape;
   // UI style switch: pages that load the MapleStory theme get the pixel look (data-ui-style="maple-pixel"); everything else stays "standard".
   function uiStyle() { if (document.querySelector('link[href*="themes/maplestory.css"], link[href*="design/ui.css"]')) root.dataset.uiStyle = "maple-pixel"; }
   uiStyle(); document.addEventListener("DOMContentLoaded", uiStyle);
-  var nav = ui.nav === "left" || ui.nav === "right" || ui.nav === "top" ? ui.nav : null;
+  var nav = ui.nav === "left" || ui.nav === "right" || ui.nav === "top" ? ui.nav : "left";   // default: menu on the left; a stored choice wins
   var collapsed = ui.collapsed === "1" ? "1" : ui.collapsed === "0" ? "0" : null;
   if (!nav && !collapsed) return;
   function apply() {
