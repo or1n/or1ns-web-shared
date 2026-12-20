@@ -10,7 +10,7 @@ import { readLocalRoot } from "./userdir.mjs";
 
 // everything that stops the hub, opens a folder, files a bug report with your GitHub login, or drives the overlays and the buff alerts from outside a web page
 // the /api/buffwatch/* names are old aliases (the hub rewrites them to /api/mwatch/*); removable with the alias release
-export const TOKEN_PATHS = ["/api/mwatch/open", "/api/mwatch/press", "/api/mwatch/command", "/api/mwatch/arm", "/api/shutdown", "/api/buffwatch/open", "/api/feedback", "/api/buffwatch/press", "/api/buffwatch/command", "/api/buffwatch/arm", "/api/overlay/alert", "/api/game/extract", "/api/ext/revoke", "/api/ext/allow"];
+export const TOKEN_PATHS = ["/api/mwatch/open", "/api/mwatch/press", "/api/mwatch/command", "/api/mwatch/arm", "/api/mwatch/sendkey", "/api/shutdown", "/api/buffwatch/open", "/api/feedback", "/api/buffwatch/press", "/api/buffwatch/command", "/api/buffwatch/arm", "/api/buffwatch/sendkey", "/api/overlay/alert", "/api/game/extract", "/api/ext/revoke", "/api/ext/allow"];
 export const tokenFile = () => join(readLocalRoot(), "write-token");
 
 let cached = "";
