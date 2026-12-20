@@ -16,7 +16,7 @@ import { monitorEventLoopDelay } from "node:perf_hooks";
 import { readFile } from "node:fs/promises";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { shield, config as guardConfig } from "./guard.mjs";
+import { shield, watchDenials, deniedSummary, config as guardConfig } from "./guard.mjs";
 import { authFromConfig } from "./auth/index.mjs";
 import { createRouteTable } from "./route-table.mjs";
 import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES, requestId, cachedFile, sharedCacheControl, fingerprint } from "./http.mjs";
@@ -56,6 +56,7 @@ export function kernelRoutes({ name, log, metrics }) {
     .add({ method: "GET", path: "/metrics", summary: "Prometheus text: request counts by class, duration, uptime, memory.", handler: (req, res, c) => {
       const lines = ["# TYPE msc_http_requests_total counter", ...Object.entries(metrics.classes).map(([k, n]) => `msc_http_requests_total{suite="${name}",code="${k}"} ${n}`),
         "# TYPE msc_http_request_duration_seconds summary", `msc_http_request_duration_seconds_sum{suite="${name}"} ${metrics.seconds.toFixed(4)}`, `msc_http_request_duration_seconds_count{suite="${name}"} ${metrics.count}`,
+        "# TYPE msc_denial_alerts_total counter", `msc_denial_alerts_total{suite="${name}"} ${deniedSummary().alerts}`,
         "# TYPE msc_process_uptime_seconds gauge", `msc_process_uptime_seconds{suite="${name}"} ${Math.round(process.uptime())}`,
         "# TYPE msc_http_response_bytes_total counter", `msc_http_response_bytes_total{suite="${name}"} ${metrics.bytes}`, `msc_http_response_bytes_max{suite="${name}"} ${metrics.biggest}`,
         "# TYPE msc_event_loop_delay_seconds gauge", `msc_event_loop_delay_seconds{suite="${name}",quantile="0.99"} ${(loopDelay.percentile(99) / 1e9).toFixed(4)}`, `msc_event_loop_delay_seconds{suite="${name}",quantile="max"} ${(loopDelay.max / 1e9).toFixed(4)}`,
@@ -93,6 +94,7 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
     const t0 = performance.now(), w0 = req.socket?.bytesWritten || 0;
     requestId(req, res);   // every answer carries X-Request-Id, and its log line the same id
     res.on("finish", () => { const ms = Math.round(performance.now() - t0); const sent = Math.max(0, (req.socket?.bytesWritten || 0) - w0); metrics.bytes += sent; if (sent > metrics.biggest) metrics.biggest = sent; if (sent > 8 * 1024 * 1024) log.warn(`big response: ${req.method} ${String(req.url).split("?")[0]} ${(sent / 1048576).toFixed(1)} MiB (page it: B3)`, { src: "http", route: String(req.url).split("?")[0], bytes: sent }); metrics.count++; metrics.seconds += (performance.now() - t0) / 1000; metrics.classes[`${Math.floor(res.statusCode / 100)}xx`] = (metrics.classes[`${Math.floor(res.statusCode / 100)}xx`] || 0) + 1; if (res.statusCode >= 400 || ms > 3000 || process.env.LOG_REQUESTS === "1") log[res.statusCode >= 500 ? "error" : res.statusCode >= 400 || ms > 3000 ? "warn" : "info"](`${req.method} ${req.url} ${res.statusCode} ${ms} ms`, { src: "http", request_id: req.requestId, method: req.method, route: String(req.url || "").split("?")[0], status: res.statusCode, duration_ms: ms }); });
+    watchDenials(req, res, log);   // G-10
     if (shield(req, res)) return;
     const refused = writeRefusal(req, allowOrigin);
     if (refused) { log.warn("write refused", { src: "http", path: req.url, why: refused }); return send(req, res, 403, { error: refused }); }

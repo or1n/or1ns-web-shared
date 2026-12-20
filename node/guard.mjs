@@ -16,10 +16,14 @@ const DEFAULTS = {
   trustProxy: [],
   // extra Host names a loopback client may use (a reverse proxy on this PC, a NAS name); localhost and 127.x are always allowed
   allowedHosts: [],
+  // https origins a suite may be served at (https://name, no path) when a reverse proxy fronts it; empty = only loopback http origins
+  publicOrigins: [],
   // human pace: a page load fires 20-40 requests at once (scripts, styles, data), then little. Tune per kind of request.
   page: { burst: 80, perMinute: 240 },     // everything that is not /api
   api: { burst: 40, perMinute: 90 },       // /api/* from a non-host address
   writeApi: { burst: 10, perMinute: 20 },  // POST / PUT / DELETE
+  // G-10: more than max 401/403 answers to one client within windowSeconds is logged as a warning and counted on /ready
+  denials: { max: 10, windowSeconds: 300 },
   strikesToBlock: 5, blockMinutes: 30,
   blockAgents: ["curl", "wget", "python-requests", "python-urllib", "scrapy", "httpx", "aiohttp", "go-http-client", "okhttp", "java/", "libwww", "node-fetch", "axios", "headlesschrome", "phantomjs", "puppeteer", "playwright", "selenium", "httrack", "semrush", "ahrefs", "mj12bot", "dotbot", "petalbot", "bytespider", "gptbot", "ccbot", "claudebot", "anthropic-ai", "perplexitybot", "amazonbot",
     "google-extended", "applebot-extended", "meta-externalagent", "oai-searchbot", "chatgpt-user", "cohere-ai", "diffbot", "imagesiftbot", "omgili", "youbot"],
@@ -51,10 +55,23 @@ export function hostAllowed(hostHeader) {
   if (!h) return false;
   return h === "localhost" || h === "::1" || /^127\.\d+\.\d+\.\d+$/.test(h) || h.endsWith(".localhost") || (config.allowedHosts || []).includes(h);
 }
+/**
+ * The real client. Without a trusted proxy it is the socket address. Behind one, X-Forwarded-For is read from the RIGHT:
+ * each proxy appends the address it saw, so the entries to the right of the first untrusted one are ours and everything to the left is
+ * client-supplied (never trusted). The first address from the right that is not a trusted proxy is the client.
+ */
 export function clientAddress(req) {
   const a = req.socket?.remoteAddress || "";
-  if (config.trustProxy.includes(a)) { const x = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim(); if (x) return x; }
-  return a;
+  if (!config.trustProxy.includes(a)) return a;
+  const hops = String(req.headers["x-forwarded-for"] || "").split(",").map((s) => s.trim()).filter(Boolean);
+  for (let i = hops.length - 1; i >= 0; i--) if (!config.trustProxy.includes(hops[i])) return hops[i];
+  return hops.length ? hops[0] : a;   // every hop is a trusted proxy: the outermost one is the best we know
+}
+/** X-Forwarded-Proto as the nearest trusted proxy set it: the LAST value (earlier ones are client-supplied). */
+export function forwardedProto(req) {
+  if (!config.trustProxy.includes(req.socket?.remoteAddress || "")) return "";
+  const v = String(req.headers["x-forwarded-proto"] || "").split(",").map((s) => s.trim()).filter(Boolean);
+  return v.length ? v[v.length - 1].toLowerCase() : "";
 }
 
 /** Take one token from the address's bucket for this kind of request. Returns seconds to wait, or 0 when allowed. */
@@ -76,6 +93,33 @@ export function take(addr, kind, now = Date.now()) {
   return 0;
 }
 setInterval(() => { const cut = Date.now() - 3600e3; for (const [k, b] of buckets) if (!(b.blockedUntil > Date.now()) && Math.max(0, ...Object.values(b.at)) < cut) buckets.delete(k); }, 600e3).unref();
+
+// ---- G-10: repeated denials ----
+const denied = new Map();   // client key -> timestamps (ms) of recent 401/403 answers
+const counters = { alerts: 0, denied: 0, last: /** @type {{ at: string, client: string, count: number } | null} */ (null) };
+/**
+ * Record one 401/403 answer for a client. Returns the count in the window when this one crosses the limit (so the caller logs it once
+ * per crossing), else 0. The key is only kept in memory and is shown to the host as the address, never to other clients.
+ */
+export function noteDenied(client, status, now = Date.now()) {
+  if (status !== 401 && status !== 403) return 0;
+  const { max, windowSeconds } = config.denials || DEFAULTS.denials;
+  const cut = now - windowSeconds * 1000, list = (denied.get(client) || []).filter((t) => t > cut);
+  list.push(now); denied.set(client, list); counters.denied++;
+  if (denied.size > 5000) for (const [k, v] of denied) if (!v.some((t) => t > cut)) denied.delete(k);
+  if (list.length === max + 1) { counters.alerts++; counters.last = { at: new Date(now).toISOString(), client, count: list.length }; return list.length; }
+  return 0;
+}
+/** What /ready shows the host: alerts raised, denials counted, the latest alert. */
+export const deniedSummary = () => ({ alerts: counters.alerts, denied: counters.denied, last: counters.last });
+/** Attach to a request: when its answer is 401/403 it is counted, and a warning is logged when the client crosses the limit. @param {{ warn: Function }} log */
+export function watchDenials(req, res, log) {
+  res.on("finish", () => {
+    const n = noteDenied(clientAddress(req), res.statusCode);
+    if (n) log.warn(`repeated denials: ${n} refusals from one client within ${(config.denials || DEFAULTS.denials).windowSeconds} s`, { src: "guard", client: clientAddress(req), count: n, path: String(req.url || "").split("?")[0] });
+  });
+}
+export function resetDenied() { denied.clear(); counters.alerts = 0; counters.denied = 0; counters.last = null; }
 
 export const agentBlocked = (ua) => { const u = String(ua || "").toLowerCase(); return u ? config.blockAgents.some((x) => u.includes(x)) : !config.allowEmptyAgent; };
 
@@ -107,7 +151,7 @@ export function shield(req, res) {
   try {
     res.removeHeader("Server"); res.removeHeader("X-Powered-By");
     // HTTPS directly, or through a proxy we trust that says the browser used https (C11)
-    const viaProxy = config.trustProxy.includes(req.socket?.remoteAddress || "") && String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() === "https";
+    const viaProxy = forwardedProto(req) === "https";
     if (req.socket?.encrypted || viaProxy) res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");   // HSTS only over HTTPS
   } catch { /* already sent */ }
   const url = req.url || "/", path = url.split("?")[0];
