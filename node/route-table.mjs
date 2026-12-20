@@ -38,6 +38,8 @@ export function createRouteTable() {
           let raw;
           try { raw = await (req.bodyPromise ?? readBody(req, r.limit)); } catch (e) { ctx.send(req, res, /** @type {any} */ (e)?.status === 413 ? 413 : 400, { error: "body too large" }); return true; }
           try { body = raw.trim() ? JSON.parse(raw) : {}; } catch { ctx.send(req, res, 400, { error: "bad JSON" }); return true; }
+          // C11: a body that is null or a bare number/string/boolean is never a valid request here (handlers read fields from it); arrays stay allowed (/api/log)
+          if (body === null || typeof body !== "object") { ctx.send(req, res, 400, { error: "body must be a JSON object" }); return true; }
           if (r.body) { const v = r.body(body, ""); if (v.ok !== true) { ctx.send(req, res, 400, { error: /** @type {any} */ (v).error }); return true; } }
         }
         await r.handler(req, res, { ...ctx, params, body });
