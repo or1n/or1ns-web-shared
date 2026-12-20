@@ -15,13 +15,23 @@ async function* rowChunks(rows, tr) {
   for (let i = 0; i < rows.length; i += CHUNK) { await new Promise((r) => setTimeout(r, 0)); yield rows.slice(i, i + CHUNK).map(tr); }
 }
 import { sortRows, sortText, pickLists } from "./table-math.mjs";
+import { winTable } from "./table-window-view.mjs";
+import { WINDOW_AT } from "./table-window.mjs";
 
 /**
  * @param {{ columns: any[], rows: any[], sort?: { key: string, dir?: number } | null, empty?: string, filters?: boolean, fit?: boolean,
- *           rowKey?: (row: any) => unknown, rowId?: (row: any) => string | number }} o   rowKey keeps each row's elements when rows move (faster redraws, focus stays)
+ *           rowKey?: (row: any) => unknown, rowId?: (row: any) => string | number, windowed?: boolean, rowHeight?: number, overscan?: number,
+ *           label?: string, selected?: string | number | null, total?: number, onRange?: (r: { start: number, end: number }) => void,
+ *           rowTpl?: (row: any, i: number) => unknown, headTpl?: () => unknown, appSort?: boolean, tableClass?: string, wrapClass?: string }} o
+ *   rowKey keeps each row's elements when rows move (faster redraws, focus stays).
+ *   windowed (C5): only the rows in view are in the DOM. Automatic from WINDOW_AT (150) rows; false opts out, true forces it. rowHeight fixes the row height (else measured);
+ *   selected = the rowId of the chosen row (stays marked while scrolled out); total + onRange = a server paged list: rows holds what is loaded so far, onRange({start,end}) asks for more,
+ *   rowTpl(row, i) draws a whole <tr> yourself (headTpl() the header cells, appSort: the page sorts, tableClass / wrapClass add classes) for tables whose rows are not plain columns;
+ *   sort and filter are then the server's job (bindSort + a new request). label names the scroll region.
  */
-export function tableView({ columns, rows, sort = null, empty = "Nothing to show.", filters = true, fit = true, rowKey, rowId }) {
-  if (!rows.length) return html`<p class="empty">${empty}</p>`;
+export function tableView({ columns, rows, sort = null, empty = "Nothing to show.", filters = true, fit = true, rowKey, rowId, windowed, rowHeight, overscan, label, selected, total, onRange, rowTpl, headTpl, appSort, tableClass, wrapClass }) {
+  if (!rows.length && total == null) return html`<p class="empty">${empty}</p>`;
+  if (total != null || rowTpl || windowed === true || (windowed !== false && rows.length >= WINDOW_AT)) return winTable({ columns, rows, sort, filters, fit, rowId, rowHeight, overscan, label, selected, total, onRange, rowTpl, headTpl, appSort, tableClass, wrapClass });
   const key = sort?.key, dir = sort?.dir ?? 1;
   const sorted = sortRows(columns, rows, sort);
   const th = (c) => html`<th scope="col" class=${c.num ? "num" : ""} aria-sort=${c.key === key ? (dir > 0 ? "ascending" : "descending") : nothing}><button type="button" class="tt-sort" data-sort=${c.key} title=${c.title || nothing}>${c.label}${c.key === key ? html`<span class="sort-glyph" aria-hidden="true">${dir > 0 ? " ▲" : " ▼"}</span>` : nothing}</button></th>`;

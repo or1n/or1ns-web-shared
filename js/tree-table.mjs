@@ -7,6 +7,8 @@
 //
 // Node shape: { kind, id, name, subtitle?, why?, children? (container), item? or app? (leaf) }
 import { html, sty } from "./view.mjs";
+import { winTable } from "./table-window-view.mjs";
+import { WINDOW_AT } from "./table-window.mjs";
 
 const leafOf = (n) => n.item ?? n.app;
 
@@ -46,8 +48,20 @@ function headView(columns, sort) {
  * cell(column, item, { level }) and groupCell(column, node, { level, open }) return each cell's content (template or text).
  * tableClass: extra table options, e.g. "sort-table--rows" (one-line icon-height rows) or "sort-table--sticky".
  * It is the shared table (table-wrap > sort-table, forms.css) with the tree rules of components.css (.tree-table) on top.
+ * windowed (C5): from WINDOW_AT visible rows only the rows in view are in the page (one flat body, the group outlines are not drawn); false opts out, true forces it.
  */
-export function treeTableView({ tree, open, columns, sort, cell, groupCell, label = "Table", tableClass = "" }) {
+/** @param {{ tree: any[], open: Set<any>, columns: any[], sort: any, cell: Function, groupCell: Function, label?: string, tableClass?: string, windowed?: boolean }} o */
+export function treeTableView({ tree, open, columns, sort, cell, groupCell, label = "Table", tableClass = "", windowed }) {
+  const flat = tree.flatMap((top) => visibleRows([top], open));
+  if (windowed === true || (windowed !== false && flat.length >= WINDOW_AT)) {
+    const rowTpl = ({ node, level }) => {
+      if (node.children) return html`<tr class=${`tt-row tt-row--group tt-level-${level}`} data-node=${node.id}>${columns.map((c) => html`<td class=${c.cls || ""}><div class="cell">${groupCell(c, node, { level, open: open.has(node.id) })}</div></td>`)}</tr>`;
+      const item = leafOf(node);
+      return html`<tr class=${`tt-row tt-row--item tt-level-${level}`} data-key=${item.key ?? node.id}>${columns.map((c) => html`<td class=${c.cls || ""}><div class="cell">${cell(c, item, { level })}</div></td>`)}</tr>`;
+    };
+    return winTable({ columns, rows: flat, rowTpl, appSort: true, label, tableClass: `tree-table${tableClass ? " " + tableClass : ""}`, filters: false, fit: false,
+      headTpl: () => headView(columns, sort), colgroup: html`<colgroup>${columns.map((c) => html`<col ${sty(`width:${c.width || "auto"}`)}>`)}</colgroup>` });
+  }
   const body = tree.map((top) => {
     const isGroup = !!top.children;
     const cls = `tt-block${isGroup ? " tt-block--group" : ""}${isGroup && open.has(top.id) ? " is-open" : ""}`;

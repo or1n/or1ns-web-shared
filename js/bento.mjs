@@ -52,7 +52,7 @@ if (typeof document !== "undefined" && !globalThis.__ttAuto) {
   globalThis.__ttAuto = true;
   const num = (s) => (s !== "" && Number.isFinite(Number(s)) ? Number(s) : null);
   document.addEventListener("click", (e) => {
-    const b = /** @type {Element} */ (e.target).closest?.(".tt-sort"); if (!b || b.closest("[data-sort-bound]")) return;
+    const b = /** @type {Element} */ (e.target).closest?.(".tt-sort"); if (!b || b.closest("[data-sort-bound]") || b.closest("[data-tt-win]")) return;
     const th = b.closest("th"), tb = th?.closest("table"); if (!tb || !tb.tBodies[0]) return;
     const i = [...th.parentNode.children].indexOf(th), dir = th.getAttribute("aria-sort") === "ascending" ? -1 : 1;
     const rows = [...tb.tBodies[0].rows];
@@ -65,7 +65,7 @@ if (typeof document !== "undefined" && !globalThis.__ttAuto) {
     const g = document.createElement("span"); g.className = "sort-glyph"; g.setAttribute("aria-hidden", "true"); g.textContent = dir > 0 ? " ▲" : " ▼"; b.append(g);
   });
   document.addEventListener("input", (e) => {
-    const box = /** @type {Element} */ (e.target).closest?.(".tt-filters"); if (!box) return;
+    const box = /** @type {Element} */ (e.target).closest?.(".tt-filters"); if (!box || box.hasAttribute("data-win")) return;
     const tb = box.nextElementSibling?.querySelector("table"); if (!tb?.tBodies[0]) return;
     const q = (/** @type {HTMLInputElement} */ (box.querySelector(".tt-q"))?.value || "").trim().toLowerCase();
     const picks = [...box.querySelectorAll("select[data-col]")].filter((s) => /** @type {HTMLInputElement} */ (s).value).map((s) => [Number(/** @type {HTMLElement} */ (s).dataset.col), /** @type {HTMLInputElement} */ (s).value]);

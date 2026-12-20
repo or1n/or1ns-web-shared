@@ -34,3 +34,10 @@ export function pickLists(columns, rows) {
   });
   return out;
 }
+
+/** Rows that match a text (any column's value) and pick-list choices [[columnIndex, value]]; used by windowed tables, which cannot hide DOM rows. */
+export function filterRows(columns, rows, q = "", picks = []) {
+  const needle = String(q).trim().toLowerCase();
+  if (!needle && !picks.length) return rows;
+  return rows.filter((r) => (!needle || columns.some((c) => sortText(c, r).toLowerCase().includes(needle))) && picks.every(([i, v]) => sortText(columns[i], r) === v));
+}
