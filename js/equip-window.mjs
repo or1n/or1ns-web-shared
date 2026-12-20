@@ -35,7 +35,8 @@ const PAPER = html`<svg class="eqw__paper" viewBox="0 0 400 520" preserveAspectR
   <path d="M310 400c-22-6-44 4-52 24l-4 42h94l-6-34c8-6 12-18 6-30-6-12-20-16-30-12z"/><path d="M300 395l-4-24 18 14"/></svg>`;
 
 const chips = (stats = []) => html`<div class="stat-chips">${stats.map((s) => html`<span class=${"stat-chip" + (s.tone ? " stat-chip--" + s.tone : "")}>${s.label ? html`<small>${s.label}</small>` : nothing}${s.value}</span>`)}</div>`;
-const icon = (src) => src ? html`<img class="item-icon" src=${src} alt="" loading="lazy">` : html`<span class="item-icon item-icon--empty" aria-hidden="true">—</span>`;
+// E5: the picture sits in the shared item slot (.ms-slot); an empty slot is the same frame without a picture
+const icon = (src) => html`<span class="ms-slot" aria-hidden="true">${src ? html`<img src=${src} alt="" loading="lazy">` : nothing}</span>`;
 
 export function renderEquipWindow(host, opts = {}) {
   if (!host) return;
@@ -65,7 +66,7 @@ export function renderEquipWindow(host, opts = {}) {
     </div>`;
   });
 
-  fresh(html`<div class="eqw" role="group" aria-label="Equipment inventory">
+  fresh(html`<div class="eqw ms-panel" role="group" aria-label="Equipment inventory">
     <div class="eqw__head"><span>EQUIPMENT INVENTORY</span><span aria-hidden="true">✕</span></div>
     <div class="eqw__tabs" aria-hidden="true"><span class="eqw__tab is-on">Equip</span><span class="eqw__tab">Deco</span><span class="eqw__tab">Beauty</span></div>
     <div class="eqw__body">${PAPER}<div class="eqw__grid">${cells}</div></div>
