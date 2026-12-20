@@ -1,0 +1,178 @@
+/* ---- Cursor themes (js/cursor.mjs) — opt-in with <html data-cursor="maplestory"> ------------------------------
+   Static PNG cursors show at once; when initCursor() runs, the animated sprite cursor replaces them.
+   Apps without data-cursor keep the system cursor. Add a theme: a folder in design/cursors/ plus a block below. */
+html[data-cursor="maplestory"] {
+  --cursor: url("/shared/design/cursors/maplestory/game/0_0.png") 0 3, default;
+  --cursor-hand: url("/shared/design/cursors/maplestory/game/1_0.png") 3 6, pointer;
+  --cursor-grab: url("/shared/design/cursors/maplestory/game/11_0.png") 5 2, grab;
+  --cursor-busy: url("/shared/design/cursors/maplestory/game/meso_0.png") 12 12, progress;
+}
+html[data-cursor] body { cursor: var(--cursor, auto); }
+html[data-cursor] :is(a, button, label, select, summary, .tab, [role="tab"], [data-info]) { cursor: var(--cursor-hand, pointer); }
+html[data-cursor] input[type="range"], html[data-cursor] [draggable="true"] { cursor: var(--cursor-grab, grab); }
+html[data-cursor][data-loading], html[data-cursor] [aria-busy="true"] { cursor: var(--cursor-busy, progress); }
+/* Hidden only while the sprite is drawn: cursor.mjs adds .has-sprite-cursor on show and removes it on leave/blur/hide/error, so the pointer can never vanish. */
+html.has-sprite-cursor, html.has-sprite-cursor * { cursor: none !important; }
+html.has-sprite-cursor :is(input:not([type="range"], [type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="file"]), textarea, [contenteditable="true"]) { cursor: text !important; }
+.sprite-cursor { position: fixed; top: 0; left: 0; z-index: 2147483647; pointer-events: none; will-change: transform; }
+.sprite-cursor img { display: block; max-width: none; image-rendering: pixelated; user-select: none; }
+.sprite-cursor.is-unavailable { opacity: 0.5; }
+
+/* ---- In-page dialog (js/dialog.mjs), in place of confirm() and prompt() ---------------------- */
+.ask { width: min(36rem, calc(100vw - 2rem)); max-height: min(85vh, 48rem); padding: 0; color: var(--fg); background: var(--panel); border: var(--border-w) solid var(--border); box-shadow: var(--shadow-pop); }
+.ask[open] { animation: pop-in var(--dur-enter) var(--ease-out); }
+.ask.ask--wide { width: min(56rem, calc(100vw - 2rem)); }
+.ask::backdrop { background: rgb(0 0 0 / 0.45); }
+.ask[open]::backdrop { animation: fade-in var(--dur-enter) var(--ease-out); }
+.ask__form { display: grid; gap: var(--space-3); padding: var(--space-5); }
+.ask__title { margin: 0; font-size: var(--text-md); font-weight: 800; }
+.ask__text { margin: 0; line-height: 1.45; }
+.ask__list { margin: 0; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5); max-height: 16rem; overflow: auto; display: grid; gap: 2px; font-size: var(--text-sm); background: var(--bg-2); border: var(--border-w) solid var(--border); }
+.ask__note { margin: 0; font-size: var(--text-sm); color: var(--muted); line-height: 1.45; }
+/* OK is first in the form (Enter means OK) and shows on the right. */
+.ask__actions { display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-start; padding-top: var(--space-2); }
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.985); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* ---- Tooltip (js/tooltip.mjs): every [title] shows here, after a short pause on hover or at once on focus ---- */
+.tip {
+  position: fixed; inset: auto; left: 0; top: 0; margin: 0; z-index: 1000;
+  width: max-content; max-width: min(22rem, calc(100vw - 16px)); padding: 0.4rem 0.6rem; overflow: visible;
+  font: 500 var(--text-sm)/1.4 var(--font-ui); letter-spacing: normal; text-transform: none; text-align: left;
+  white-space: pre-line; overflow-wrap: anywhere; color: var(--inverse-fg); background: var(--inverse-bg);
+  border: 0; box-shadow: var(--shadow-pop); pointer-events: auto;
+  opacity: 0; transform: translateY(3px); transition: opacity var(--dur-hover) var(--ease-out), transform var(--dur-hover) var(--ease-out);
+}
+.tip[data-side="bottom"] { transform: translateY(-3px); }
+.tip.is-shown { opacity: 1; transform: none; }
+.tip::after { content: ""; position: absolute; left: var(--tip-x, 50%); width: 8px; height: 8px; background: inherit; transform: translateX(-50%) rotate(45deg); }
+.tip[data-side="top"]::after { bottom: -4px; }
+.tip[data-side="bottom"]::after { top: -4px; }
+
+/* ---- Toasts (js/feedback.mjs): the result of an action, bottom right; errors stay until closed ---- */
+.toasts { position: fixed; z-index: 900; right: var(--space-4); bottom: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); width: min(26rem, calc(100vw - 2rem)); pointer-events: none; }
+.toast {
+  --tone: var(--info);
+  pointer-events: auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2) var(--space-3); align-items: start;
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3); color: var(--fg); background: var(--panel-2);
+  border: var(--border-w) solid var(--border); border-left: 4px solid var(--tone); box-shadow: var(--shadow-pop);
+  font-size: var(--text-sm); line-height: 1.4; animation: rise-in var(--dur-enter) var(--ease-out);
+  transition: opacity var(--dur-hover) var(--ease), transform var(--dur-hover) var(--ease);
+}
+.toast--good { --tone: var(--good); }
+.toast--warn { --tone: var(--warn); }
+.toast--bad { --tone: var(--bad); }
+.toast.is-leaving { opacity: 0; transform: translateX(10px); }
+.toast__icon { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; font-size: 0.8rem; font-weight: 900; color: var(--tone); border: 1.5px solid var(--tone); }
+.toast__text { padding-top: 1px; overflow-wrap: anywhere; }
+.toast__actions { display: flex; gap: var(--space-1); align-items: center; }
+.toast .icon-btn { --icon-btn: 1.6rem; --c-bg: transparent; --c-bd: transparent; color: var(--muted); font-size: 1rem; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---- Long jobs (js/feedback.mjs renderJobs): what is running, how far it is, and how long it has taken ---- */
+.jobs { display: grid; gap: var(--space-2); }
+.jobs:empty { display: none; }
+.job {
+  --tone: var(--accent);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--space-3); align-items: center;
+  padding: var(--space-2) var(--space-4); background: var(--panel); border: var(--border-w) solid var(--border); border-left: 4px solid var(--tone);
+  animation: rise-in var(--dur-enter) var(--ease-out); transition: opacity 300ms var(--ease);
+}
+.job--done { --tone: var(--good); }
+.job--failed { --tone: var(--bad); }
+.job.is-leaving { opacity: 0; }
+.job__icon { grid-row: 1 / span 2; align-self: start; margin-top: 0.3rem; width: 0.7rem; height: 0.7rem; background: var(--tone); }
+.job--running .job__icon { animation: pulse 1.4s var(--ease) infinite; }
+.job--done .job__icon, .job--failed .job__icon { width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; display: grid; place-items: center; color: var(--panel); font-size: 0.75rem; font-weight: 900; line-height: 1; }
+.job__title { font-weight: 800; }
+.job__meta { font-size: var(--text-xs); color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.job__detail { grid-column: 2 / -1; font-size: var(--text-sm); color: var(--muted); overflow-wrap: anywhere; }
+.job__close { grid-column: 3; grid-row: 1; }
+.meter { grid-column: 2 / -1; position: relative; height: 5px; margin: var(--space-1) 0 2px; overflow: hidden; background: var(--bg-2); border: var(--border-w) solid var(--border); }
+.meter__fill { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--pct, 0) * 1%); background: var(--tone, var(--accent)); transition: width 600ms var(--ease); }
+.meter--indeterminate .meter__fill { width: 35%; --slide-to: 290%; animation: slide 1.4s var(--ease) infinite; }
+/* The task now running, under the whole run: a thinner bar in a quieter colour, and its own line of detail. */
+.job__sub { grid-column: 2 / -1; margin-top: var(--space-1); font-size: var(--text-xs); color: var(--fg); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.meter--sub { height: 3px; margin-top: 2px; }
+.meter--sub .meter__fill { background: var(--info); transition-duration: 900ms; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+
+/* A thin bar along the very top of the window while the page waits for the server (more than a moment). */
+.activity { position: fixed; z-index: 1001; top: 0; left: 0; right: 0; height: 2px; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity var(--dur-hover) var(--ease); }
+.activity::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; background: var(--accent); --slide-to: 340%; animation: slide 1.2s var(--ease) infinite; animation-play-state: paused; }
+html[data-loading] .activity { opacity: 1; }
+html[data-loading] .activity::before { animation-play-state: running; }
+
+/* "Back to top" at the end of a long page. */
+.back-top { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); font-weight: 700; }
+
+/* ---- Touch screens: bigger targets (44px), as fingers need ---------------------------------- */
+@media (pointer: coarse) {
+  :root { --control-h: 2.75rem; --icon-btn: 2.75rem; }
+  .btn--sm { min-height: 2.25rem; }
+  /* No keyboard, no shortcut hint. */
+  .search-box > .kbd { display: none; }
+  .search-box > .input { padding-right: var(--space-2); }
+}
+
+/* ---- People who ask their system for less motion get none: states change at once. Progress stays visible
+   without moving (a still bar says "working"; the words say how far). ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  :is(.btn, .icon-btn, .gh-link, .qbtn, .chip-toggle):active { transform: none !important; }
+  :is(.btn, .icon-btn, .chip-toggle)[aria-busy="true"]::after { width: 100%; opacity: 0.5; }
+  .meter--indeterminate .meter__fill { width: 100%; opacity: 0.45; }
+  .activity::before { width: 100%; }
+  .tip { transform: none; }
+}
+
+/* ---- Windows high contrast (forced colours): the chosen and busy states keep their meaning ---- */
+@media (forced-colors: active) {
+  :is(.seg__btn, .tab, .chip-toggle, .btn):is([aria-pressed="true"], [aria-selected="true"], .is-active) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .meter__fill, .activity::before, :is(.btn, .icon-btn, .chip-toggle)[aria-busy="true"]::after, .job__icon { forced-color-adjust: none; background: Highlight; }
+  .tip, .toast, .job { border: 1px solid CanvasText; }
+}
+
+/* ---- Line chart (shared/js/chart.mjs) ----
+   A series takes its colour from --c (set by an app class on the series); "is-dashed" draws it dashed. */
+.chart { width: 100%; height: auto; }
+.chart .axis { stroke: var(--border); }
+.chart .grid { stroke: var(--border); stroke-dasharray: 2 4; opacity: 0.6; }
+.chart .tick { fill: var(--muted); font-size: 12px; }
+.chart .line { fill: none; stroke: var(--c, var(--accent)); stroke-width: 2.5; }
+.chart .dots circle { fill: var(--c, var(--accent)); }
+/* Graphs are plain lines unless "Dots on graph lines" is ticked in the view menu; the dots stay as invisible hover targets for their values. */
+html:not([data-chart-dots="on"]) .chart .dots circle, html:not([data-chart-dots="on"]) svg circle.dot { fill-opacity: 0; stroke-opacity: 0; }
+.chart .is-dashed .line { stroke-dasharray: 6 4; stroke-width: 2; }
+.chart--thin .line { stroke-width: 0.6; }
+.chart--thin .is-dashed .line { stroke-width: 0.6; }
+.chart--thin .grid { stroke-width: 0.25; stroke-dasharray: none; opacity: 0.8; }
+.chart .series { transition: opacity 0.15s; }
+.chart .series.is-dim { opacity: 0.1; }
+.chart .series.is-dim .dots circle { pointer-events: none; }
+.chart .dots circle[data-series] { cursor: pointer; }
+.chart-legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; }
+.chart-legend button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chart-legend .is-off { opacity: 0.35; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0 0 6px; padding: 0; font-size: 0.8rem; color: var(--muted); }
+.chart-legend .swatch { display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--c, var(--accent)); margin-right: 6px; vertical-align: middle; }
+.chart-legend .is-dashed .swatch { border-top-style: dashed; }
+
+/* ---- Drag and drop (shared/js/drag.mjs) ---- */
+[draggable="true"] { cursor: grab; }
+.is-dragging { opacity: 0.45; }
+.is-drop-before > td, .is-drop-before { box-shadow: inset 0 2px 0 var(--accent); }
+.is-drop-after > td, .is-drop-after { box-shadow: inset 0 -2px 0 var(--accent); }
+.drag-handle { display: inline-grid; place-items: center; width: 1.25rem; color: var(--muted); cursor: grab; user-select: none; }
+.drag-handle:hover { color: var(--fg); }
+.drop-zone { display: grid; place-items: center; gap: var(--space-1); min-height: 88px; padding: var(--space-3); border: 2px dashed var(--border); color: var(--muted); text-align: center; font-size: var(--text-sm); transition: border-color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease); }
+.drop-zone.is-over { border-color: var(--accent); color: var(--fg); background: color-mix(in srgb, transparent, var(--accent) 10%); }
+
+/* ---- Stat tiles: a number with its label and a short note ---- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-3); }
+.stat { padding: var(--space-3); background: var(--panel); border: var(--border-w) solid var(--border); box-shadow: var(--shadow); min-width: 0; }
+.stat__label { font-size: var(--text-xs); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.stat__value { font-size: var(--text-xl); font-weight: 800; line-height: 1.2; margin-top: var(--space-1); overflow-wrap: anywhere; }
+.stat__note { font-size: var(--text-xs); color: var(--muted); margin-top: var(--space-1); }
+.is-up { color: var(--good); }
+.is-down { color: var(--bad); }
