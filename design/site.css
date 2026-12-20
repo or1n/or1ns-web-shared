@@ -16,7 +16,7 @@
 :root {
   --sk-bg: #0a0a0b; --sk-surface: #111113; --sk-surface-2: #17171a;
   --sk-line: rgba(255, 255, 255, .08); --sk-line-strong: rgba(255, 255, 255, .16);
-  --sk-fg: #f4f4f5; --sk-muted: #a1a1aa; --sk-faint: #71717a;
+  --sk-fg: #f4f4f5; --sk-muted: #a1a1aa; --sk-faint: #8a8a94;
   --sk-accent: #5e9472; --sk-accent-soft: rgba(94, 148, 114, .16);
   --sk-glow: rgba(255, 255, 255, .06);
   --sk-glass: rgba(17, 17, 19, .72);
