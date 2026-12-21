@@ -35,6 +35,7 @@ The index of everything the shared library offers: look first here, then use it.
 | Picker grid | `.ui-pick-grid`, `.ui-pick`, `.ui-pick__img`, `.ui-pick__name`, `.ui-pick__sub` | scrolling grid of choices with pictures; `aria-pressed` marks the chosen | none yet |
 | Key box | `.ui-keycap` | read-only box that shows a key; JS `key-capture.mjs` | `key-capture.test.mjs` |
 | Save state | `.ui-savestate` (`data-state` = saving, saved or error) | "Saving / Saved / Not saved: reason" line | `save.test.mjs` (saves) |
+| Settings panel | `dialog.ui-settings`, `.ui-settings__form`, `__head`, `__note`, `__warn`, `__colors`, `__color`, `__group`, `__foot` | modal for the per-suite look: colour pickers with per-colour reset, density, motion (on/off/follow system), default menu position, page width, reset suite, WCAG AA contrast warning, saving/saved line. JS `settings-panel.mjs` (`openSettingsPanel({suite, opener})`), `contrast.mjs`; opened by the shell's Look button | `contrast.test.mjs`, `suite-settings.test.mjs` |
 | Misc layout | `.ui-auto-grid`, `.ui-range`, `.ui-stack` | auto-fit grid, slider plus number, vertical stack | none yet |
 | Feedback | `.toast`, `.toasts`, `.job`, `.jobs`, `.meter` (+ `--indeterminate`), `.empty`, `.ask` | toasts, progress jobs, empty states, in-page dialogs (`feedback.mjs`, `dialog.mjs`) | `data-states.test.mjs` |
 | MSClassic windows | `.ms-window`, `.ms-panel`, `.ms-btn`, `.ms-tab`, `.ms-select`, `.ms-check`, `.ms-gauge`, `.ms-num`, `.ms-tip`, `.ms-slot` | the game-style look (`maple-ui.css`) | none yet |
@@ -50,6 +51,7 @@ Class lists come from `design/components*.css`, `forms.css`, `layout.css`, `shel
 - `.auto-cols` grid by container width; `--col-min` is the narrowest column (default 16rem, 20rem on a page of 90rem or more).
 - `.prose` caps a text block at `--measure`; every `p`, `blockquote`, `.hint` in a page is capped at `--measure-wide`.
 - Tokens: `--frame-max`, `--frame-pad`, `--gutter`, `--measure`, `--measure-wide`, `--wide-max`, `--tile-min` (design/tokens.css).
+- A `<main>` inside `.frame` or `.app-content` never sets its own cap or side padding (`layout.css`, last rule): one page width for every app. `js/layout-audit.mjs` (`overlapCount`, `charsPerLine`, `judgeRow`, tested) turns the audit measurements (`scripts/layout-audit.snippet.js`) into pass/fail.
 
 ## JS parts (shared/js)
 

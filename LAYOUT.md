@@ -72,4 +72,9 @@ A suite picks its theme by loading its one stylesheet (or `<html data-suite="...
 | `nav` | `left`, `top`, `right`, unset | default menu position for a first visit (the user's own Layout menu choice still wins) |
 | `widthMode` | `text`, `default`, `wide`, `full` | `data-width-mode`: sets the page cap `--frame-max` (60rem, fluid default, `--wide-max`, window) |
 
-Tested in `shared/js/suite-settings.test.mjs` (bad input, per-suite storage, clearing a colour). No settings screen exists yet: until one is built, set a choice from the console with `saveSuiteSettings`.
+Tested in `shared/js/suite-settings.test.mjs` (bad input, per-suite storage, clearing a colour). The settings screen is the Look button in the shell header (see Settings panel below).
+
+
+## Settings panel (Look button)
+
+`js/settings-panel.mjs` opens a native `<dialog>` (focus trap, Esc, aria-modal; focus returns to the Look button) from the shell header, next to Layout. It edits the suite the page belongs to (`detectSuite()`): nine colour tokens (picker, live preview, per-colour reset), density, motion (on, off, follow system), default menu position for a first visit, page width (text, auto, wide, full). Every change goes through `saveSuiteSettings`, so it applies at once and persists per suite; "Reset this suite" clears all. A warning shows when text on background or text on accent falls under WCAG AA 4.5:1 (`js/contrast.mjs`, pure, tested). Styles: `design/components-settings.css`, tokens only. Apps never build their own settings screen.
