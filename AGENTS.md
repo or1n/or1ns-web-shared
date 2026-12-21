@@ -9,3 +9,4 @@ Everything here is used by every suite: a change has a wide blast radius. Run th
 - `node/guard.mjs` runs first in every server; changes there need guard tests and the owner's OK.
 - Vendor libraries only through `scripts/vendor-update.mjs` (pinned versions, listed files).
 - Every new part gets a test next to it (`*.test.mjs`) and an entry in `UI-DATABASE.md`.
+- Section anatomy (one rule for every app): frame, then the orange header edge to edge with the title on row 1 and the subtitle on its own row 2, then the content inset by `--tile-pad`. Never pad or gap the section itself, never nest sections. Full rules and the audit: `UI-RULES.md`. A new rule goes there and into the check where it can be tested.

@@ -383,3 +383,11 @@ summary.disclose--inline { display: inline-flex; }
 .cell > .badge, .cell .badge { justify-self: start; }
 .badges { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .tt-head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+
+/* Section header, one rule for every app (UI/UX best practice): the title on the first row, the subtitle always on its own second row under it, and any button
+   (the fold chevron, a tool) at the right, centred on both rows. The header runs edge to edge at the very top of the section: no padding or gap above it. */
+.tile__head:not(.panel__head) { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-columns: auto; grid-auto-flow: column; column-gap: var(--space-2); row-gap: 2px; align-items: start; }
+.tile__head:not(.panel__head) > .tile__title, .tile__head:not(.panel__head) > :has(> .tile__title) { grid-column: 1; grid-row: 1; min-width: 0; }
+.tile__head:not(.panel__head) > :has(> .tile__title + .tile__sub) { grid-row: 1 / span 2; }
+.tile__head:not(.panel__head) > .tile__sub { grid-column: 1; grid-row: 2; flex-basis: auto; margin: 0; }
+.tile__head:not(.panel__head) > :not(.tile__title, .tile__sub):not(:has(> .tile__title)) { grid-column: auto; grid-row: 1 / span 2; align-self: center; margin: 0; }

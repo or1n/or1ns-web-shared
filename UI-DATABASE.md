@@ -216,3 +216,6 @@ Source of the art: only the hub's own game extract (`msclassic/apps/hub/data/spr
 - **Item name column:** `.icon-cell` (shared) holds icon + name; table cells with it get a minimum width, and `.sort-table--fit` cells break only at word boundaries (`overflow-wrap: break-word`).
 - **Panels:** plain `.ms-panel` is palette-based (`--panel`, `--border`). The game's tooltip sprite frame is only on `.ms-panel--game` (equipment window); never put it on content blocks.
 - **Blue:** the dark border token `line` is neutral (#363a3e), no blue tint. Blue is allowed only as `--info` / `--mp` / `--st-blue` / item grade 1 (semantic). `design/no-raw-blue.test.mjs` fails when a CSS file gains a raw blue hex beyond `no-raw-blue.known.json`.
+
+## Section anatomy
+See [`UI-RULES.md`](UI-RULES.md) section 1: frame, orange header edge to edge (title row 1, subtitle row 2), content inset by `--tile-pad`. Parts: `tileView`, `.tile-surface`, `.tile__head`, `.tile__title`, `.tile__sub`, `.tile__body`, `.tile--plain` (opt-out).

@@ -266,6 +266,14 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 .tile-surface > .tile__head { padding: var(--space-3) var(--tile-pad); }
 .tile-surface > .tile__body { padding: var(--tile-pad); }
 
+/* One section anatomy in every MSClassic app (UI/UX rule): the frame, then the orange header edge to edge at the very top (no padding or gap above or beside it),
+   then the content, inset by --tile-pad. An app never pads the section itself (a stray .pad or padding on a section is overridden here); its content is inset instead. */
+:root[data-suite="msclassic"] .tile-surface:not(.tile--plain) { padding: 0; }
+:root[data-suite="msclassic"] .tile-surface:not(.tile--plain) > :not(.tile__head, .tile__body, .bento-handle) { margin-inline: var(--tile-pad); }
+:root[data-suite="msclassic"] .tile-surface:not(.tile--plain) > .tile__head { margin: 0; }   /* an app's "section > * + *" gap rule never pushes the header down */
+:root[data-suite="msclassic"] .tile-surface:not(.tile--plain) > .tile__head + :not(.bento-handle) { margin-top: var(--space-3); }
+:root[data-suite="msclassic"] .tile-surface:not(.tile--plain) > :last-child:not(.tile__head, .bento-handle) { margin-bottom: var(--tile-pad); }
+
 .source-bar__age b, .source-bar__window b { font-weight: 800; }
 .source-bar__window { padding: 0 var(--space-2); border: var(--border-w) solid var(--border); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .source-bar__main { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
