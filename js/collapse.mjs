@@ -29,7 +29,10 @@ function normalize(tile) {
   tile.dataset.normalized = "1"; title.classList.add("tile__title");
   const head = document.createElement("header"), box = document.createElement("div"); head.className = "tile__head"; box.append(title);
   if (sub) { const p = document.createElement("p"); p.className = "tile__sub"; p.textContent = sub; box.append(p); }
-  head.append(box); tile.prepend(head);
+  head.append(box);
+  if (!tile.classList.contains("pad") && !tile.querySelector(":scope > .tile__body")) {   // the content goes into the standard padded body (a section the app pads itself is left as it is)
+    const body = document.createElement("div"); body.className = "tile__body"; while (tile.firstChild && tile.firstChild !== sum) body.append(tile.firstChild); if (sum) while (sum.nextSibling) body.append(sum.nextSibling); tile.prepend(head); tile.append(body);
+  } else tile.prepend(head);
   if (details) { const d = /** @type {HTMLDetailsElement} */ (tile); if (!d.open) tile.setAttribute("data-closed", ""); d.open = true; if (sum) sum.hidden = true; }
 }
 
