@@ -3,8 +3,9 @@
    Changing any file below changes every app. Colours come from tokens.css and themes/maplestory.css (light and dark). */
 @import url("tokens.css");
 @import url("layout.css");
+@import url("behaviors.css");
 @import url("components.css");
-@import url("themes/maplestory.css");
+@import url("themes/msclassic.css");
 @import url("shell.css");
 @import url("maple-ui.css");
 @import url("decision.css");

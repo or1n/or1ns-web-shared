@@ -216,7 +216,7 @@ summary.disclose--inline { display: inline-flex; }
 /* ---- Tiles (bento cards) ------------------------------------------------ */
 .tile__head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; justify-content: space-between; padding: var(--space-3) var(--space-4); border-bottom: var(--border-w) solid var(--border); }
 .tile__title { font-size: var(--text-md); font-weight: 800; }
-.tile__sub { color: var(--muted); font-size: var(--text-sm); margin-top: 2px; flex-basis: 100%; max-width: 80ch; }   /* wraps onto 2-3 rows instead of one very long line */   /* a header's description always sits on its own row, under the title */
+.tile__sub { color: var(--muted); font-size: var(--text-sm); margin-top: 2px; flex-basis: 100%; max-width: var(--measure-wide); }   /* wraps onto 2-3 rows instead of one very long line */   /* a header's description always sits on its own row, under the title */
 .tile__head > :has(> .tile__title + .tile__sub) { display: flex; flex-direction: column; }
 .tile__body { padding: var(--space-3) var(--space-4); flex: 1; min-height: 0; }
 .tile__foot { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; align-items: center; padding: var(--space-2) var(--space-4); border-top: var(--border-w) solid var(--border); background: var(--bg-2); font-size: var(--text-sm); }

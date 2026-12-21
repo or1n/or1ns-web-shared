@@ -1,0 +1,17 @@
+/* MSClassic theme: the one loadable file for the MapleStory Classic look (orange title bars, cream panels, brown frames, gold meso).
+   Load it after the shared base and before the app's own CSS; ui.css already does:
+     <link rel="stylesheet" href="/shared/design/themes/msclassic.css">
+   Other suites load their own theme instead (themes/personal.css, themes/monoframe.css); a theme only sets tokens, never new components.
+
+   Tokens (source: tokens/maple.tokens.json, generated into tokens/maple-tokens.generated.css by scripts/build-tokens.mjs):
+     --ms-bg --ms-bg-2            page background, two steps
+     --ms-surface --ms-surface-2  panels and cards
+     --ms-line --ms-frame         borders, window frame
+     --ms-ink --ms-ink-muted      text, secondary text
+     --ms-accent --ms-accent-ink  main orange and the text on it
+     --ms-head-1 --ms-head-2 --ms-head-ink   window title bar gradient and its text
+     --ms-link --ms-good --ms-warn --ms-bad --ms-info   meaning colours; --ms-hp --ms-mp stat colours; --ms-gold meso
+     --ms-border --ms-focus --ms-radius --ms-scale --ms-control-h --ms-space-1..6 --ms-dur-enter/hover/press --ms-ease --ms-font-ui --ms-font-mono
+   Mapped onto the app tokens (--bg --panel --border --fg --muted --accent ...) for light and dark, plus .ms-window and the opt-in game font.
+   The rules themselves live in maplestory.css (kept as the implementation so every existing page looks the same). */
+@import url("maplestory.css");

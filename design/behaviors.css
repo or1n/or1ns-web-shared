@@ -1,0 +1,20 @@
+/* Behaviours the owner can set per suite (shared/js/suite-settings.mjs sets the attributes on <html>).
+   Colours are set as inline custom properties on <html> by the same helper (see LAYOUT.md "Theming").
+     data-density="compact|comfortable"   spacing scale and control height
+     data-motion="off|on"                 off removes transitions and animations
+     data-width-mode="text|default|wide|full"   page content cap (--frame-max)
+   Loaded by ui.css, ui-personal.css and ui-monoframe.css after tokens.css. */
+:root[data-density="compact"] {
+  --space-1: 0.2rem; --space-2: 0.375rem; --space-3: 0.55rem; --space-4: 0.75rem; --space-5: 1.1rem; --space-6: 1.5rem;
+  --control-h: 1.9rem; --icon-btn: 1.9rem; --row-min: 36px;
+}
+:root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important;
+}
+:root[data-width-mode="text"] { --frame-max: 60rem; }
+:root[data-width-mode="wide"] { --frame-max: var(--wide-max); }
+:root[data-width-mode="full"] { --frame-max: 100vw; }
+/* the system setting always wins when the owner asks for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}

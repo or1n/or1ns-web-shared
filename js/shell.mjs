@@ -23,6 +23,7 @@ import { watchGameStatus } from "./game-status.mjs";
 export { loading };
 import { hub, hubOnline, hubOverview, hubPrefs, hubSetPref as hubSetPrefRaw, extensionVersion } from "./hub.mjs";
 import { getPref, setPref } from "./suite-prefs.mjs";
+import { applySuiteSettings, detectSuite } from "./suite-settings.mjs";
 // the personal apps keep their choices in their own (shared) origin, never in the MSClassic hub
 let personalSuite = false;
 const hubSetPref = (k, v) => (personalSuite ? undefined : hubSetPrefRaw(k, v));
@@ -74,7 +75,8 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   const topbar = layout.querySelector(":scope > .topbar");
 
   // ---- stored choices ----
-  let nav = store.get("nav", defaultNav);
+  const suiteSettings = applySuiteSettings(detectSuite());   // owner choices per suite (colours, density, motion, width, default menu)
+  let nav = store.get("nav", suiteSettings.nav ?? defaultNav);
   let shape = store.get("shape", defaultShape);
   let collapsed = store.get("collapsed", "0") === "1";
   const setCollapsed = (v, push = true) => { collapsed = !!v; /** @type {HTMLElement} */ (frame).dataset.collapsed = collapsed ? "1" : "0"; store.set("collapsed", collapsed ? "1" : "0"); const t = frame.querySelector(".nav-toggle span"); if (t) t.textContent = collapsed ? "»" : "«"; if (push) hubSetPref("collapsed", collapsed ? "1" : "0"); };

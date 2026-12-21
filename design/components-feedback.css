@@ -176,3 +176,7 @@ html:not([data-chart-dots="on"]) .chart .dots circle, html:not([data-chart-dots=
 .stat__note { font-size: var(--text-xs); color: var(--muted); margin-top: var(--space-1); }
 .is-up { color: var(--good); }
 .is-down { color: var(--bad); }
+
+/* callout: a notice inside a section's content (never a nested .tile-surface); tone modifiers match the badges */
+.callout { padding: var(--space-3); border: var(--border-w) solid var(--border); border-left-width: 4px; background: var(--panel-2); font-size: var(--text-md, 1.05em); }
+.callout--warn { border-left-color: var(--warn, var(--accent)); color: var(--warn, inherit); }
