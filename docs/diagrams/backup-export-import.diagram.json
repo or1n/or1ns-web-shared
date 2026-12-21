@@ -1,0 +1,111 @@
+{
+  "title": "Backup, export and import",
+  "subtitle": "User data lives in AppData; every write is atomic; exports carry no secrets",
+  "alt": "Backup, export and import",
+  "columns": [
+    {
+      "nodes": [
+        {
+          "id": "n0",
+          "title": "App page",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "Export / Import buttons",
+            "progress and time left"
+          ]
+        },
+        {
+          "id": "n5",
+          "title": "Import",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "validated by the shape gate",
+            "migrated to current schema"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n1",
+          "title": "Atomic write",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "temp file, then rename",
+            "stale stamp gives 409"
+          ]
+        },
+        {
+          "id": "n4",
+          "title": "Export",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "JSON without secrets",
+            "token and key fields removed"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n2",
+          "title": "User data folder",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "AppData, git-ignored",
+            "schema number + migrations"
+          ]
+        },
+        {
+          "id": "n3",
+          "title": "Daily backup",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "dated copy per app",
+            "optional server folder"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "save"
+    },
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "style": "optional"
+    },
+    {
+      "from": "n2",
+      "to": "n4",
+      "reverse": true
+    },
+    {
+      "from": "n4",
+      "to": "n5",
+      "reverse": true,
+      "style": "optional",
+      "label": "file"
+    },
+    {
+      "from": "n5",
+      "to": "n0"
+    }
+  ]
+}

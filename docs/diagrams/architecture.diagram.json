@@ -1,0 +1,159 @@
+{
+  "title": "How the web apps fit together",
+  "subtitle": "One shared UI library, three suites, one server per suite, apps are paths",
+  "alt": "How the web apps fit together",
+  "columns": [
+    {
+      "nodes": [
+        {
+          "id": "n0",
+          "title": "Browser",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "Apps draw only",
+            "lit-html, Trusted Types"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n3",
+          "title": "Suite server (shared)",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "guard, CSP, rate limit",
+            "node:http, built-ins only"
+          ]
+        },
+        {
+          "id": "n7",
+          "title": "Shared UI/UX library",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "design tokens, loader, tables",
+            "cursor, keep-position"
+          ]
+        },
+        {
+          "id": "n8",
+          "title": "Tray programs",
+          "role": "component",
+          "row": 2,
+          "lines": [
+            "C# / WinUI 3",
+            "start, stop, watch servers"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n4",
+          "title": "MSClassic hub :8770",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "API + formulas/ maths",
+            "node:sqlite database"
+          ]
+        },
+        {
+          "id": "n5",
+          "title": "Personal suite :8780",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "planner, resume, invoices,",
+            "splitter, app inventory"
+          ]
+        },
+        {
+          "id": "n6",
+          "title": "Monoframe :8790",
+          "role": "component",
+          "row": 2,
+          "lines": [
+            "static bilingual site",
+            "no API, no data"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n1",
+          "title": "Chrome extension",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "MV3, storage + alarms only",
+            "reads declared fields"
+          ]
+        },
+        {
+          "id": "n2",
+          "title": "MWatch (Windows)",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "talks SSE to the hub",
+            "overlay + start key"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n3",
+      "label": "HTTP local"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "label": "by path"
+    },
+    {
+      "from": "n1",
+      "to": "n4",
+      "reverse": true,
+      "label": "POST"
+    },
+    {
+      "from": "n2",
+      "to": "n4",
+      "reverse": true,
+      "label": "SSE"
+    },
+    {
+      "from": "n7",
+      "to": "n3",
+      "style": "optional",
+      "label": "/shared/"
+    },
+    {
+      "from": "n8",
+      "to": "n6",
+      "style": "optional",
+      "label": "starts"
+    },
+    {
+      "from": "n4",
+      "to": "n5",
+      "style": "optional"
+    },
+    {
+      "from": "n5",
+      "to": "n6",
+      "style": "optional"
+    }
+  ]
+}

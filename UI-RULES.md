@@ -97,7 +97,10 @@ For every `.tile-surface` that is visible: it has a `.tile__head` as a direct ch
 - One record per game `item_id`; every source adds to it and keeps its own source tag. Same fact from two sources is stored once: sales match on item, price, seller and time within 2 minutes (`lib/sales-dedup.mjs`); live listings are one row per item, source, seller, channel, room and price (`live_listings`, a complete post replaces the old set, a partial feed only upserts); history and price points are one row per item, source and day.
 - Readers merge at read time (`mergedListings`, per-source history); a newer post from one site never replaces another site's detailed scan.
 - Wear and popularity from ClassicRank are keyed by game id and world and joined at read time; they never create items.
+- **Everything is centralised in the hub.** Every app reads items, prices, sales, listings, NPCs, crafting, quests and drops from hub routes and never keeps its own copy; the Chrome extension writes each site's data to the hub keyed by game id. An item record has `obtain` (NPC shops and prices, monster drops, quest rewards, crafting makes / used in; `lib/item-obtain.mjs`) and `market.merged_listings`. Slot-aware readers (Scroll Lab, Sin Builder, hunt stats) stay on the detailed cozy scans, because live rows carry no slot or stat data. The picture is `msclassic/apps/hub/docs/diagrams/data-model.svg`; keep it, the hub README and this section in step with the code.
 - A new source or route comes with: its id mapping to the game id, its dedup key, a bounded size, a test that posts the same data twice, and an entry in the API docs.
+
+- **Diagrams** are generated from specs and linted: `shared/DIAGRAMS.md` (`scripts/diagram-build.mjs`, `scripts/diagram-lint.mjs`, part of every check). Never hand-edit an SVG; look at it in the browser before committing.
 
 ## 12. Before any new function, change or roadmap task
 1. Read this file, the root `AGENTS.md`, the `AGENTS.md` and README of the folder you touch.
