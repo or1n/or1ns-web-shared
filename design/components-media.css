@@ -1,0 +1,43 @@
+/* ==========================================================================
+   MEDIA PREVIEW: a still picture with an optional overlay layer, a canvas preview box,
+   a stack of panels and an auto-fit grid of settings. Tokens only, no raw colours.
+   .ui-still > .ui-still__stage > canvas.ui-still__img + .ui-still__overlay ; .ui-still__caption ; .ui-still__empty
+   ========================================================================== */
+.ui-still { display: grid; gap: var(--space-2); }
+.ui-still__stage { position: relative; overflow: hidden; border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); background: var(--panel); }
+.ui-still__img { display: block; width: 100%; height: auto; }
+.ui-still__overlay { position: absolute; inset: 0; pointer-events: none; }
+.ui-still__caption { font-size: var(--text-xs); color: var(--muted); }
+.ui-still__empty { padding: var(--space-4); text-align: center; color: var(--muted); }
+.ui-canvas-box { overflow: hidden; border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); }
+.ui-canvas-box canvas { display: block; width: 100%; aspect-ratio: 16 / 9; }
+.ui-stack { display: grid; gap: var(--space-4); }
+.ui-auto-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); }
+.ui-range { display: flex; align-items: center; gap: var(--space-2); }
+.ui-range input { flex: 1; }
+
+/* ==========================================================================
+   ALERT EDITOR AND LIVE COUNTERS (generic, tokens only)
+   .btn--lg            a large, prominent button (use with .btn--primary / .btn--danger)
+   .ui-pick-grid       a scrolling grid of choices; .ui-pick is one choice (a button with a picture and a name), aria-pressed marks the chosen one
+   .ui-pick__img       the picture of a choice (pixel art stays sharp); .ui-pick__name / .ui-pick__sub its texts
+   .ui-keycap          a read-only box that shows a key; click it and press a key (the page's script sets the value)
+   .ui-stat-row        a row of live counters; .ui-stat one counter with .ui-stat__label and .ui-stat__value
+   .ui-savestate       the "Saving / Saved / Not saved: reason" line of an editor; data-state="saving|saved|error"
+   ========================================================================== */
+.btn--lg { min-height: 3rem; padding: 0 var(--space-5); font-size: var(--text-lg); font-weight: 700; }
+.ui-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--space-2); max-height: 16rem; overflow: auto; padding: var(--space-1); }
+.ui-pick { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-2); border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); background: transparent; color: inherit; cursor: pointer; text-align: center; }
+.ui-pick:hover { border-color: var(--accent); }
+.ui-pick[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.ui-pick__img { width: 2.5rem; height: 2.5rem; object-fit: contain; image-rendering: pixelated; }
+.ui-pick__name { font-size: var(--text-sm); font-weight: 600; line-height: 1.2; }
+.ui-pick__sub { font-size: var(--text-xs); color: var(--muted); }
+.ui-keycap { width: 6rem; text-align: center; font-family: var(--font-mono); font-weight: 700; cursor: pointer; }
+.ui-stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); }
+.ui-stat { display: grid; gap: var(--space-1); padding: var(--space-3); border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); }
+.ui-stat__label { font-size: var(--text-xs); color: var(--muted); text-transform: uppercase; }
+.ui-stat__value { font-size: var(--text-xl); font-weight: 800; font-variant-numeric: tabular-nums; }
+.ui-savestate { font-size: var(--text-sm); color: var(--muted); }
+.ui-savestate[data-state="saved"] { color: var(--good); }
+.ui-savestate[data-state="error"] { color: var(--bad); }

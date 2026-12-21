@@ -48,6 +48,8 @@ function enhance(tile) {
   const set = (closed, remember = true) => { tile.classList.toggle("is-collapsed", closed); btn.setAttribute("aria-expanded", String(!closed)); btn.setAttribute("aria-label", (closed ? "Open " : "Close ") + key.split("|")[1]); btn.title = closed ? "Open" : "Close"; if (remember) { const s = load(); if (closed) s[key] = 1; else if (tile.hasAttribute("data-closed")) s[key] = 0; else delete s[key]; save(s); } };   // data-closed: closed until the user opens it; the choice is kept either way
   btn.addEventListener("click", (e) => { e.stopPropagation(); set(!tile.classList.contains("is-collapsed")); });
   head.append(btn);
+  // a <details> tile stays natively open (its header lives inside it); if app code closes it (removeAttribute("open")), show that as collapsed so the chevron and the content agree
+  if (tile instanceof HTMLDetailsElement) tile.addEventListener("toggle", () => { if (!tile.open) { tile.open = true; set(true, false); } });
   set(state[key] === undefined ? tile.hasAttribute("data-closed") : !!state[key], false);
 }
 
