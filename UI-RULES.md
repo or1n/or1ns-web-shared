@@ -100,6 +100,7 @@ For every `.tile-surface` that is visible: it has a `.tile__head` as a direct ch
 - **Everything is centralised in the hub.** Every app reads items, prices, sales, listings, NPCs, crafting, quests and drops from hub routes and never keeps its own copy; the Chrome extension writes each site's data to the hub keyed by game id. An item record has `obtain` (NPC shops and prices, monster drops, quest rewards, crafting makes / used in; `lib/item-obtain.mjs`) and `market.merged_listings`. Slot-aware readers (Scroll Lab, Sin Builder, hunt stats) stay on the detailed cozy scans, because live rows carry no slot or stat data. The picture is `msclassic/apps/hub/docs/diagrams/data-model.svg`; keep it, the hub README and this section in step with the code.
 - A new source or route comes with: its id mapping to the game id, its dedup key, a bounded size, a test that posts the same data twice, and an entry in the API docs.
 
+- **All styling comes from the shared UI/UX library** (`shared/design/*.css`, tokens and `ui-` components). An app's own CSS holds only layout unique to that page. If a look is missing, add a generic, tokenised component to `shared/design/` (BEM `ui-` name, documented in the file header) and use it; never a one-off class in an app, so every other project can reuse it.
 - **Diagrams** are generated from specs and linted: `shared/DIAGRAMS.md` (`scripts/diagram-build.mjs`, `scripts/diagram-lint.mjs`, part of every check). Never hand-edit an SVG; look at it in the browser before committing.
 
 ## 12. Before any new function, change or roadmap task
