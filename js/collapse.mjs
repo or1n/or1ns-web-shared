@@ -6,8 +6,36 @@ const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
 const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* storage blocked */ } };
 const label = (tile, head) => `${location.pathname.split("/")[1] || "app"}|${(head.querySelector(".tile__title, h2, h3")?.textContent || tile.id || tile.getAttribute("aria-label") || "").trim().slice(0, 60)}`;
 
+/**
+ * The shared section header, whatever the app drew (U6): a section (.tile-surface) with no .tile__head gets one built from what it has: data-title (and data-sub),
+ * else its first heading (h2-h4 or .hero__name, moved up so links and live text stay), else the summary of a <details> (the note in muted/small text becomes the
+ * subtitle). The title is then on its own row, the subtitle on the next, and the chevron on the right (enhance below). A <details> section is opened and its summary
+ * hidden: the chevron opens and closes it, and one that started closed stays closed until opened (data-closed). Sections with no title at all are left alone.
+ */
+function normalize(tile) {
+  if (tile.dataset.normalized || tile.querySelector(":scope > .tile__head") || tile.classList.contains("no-collapse")) return;
+  const details = tile.tagName === "DETAILS", sum = details ? tile.querySelector(":scope > summary") : null;
+  const lead = tile.querySelector(":scope > :is(h2, h3, h4, .hero__name)");
+  let title = null, sub = tile.dataset.sub || "";
+  if (tile.dataset.title) { title = document.createElement("h2"); title.textContent = tile.dataset.title; }
+  else if (lead) { title = lead; lead.classList.remove("hero__name"); }
+  else if (sum) {
+    const clone = /** @type {HTMLElement} */ (sum.cloneNode(true)), note = sum.querySelector(".muted, .small");
+    clone.querySelectorAll(".muted, .small, svg, img").forEach((n) => n.remove());
+    const text = clone.textContent?.replace(/\s+/g, " ").trim() || ""; if (!text) return;
+    title = document.createElement("h2"); title.textContent = text; if (note && !sub) sub = note.textContent?.trim() || "";
+  }
+  if (!title) return;
+  tile.dataset.normalized = "1"; title.classList.add("tile__title");
+  const head = document.createElement("header"), box = document.createElement("div"); head.className = "tile__head"; box.append(title);
+  if (sub) { const p = document.createElement("p"); p.className = "tile__sub"; p.textContent = sub; box.append(p); }
+  head.append(box); tile.prepend(head);
+  if (details) { const d = /** @type {HTMLDetailsElement} */ (tile); if (!d.open) tile.setAttribute("data-closed", ""); d.open = true; if (sum) sum.hidden = true; }
+}
+
 function enhance(tile) {
   if (tile.dataset.collapsible) return;
+  normalize(tile);
   const head = tile.querySelector(":scope > .tile__head");
   if (!head || tile.classList.contains("no-collapse")) return;
   tile.dataset.collapsible = "1";
