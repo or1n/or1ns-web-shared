@@ -79,3 +79,29 @@ For every `.tile-surface` that is visible: it has a `.tile__head` as a direct ch
 | Chrome extension (`chrome-extensions/msclassic-market`) | MV3, minimal permissions, polite pollers, every capture saved to the hub keyed by the game `item_id` with its source link; captured text is hostile. Do not edit its files while a Chrome job runs. |
 | MWatch (`msclassic/apps/mwatch`) | Native overlay; reads nothing from the game, only the hub (events pushed by the hub, polling only as a fallback). Draw whole-number pixel scale. Build with `publish.ps1`. |
 | Shared (`shared`) | Wide blast radius: full check and one page per suite. Every new part has a test and a `UI-DATABASE.md` entry. |
+| Sin Builder, Scroll Lab, NX Portfolio, Market | Each only asks the hub (`/api/...`) and draws; maths lives in hub `formulas/` with tests. Sin Builder: damage and gear (`POST /api/sin/state`, abort stale calls). Scroll Lab: scroll value, routes, outlier fences. NX Portfolio: what the owner entered stays local with undo and redo; prices and rates from the hub. Market: inflation and calibration built by hub workers, served memoised and ETag-checked. |
+| Tray (`msclassic/apps/tray`, `shared/tray`) | Windows tray (C#, WinUI 3) that starts, stops and watches the hub from `config.json`; one server, every app is a path, never its own port. |
+| Personal (`personal/`, port 8780) | Planner, invoices, resume, expense splitter, app inventory on the shared suite server; flat `standard` theme (no pixel art); each app keeps its own data and serves its folder through `serveAppFile`. Personal data stays out of the repo. |
+| Monoframe (`monoframe/`, port 8790) | Static bilingual (English and Dutch) business-card site on the shared site kit; strict CSP, lit-html, flat theme. It shows the owner's own public contact details on purpose: that is the one allowed exception to the privacy rule, and nothing else personal goes in. |
+| Public READMEs | Each repo README keeps the "How this is made" and credits blocks and a "Coding methods" line (update it each commit); no personal data beyond the owner's public handle; screenshots dark, menu left, personal data covered by a black box. |
+
+## 10. Abuse, bots, privacy and secrets (every route, page and capture)
+- **Abuse limits:** every write route has a body size limit, a rate limit per client and per profile, and a shape check; list routes are paged and capped; no route reveals whether an account, profile or id exists (same answer, same timing). The detail lives in `docs/SECURITY-MATRIX.md`; a new route is added there in the same change.
+- **Bot and scraper proofing:** public pages and APIs never return more than the page needs; no bulk export without a session and a cap; sign-in and write routes back off after repeated failures; a challenge or block from another site (a "quick check", 401, 403, 429) is respected and reported, never bypassed.
+- **Sessions and input:** HttpOnly, Secure, SameSite cookies; CSRF token on every write; all input validated for type, length and range on the server; output only through lit-html (Trusted Types); a strict CSP, no inline script or style.
+- **Privacy:** collect the least; no real names, emails, tokens, seller names tied to a person, IPs or device ids in code, tests, fixtures, logs, screenshots, READMEs or commits (use made-up values). Logs hold events and counts, not personal data. A person's data is only ever read through their own profile.
+- **Secrets:** none in the repo, in `VITE_*`/`PUBLIC_*`, or in chat. Config comes from env or an ignored file; check `.gitignore` before every commit; `node scripts/check.mjs` scans for secrets and must stay clean.
+- **Dependencies:** server code uses Node built-ins; a new dependency needs the owner's OK, a pinned version and an SBOM entry.
+
+## 11. Data from several sources (one fact, one row)
+- One record per game `item_id`; every source adds to it and keeps its own source tag. Same fact from two sources is stored once: sales match on item, price, seller and time within 2 minutes (`lib/sales-dedup.mjs`); live listings are one row per item, source, seller, channel, room and price (`live_listings`, a complete post replaces the old set, a partial feed only upserts); history and price points are one row per item, source and day.
+- Readers merge at read time (`mergedListings`, per-source history); a newer post from one site never replaces another site's detailed scan.
+- Wear and popularity from ClassicRank are keyed by game id and world and joined at read time; they never create items.
+- A new source or route comes with: its id mapping to the game id, its dedup key, a bounded size, a test that posts the same data twice, and an entry in the API docs.
+
+## 12. Before any new function, change or roadmap task
+1. Read this file, the root `AGENTS.md`, the `AGENTS.md` and README of the folder you touch.
+2. Write in the task or commit which rule sections apply (for example "Rules: 4, 5, 10, 11") and follow them; a roadmap task line carries `Rules:` the same way.
+3. Plan the cheapest correct route: grep first, read only the lines you need, reuse shared parts, cap output, log long runs to `data/logs/`.
+4. Build with feedback (3), safety (6, 10), tests (7); report progress by the rhythm in the root `AGENTS.md`.
+5. Verify, update the README, release. A rule that was missing is added here in the same change.
