@@ -25,11 +25,18 @@ export function addMathPanel({ render, label = "Math and logic" } = {}) {
   if (document.getElementById("math-panel")) return;
   const main = document.querySelector("main") || document.querySelector(".frame"); if (!main) return;
   const sec = document.createElement("section"); sec.id = "math-panel"; sec.className = "tile-surface math-panel";
-  litRender(html`<details><summary class="tile__title">${label} <span class="muted small">the equations and rules behind every number here, with live values</span></summary><div class="math-panel__body"><p class="muted small">Loading…</p></div></details>`, sec);
+  // the shared section: header with title, the subtitle on the next row, the open/close chevron on the right (collapse.mjs); closed until opened, drawn on first open
+  sec.setAttribute("data-closed", "");
+  litRender(html`<header class="tile__head"><div><h2 class="tile__title">${label}</h2><p class="tile__sub">the equations and rules behind every number here, with live values</p></div></header><div class="tile__body math-panel__body"><p class="muted small">Loading…</p></div>`, sec);
   // in an app with arrangeable blocks the panel is one of them, so it can be moved like the rest
   (main.querySelector(".bento-grid") || main).appendChild(sec);
-  const d = sec.querySelector("details"), body = /** @type {HTMLElement} */ (sec.querySelector(".math-panel__body"));
-  const draw = () => Promise.resolve(render()).then((view) => { litRender(view, body); }).catch((e) => { litRender(html`<p class="empty">Could not load: ${e.message}</p>`, body); });
-  d.addEventListener("toggle", () => { if (d.open) draw(); });
+  const body = /** @type {HTMLElement} */ (sec.querySelector(".math-panel__body"));
+  let drawn = false;
+  // each draw goes into a fresh box (the "Loading…" line is replaced, never left behind); a failed draw is tried again the next time the section opens
+  const show = (view) => { const box = document.createElement("div"); body.replaceChildren(box); litRender(view, box); };
+  const draw = () => Promise.resolve(render()).then(show).catch((e) => { drawn = false; show(html`<p class="empty">Could not load: ${e.message}. Close and open this section to try again.</p>`); });
+  const open = () => { if (!drawn && sec.dataset.collapsible && !sec.classList.contains("is-collapsed")) { drawn = true; draw(); } };   // only once collapse.mjs has set the section up (it closes it first)
+  new MutationObserver(open).observe(sec, { attributes: true, attributeFilter: ["class", "data-collapsible"] });   // collapse.mjs flips is-collapsed on open and close
+  requestAnimationFrame(open);
 }
 export const addMathTab = addMathPanel;   // old name
