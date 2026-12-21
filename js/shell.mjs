@@ -86,6 +86,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
 
   // ---- header: apps as links with their own item icon, sections with icons, collapse button, maker button ----
   const here = (reg.apps || []).find((a) => a.id === appId);
+  document.documentElement.dataset.suite = here?.suite || "msclassic";   // the suite decides the section look (shell.css: MSClassic sections have the orange window header)
   const suiteLabel = reg.suites?.[here?.suite || "msclassic"]?.label || "MSClassic";
   const suiteApps = (reg.apps || []).filter((a) => (a.suite || "msclassic") === (here?.suite || "msclassic"));   // each suite lists only its own apps
   const brand = topbar?.querySelector(".brand");

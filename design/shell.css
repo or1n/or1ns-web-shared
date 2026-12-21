@@ -235,6 +235,13 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 /* Side navigation: tabs, then the app list right under them (no stretched empty block), controls last; a thin scrollbar only when it is really needed. */
 .frame[data-nav="left"] .topbar, .frame[data-nav="right"] .topbar { scrollbar-width: thin; scrollbar-gutter: auto; align-content: start; }
 
+/* One section look for every MSClassic app (U7): the orange window header NX Portfolio had, so a new section is easy to spot. A section opts out with .tile--plain.
+   The suite comes from shared/apps.json through shell.mjs (html[data-suite]); Personal and Monoframe keep their own look. */
+:root[data-suite="msclassic"] .tile-surface:not(.tile--plain) { border: 2px solid var(--ms-frame); }
+:root[data-suite="msclassic"] .tile-surface:not(.tile--plain) > .tile__head { background: linear-gradient(var(--ms-head-1), var(--ms-head-2)); color: var(--ms-head-ink); border-bottom: 2px solid var(--ms-frame); }
+:root[data-suite="msclassic"] .tile-surface:not(.tile--plain) > .tile__head .tile__title { color: var(--ms-head-ink); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); letter-spacing: 0.02em; }
+:root[data-suite="msclassic"] .tile-surface:not(.tile--plain) > .tile__head :is(.tile__sub, .muted, .small) { color: color-mix(in srgb, var(--ms-head-ink) 88%, transparent); }
+
 /* Closable tiles (js/collapse.mjs) */
 .tile__head { position: relative; }
 .tile__toggle { margin-left: auto; flex: none; width: 1.9rem; height: 1.9rem; display: inline-grid; place-items: center; background: transparent; border: var(--border-w) solid transparent; color: inherit; cursor: pointer; opacity: .85; transition: transform var(--dur-enter) var(--ease), background var(--dur-hover) var(--ease); }
