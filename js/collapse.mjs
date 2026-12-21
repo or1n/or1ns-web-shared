@@ -14,10 +14,10 @@ function enhance(tile) {
   const key = label(tile, head), state = load();
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "tile__toggle"; render(html`<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`, btn);
-  const set = (closed, remember = true) => { tile.classList.toggle("is-collapsed", closed); btn.setAttribute("aria-expanded", String(!closed)); btn.setAttribute("aria-label", (closed ? "Open " : "Close ") + key.split("|")[1]); btn.title = closed ? "Open" : "Close"; if (remember) { const s = load(); if (closed) s[key] = 1; else delete s[key]; save(s); } };
+  const set = (closed, remember = true) => { tile.classList.toggle("is-collapsed", closed); btn.setAttribute("aria-expanded", String(!closed)); btn.setAttribute("aria-label", (closed ? "Open " : "Close ") + key.split("|")[1]); btn.title = closed ? "Open" : "Close"; if (remember) { const s = load(); if (closed) s[key] = 1; else if (tile.hasAttribute("data-closed")) s[key] = 0; else delete s[key]; save(s); } };   // data-closed: closed until the user opens it; the choice is kept either way
   btn.addEventListener("click", (e) => { e.stopPropagation(); set(!tile.classList.contains("is-collapsed")); });
   head.append(btn);
-  set(!!state[key], false);
+  set(state[key] === undefined ? tile.hasAttribute("data-closed") : !!state[key], false);
 }
 
 /**
