@@ -1,0 +1,109 @@
+{
+  "title": "What the server holds and what the browser holds",
+  "subtitle": "Data and maths stay on the server; the page only draws",
+  "alt": "What the server holds and what the browser holds",
+  "columns": [
+    {
+      "nodes": [
+        {
+          "id": "n0",
+          "title": "Server holds",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "database (node:sqlite)",
+            "all formulas and totals"
+          ]
+        },
+        {
+          "id": "n1",
+          "title": "Server checks",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "write shape gate",
+            "paging and field caps"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n2",
+          "title": "API answer",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "only declared fields",
+            "paged, capped, ETag"
+          ]
+        },
+        {
+          "id": "n5",
+          "title": "Preferences",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "localStorage for first paint",
+            "hub copy is the truth"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n3",
+          "title": "Browser holds",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "layout and theme cache",
+            "the current page view"
+          ]
+        },
+        {
+          "id": "n4",
+          "title": "Browser never holds",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "raw captures, tokens",
+            "other people's data"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n2",
+      "label": "read"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "label": "JSON"
+    },
+    {
+      "from": "n3",
+      "to": "n5",
+      "reverse": true,
+      "style": "optional"
+    },
+    {
+      "from": "n5",
+      "to": "n1",
+      "reverse": true,
+      "style": "optional",
+      "label": "newest wins"
+    },
+    {
+      "from": "n4",
+      "to": "n3",
+      "style": "never"
+    }
+  ]
+}

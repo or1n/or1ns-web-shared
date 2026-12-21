@@ -1,0 +1,146 @@
+{
+  "title": "Safety measures on every request",
+  "subtitle": "Checked in this order by the shared suite server before any app code runs",
+  "alt": "Safety measures on every request",
+  "columns": [
+    {
+      "nodes": [
+        {
+          "id": "n0",
+          "title": "Request",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "browser, extension, script"
+          ]
+        },
+        {
+          "id": "n5",
+          "title": "Shape gate",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "declared body shape",
+            "size and field caps"
+          ]
+        },
+        {
+          "id": "n6",
+          "title": "App handler",
+          "role": "component",
+          "row": 2,
+          "lines": [
+            "no SELECT *",
+            "declared fields only"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n1",
+          "title": "Loopback guard",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "127.0.0.1 only",
+            "others rate limited, blocked"
+          ]
+        },
+        {
+          "id": "n4",
+          "title": "Write token",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "random file in user dir",
+            "for scripts without Origin"
+          ]
+        },
+        {
+          "id": "n7",
+          "title": "Secret-free exports",
+          "role": "component",
+          "row": 2,
+          "lines": [
+            "secret scan in checks",
+            "no tokens in VITE_/PUBLIC_"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n2",
+          "title": "Headers and CSP",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "own-origin scripts",
+            "Trusted Types required"
+          ]
+        },
+        {
+          "id": "n3",
+          "title": "Cross-site write check",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "POST, PUT, DELETE need",
+            "a local Origin"
+          ]
+        },
+        {
+          "id": "n8",
+          "title": "Refused",
+          "role": "component",
+          "row": 2,
+          "lines": [
+            "403, 413, 429",
+            "logged, never a crash"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1"
+    },
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n3"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "reverse": true
+    },
+    {
+      "from": "n4",
+      "to": "n5",
+      "reverse": true
+    },
+    {
+      "from": "n5",
+      "to": "n6"
+    },
+    {
+      "from": "n6",
+      "to": "n7",
+      "style": "optional"
+    },
+    {
+      "from": "n3",
+      "to": "n8",
+      "style": "never"
+    }
+  ]
+}

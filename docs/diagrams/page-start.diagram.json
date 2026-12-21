@@ -1,0 +1,118 @@
+{
+  "title": "How a page starts with the shared library",
+  "subtitle": "Fast first paint, one loader, lit-html only",
+  "alt": "How a page starts with the shared library",
+  "columns": [
+    {
+      "nodes": [
+        {
+          "id": "n0",
+          "title": "early-ui.js",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "theme, shape, nav from cache",
+            "before first render"
+          ]
+        },
+        {
+          "id": "n5",
+          "title": "keep-position",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "scroll, focus, caret",
+            "stay put after edits"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n1",
+          "title": "initShell(appId)",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "layout, menu, bento blocks"
+          ]
+        },
+        {
+          "id": "n4",
+          "title": "view.mjs (lit-html)",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "draw(), fresh()",
+            "Trusted Types policy"
+          ]
+        },
+        {
+          "id": "n6",
+          "title": "app-prefs",
+          "role": "component",
+          "row": 2,
+          "lines": [
+            "localStorage + server doc",
+            "newest updated_at wins"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n2",
+          "title": "loader.mjs",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "bar, percent, time left",
+            "pixel or flat per theme"
+          ]
+        },
+        {
+          "id": "n3",
+          "title": "Hub / app API",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "requests run in parallel",
+            "each counts as it ends"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1"
+    },
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n3"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "reverse": true,
+      "label": "JSON"
+    },
+    {
+      "from": "n4",
+      "to": "n5",
+      "reverse": true
+    },
+    {
+      "from": "n4",
+      "to": "n6",
+      "style": "optional"
+    }
+  ]
+}

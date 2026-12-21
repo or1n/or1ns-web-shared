@@ -1,0 +1,117 @@
+{
+  "title": "Three suites, one shared base",
+  "subtitle": "Link order everywhere: MSClassic, Personal, Monoframe",
+  "alt": "Three suites, one shared base",
+  "columns": [
+    {
+      "nodes": [
+        {
+          "id": "n1",
+          "title": "MSClassic :8770",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "pixel-art theme",
+            "hub + 4 apps + extension + MWatch"
+          ]
+        },
+        {
+          "id": "n4",
+          "title": "Loading screen: pixel bar",
+          "role": "component",
+          "row": 2,
+          "lines": [
+            "percent, time left"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n0",
+          "title": "Shared UI/UX library",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "tokens, loader, tables, server helpers"
+          ]
+        },
+        {
+          "id": "n2",
+          "title": "Personal :8780",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "flat non-pixel theme",
+            "5 apps + tray"
+          ]
+        },
+        {
+          "id": "n5",
+          "title": "Loading screen: flat bar",
+          "role": "component",
+          "row": 2,
+          "lines": [
+            "percent, time left"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n3",
+          "title": "Monoframe :8790",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "flat non-pixel theme",
+            "static site"
+          ]
+        },
+        {
+          "id": "n6",
+          "title": "Loading screen: flat bar",
+          "role": "component",
+          "row": 2,
+          "lines": [
+            "percent, time left"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n2"
+    },
+    {
+      "from": "n1",
+      "to": "n4",
+      "style": "optional"
+    },
+    {
+      "from": "n2",
+      "to": "n5",
+      "style": "optional"
+    },
+    {
+      "from": "n3",
+      "to": "n6",
+      "style": "optional"
+    },
+    {
+      "from": "n0",
+      "to": "n1",
+      "reverse": true,
+      "style": "optional"
+    },
+    {
+      "from": "n0",
+      "to": "n3",
+      "style": "optional"
+    }
+  ]
+}
