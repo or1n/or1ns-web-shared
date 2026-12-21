@@ -165,7 +165,7 @@ a:hover { text-decoration-thickness: 2px; }
 .topbar__actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); flex-wrap: wrap; }
 
 /* Tabs: an icon and a word, so every section says what it is. Arrow keys move between them (js/ui.mjs). */
-.tabs { display: inline-flex; background: var(--panel-2); border: var(--border-w) solid var(--border); max-width: 100%; }
+.tabs { display: inline-flex; background: var(--panel-2); border: var(--border-w) solid var(--border); max-width: 100%; overflow-x: auto; scrollbar-width: thin; }   /* many tabs on a phone scroll inside the bar, the page never grows sideways */
 .tab {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); flex: 0 0 auto;
   min-width: 3rem; height: 2.75rem; padding: 0 var(--space-4); font: inherit; font-size: var(--text-sm); font-weight: 700;

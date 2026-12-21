@@ -54,7 +54,8 @@ The circle loader with percent, time left and what the server is doing.
 ### Interface parts
 - Tables, inputs, dialogs, charts and a design gallery with buttons, window, controls and gauge.
 - Big tables drawn in chunks with keyed rows.
-- Light and dark themes, plus a pixel style for the MapleStory apps and a flat style for the others.
+- Light and dark themes, plus one theme per suite (MSClassic, Personal, Monoframe). A "Look" button in the shell opens a settings panel for colours (with a contrast warning), density, motion, default menu position and page width; the choice is stored per suite.
+- Responsive layout from shared tokens (`design/layout-tokens.css`): page cap, fluid gutters, readable text measure, container queries that follow the menu position. See `LAYOUT.md`; component catalog in `COMPONENTS.md`.
 
 ### Loading and feedback
 - A loader overlay with a bar, percentage and time left, based on the average of finished steps.

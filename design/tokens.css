@@ -4,6 +4,7 @@
    every app updates. Components read tokens; they never hard-code values.
    Dark is the default. Light is set with <html data-theme="light">.
    ========================================================================== */
+@import url("layout-tokens.css");
 
 /* Opt-in game font: Galmuri11 (SIL OFL 1.1, Lee Minseo), Latin + digits subset, self-hosted. Licence: fonts/OFL-Galmuri.txt.
    File names carry the version, so the server may cache them for a year. Not loaded until an element uses --font-game. */
@@ -36,12 +37,7 @@
 
   /* Layout parameters */
   /* Responsive width system (shared/LAYOUT.md): one fluid scale, no per-app pixel values */
-  --frame-max: clamp(87.5rem, 78vw, 120rem);   /* page cap: 1400px up to a 1800px window, then 78 % of it, at most 1920px (ultrawide keeps side margins) */
-  --frame-pad: clamp(0.75rem, 0.5rem + 1.5vw, 2.5rem);   /* page gutter: 12px phone, 40px ultrawide */
-  --gutter: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);   /* gap between tiles and columns */
-  --measure: 56ch;        /* readable text line: about 60 to 80 characters */
-  --measure-wide: 62ch;   /* longest running text line anywhere in a page (hints, notes) */
-  --wide-max: 120rem;     /* data-width="wide": tables and dashboards stop here */
+  /* --frame-max, --frame-pad, --gutter, --measure, --measure-wide, --wide-max: see layout-tokens.css */
   --tile-min: clamp(17.5rem, 14rem + 6vw, 22rem);   /* smallest bento tile before it wraps: 280px phone, 352px at 1920 */
   --icon-box: 40px;       /* fits the largest game item icon (39x40) at 100 %; raise it for bigger art */
   --row-icon: calc(var(--icon-box) + 12px);  /* one-line row that holds an icon at 100 % */

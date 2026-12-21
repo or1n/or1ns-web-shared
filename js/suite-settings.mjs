@@ -6,9 +6,9 @@
 // The three suites each load their own theme file (themes/msclassic|personal|monoframe.css); this layer only overrides tokens.
 export const SUITES = ["msclassic", "personal", "monoframe"];
 export const DENSITY = ["comfortable", "compact"];
-export const MOTION = ["on", "off"];
+export const MOTION = ["on", "off", "system"];   // system: no override, the visitor's reduce-motion setting decides
 export const NAV = ["left", "top", "right"];
-export const WIDTH_MODE = ["text", "default", "wide", "full"];
+export const WIDTH_MODE = ["text", "default", "wide", "full"];   // "default" is shown as "auto" in the settings panel
 /** setting name -> the design token it overrides */
 export const COLOR_TOKENS = { accent: "--accent", accentInk: "--accent-ink", background: "--bg", surface: "--panel", text: "--fg", muted: "--muted", good: "--good", warn: "--warn", bad: "--bad" };
 export const DEFAULTS = Object.freeze({ density: "comfortable", motion: "on", nav: null, widthMode: "default", colors: {} });

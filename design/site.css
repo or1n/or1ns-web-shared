@@ -13,6 +13,7 @@
      .sk-toast       short "copied" message
    Theme: dark by default; [data-theme="light"] on <html> switches every token.
    ========================================================================== */
+@import url("layout-tokens.css");
 :root {
   --sk-bg: #0a0a0b; --sk-surface: #111113; --sk-surface-2: #17171a;
   --sk-line: rgba(255, 255, 255, .08); --sk-line-strong: rgba(255, 255, 255, .16);
@@ -44,8 +45,8 @@ a { color: inherit; }
 .sk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---- page ---- */
-.sk-page { width: min(1180px, 100%); margin: 0 auto; padding: 28px 16px 120px; }
-@media (min-width: 720px) { .sk-page { padding: 40px 28px 132px; } }
+.sk-page { width: min(calc(var(--frame-max, 75rem) + var(--frame-pad, 1.75rem) * 2), 100%); box-sizing: border-box; margin: 0 auto; padding: 28px var(--frame-pad, 1rem) 120px; }   /* the shared page cap and gutter, like every app */
+@media (min-width: 720px) { .sk-page { padding-top: 40px; padding-bottom: 132px; } }
 
 .sk-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
 .sk-wordmark { margin: 0; font: 800 clamp(1.05rem, 2.2vw, 1.25rem)/1 var(--sk-sans); letter-spacing: .32em; text-transform: uppercase; }
@@ -69,7 +70,7 @@ a { color: inherit; }
 @media (min-width: 640px) { .sk-card { padding: 26px; } }
 .sk-card h2, .sk-card h3 { margin: 0; font-weight: 650; letter-spacing: -.01em; }
 .sk-card h3 { font-size: 1.05rem; }
-.sk-card p { margin: 0; color: var(--sk-muted); }
+.sk-card p { margin: 0; color: var(--sk-muted); max-inline-size: var(--measure-wide, 62ch); }
 .sk-kicker { display: block; margin-bottom: 14px; font: 500 11px/1 var(--sk-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--sk-faint); }
 .sk-index { position: absolute; top: 22px; right: 24px; font: 500 11px/1 var(--sk-mono); color: var(--sk-faint); }
 
@@ -111,7 +112,7 @@ a { color: inherit; }
 .sk-tl__when { font: 500 12px/1.5 var(--sk-mono); color: var(--sk-faint); }
 .sk-tl__what { font-weight: 600; }
 .sk-tl__where { color: var(--sk-muted); font-size: 13.5px; }
-.sk-tl__body { grid-column: 2; margin-top: 4px; color: var(--sk-muted); font-size: 14px; }
+.sk-tl__body { grid-column: 2; margin-top: 4px; color: var(--sk-muted); font-size: 14px; max-inline-size: var(--measure-wide); }
 @media (max-width: 639px) { .sk-tl { grid-template-columns: minmax(0, 1fr); } .sk-tl__body { grid-column: 1; } }
 
 /* ---- reveal on scroll ---- */

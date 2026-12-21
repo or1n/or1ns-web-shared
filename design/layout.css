@@ -82,9 +82,12 @@ html { scrollbar-gutter: stable; overflow-anchor: auto; }
 [data-width="wide"] { max-inline-size: var(--wide-max); }
 [data-width="full"] { max-inline-size: none; }
 /* running text never runs wider than a readable line (zero specificity: an app can override) */
-:where(.app-content, .prose) :where(p, blockquote, .hint) { max-inline-size: var(--measure-wide); }
+:where(.frame, .app-content, .prose) :where(p, blockquote, .hint, .note) { max-inline-size: var(--measure-wide); }
 :where(.prose) { max-inline-size: var(--measure); }
 /* auto columns by container width: --col-min is the narrowest a column may get */
 .auto-cols { display: grid; gap: var(--gutter); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col-min, 16rem)), 1fr)); }
 @container page (min-width: 90rem) { .app-content { --col-min: 20rem; } }
 @container page (max-width: 40rem) { .tile-surface { --tile-pad: var(--space-3); } }
+
+/* ---- One page cap (R1): the frame / .app-content already apply --frame-max and the page gutter, so a <main> inside them never caps or pads again (no double gutter, no page wider or narrower than the shared cap) ---- */
+.frame > main, .app-content > main { width: auto; max-width: none; margin-inline: 0; padding-inline: 0; box-sizing: border-box; }

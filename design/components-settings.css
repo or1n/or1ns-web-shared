@@ -1,0 +1,21 @@
+/* ==========================================================================
+   SETTINGS PANEL (js/settings-panel.mjs): modal dialog with colour pickers and choice groups. Tokens only.
+   dialog.ui-settings > form.ui-settings__form > header/__note/__warn/__colors/__color/__group/__foot
+   ========================================================================== */
+.ui-settings { width: min(40rem, calc(100vw - 2 * var(--space-3))); max-height: calc(100dvh - 2 * var(--space-3)); overflow: auto; padding: var(--space-4); color: var(--fg); background: var(--panel); border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); }
+.ui-settings::backdrop { background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.ui-settings__form { display: grid; gap: var(--space-3); }
+.ui-settings__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.ui-settings__head h2, .ui-settings__colors h3 { margin: 0; }
+.ui-settings__note { margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.ui-settings__warn { padding: var(--space-2) var(--space-3); border: var(--border-w) solid var(--warn); border-radius: var(--radius-md, 8px); font-size: var(--text-sm); }
+.ui-settings__colors { display: grid; gap: var(--space-2); }
+.ui-settings__color { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-1) var(--space-2); padding: var(--space-2); border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); }
+.ui-settings__color label { grid-column: 1 / -1; font-size: var(--text-sm); }
+.ui-settings__color input[type="color"] { width: 3rem; height: 2rem; padding: 0; background: none; border: var(--border-w) solid var(--border); }
+.ui-settings__color code { font-size: var(--text-xs); color: var(--muted); }
+.ui-settings__color .btn { grid-column: 1 / -1; justify-self: start; }
+.ui-settings__group { margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-1); }
+.ui-settings__group legend { padding: 0; font-size: var(--text-sm); color: var(--muted); }
+.ui-settings__group .seg { display: flex; flex-wrap: wrap; }
+.ui-settings__foot { display: flex; justify-content: flex-end; }

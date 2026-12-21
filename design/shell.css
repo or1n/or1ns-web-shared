@@ -14,7 +14,7 @@ html[data-shape="soft"] .infobar,
 html[data-shape="soft"] .source-bar,
 html[data-shape="soft"] .eqw,
 html[data-shape="soft"] .statw { box-shadow: var(--shadow), 0 0 26px color-mix(in srgb, var(--accent) 12%, transparent); }
-html[data-shape="soft"] .tabs { overflow: hidden; }
+html[data-shape="soft"] .tabs { overflow-x: auto; overflow-y: hidden; }
 
 /* ---- Layout: the header is the first child of .app-layout, the page content the second ---- */
 .frame { --nav-w: 15.5rem; --nav-w-collapsed: 4.1rem; }
