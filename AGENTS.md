@@ -13,3 +13,5 @@ Everything here is used by every suite: a change has a wide blast radius. Run th
 
 ## Progress reporting
 Follow the progress rhythm and format in the root `AGENTS.md` (../AGENTS.md): status at the start, every 60 s and every 10 %, with done / partly done / not done, % per task and subtask, now, next and blockers.
+
+- Shared library first (owner rule 2026-12-21, roadmap M15): every new front-end feature or behaviour (component, look, interaction, saved setting, key capture, picker, table, preview) is built in `shared/design` or `shared/js` first, with options, a test and an entry in `shared/COMPONENTS.md`; apps only call it. Before building, read `shared/COMPONENTS.md` and reuse. `node scripts/check.mjs` counts one-off component CSS in app folders (`appCssComponents`, may only go down; list in `data/logs/app-css-offenders.txt`).

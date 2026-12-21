@@ -219,3 +219,7 @@ Source of the art: only the hub's own game extract (`msclassic/apps/hub/data/spr
 
 ## Section anatomy
 See [`UI-RULES.md`](UI-RULES.md) section 1: frame, orange header edge to edge (title row 1, subtitle row 2), content inset by `--tile-pad`. Parts: `tileView`, `.tile-surface`, `.tile__head`, `.tile__title`, `.tile__sub`, `.tile__body`, `.tile--plain` (opt-out).
+
+## Component catalog
+
+The list of every component and behaviour is [`COMPONENTS.md`](COMPONENTS.md); this file keeps the how-to. A new part gets a row there.

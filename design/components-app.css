@@ -187,8 +187,8 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 
 /* ---- Icon toggles: pick zero or one option per group by its icon (buffs, skills). Variants: --sm; a group is a .icon-toggles row ---- */
 .cols-4 { display: grid; gap: var(--space-3); grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 900px) { .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .cols-4 { grid-template-columns: 1fr; } }
+@container page (max-width: 56rem) { .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container page (max-width: 32rem) { .cols-4 { grid-template-columns: 1fr; } }
 .icon-toggles { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
 .icon-toggle { inline-size: 2.5rem; block-size: 2.5rem; padding: 2px; border: 1px solid var(--border, #8884); border-radius: 8px; background: var(--surface-2, transparent); cursor: pointer; opacity: .45; filter: grayscale(.8); transition: opacity .12s, filter .12s, border-color .12s; }
 .icon-toggle img { inline-size: 100%; block-size: 100%; object-fit: contain; image-rendering: pixelated; }

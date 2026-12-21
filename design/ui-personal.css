@@ -2,6 +2,7 @@
      <link rel="stylesheet" href="/shared/design/ui-personal.css">  then the app's own css. */
 @import url("tokens.css");
 @import url("layout.css");
+@import url("behaviors.css");
 @import url("components.css");
 @import url("themes/personal.css");
 @import url("shell.css");

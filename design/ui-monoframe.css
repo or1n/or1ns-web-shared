@@ -1,6 +1,7 @@
 /* The whole shared design for the Monoframe site: the same files as ui.css, with the Monoframe colours. */
 @import url("tokens.css");
 @import url("layout.css");
+@import url("behaviors.css");
 @import url("components.css");
 @import url("themes/monoframe.css");
 @import url("shell.css");

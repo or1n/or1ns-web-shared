@@ -28,6 +28,7 @@ Rules that follow from it:
 - Colours, spacing, type and radii come from tokens (`design/tokens.css`, `themes/maplestory.css`). No raw colours or inline `style=` (the ratchets `rawColors` and `inlineStyles` only go down).
 - One page frame (`--frame-max`), one left menu, dark mode first. Screenshots are dark, menu on the left.
 - Game art: the game's own extract only, whole-number scaling, `image-rendering: pixelated`.
+- Width (R1, `shared/LAYOUT.md`): the page cap, gutters, text measure and tile minimum are fluid tokens (`--frame-max`, `--frame-pad`, `--gutter`, `--measure`, `--measure-wide`, `--tile-min`); an app never sets its own `--frame-max` or a pixel width. Grids reflow by the width of `.app-content` (container `page`, which already excludes a left or right menu): `@container page`, not `@media`. A section opts in with `data-width="text|wide|full"`. Running text stays within `--measure-wide`; open and closed sections share one width. Audit: `scripts/layout-audit.snippet.js` at 390, 768, 1280, 1920, 2560 with the menu left, top and right.
 - Responsive: usable at 360 px wide; no horizontal page scroll; tables scroll inside their own wrapper.
 - Accessible: real buttons and links, labels on every input, visible focus, `aria-label` on icon buttons, no information by colour alone, `prefers-reduced-motion` respected.
 
@@ -43,6 +44,8 @@ Every wait, selection, change and add shows what is happening: a step, a percent
 - Timers that must keep pace in a background tab use a worker timer (`ticker`, `bgTimer`), not `setInterval` on the page. A live reading is pushed (SSE) rather than polled; a poll that must stay is at most 10 times a second.
 - Big tables go through `js/table-view.mjs`. Images are lazy with `decoding="async"`.
 
+- **Shared library first (owner rule 2026-12-21, M15).** Every new front-end feature or behaviour is built in `shared/design` / `shared/js` first, with options, a test and a row in `shared/COMPONENTS.md`; apps only call it. Read `shared/COMPONENTS.md` before building and reuse. The check counts component-like classes in app CSS (`appCssComponents`, ratchet, only down; report `data/logs/app-css-offenders.txt`). Each suite loads its own theme file from `shared/design/themes/` (`msclassic.css`, `personal.css`, `monoframe.css`).
+- **Right layer, right portion (owner rule 2026-12-21, T2).** UI/UX work starts in the shared library; the data of every feature goes to the correct layer of the stack and the correct portion of the hub or suite it belongs to (front end, back end, database, export, import, applications, Chrome extension, web apps): the page draws, the hub route computes and stores, the extension and MWatch only capture and send. Never put maths or storage in a page, and never put page styling in a route.
 ## 5. Back end and database
 
 - Node built-ins only in server code (`node:http`, `node:sqlite`, `node:crypto`). Node 26.

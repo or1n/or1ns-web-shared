@@ -23,4 +23,7 @@ Look at every new or changed diagram in the browser (dark background, full width
 8. **Truth**: the diagram changes in the same commit as the code it describes; a README embeds it as `![what it shows](docs/diagrams/<name>.svg)` next to the text that explains it.
 9. **Profile and public READMEs**: the same tool and rules; no personal data, nothing secret, no internal paths beyond what the README already shows.
 
+10. **Rows are searched, not hand-placed**: unless a spec sets `"fixedRows": true`, the builder tries row swaps and permutations inside each column and keeps the layout with the fewest crossings and faults (`layoutCost`). A bidirectional pair between two boxes is one edge with a combined label, not two lines. If a crossing remains, move a box to another row in the spec (for example a source that skips a column), never edit the SVG.
+11. **Linter errors beyond geometry**: `label-near-box` (an edge label within 4 px of a box), `label-stacked` (two labels closer than their height) and `arrow-overlap` (two arrowheads within 7 px). The builder places a label on the first spot along its line that keeps 6 px from every box and from other labels. Tests: `scripts/diagram.test.mjs`.
+
 Roles, line styles and layout constants live in `scripts/diagram-build.mjs` (`ROLES`, `STYLES`); a new role or rule is added there and here in the same change.

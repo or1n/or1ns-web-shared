@@ -70,3 +70,21 @@ html { scrollbar-gutter: stable; }
 /* ---- Steady layout: the page keeps room for its scrollbar (no sideways jump when a redraw makes the page shorter or longer) and keeps what you are looking at in place ---- */
 html { scrollbar-gutter: stable; overflow-anchor: auto; }
 .table-wrap table { min-width: 100%; }
+
+/* ==========================================================================
+   RESPONSIVE WIDTH (shared/LAYOUT.md). The page content box (.app-content) is the
+   size container "page": its width is the viewport minus the side menu (data-nav
+   left or right) or the full width (top), so queries below follow the menu.
+   A section opts in with data-width="text" | "wide" | "full" (default: the page cap).
+   ========================================================================== */
+.app-content { container-type: inline-size; container-name: page; }
+[data-width="text"] { max-inline-size: calc(var(--measure) + var(--frame-pad) * 2); margin-inline: auto; }
+[data-width="wide"] { max-inline-size: var(--wide-max); }
+[data-width="full"] { max-inline-size: none; }
+/* running text never runs wider than a readable line (zero specificity: an app can override) */
+:where(.app-content, .prose) :where(p, blockquote, .hint) { max-inline-size: var(--measure-wide); }
+:where(.prose) { max-inline-size: var(--measure); }
+/* auto columns by container width: --col-min is the narrowest a column may get */
+.auto-cols { display: grid; gap: var(--gutter); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col-min, 16rem)), 1fr)); }
+@container page (min-width: 90rem) { .app-content { --col-min: 20rem; } }
+@container page (max-width: 40rem) { .tile-surface { --tile-pad: var(--space-3); } }

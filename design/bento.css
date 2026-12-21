@@ -9,8 +9,8 @@
 /* true bento: blocks touch, no empty room between them; one shared line marks where one ends and the next begins (borders overlap, never doubled) */
 .bento-grid { gap: 0 !important; }   /* wins over any app or view gap: blocks always touch */
 .bento-grid > :is(.tile-surface, .card, section, details) { margin: 0 calc(-1 * var(--border-w, 1px)) calc(-1 * var(--border-w, 1px)) 0; border-radius: 0; }
-@media (max-width: 900px) { .bento-grid { --bento-cols: 2; } .bento-grid > * { grid-column: span min(var(--bento-span, 1), 2) !important; } }
-@media (max-width: 560px) { .bento-grid { --bento-cols: 1; } .bento-grid > * { grid-column: span 1 !important; } }
+@container page (max-width: 56rem) { .bento-grid { --bento-cols: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); } .bento-grid > * { grid-column: span min(var(--bento-span, 1), 2) !important; } }
+@container page (max-width: 35rem) { .bento-grid { --bento-cols: 1; grid-template-columns: minmax(0, 1fr); } .bento-grid > * { grid-column: span 1 !important; } }
 .bento-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: var(--space-2, .75rem); }
 .bento-handle { display: none; position: absolute; top: .4rem; right: .5rem; z-index: 2; gap: .25rem; align-items: center; }
 .bento-handle button { border: 1px solid var(--border, #8886); background: var(--surface, Canvas); color: inherit; border-radius: 6px; padding: .1rem .45rem; cursor: grab; font: inherit; line-height: 1.4; }
@@ -36,3 +36,6 @@
 /* arranging is switched on from the header's Layout menu: the bar only shows its reset and hint then */
 .bento-bar [data-act="edit"] { display: none; }
 .bento-bar:not(.is-on) { display: none; }
+
+/* a plain wrapper that holds sections (a box an app fills later) is one full-width row, never a half-width cell; an explicit span (bento-layout.mjs) still wins */
+.bento-grid div:has(> .tile-surface) { grid-column: 1 / -1; }   /* any depth: a display:contents wrapper (#lab) can sit between the grid and the box */

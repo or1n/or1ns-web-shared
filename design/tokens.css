@@ -35,9 +35,14 @@
   --border-w: 1px;
 
   /* Layout parameters */
-  --frame-max: 1400px;
-  --frame-pad: clamp(0.75rem, 0.5rem + 1.5vw, 1.5rem);
-  --tile-min: 280px;      /* smallest bento tile before it wraps */
+  /* Responsive width system (shared/LAYOUT.md): one fluid scale, no per-app pixel values */
+  --frame-max: clamp(87.5rem, 78vw, 120rem);   /* page cap: 1400px up to a 1800px window, then 78 % of it, at most 1920px (ultrawide keeps side margins) */
+  --frame-pad: clamp(0.75rem, 0.5rem + 1.5vw, 2.5rem);   /* page gutter: 12px phone, 40px ultrawide */
+  --gutter: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);   /* gap between tiles and columns */
+  --measure: 56ch;        /* readable text line: about 60 to 80 characters */
+  --measure-wide: 62ch;   /* longest running text line anywhere in a page (hints, notes) */
+  --wide-max: 120rem;     /* data-width="wide": tables and dashboards stop here */
+  --tile-min: clamp(17.5rem, 14rem + 6vw, 22rem);   /* smallest bento tile before it wraps: 280px phone, 352px at 1920 */
   --icon-box: 40px;       /* fits the largest game item icon (39x40) at 100 %; raise it for bigger art */
   --row-icon: calc(var(--icon-box) + 12px);  /* one-line row that holds an icon at 100 % */
   --row-min: 48px;        /* smallest table row; rows grow to fit their content */

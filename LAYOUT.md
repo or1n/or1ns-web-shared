@@ -1,0 +1,75 @@
+# Responsive layout (R1)
+
+One width system for every web app. Tokens live in `design/tokens.css`, rules in `design/layout.css`. Apps never set their own `--frame-max` or pixel widths.
+
+## Research (2025-2026)
+
+- Line length: body text reads best at about 50 to 75 characters per line (Baymard; Oregon State accessibility note; UXPin 2026 guide: desktop 45-75, tablet 40-65, phone 30-50). WCAG 1.4.8 caps it at 80. Use `ch` units with `max-inline-size`; `1ch` is the width of "0", which is wider than the average letter, so `62ch` holds about 80 average characters.
+  Sources: https://baymard.com/research-articles/line-length-readability, https://www.uxpin.com/studio/blog/optimal-line-length-for-readability/, https://developer.chrome.com/docs/modern-web-guidance/guides/visual-design/typography, https://blog.openreplay.com/controlling-line-length-css-readability/
+- Fluid values with `clamp(min, preferred, max)`: gutters, page padding and type scale between a phone floor and a desktop ceiling, no breakpoint per step (Utopia, Every Layout). Container queries size components by the box they sit in, media queries only for page chrome. Both are baseline in all current browsers.
+- Wide screens: text stays at a measure; dashboards and tables may grow, but stop at a cap so the eye does not travel; extra width becomes side margin (negative space).
+
+## Measured on real sites (Chrome, public pages, no sign-in; viewport via emulation)
+
+Text column = a body paragraph; chars = paragraph width / average character width (canvas measure); page cap = nearest ancestor with `max-width`.
+
+| Site | 390 | 768 | 1280 | 1920 | 2560 | Page cap / notes |
+|---|---|---|---|---|---|---|
+| developer.mozilla.org (docs) | text 358 px, 49 ch | 721 px, 98 | 689 px, 94 (3 columns) | 768 px, 104 | 768 px, 104 | text column capped at 768 px, nav and TOC at the sides, 16 px body |
+| en.wikipedia.org (Vector 2022) | 79 ch (page not at 390) | 705 px, 94 | 737 px, 98 | 948 px, 127 | 948 px, 127 | page container `max-width: 1596px`, centred; text grows with the window to 948 px |
+| tailwindcss.com/docs | 358 px, 51 | not measured | 545 px, 78 (sidebar + TOC) | 672 px, 96 | 672 px, 96 | content wrapper `max-width: 1024px` (672 px text inside), 16 px body |
+| github.com (repo page) | README 325 px | not measured | README 823 px | README 839 px | README 839 px | page layout `max-width: 1280px`, 14 px body, side padding shrinks on phone |
+
+Findings: (1) every site caps its reading column (672 to 948 px) and does not grow past 1280 to 1600 px for the page; (2) side panels (nav, table of contents) take their own columns, so the text box is what is left, not the window; (3) the cap is fixed at wide screens, the gutters are the fluid part; (4) phones use about 16 px gutters and one column.
+
+## The system
+
+| Token | Value | Use |
+|---|---|---|
+| `--frame-max` | `clamp(87.5rem, 78vw, 120rem)` | page content cap: 1400 px, then 78 % of the window, at most 1920 px |
+| `--frame-pad` | `clamp(.75rem, .5rem + 1.5vw, 2.5rem)` | page side padding (12 px phone, 40 px ultrawide) |
+| `--gutter` | `clamp(.75rem, .5rem + 1vw, 1.5rem)` | gap between columns and tiles |
+| `--measure` | `56ch` (about 75 characters) | `data-width="text"` blocks, `.prose` |
+| `--measure-wide` | `62ch` (about 84 characters) | longest running line anywhere (`p`, `.hint`, `.tile__sub`) |
+| `--wide-max` | `120rem` | `data-width="wide"` cap |
+| `--tile-min` | `clamp(17.5rem, 14rem + 6vw, 22rem)` | smallest bento tile before it wraps |
+
+Menu aware: `.app-content` is the size container `page`. With the menu left or right its width is the window minus the menu (and the menu collapses to 4.1rem), with the menu on top it is the full width. Queries use `@container page (...)`, so a grid reflows by the room it has, not by the window. `.bento-grid` is 3 columns, 2 below 56rem and 1 below 35rem of page width; `.cols-4` is 4 / 2 / 1 at 56rem and 32rem; auto-fit grids (`.stats`, `.kpis`, `.auto-cols`, `.form-grid`) take any width. The shell sets the menu to a top strip below 900 px.
+
+Per section: `data-width="text"` (reading column, centred), `data-width="wide"` (up to `--wide-max`), `data-width="full"` (no cap). Default is the page cap. Open and closed sections use the same rules: never set `width` on `.is-collapsed`.
+
+Rules: no per-app `--frame-max`; no fixed pixel breakpoints (rem in container queries); no horizontal page scroll at 390 px; a table scrolls inside its `.table-wrap`.
+
+## Audit (repeatable)
+
+`scripts/layout-audit.snippet.js`: paste it into the browser console (or the page via the browser tool) at each viewport, then run `await auditAll()`. It returns one row per menu position: content width, left edge, horizontal scroll, longest prose line in characters, tile count and widths, overlapping tiles. Pass: `noH` true, `overlaps` 0, `maxChars` at most 90 (small header text may reach 100), tiles one width.
+Note: an `eval` of the snippet is blocked by the CSP on some apps (scroll-lab, market); paste it as code.
+
+## Token layers and theming (how every app uses the library)
+
+Three layers, used in this order, never skipped:
+1. Primitive: raw values in `design/tokens.css` and the theme files (`--space-1..6`, palette steps, `--radius`). Apps never read a hex colour or a rem value directly.
+2. Semantic: what a value means (`--bg --panel --border --fg --muted --accent --accent-ink --good --warn --bad --link`, `--frame-max --measure --gutter --tile-min`). Components and apps use only these.
+3. Component: a component sets its own variable from a semantic one (`.tile-surface { --tile-pad: ... }`) so a section can adjust one thing without a new rule.
+
+One documented way per component is in `COMPONENTS.md`; an app css file holds only app-specific rules and never restyles a shared component, sets `--frame-max` or hard-codes a colour or breakpoint. Focus rings, contrast (themes are checked in dark and light), `prefers-reduced-motion` and keyboard use are part of the shared parts, not per app.
+
+### Three suite themes, one override layer
+
+| Suite | Stylesheet | Theme file | Apps |
+|---|---|---|---|
+| MSClassic | `design/ui.css` | `themes/msclassic.css` | Sin Builder, Scroll Lab, NX Portfolio, Market, Hub |
+| Personal | `design/ui-personal.css` | `themes/personal.css` | Planner, Resume, Invoices, Expense Splitter, Inventory |
+| Monoframe | `design/ui-monoframe.css` | `themes/monoframe.css` | Monoframe site |
+
+A suite picks its theme by loading its one stylesheet (or `<html data-suite="...">`). The owner then sets per suite, with `shared/js/suite-settings.mjs` (`applySuiteSettings` is called by `initShell`; `saveSuiteSettings(suite, {...})` stores a choice in `localStorage` key `suite.settings.v1.<suite>`):
+
+| Setting | Values | Effect |
+|---|---|---|
+| `colors.accent / accentInk / background / surface / text / muted / good / warn / bad` | `#rgb`, `#rrggbb`, `#rrggbbaa` | overrides `--accent --accent-ink --bg --panel --fg --muted --good --warn --bad` on `<html>`, wins over the theme in dark and light |
+| `density` | `comfortable` (default), `compact` | `data-density`: smaller spacing scale and control height (`design/behaviors.css`) |
+| `motion` | `on`, `off` | `data-motion`: transitions and animations removed; the system "reduce motion" setting always wins |
+| `nav` | `left`, `top`, `right`, unset | default menu position for a first visit (the user's own Layout menu choice still wins) |
+| `widthMode` | `text`, `default`, `wide`, `full` | `data-width-mode`: sets the page cap `--frame-max` (60rem, fluid default, `--wide-max`, window) |
+
+Tested in `shared/js/suite-settings.test.mjs` (bad input, per-suite storage, clearing a colour). No settings screen exists yet: until one is built, set a choice from the console with `saveSuiteSettings`.
