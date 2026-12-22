@@ -71,7 +71,7 @@ Generated from the first comment line and the exports of each file; read the fil
 | `css-sheet.mjs` | Adds CSS text to a page without a <style> element: the page policy has no style-src 'unsafe-inline', and a <style> filled by | `adoptCss` | none yet |
 | `csv.mjs` | CSV reading shared by the market apps (pots, cash). Pure: no DOM, no Node built-ins. | `splitCsvLine`, `parseNumber`, `parseCsv`, `readFiles` | none yet |
 | `cursor.mjs` | Sprite cursors for any app: the page draws the cursor, so animated ones play (browsers cannot play .ani cursors). | `cursorScale`, `setCursorScale`, `bindCursorSize`, `pixelScale`, `renderingFor`, `initCursor`, `initMapleCursor` | none yet |
-| `data-states.mjs` | Shared data states: loading, empty, error and stale, one look for every app (see UI-DATABASE.md). | `skeletonTable`, `emptyState`, `errorBanner`, `ageText`, `freshnessBadge` | `data-states.test.mjs` |
+| `data-states.mjs` | Shared data states: loading, empty, error and stale, one look for every app (see UI-DATABASE.md). | `skeletonTable`, `emptyState`, `errorBanner`, `ageText`, `freshnessBadge`, `showPageError` (a failed start: error banner with Retry, never a blank page) | `data-states.test.mjs` |
 | `decision-tree.mjs` | Decision tree for "if it works do this, if it fails do that" plans, drawn left to right: every card is one decision or one | `decisionTree`, `outcomeList`, `stepHead`, `kpiBlock` | none yet |
 | `dialog.mjs` | In-page dialogs that replace the browser's confirm() and prompt(). | `ask` | none yet |
 | `drag.mjs` | Drag and drop for any app: reorder rows, and drop things from one list onto a target. | `dragSource`, `initReorder`, `initDropZone` | none yet |
@@ -82,13 +82,13 @@ Generated from the first comment line and the exports of each file; read the fil
 | `fresh-listings.mjs` | Which listings may be BOUGHT from. A listing older than an hour is almost always sold or sniped already, so buying | `FRESH_MIN`, `isFresh`, `preferFresh`, `freshOnly` | none yet |
 | `game-font.mjs` | Opt-in MapleStory-style pixel font (Galmuri11, SIL OFL). Off by default: dense text always stays on the system font. | `setGameFont`, `gameFontOn` | none yet |
 | `game-status.mjs` | Tells the user when the game files may be out of date, and offers to extract them again. | `gameNotice`, `reviewNames`, `watchGameStatus` | `game-status.test.mjs` |
-| `gender.mjs` | Equipment can be gender-locked (a male Dark Shadow top is not the female one). One setting for every app: it lives in this browser | `GENDERS`, `genderOf`, `getGender`, `setGender`, `genderOk`, `genderSelect` | none yet |
+| `gender.mjs` | Equipment can be gender-locked (a male Dark Shadow top is not the female one). One setting for every app: it lives in this browser | `GENDERS`, `genderOf`, `getGender`, `setGender`, `genderOk`, `wearableRows`, `genderSelect` | `gender.test.mjs` |
 | `history.mjs` | Undo and redo for any app: keep copies of a piece of state, step back and forward through them. | `createHistory` | none yet |
 | `hold-layout.mjs` | Keeps a view the same size while it is redrawn, so columns never shrink and jump back while their content loads. | `holdLayout` | none yet |
 | `hub-origin.mjs` | The one place that says where the MSClassic hub is, for every page of every suite (roadmap G6). | `HUB_PATHS`, `HUB_PORT`, `hubOrigin`, `onHub`, `HUB_ORIGIN`, `ON_HUB` | `hub-origin.test.mjs` |
 | `hub-progress.mjs` | One-line request progress for hub calls: shows the page loader and counts each request as it finishes. | `withLoader` | none yet |
 | `data-cache.mjs` | Stale-while-revalidate cache for static data (versioned keys, ttl, size cap, IndexedDB; never personal data or prices). | `cached`, `createDataCache`, `dataCache`, `idbStorage`, `memoryStorage` | `data-cache.test.mjs` |
-| `lazy-section.mjs` | A collapsible section whose data loads on first open or in idle time, with a progress line (percent, time left, retry). | `lazySection`, `createLazy`, `progressModel`, `drawProgress` | `lazy-section.test.mjs` |
+| `lazy-section.mjs` | A collapsible section whose data loads on first open or in idle time, with a progress line (percent, time left, retry). | `lazySection`, `createLazy`, `progressModel`, `drawProgress`, `loadInto` (a box that fetches after the page is drawn: progress, empty, error with retry) | `lazy-section.test.mjs` |
 | `prefetch-queue.mjs` | Background prefetch queue: idle time, one task at a time, pauses while the user is busy, abortable. | `prefetchQueue`, `pagePrefetch` | `prefetch-queue.test.mjs` |
 | `hub.mjs` | Client for the MSClassic hub (apps/hub, port 8770). Every web app uses this to read items, prices and categories, | `hubUrl`, `hub`, `hubPost`, `hubAll`, `hubOnline`, `hubItems`, `hubItem`, `hubPrices` | none yet |
 | `i18n-dom.mjs` | Translates an app's interface (not the user's own data) between English and Dutch, following the suite's language switch. | `translatePage` | none yet |
@@ -96,6 +96,7 @@ Generated from the first comment line and the exports of each file; read the fil
 | `inputs.mjs` | The shared controls layer. Every app gets it through shell.mjs (startControls), nothing to call per app: | `enhanceInputs`, `startControls` | none yet |
 | `item-icon.mjs` | E6: the one item/skill icon every app draws. Pictures come only from the hub's own game extract through /api/icon (never another site). | `iconSrc`, `iconOf`, `itemIcon` | `item-icon.test.mjs` |
 | `item-link.mjs` | D6: the link from any app's item name to the hub's item page (/hub/item.html). One part, options not copies. | `itemHref`, `itemLink` | `item-link.test.mjs` |
+| `item-search.mjs` | Item search picker: type part of a name or id, pick a hit from the hub compact index (`/api/items/search`); accessible combobox, late replies dropped. | `mountItemSearch`, `searchItems` | `item-search.test.mjs` |
 | `item-pool.mjs` | Item pool picker: choose which items a scan covers, by clicking their icons in a sortable, filterable table. | `mountItemPool` | none yet |
 | `keep-place.mjs` | Keeps the control you just changed at the same spot on screen while the page redraws around it | `keepPlace` | none yet |
 | `keep-position.mjs` | Keeps what the user is working on at the same place in the viewport while data is added, changed, removed or reloaded. | `offsetDelta`, `clampScroll`, `reserve`, `keepPosition` | `keep-position.test.mjs` |

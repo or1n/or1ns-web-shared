@@ -54,3 +54,17 @@ test("filterRows matches text and picks", () => {
   assert.equal(filterRows(cols, rows, "blue", [[1, "b"]]).length, 1);
   assert.equal(filterRows(cols, rows), rows);
 });
+
+test("overscanFor: half a screen of extra rows, never fewer than the base", async () => {
+  const { overscanFor } = await import("./table-window.mjs");
+  assert.equal(overscanFor(600, 30), 10);
+  assert.equal(overscanFor(200, 30), 8);
+  assert.equal(overscanFor(0, 30), 8);
+});
+
+test("rescaleTop: the scroll position only moves when the row height changed", async () => {
+  const { rescaleTop } = await import("./table-window.mjs");
+  assert.equal(rescaleTop(1234, 34, 34.2), 1234);
+  assert.equal(rescaleTop(1234, 0, 30), 1234);
+  assert.equal(rescaleTop(340, 34, 40), 400);
+});

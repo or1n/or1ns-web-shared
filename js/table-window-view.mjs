@@ -5,7 +5,7 @@ import { html, nothing, ref, sty } from "./view.mjs";
 import { AsyncDirective } from "../vendor/lit-html/async-directive.js";
 import { directive } from "../vendor/lit-html/directive.js";
 import { sortRows, sortText, pickLists, filterRows } from "./table-math.mjs";
-import { windowRange, layoutPieces, moveRow, scrollToRow, missingRange } from "./table-window.mjs";
+import { windowRange, layoutPieces, moveRow, scrollToRow, missingRange, overscanFor, rescaleTop } from "./table-window.mjs";
 
 class WinTable extends AsyncDirective {
   /** @type {any} */ o = null;
@@ -32,7 +32,7 @@ class WinTable extends AsyncDirective {
   #tpl() {
     const o = this.o, rows = this.#rows(), count = this.server ? o.total : rows.length;
     const rowH = this.rowH || o.rowHeight || 34;
-    const w = windowRange({ count, rowH, scrollTop: this.top, viewH: this.viewH, overscan: o.overscan ?? 8 });
+    const w = windowRange({ count, rowH, scrollTop: this.top, viewH: this.viewH, overscan: o.overscan ?? overscanFor(this.viewH, rowH) });
     this.shown = [w.start, w.end];
     const sort = this.own || o.sort, key = sort?.key, dir = sort?.dir ?? 1, cols = o.columns;
     const th = (c) => html`<th scope="col" class=${c.num ? "num" : ""} aria-sort=${c.key === key ? (dir > 0 ? "ascending" : "descending") : nothing}><button type="button" class="tt-sort" data-sort=${c.key} title=${c.title || nothing} @click=${(e) => this.#sortBy(e, c.key)}>${c.label}${c.key === key ? html`<span class="sort-glyph" aria-hidden="true">${dir > 0 ? " ▲" : " ▼"}</span>` : nothing}</button></th>`;
@@ -72,7 +72,7 @@ class WinTable extends AsyncDirective {
       this.raf = 0; if (!this.wrap) return;
       this.top = this.wrap.scrollTop;
       const count = this.server ? this.o.total : this.#rows().length;
-      const w = windowRange({ count, rowH: this.rowH || 34, scrollTop: this.top, viewH: this.viewH, overscan: this.o.overscan ?? 8 });
+      const w = windowRange({ count, rowH: this.rowH || 34, scrollTop: this.top, viewH: this.viewH, overscan: this.o.overscan ?? overscanFor(this.viewH, this.rowH || 34) });
       if (w.start !== this.shown?.[0] || w.end !== this.shown?.[1]) { this.#redraw(); this.#ask(w); }
     });
   }
@@ -90,7 +90,7 @@ class WinTable extends AsyncDirective {
     this.top = this.wrap.scrollTop = scrollToRow(to, { rowH: h, scrollTop: this.wrap.scrollTop, viewH: this.viewH, headH: this.headH });
     this.pin = to; this.#redraw();
     /** @type {HTMLElement | null} */ (this.wrap.querySelector(`tr[data-i="${to}"]`))?.focus({ preventScroll: true });
-    this.#ask(windowRange({ count, rowH: h, scrollTop: this.top, viewH: this.viewH, overscan: this.o.overscan ?? 8 }));
+    this.#ask(windowRange({ count, rowH: h, scrollTop: this.top, viewH: this.viewH, overscan: this.o.overscan ?? overscanFor(this.viewH, this.rowH || 34) }));
   }
   #measureSoon() {
     queueMicrotask(() => requestAnimationFrame(() => {
@@ -100,9 +100,11 @@ class WinTable extends AsyncDirective {
       const h = this.o.rowHeight || (rows.length ? rows.reduce((s, t) => s + t.getBoundingClientRect().height, 0) / rows.length : 0);
       const change = Math.abs(vh - this.viewH) > 1 || Math.abs(hh - this.headH) > 1 || (h > 0 && Math.abs(h - (this.rowH || 0)) > 0.5);
       if (!change) return;
-      const first = this.rowH ? this.top / this.rowH : 0;   // keep the same first row in view when the row height turns out different
-      this.viewH = vh; this.headH = hh; if (h > 0) this.rowH = h;
-      this.top = w.scrollTop = first * (this.rowH || 34);
+      const live = w.scrollTop, before = this.rowH;   // the real position, not the last one seen: a wheel burst may be under way
+      this.viewH = vh; this.headH = hh; if (h > 0 && (!before || Math.abs(h - before) > 0.5)) this.rowH = h;
+      const to = rescaleTop(live, before, this.rowH);   // moves only when the row height itself changed
+      if (to !== live) w.scrollTop = to;
+      this.top = w.scrollTop;
       this.#redraw();
     }));
   }

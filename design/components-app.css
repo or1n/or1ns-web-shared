@@ -215,7 +215,7 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 .skill-card__step input { inline-size: 2.4rem; text-align: center; padding-inline: 2px; box-sizing: border-box; }
 .skill-card__step .btn { min-inline-size: 1.6rem; padding-inline: 0; }
 /* Collapsible sections (js/collapse.mjs): any [data-collapse] closes on its first heading, remembered per app */
-[data-collapse] > .collapse-head { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; user-select: none; }
+[data-collapse] > .collapse-head { display: flex; align-items: center; min-block-size: 1.5rem; gap: var(--space-2); cursor: pointer; user-select: none; }
 [data-collapse] > .collapse-head::after { content: "▾"; margin-inline-start: auto; transition: transform .12s; }
 [data-collapse].is-collapsed > .collapse-head::after { transform: rotate(-90deg); }
 [data-collapse].is-collapsed > :not(.collapse-head) { display: none !important; }

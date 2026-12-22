@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createLazy, progressModel } from "./lazy-section.mjs";
+import { createLazy, progressModel, loadInto } from "./lazy-section.mjs";
 import { remainingFromFraction } from "./load-math.mjs";
 
 test("progressModel: percent, label and time left from elapsed and progress", () => {
@@ -32,3 +32,5 @@ test("createLazy: abort drops the late result", async () => {
   const p = lz.ensure(); await new Promise((r) => setImmediate(r)); lz.abort(); release("late"); await p;
   assert.notEqual(lz.state.status, "ready");
 });
+
+test("loadInto is exported and takes a host, load and render", () => { assert.equal(typeof loadInto, "function"); assert.equal(loadInto.length, 2); });

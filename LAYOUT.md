@@ -89,3 +89,6 @@ The defaults equal the shipped themes, so the look only changes when you edit th
 ## Loading and caching
 
 Rule: `UI-RULES.md` section 3 (Loading and caching rule). Parts: `js/data-cache.mjs` (`cached(key, fetcher, { version, ttl, onFresh })`, stale-while-revalidate over IndexedDB, size cap, expiry, versioned keys), `js/prefetch-queue.mjs` (`pagePrefetch().add(id, task)`: idle time, one at a time, pauses on input, abortable), `js/lazy-section.mjs` (`lazySection({ section, status, host, load, render, prefetch: "idle" })`: loads on first open or in idle time, progress line with percent and time left, retry) and the `.ui-progress` look in `design/components-feedback.css`. Example: `msclassic/apps/sin-builder` (Items to scan, Where you train, pre-scrolled variants). Measure with `performance.mark` (`sin:main`, `sin:ready`).
+
+## Vertical space between sections (U5)
+One token, `--section-gap` (layout-tokens.css, 12 px), is the space between page-level blocks (source bar, info bar, main, tab stacks). Blocks inside a bento grid or `.tile-surface` stack touch (square design, 1 px shared border). Apps never set their own margin between sections.

@@ -1,7 +1,7 @@
 /* Monoframe theme: black and white with one accent the visitor may change (teal by default, as on the old site). Loaded by ui-monoframe.css. */
 :root[data-theme="light"] {
   --bg: #f2f2f2; --bg-2: #e9e9e9; --panel: #ffffff; --panel-2: #f6f6f6; --border: #d4d4d4;
-  --fg: #121212; --muted: #6b7280; --accent: var(--mono-accent, #0ea5a4); --accent-ink: #ffffff; --link: var(--accent);
+  --fg: #121212; --muted: #6b7280; --accent: var(--mono-accent, #0b8281); --accent-ink: #ffffff; --link: var(--accent);
   --accent-bg: color-mix(in srgb, var(--accent) 12%, transparent);
   --good: #2f7a3b; --bad: #b53a2a;
   --ms-head-1: #1a1a1a; --ms-head-2: #121212; --ms-head-ink: #f2f2f2; --ms-frame: #121212; --ms-gold: #b58a12;

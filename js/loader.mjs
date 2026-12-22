@@ -56,6 +56,7 @@ function make(label, maxMs) {
     if (closed) return;
     closed = true; clearTimeout(guard);
     host.remove();
+    try { performance.mark("app-ready"); } catch { /* old browser */ }   // startup time of every page: performance.getEntriesByName("app-ready")
     for (const n of frozen) n.inert = false;
     root.removeAttribute("data-page-loading");
     root.removeAttribute("data-loading");

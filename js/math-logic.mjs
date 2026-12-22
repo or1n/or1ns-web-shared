@@ -13,7 +13,7 @@ export function mathLogicHtml({ intro = "", sections = [] } = {}) {
 }
 export const mathLogicView = mathLogicHtml;
 
-/** One panel of the hub, computed on the server (GET /api/math-panel/:id: compass, lab, sin, nx, potions), as a lit template. */
+/** One panel of the hub, computed on the server (GET /api/math-panel/:id: compass, lab, sin, nx), as a lit template. */
 export const mathPanelView = async (id) => mathLogicHtml(await hub("/api/math-panel/" + encodeURIComponent(id), { ttl: 0 }));
 
 /**

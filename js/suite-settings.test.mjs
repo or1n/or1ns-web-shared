@@ -5,7 +5,7 @@ import { SUITE_CONFIG } from "./suite-config.mjs";
 import { checkPair, AA_TEXT } from "./contrast.mjs";
 
 // Shipped look that misses AA today (kept so the look does not change). Fix the colour, then delete the entry; never add one.
-const KNOWN_BELOW_AA = new Set(["monoframe light accentInk on accent"]);
+const KNOWN_BELOW_AA = new Set([]);
 test("every suite is configured, nothing extra", () => { assert.deepEqual(Object.keys(SUITE_CONFIG).sort(), [...SUITES].sort()); });
 for (const suite of SUITES) {
   test(`${suite}: all tokens present, valid colours, AA contrast`, () => {

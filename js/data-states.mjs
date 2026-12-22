@@ -1,6 +1,6 @@
 // Shared data states: loading, empty, error and stale, one look for every app (see UI-DATABASE.md).
 //   import { skeletonTable, emptyState, errorBanner, freshnessBadge } from "/shared/js/data-states.mjs";
-import { html, nothing } from "./view.mjs";
+import { html, nothing, draw } from "./view.mjs";
 import { skeleton } from "./skeleton.mjs";
 
 /** Grey table rows while rows load. @param {{ rows?: number, cols?: number, label?: string }} [o] */
@@ -31,6 +31,17 @@ export function errorBanner({ message = "Something went wrong.", error, requestI
     ${requestId ? html`<code class="request-id">Request ${requestId}</code>` : nothing}
     ${onRetry ? html`<button type="button" @click=${onRetry}>Retry</button>` : nothing}
   </div>`;
+}
+
+/**
+ * The page could not start (server off, request failed): the shared error banner with Retry, drawn into `host`, or into one box at the top of the page.
+ * Use it in the catch of an app's start so a failed start never leaves a blank page or only a toast.
+ * @param {any} error @param {{ message?: string, host?: HTMLElement | null, onRetry?: () => void }} [o] @returns {HTMLElement | null}
+ */
+export function showPageError(error, { message = "Could not load", host, onRetry = () => location.reload() } = {}) {
+  if (typeof document === "undefined" || typeof document.getElementById !== "function") return null;
+  const el = host || document.getElementById("page-error") || document.body.insertBefore(Object.assign(document.createElement("div"), { id: "page-error" }), document.body.firstChild);
+  draw(errorBanner({ message, error, onRetry }), el); return el;
 }
 
 /** Age text: "just now", "5 min ago", "3 h ago", "2 d ago". @param {number} ms */

@@ -28,7 +28,7 @@ export const SUITE_CONFIG = Object.freeze({
   monoframe: {
     density: "comfortable", motion: "on", nav: null, widthMode: "default",
     colors: {
-      light: { accent: "#0ea5a4", accentInk: "#ffffff", background: "#f2f2f2", surface: "#ffffff", text: "#121212", muted: "#6b7280", good: "#2f7a3b", warn: "#6b592f", bad: "#b53a2a" },
+      light: { accent: "#0b8281", accentInk: "#ffffff", background: "#f2f2f2", surface: "#ffffff", text: "#121212", muted: "#6b7280", good: "#2f7a3b", warn: "#6b592f", bad: "#b53a2a" },
       dark: { accent: "#34d399", accentInk: "#0b0b0b", background: "#121212", surface: "#1c1c1c", text: "#f2f2f2", muted: "#9ca3af", good: "#7ee787", warn: "#e3b341", bad: "#ff8b82" },
     },
   },
