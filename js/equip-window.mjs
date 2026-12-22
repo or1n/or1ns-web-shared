@@ -11,6 +11,7 @@
 //     selected: "hat",                                                          highlighted slot
 //     onChange(slotKey, name), onSelect(slotKey), onStarsClick()
 //   })
+import { itemIcon } from "./item-icon.mjs";
 import { html, nothing, fresh, sty } from "./view.mjs";
 
 // Grid placement (column, row, height), 1-based, from the Equip tab of the game window.
@@ -36,7 +37,7 @@ const PAPER = html`<svg class="eqw__paper" viewBox="0 0 400 520" preserveAspectR
 
 const chips = (stats = []) => html`<div class="stat-chips">${stats.map((s) => html`<span class=${"stat-chip" + (s.tone ? " stat-chip--" + s.tone : "")}>${s.label ? html`<small>${s.label}</small>` : nothing}${s.value}</span>`)}</div>`;
 // E5: the picture sits in the shared item slot (.ms-slot); an empty slot is the same frame without a picture
-const icon = (src) => html`<span class="ms-slot" aria-hidden="true">${src ? html`<img src=${src} alt="" loading="lazy">` : nothing}</span>`;
+const icon = (src) => html`<span class="ms-slot" aria-hidden="true">${src ? itemIcon({ icon: src }, { size: 32 }) : nothing}</span>`;
 
 export function renderEquipWindow(host, opts = {}) {
   if (!host) return;

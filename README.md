@@ -29,6 +29,14 @@
 
 The styling, layout, behaviour and server parts that every web app in this workspace uses (MSClassic, Personal, Monoframe). Apps keep only their own data and maths; there is no game logic here.
 
+## Screenshots
+
+Dark theme, menu on the left, 1440 x 900. Personal data is covered with black boxes.
+
+UI gallery: every shared component in one place, in the dark theme with the menu on the left.
+
+<img src="docs/screenshots/gallery.png" width="900" alt="UI gallery">
+
 ## Features gallery
 
 ### Loading screen

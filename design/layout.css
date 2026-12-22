@@ -94,3 +94,6 @@ html { scrollbar-gutter: stable; overflow-anchor: auto; }
 
 /* ---- One page cap (R1): the frame / .app-content already apply --frame-max and the page gutter, so a <main> inside them never caps or pads again (no double gutter, no page wider or narrower than the shared cap) ---- */
 .frame > main, .app-content > main { width: auto; max-width: none; margin-inline: 0; padding-inline: 0; box-sizing: border-box; }
+
+/* ---- Layout settle (T15, shared/js/layout-settle.mjs): content stays invisible, in place, until the layout stopped changing; data-settle-keep stays visible ---- */
+[data-settle-hold]:not([data-settled]) > :not([data-settle-keep]) { visibility: hidden; }
