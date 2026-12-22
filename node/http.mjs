@@ -28,8 +28,11 @@ export const SECURITY_HEADERS = {
   "Content-Security-Policy": config.csp,   // one source: shared/node/guard.mjs (settings in shared/security.json)
 };
 
+const SPEC_RULES = '"/shared/design/speculation.specrules"';
 export function send(res, status, body, type = "application/json; charset=utf-8") {
-  res.writeHead(status, { "Content-Type": type, ...SECURITY_HEADERS });
+  const h = { "Content-Type": type, ...SECURITY_HEADERS };
+  if (status === 200 && /^text\/html/i.test(type)) h["Speculation-Rules"] = SPEC_RULES;   // same header as sendFast: every HTML page, whichever path serves it
+  res.writeHead(status, h);
   res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
 
@@ -173,7 +176,7 @@ export function sendFast(req, res, status, headers, body, pre = null) {
     headers["Content-Encoding"] = "gzip"; headers.Vary = headers.Vary ? headers.Vary + ", Accept-Encoding" : "Accept-Encoding";
   }
   // speculation rules: hovering a same-site link prefetches the next page's HTML (rules file is external, so the CSP stays as is)
-  if (status === 200 && /^text\/html/i.test(String(headers["Content-Type"] || ""))) headers["Speculation-Rules"] = '"/shared/design/speculation.specrules"';
+  if (status === 200 && /^text\/html/i.test(String(headers["Content-Type"] || ""))) headers["Speculation-Rules"] = SPEC_RULES;
   headers["Content-Length"] = buf.length;
   res.writeHead(status, headers);
   res.end(req.method === "HEAD" ? undefined : buf);

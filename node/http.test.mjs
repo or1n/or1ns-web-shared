@@ -38,7 +38,7 @@ test("cachedFile reads once, and again only when the file changes", async () => 
 });
 
 import { createServer as _mk } from "node:http";
-import { sendFast as _sf, servable as _sv, TYPES as _T } from "./http.mjs";
+import { send as _sd, sendFast as _sf, servable as _sv, TYPES as _T } from "./http.mjs";
 test("HTML answers carry the Speculation-Rules header; the rules file is servable with its own type", async () => {
   const srv = _mk((req, res) => _sf(req, res, 200, { "Content-Type": req.url === "/h" ? "text/html; charset=utf-8" : "application/json" }, "{}"));
   await new Promise((r) => srv.listen(0, "127.0.0.1", r));
@@ -48,4 +48,14 @@ test("HTML answers carry the Speculation-Rules header; the rules file is servabl
     assert.equal((await fetch(b + "/j")).headers.get("speculation-rules"), null);
   } finally { srv.close(); }
   assert.ok(_sv("design/speculation.specrules")); assert.equal(_T[".specrules"], "application/speculationrules+json");
+});
+
+test("plain send() of an HTML file also carries the Speculation-Rules header", async () => {
+  const srv = _mk((req, res) => _sd(res, 200, "<p>x</p>", req.url === "/h" ? "text/html; charset=utf-8" : "text/css"));
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  try {
+    const b = `http://127.0.0.1:${srv.address().port}`;
+    assert.equal((await fetch(b + "/h")).headers.get("speculation-rules"), '"/shared/design/speculation.specrules"');
+    assert.equal((await fetch(b + "/c")).headers.get("speculation-rules"), null);
+  } finally { srv.close(); }
 });
