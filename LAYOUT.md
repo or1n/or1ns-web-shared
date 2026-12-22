@@ -92,3 +92,6 @@ Rule: `UI-RULES.md` section 3 (Loading and caching rule). Parts: `js/data-cache.
 
 ## Vertical space between sections (U5)
 One token, `--section-gap` (layout-tokens.css, 12 px), is the space between page-level blocks (source bar, info bar, main, tab stacks). Blocks inside a bento grid or `.tile-surface` stack touch (square design, 1 px shared border). Apps never set their own margin between sections.
+
+## Layout settle and shifts (T15)
+Cause first, hold last. (1) A host that appears after load (preview, tab host) is in its final shown/hidden state from the first paint or has its settled height reserved with `min-height` (Maple Watch: `#frameHost` 5.75rem; it used to push every card down 92 px at ~600 ms). (2) `makeBento` fires `bento-packed` on the grid after its first pack. (3) `settleLayout` (`shared/js/layout-settle.mjs`) hides the grid content (tabs stay, `data-settle-keep`) only until that signal plus <= 150 ms of quiet, so the first big paint is not delayed by a long hold (Maple Watch LCP ~950 ms with a 300 ms quiet period, ~500 ms now, CLS ~0).
