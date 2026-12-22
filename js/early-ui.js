@@ -7,6 +7,18 @@
 (function () {
   var root = document.documentElement, ui = {};
   try { var raw = JSON.parse(localStorage.getItem("msc.ui.v1") || "null"); if (raw && raw.v === 1) ui = raw; } catch { /* blocked or broken */ }
+  // the shared cookie suite_ui (ui-cookie.mjs) follows the visitor across ports; it fills what this port's cache lacks
+  try {
+    var cm = document.cookie.match(/(?:^|; )suite_ui=([^;]*)/);
+    if (cm) { var q = new URLSearchParams(decodeURIComponent(cm[1])); if (q.get("v") === "1") {
+      ["nav", "shape", "collapsed"].forEach(function (k) { if (!ui[k] && q.get(k)) ui[k] = q.get(k); });
+      var dn = q.get("density"), mo2 = q.get("motion"), fs2 = Number(q.get("font")), cs = Number(q.get("cursor"));
+      if (dn === "compact" || dn === "comfortable") root.dataset.density = dn;
+      if (mo2 === "on" || mo2 === "off") root.dataset.motion = mo2;
+      if (fs2 >= 10 && fs2 <= 32) root.style.setProperty("--font-base", fs2 + "px");
+      if (cs >= 0.5 && cs <= 8) root.style.setProperty("--cursor-scale", String(cs));
+    } }
+  } catch { /* blocked */ }
   var theme = null;
   try { var m = document.cookie.match(/(?:^|; )suite_theme=([^;]*)/); theme = m ? decodeURIComponent(m[1]) : localStorage.getItem("suite_theme"); } catch { /* blocked */ }
   root.dataset.theme = theme === "light" ? "light" : "dark";   // default: dark; a stored choice wins

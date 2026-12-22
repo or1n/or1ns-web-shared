@@ -124,8 +124,8 @@ export function resetDenied() { denied.clear(); counters.alerts = 0; counters.de
 export const agentBlocked = (ua) => { const u = String(ua || "").toLowerCase(); return u ? config.blockAgents.some((x) => u.includes(x)) : !config.allowEmptyAgent; };
 
 /** Every powerful browser feature off (A6). */
-export const PERMISSIONS_OFF = ["accelerometer", "autoplay", "bluetooth", "browsing-topics", "camera", "encrypted-media",
-  "fullscreen", "geolocation", "gyroscope", "hid", "idle-detection", "interest-cohort", "magnetometer", "microphone", "midi", "payment",
+export const PERMISSIONS_OFF = ["accelerometer", "autoplay", "bluetooth", "camera", "encrypted-media",
+  "fullscreen", "geolocation", "gyroscope", "hid", "idle-detection", "magnetometer", "microphone", "midi", "payment",
   "picture-in-picture", "publickey-credentials-get", "screen-wake-lock", "serial", "usb", "xr-spatial-tracking"].map((f) => `${f}=()`).concat("display-capture=(self)").join(", ");   // screen share: bug reports, buff timers, NX capture
 
 /** Headers every response should carry. */

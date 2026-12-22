@@ -14,6 +14,7 @@
 // Text fields keep the text cursor. Touch screens and pens keep the system cursor.
 // Styles: components.css (.sprite-cursor, html.has-sprite-cursor).
 
+import { setUiPref } from "./ui-cookie.mjs";
 import { initPickers } from "./pickers.mjs";
 
 const THEMES = {
@@ -52,6 +53,7 @@ export function cursorScale() { return live?.o.scale ?? savedScale() ?? DEFAULTS
 export function setCursorScale(value) {
   const s = pixelScale(value, { half: live?.o.halfSteps, step: live?.o.step ?? 0.1 });
   try { localStorage.setItem(KEY, String(s)); } catch {}
+  try { setUiPref("cursor", s); } catch {}
   if (live) { live.o.scale = s; live.redraw(); }
   return s;
 }

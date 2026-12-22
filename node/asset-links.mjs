@@ -8,7 +8,8 @@
 // load (and run) the same file twice, and a dependency's new fingerprint would not reach an importer that is already kept as immutable.
 // For the same reason a /shared/js/ module used as a <script type="module" src> is left alone (other modules import it plainly).
 import { createHash } from "node:crypto";
-import { join, dirname, normalize, sep, extname } from "node:path";
+import { join, dirname, normalize, sep, extname, relative } from "node:path";
+import { moduleGraph, makeResolver } from "./module-graph.mjs";
 import { cachedFile, fingerprint, isSharedAsset, makeSend, serveFile, servable, TYPES } from "./http.mjs";
 
 const TAG = /<(script|link)\b[^>]*>/gi;
@@ -47,7 +48,7 @@ export async function linkedHtml(htmlFile, root, sharedRoot) {
     for (const [f, st] of hit.deps) { try { if ((await cachedFile(f)).stamp !== st) { same = false; break; } } catch { same = false; break; } }
     if (same) return hit.out;
   }
-  const deps = [];
+  const deps = [], entries = [];
   const parts = [], text = page.body.toString("utf8");
   let last = 0;
   for (const m of text.matchAll(TAG)) {
@@ -59,6 +60,7 @@ export async function linkedHtml(htmlFile, root, sharedRoot) {
     const path = a && isLink ? splitLink(a[3]) : null;
     if (path) {
       const file = fileFor(path, htmlFile, root, sharedRoot);
+      if (kind === "script" && file && /type\s*=\s*["']module["']/i.test(tag)) entries.push(file);
       const sharedModule = /type\s*=\s*["']module["']/i.test(tag) && path.startsWith("/shared/js/");
       if (file && !sharedModule) {
         try {
@@ -71,7 +73,16 @@ export async function linkedHtml(htmlFile, root, sharedRoot) {
     parts.push(out);
   }
   parts.push(text.slice(last));
-  const body = Buffer.from(parts.join(""));
+  let html = parts.join("");
+  if (entries.length) {   // modulepreload for the whole static import tree: the browser fetches it in parallel, not one level at a time
+    try {
+      const g = await moduleGraph(entries, { resolve: makeResolver(sharedRoot), read: async (file) => { try { const e = await cachedFile(file); deps.push([file, e.stamp]); return e.body.toString("utf8"); } catch { return null; } } });
+      const hrefOf = (file) => file.startsWith(sharedRoot + sep) ? "/shared/" + relative(sharedRoot, file).split(sep).join("/") : file.startsWith(root + sep) ? relative(dirname(htmlFile), file).split(sep).join("/") : null;
+      const links = g.files.filter((x) => !entries.includes(x)).map(hrefOf).filter(Boolean).map((h) => `<link rel="modulepreload" href="${h}">`).join("");
+      if (links && html.includes("</head>")) html = html.replace("</head>", links + "</head>");
+    } catch { /* no preload list: the page loads as before */ }
+  }
+  const body = Buffer.from(html);
   const out = { body, tag: `"${createHash("sha1").update(body).digest("base64url")}"`, gz: null, br: null, stamp: page.stamp };
   MEMO.set(htmlFile, { stamp: page.stamp, deps, out });
   return out;

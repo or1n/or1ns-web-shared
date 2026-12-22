@@ -97,3 +97,24 @@ html { scrollbar-gutter: stable; overflow-anchor: auto; }
 
 /* ---- Layout settle (T15, shared/js/layout-settle.mjs): content stays invisible, in place, until the layout stopped changing; data-settle-keep stays visible ---- */
 [data-settle-hold]:not([data-settled]) > :not([data-settle-keep]) { visibility: hidden; }
+
+/* ---- Equal columns (COMPONENTS.md "Columns"): .ui-cols = 2 columns, --3 / --4 more; they stack when the page container is narrow. .cluster--spaced adds room below a button row. ---- */
+.ui-cols { --cols: 2; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--space-3); }
+.ui-cols--3 { --cols: 3; }
+.ui-cols--4 { --cols: 4; }
+.ui-cols--tight { gap: var(--space-2); }
+@media (max-width: 47.5rem) { .ui-cols { grid-template-columns: minmax(0, 1fr); } }
+.cluster--spaced { margin-bottom: var(--space-4); }
+@media (max-width: 47.5rem) { .tabs--stretch { display: flex; width: 100%; } .tabs--stretch > .tab { flex: 1; } }
+.ui-cols--5 { --cols: 5; }
+@media (max-width: 47.5rem) { .ui-cols--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* .ui-card: the plain boxed surface (panel colour, border, corner) every page can put content in */
+.ui-card { background: var(--panel); border: var(--border-w) solid var(--border); border-radius: var(--radius); }
+.cluster--end { align-items: flex-end; }
+.ui-card--pad { padding: var(--space-3); min-width: 0; }
+.ui-card--pad > :is(h2, h3) { margin: 0 0 .5rem; font-size: 1.05rem; }
+.cluster--push { margin-left: auto; }
+.cluster--full { width: 100%; }
+.stats--compact { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+/* .ui-cells: auto-fill grid of small cells (6.5rem), gap --space-4 across; --sm 5.5rem */
+.ui-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--space-4) var(--space-3); }

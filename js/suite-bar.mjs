@@ -16,6 +16,7 @@ export const PERSONAL = [
   { id: "home-inventory", name: "Home Inventory", glyph: "⌂", url: at(8780, "/home-inventory/") },
 ];
 import { getPref, setPref, applyPrefs, tr } from "./suite-prefs.mjs";
+import { SHELL } from "./i18n-shell.mjs";
 import { mountReportBug } from "./report-bug.mjs";
 import { html, nothing, render, fresh, sty } from "./view.mjs";
 import { adoptCss } from "./css-sheet.mjs";
@@ -38,10 +39,7 @@ dialog.suite-dialog .row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem
 `;
 
 // The bar's own words in both languages; each app translates its own page (it listens for the "suite:prefs" event).
-const T = {
-  en: { label: "Personal", planner: "Planner", resume: "Resume Builder", invoices: "Invoices and Quotes", splitter: "Expense Splitter", storage: "Storage", storageTip: "Where your data is saved", dark: "Dark", light: "Light", themeTip: "Light or dark, the same in every app", langTip: "Language of the apps: English or Dutch" },
-  nl: { label: "Persoonlijk", planner: "Planner", resume: "Cv-bouwer", invoices: "Facturen en offertes", splitter: "Kosten delen", storage: "Opslag", storageTip: "Waar je gegevens staan", dark: "Donker", light: "Licht", themeTip: "Licht of donker, in elke app hetzelfde", langTip: "Taal van de apps: Engels of Nederlands" },
-};
+const T = Object.fromEntries(["en", "nl"].map((l) => [l, { ...SHELL[l], label: SHELL[l].personal }]));   // words from i18n-shell.mjs
 /** @param {{ appId?: string, header?: any }} [o] */
 export function mountSuiteBar({ appId, header = null } = {}) {
   if (document.querySelector(".suite-bar")) return;

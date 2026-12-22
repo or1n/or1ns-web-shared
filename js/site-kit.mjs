@@ -3,9 +3,10 @@
 //   initSite({ key: "monoframe", langs: ["en", "nl"], render: (lang) => { ...draw the page in that language... } });
 //
 // What it does
-//   theme     dark / light, stored in localStorage (<key>.theme); the first visit is dark.
-//   language  stored in localStorage (<key>.lang); <html lang> is kept in sync; switching re-renders without a reload.
-//             The first visit follows the browser language when it is one of `langs`.
+//   theme     dark / light through suite-prefs.mjs (one cookie for the whole suite); until the visitor chooses, the suite default in suite-config.mjs
+//             decides (monoframe: follows the operating system, and keeps following it until a choice is made).
+//   language  through suite-prefs.mjs too; <html lang> is kept in sync; switching re-renders without a reload. The offered languages and the first-visit
+//             default come from suite-config.mjs (`suite` option); the toggle buttons get their label and tooltip from `labels(lang)` when given.
 //   dock      buttons with [data-sk-theme], [data-sk-lang="xx"] anywhere in the page are wired up.
 //   menu      the dock sits at the bottom (default), on the left or on the right: a button with [data-sk-dock="bottom|left|right"] sets it,
 //             [data-sk-dock-cycle] steps through the three; stored in localStorage (<key>.dock), set as <html data-dock>.
@@ -14,6 +15,9 @@
 //   copy      [data-sk-copy="text"] copies the text and shows a short toast.
 // Every storage call is wrapped: a blocked storage only means the choice is not remembered.
 
+import { getPref, setPref } from "./suite-prefs.mjs";
+import { resolveLang } from "./i18n.mjs";
+import { SUITE_CONFIG } from "./suite-config.mjs";
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 
@@ -49,17 +53,19 @@ export function vcard({ name = "", first = "", last = "", org = "", title = "", 
   return lines.join("\r\n") + "\r\n";
 }
 
-/** @param {{ key?: string, langs?: string[], render?: (lang: string) => void }} [o] */
-export function initSite({ key = "site", langs = ["en"], render = () => {} } = {}) {
+/** @param {{ key?: string, suite?: string, langs?: string[], render?: (lang: string) => void, labels?: any }} [o] */
+export function initSite({ key = "site", suite = key, langs = SUITE_CONFIG[suite]?.langs ?? ["en"], render = () => {}, labels = null } = {}) {
   const root = document.documentElement;
+  root.dataset.suite = suite;
 
   // ---- theme ----
   const applyTheme = (t) => {
     root.dataset.theme = t;
     document.querySelectorAll("[data-sk-theme]").forEach((b) => { b.setAttribute("aria-pressed", String(t === "dark")); /** @type {HTMLElement} */ (b).dataset.state = t; });
-    set(key + ".theme", t);
   };
-  applyTheme(get(key + ".theme") || "dark");   // default: dark; a stored choice wins
+  const chooseTheme = (t) => { setPref("theme", t); applyTheme(t); };   // an explicit choice: stored, ends following the OS
+  applyTheme(getPref("theme"));   // stored choice, else the suite default (system = the OS)
+  addEventListener("suite:prefs", () => applyTheme(getPref("theme")));   // OS change, or another tab / app of the suite
 
   // ---- menu (dock) position ----
   const DOCKS = ["bottom", "left", "right"];
@@ -71,12 +77,12 @@ export function initSite({ key = "site", langs = ["en"], render = () => {} } = {
   applyDock(get(key + ".dock") || "bottom");
 
   // ---- language ----
-  const browser = (navigator.language || "en").slice(0, 2).toLowerCase();
-  let lang = get(key + ".lang") || (langs.includes(browser) ? browser : langs[0]);
-  if (!langs.includes(lang)) lang = langs[0];
-  const applyLang = (l) => {
-    lang = l; root.lang = l; set(key + ".lang", l);
+  let lang = resolveLang({ stored: getPref("lang"), defaultLang: SUITE_CONFIG[suite]?.defaultLang ?? langs[0], offered: langs, browser: navigator.language });
+  const applyLang = (l, store = false) => {
+    lang = l; root.lang = l; if (store) setPref("lang", l);
     render(l);
+    if (labels) document.querySelectorAll("[data-sk-label]").forEach((el) => { const v = labels(l)[/** @type {HTMLElement} */ (el).dataset.skLabel]; if (v) { el.setAttribute("aria-label", v); if (!el.matches("[data-sk-lang]")) el.setAttribute("title", v); } });
+    document.querySelectorAll("[data-sk-lang]").forEach((b) => { const n = labels?.(l)?.langNames?.[/** @type {HTMLElement} */ (b).dataset.skLang]; if (n) { b.setAttribute("title", n); b.setAttribute("aria-label", n); } });
     document.querySelectorAll("[data-sk-lang]").forEach((b) => b.setAttribute("aria-pressed", String(/** @type {HTMLElement} */ (b).dataset.skLang === l)));
     applyTheme(root.dataset.theme);   // newly drawn theme buttons get their state
     reveal();
@@ -86,8 +92,8 @@ export function initSite({ key = "site", langs = ["en"], render = () => {} } = {
   document.addEventListener("click", (e) => {
     const dk = /** @type {Element} */ (e.target).closest("[data-sk-dock], [data-sk-dock-cycle]");
     if (dk) { applyDock(/** @type {HTMLElement} */ (dk).dataset.skDock || DOCKS[(DOCKS.indexOf(root.dataset.dock) + 1) % DOCKS.length]); return; }
-    const t = /** @type {Element} */ (e.target).closest("[data-sk-theme]"); if (t) { applyTheme(root.dataset.theme === "dark" ? "light" : "dark"); return; }
-    const l = /** @type {Element} */ (e.target).closest("[data-sk-lang]"); if (l) { if (/** @type {HTMLElement} */ (l).dataset.skLang !== lang) applyLang(/** @type {HTMLElement} */ (l).dataset.skLang); return; }
+    const t = /** @type {Element} */ (e.target).closest("[data-sk-theme]"); if (t) { chooseTheme(root.dataset.theme === "dark" ? "light" : "dark"); return; }
+    const l = /** @type {Element} */ (e.target).closest("[data-sk-lang]"); if (l) { if (/** @type {HTMLElement} */ (l).dataset.skLang !== lang) applyLang(/** @type {HTMLElement} */ (l).dataset.skLang, true); return; }
     const c = /** @type {Element} */ (e.target).closest("[data-sk-copy]");
     if (c) { e.preventDefault(); navigator.clipboard?.writeText(/** @type {HTMLElement} */ (c).dataset.skCopy).then(() => toast(/** @type {HTMLElement} */ (c).dataset.skCopied || "Copied"), () => toast(/** @type {HTMLElement} */ (c).dataset.skCopy)); }
   });
@@ -111,5 +117,5 @@ export function initSite({ key = "site", langs = ["en"], render = () => {} } = {
   function reveal() { document.querySelectorAll(".sk-reveal:not(.is-in)").forEach((el) => (io ? io.observe(el) : el.classList.add("is-in"))); }
 
   applyLang(lang);
-  return { get lang() { return lang; }, setLang: applyLang, setTheme: applyTheme };
+  return { get lang() { return lang; }, setLang: (l) => applyLang(l, true), setTheme: chooseTheme };
 }
