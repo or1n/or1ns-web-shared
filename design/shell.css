@@ -86,6 +86,11 @@ html[data-shape="soft"] .tabs { overflow-x: auto; overflow-y: hidden; }
   .frame[data-nav] .topbar .tabs { display: flex; overflow-x: auto; }
   .frame[data-nav] .tab { border-right: var(--border-w) solid var(--border); }
   .nav-toggle { display: none !important; }
+  /* phone: the app list is one scrolling row (not six stacked rows) and the tools wrap aligned, so the menu stays about two lines tall */
+  .frame[data-nav] .app-links { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; gap: var(--space-1); }
+  .frame[data-nav] .app-links__label { display: none; }
+  .frame[data-nav] .app-link { flex: none; white-space: nowrap; border: var(--border-w) solid var(--border); }
+  .frame[data-nav] .topbar__actions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; gap: var(--space-2); }
 }
 
 /* ---- Brand block: title and the app switcher beside it ---- */

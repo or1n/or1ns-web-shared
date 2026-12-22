@@ -1,4 +1,4 @@
-// WCAG 2.x contrast ratio, pure functions (no DOM). Used by the settings panel to warn when text is hard to read.
+// WCAG 2.x contrast ratio, pure functions (no DOM). Used by suite-settings.test.mjs to keep every suite config readable (AA).
 //   contrastRatio("#000", "#fff") -> 21 ;  checkPair(fg, bg, 4.5) -> { ratio, ok }
 export const AA_TEXT = 4.5;
 /** "#rgb", "#rrggbb" or "rgb(r, g, b)" -> [r,g,b] 0-255, or null. */

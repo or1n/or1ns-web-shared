@@ -69,3 +69,13 @@ export function createProgress(now = () => performance.now()) {
     },
   };
 }
+
+/**
+ * Time left for work that reports a fraction 0..1 (no step durations): elapsed * (1 - f) / f. Null until there is a basis (under 3 % or no time passed).
+ * @param {number} elapsedMs @param {number} fraction
+ */
+export function remainingFromFraction(elapsedMs, fraction) {
+  if (!(fraction >= 0.03) || !(elapsedMs > 0)) return null;
+  if (fraction >= 1) return 0;
+  return Math.round((elapsedMs * (1 - fraction)) / fraction);
+}

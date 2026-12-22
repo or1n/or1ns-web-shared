@@ -9,9 +9,16 @@ const cache = new Map();
 
 /** Absolute URL of something the hub serves (an icon path like /data/icons/cozy/85.png, an API path). */
 export const hubUrl = (path) => (!path ? null : /^https?:/.test(path) ? path : BASE + path);   // relative on the hub itself (same origin, allowed by its CSP)
-
 /** @param {string} path @param {{ method?: string, body?: unknown, ttl?: number, timeout?: number }} [o] */
-async function call(path, { method = "GET", body, ttl = 30000, timeout = 5000 } = {}) {
+const flights = new Map();   // the same GET asked twice at the same time is one request (a page that asks early in parallel and later in order costs nothing extra)
+/** @param {string} path @param {{ method?: string, body?: unknown, ttl?: number, timeout?: number }} [o] */
+function call(path, o = {}) {
+  if ((o.method || "GET") !== "GET") return callOnce(path, o);
+  const hit = flights.get(path); if (hit) return hit;
+  const p = callOnce(path, o); flights.set(path, p); const end = () => { flights.delete(path); }; p.then(end, end); return p;
+}
+/** @param {string} path @param {{ method?: string, body?: unknown, ttl?: number, timeout?: number }} [o] */
+async function callOnce(path, { method = "GET", body, ttl = 30000, timeout = 5000 } = {}) {
   const key = method === "GET" ? path : null;
   const hit = key && cache.get(key);
   if (hit && Date.now() - hit.at < ttl) return hit.data;
