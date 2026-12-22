@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace MscTray;
 
-public sealed record ServerDef(string Id, string Name, string Folder, string Script, int Port, string? Open, string[] Watch);
+public sealed record ServerDef(string Id, string Name, string Folder, string Script, int Port, string? Open, string[] Watch, string[]? RestartIgnore = null);
 public sealed record PageDef(string Name, string Url);
 
 /// <summary>Each suite keeps its own tray settings in its own repo (msclassic/apps/tray/config.json, personal/tray/config.json);
@@ -26,7 +26,7 @@ public sealed class TrayConfig
         {
             string Str(string k) => s.TryGetProperty(k, out var v) ? v.GetString() ?? "" : "";
             var watch = s.TryGetProperty("watch", out var w) ? w.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : Array.Empty<string>();
-            servers.Add(new ServerDef(Str("id"), Str("name"), Str("folder"), string.IsNullOrEmpty(Str("script")) ? "server.mjs" : Str("script"), s.TryGetProperty("port", out var p) ? p.GetInt32() : 0, Str("open") is { Length: > 0 } o ? o : null, watch));
+            servers.Add(new ServerDef(Str("id"), Str("name"), Str("folder"), string.IsNullOrEmpty(Str("script")) ? "server.mjs" : Str("script"), s.TryGetProperty("port", out var p) ? p.GetInt32() : 0, Str("open") is { Length: > 0 } o ? o : null, watch, s.TryGetProperty("restartIgnore", out var ri) ? ri.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : null));
             if (s.TryGetProperty("pages", out var pg)) foreach (var x in pg.EnumerateArray()) pages.Add(new PageDef(x.GetProperty("name").GetString() ?? "", x.GetProperty("url").GetString() ?? ""));
         }
         // The suite's port comes from shared/apps.json (the one place the hub and the apps read it); config.json's port is only the fallback

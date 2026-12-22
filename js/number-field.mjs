@@ -1,0 +1,48 @@
+// A number setting: a number box and a slider that follow each other. The box is editable on its own (type, arrow keys), the mouse wheel changes the
+// value while the pointer is over the field (Shift = 10 x the step), values are clamped to min and max, which are shown. lit-html; looks in shared/design (ui-number).
+import { html } from "./view.mjs";
+
+/** Decimals of a step (0.25 -> 2), so 0.1 + 0.2 style drift never shows. */
+const decimals = (s) => { const t = String(s); return t.includes(".") ? t.split(".")[1].length : 0; };
+/** Round to the step grid (anchored at min) and to the step's decimals, then clamp. */
+export function snap(v, { min = -Infinity, max = Infinity, step = 1 } = {}) {
+  const base = Number.isFinite(min) ? min : 0, n = Number(v);
+  if (!Number.isFinite(n)) return Number.isFinite(min) ? min : 0;
+  const k = step > 0 ? Math.round((n - base) / step) * step + base : n;
+  return Math.min(max, Math.max(min, Number(k.toFixed(Math.max(decimals(step), decimals(base), 6)))));
+}
+/** One step up (dir 1) or down (-1); big = 10 x. The result is on the grid and inside min and max. */
+export function stepValue(v, dir, { min = -Infinity, max = Infinity, step = 1 } = {}, big = false) {
+  const d = (Number.isFinite(Number(v)) ? Number(v) : 0) + (dir < 0 ? -1 : 1) * step * (big ? 10 : 1);
+  return snap(d, { min, max, step });
+}
+/** Text typed into the box: a number (comma or dot) clamped to min and max, or null while it is not a number yet (empty, "-", "1."). Typing is not snapped to the grid. */
+export function parseTyped(text, { min = -Infinity, max = Infinity } = {}) {
+  const t = String(text).trim().replace(",", ".");
+  if (t === "" || !/^-?\d*\.?\d+$/.test(t)) return null;
+  return Math.min(max, Math.max(min, Number(t)));
+}
+/** Wheel: scrolling up (deltaY < 0) raises the value. */
+export const wheelValue = (v, deltaY, o, shift) => stepValue(v, deltaY < 0 ? 1 : -1, o, !!shift);
+
+/** @param {{ label: string, value: number, min: number, max: number, step?: number, unit?: string, onChange: (v: number) => void, slider?: boolean, id?: string, hint?: string }} o */
+export function numberField({ label, value, min, max, step = 1, unit = "", onChange, slider = true, id, hint }) {
+  const o = { min, max, step }, fid = id || "num-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const wheel = (e) => { e.preventDefault(); onChange(wheelValue(Number(value), e.deltaY, o, e.shiftKey)); };
+  const key = (e) => {
+    const dir = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0;
+    if (dir) { e.preventDefault(); onChange(stepValue(Number(value), dir, o, e.shiftKey)); }
+  };
+  const typed = (e) => { const v = parseTyped(e.target.value, o); if (v !== null) onChange(v); };
+  const done = (e) => { e.target.value = String(snap(parseTyped(e.target.value, o) ?? value, { min, max, step: 0 })); };
+  return html`<div class="ui-number" @wheel=${wheel}>
+    <label class="ui-number__label" for=${fid}>${label}</label>
+    <span class="ui-number__row">
+      <input class="ui-number__box" id=${fid} type="text" inputmode="decimal" autocomplete="off" role="spinbutton" aria-valuemin=${min} aria-valuemax=${max} aria-valuenow=${value}
+        .value=${String(value)} @input=${typed} @change=${done} @keydown=${key}>
+      ${unit ? html`<span class="ui-number__unit" aria-hidden="true">${unit}</span>` : ""}
+      ${slider ? html`<input class="ui-number__slider" type="range" min=${min} max=${max} step=${step} .value=${String(value)} aria-label=${label + " slider"} @input=${(e) => onChange(Number(e.target.value))}>` : ""}
+    </span>
+    <span class="ui-number__range" aria-hidden="true">${hint ?? `${min} to ${max}${unit ? " " + unit : ""}`}</span>
+  </div>`;
+}

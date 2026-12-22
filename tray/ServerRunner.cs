@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net.Http;
 using System.Net.Sockets;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace MscTray;
 
@@ -31,6 +32,7 @@ public sealed class ServerRunner : IDisposable
         def = d; this.logDir = logDir; Directory.CreateDirectory(logDir);
         log = Path.Combine(logDir, def.Id + ".log");
         folder = Path.GetFullPath(Path.Combine(trayRoot, d.Folder));
+        ignore = RestartRules.Compile(d.RestartIgnore);
         foreach (var w in d.Watch)
         {
             var path = Path.GetFullPath(Path.Combine(trayRoot, w)); if (!Directory.Exists(path)) continue;
@@ -49,12 +51,29 @@ public sealed class ServerRunner : IDisposable
     /// <summary>Pure rule for the wait before the next restart after n quick deaths: 2, 4, 8, 16, 30 s.</summary>
     public static TimeSpan Backoff(int n) => TimeSpan.FromSeconds(Math.Min(30, 1 << Math.Clamp(n, 1, 5)));
 
+    readonly ChangeBurst burst = new(); System.Threading.Timer? burstTimer; Regex[] ignore = RestartRules.Defaults.Select(RestartRules.ToRegex).ToArray();
+
     void OnFile(string p)
     {
-        if (!wanted) return;
-        var n = p.Replace('\\', '/'); if (n.Contains("/data/") || n.Contains("/logs/") || n.Contains("/node_modules/") || n.Contains("/.git/") || !(n.EndsWith(".mjs") || n.EndsWith(".js") || n.EndsWith(".json") || n.EndsWith(".html") || n.EndsWith(".css"))) return;
-        debounce?.Cancel(); debounce = new CancellationTokenSource(); var t = debounce.Token;
-        _ = Task.Delay(900, t).ContinueWith(_ => { if (!t.IsCancellationRequested && Owned) { Append(log, "restarting after a change: " + p); KillOwned(); failures = 0; nextTry = DateTime.MinValue; Thread.Sleep(600); Tick(); } }, TaskScheduler.Default);
+        if (!wanted || !RestartRules.NeedsRestart(p, ignore)) return;
+        lock (burst)
+        {
+            burst.Add(p, DateTime.UtcNow);
+            burstTimer ??= new System.Threading.Timer(_ => BurstTick(), null, 500, 500);
+        }
+    }
+
+    void BurstTick()
+    {
+        string? first, last; int n;
+        lock (burst)
+        {
+            if (!burst.Due(DateTime.UtcNow)) return;
+            first = burst.First; last = burst.Last; n = burst.Count; burst.Clear(); burstTimer?.Dispose(); burstTimer = null;
+        }
+        if (!wanted || !Owned) return;
+        Append(log, $"restarting after a server-code change: {first} ({n} change{(n == 1 ? "" : "s")} coalesced, last: {last})");
+        KillOwned(); failures = 0; nextTry = DateTime.MinValue; Thread.Sleep(600); Tick();
     }
 
     /// <summary>The user asked for it to run. Starts now, or reports why it cannot.</summary>
@@ -181,5 +200,5 @@ public sealed class ServerRunner : IDisposable
         catch (Exception e) { Append(log, "could not stop the process on the port: " + e.Message); }
     }
 
-    public void Dispose() { watchdog.Dispose(); foreach (var w in watchers) w.Dispose(); wanted = false; KillOwned(); }
+    public void Dispose() { burstTimer?.Dispose(); watchdog.Dispose(); foreach (var w in watchers) w.Dispose(); wanted = false; KillOwned(); }
 }
