@@ -95,3 +95,15 @@ test("serveAppFile (Personal and Monoframe apps): page fingerprinted, 304, js/cs
     assert.equal((await fetch(`${B}/..%2f..%2fsecret.js`)).status, 404);
   } finally { suite.server.close(); suite.server.closeAllConnections?.(); }
 });
+
+test("a module page gets modulepreload links for its static imports (app-local relative, shared absolute), not for entries or dynamic imports", async () => {
+  const root = mkdtempSync(join(tmpdir(), "mp-"));
+  mkdirSync(join(root, "js"));
+  writeFileSync(join(root, "js", "main.mjs"), 'import "./dep.mjs"; import { x } from "/shared/js/view.mjs"; await import("./lazy.mjs");');
+  writeFileSync(join(root, "js", "dep.mjs"), "export {}"); writeFileSync(join(root, "js", "lazy.mjs"), "export {}");
+  writeFileSync(join(root, "index.html"), '<head><script type="module" src="js/main.mjs"></script></head>');
+  const out = (await linkedHtml(join(root, "index.html"), root, SHARED)).body.toString();
+  assert.ok(out.includes('<link rel="modulepreload" href="js/dep.mjs">'));
+  assert.ok(out.includes('<link rel="modulepreload" href="/shared/js/view.mjs">'));
+  assert.ok(!out.includes("lazy.mjs") && !/modulepreload" href="js\/main/.test(out));
+});

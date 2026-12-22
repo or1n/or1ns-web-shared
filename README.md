@@ -138,3 +138,6 @@ How a page starts with this library, and the story every repo tells (server hold
 ![Safety measures](docs/diagrams/safety.svg)
 
 ![Backup, export and import](docs/diagrams/backup-export-import.svg)
+
+## Loading speed
+Served HTML gets a generated modulepreload list and a Speculation-Rules header; layout choices live in the small `suite_ui` cookie. See `docs/PERFORMANCE.md`.

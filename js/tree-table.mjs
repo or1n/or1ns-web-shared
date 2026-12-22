@@ -46,12 +46,13 @@ function headView(columns, sort) {
  * The whole table as a lit template.
  * tree, open (Set of open ids), columns [{ key, label, width, cls, tip }], sort { column, dir },
  * cell(column, item, { level }) and groupCell(column, node, { level, open }) return each cell's content (template or text).
+ * wrapClass: extra classes on the scroll box, e.g. "table-wrap--page" (the titles stick to the page window, not to the box).
  * tableClass: extra table options, e.g. "sort-table--rows" (one-line icon-height rows) or "sort-table--sticky".
  * It is the shared table (table-wrap > sort-table, forms.css) with the tree rules of components.css (.tree-table) on top.
  * windowed (C5): from WINDOW_AT visible rows only the rows in view are in the page (one flat body, the group outlines are not drawn); false opts out, true forces it.
  */
-/** @param {{ tree: any[], open: Set<any>, columns: any[], sort: any, cell: Function, groupCell: Function, label?: string, tableClass?: string, windowed?: boolean }} o */
-export function treeTableView({ tree, open, columns, sort, cell, groupCell, label = "Table", tableClass = "", windowed }) {
+/** @param {{ tree: any[], open: Set<any>, columns: any[], sort: any, cell: Function, groupCell: Function, label?: string, tableClass?: string, wrapClass?: string, windowed?: boolean }} o */
+export function treeTableView({ tree, open, columns, sort, cell, groupCell, label = "Table", tableClass = "", wrapClass = "", windowed }) {
   const flat = tree.flatMap((top) => visibleRows([top], open));
   if (windowed === true || (windowed !== false && flat.length >= WINDOW_AT)) {
     const rowTpl = ({ node, level }) => {
@@ -59,7 +60,7 @@ export function treeTableView({ tree, open, columns, sort, cell, groupCell, labe
       const item = leafOf(node);
       return html`<tr class=${`tt-row tt-row--item tt-level-${level}`} data-key=${item.key ?? node.id}>${columns.map((c) => html`<td class=${c.cls || ""}><div class="cell">${cell(c, item, { level })}</div></td>`)}</tr>`;
     };
-    return winTable({ columns, rows: flat, rowTpl, appSort: true, label, tableClass: `tree-table${tableClass ? " " + tableClass : ""}`, filters: false, fit: false,
+    return winTable({ columns, rows: flat, rowTpl, appSort: true, wrapClass, label, tableClass: `tree-table${tableClass ? " " + tableClass : ""}`, filters: false, fit: false,
       headTpl: () => headView(columns, sort), colgroup: html`<colgroup>${columns.map((c) => html`<col ${sty(`width:${c.width || "auto"}`)}>`)}</colgroup>` });
   }
   const body = tree.map((top) => {
@@ -75,7 +76,7 @@ export function treeTableView({ tree, open, columns, sort, cell, groupCell, labe
     });
     return html`<tbody class=${cls} data-block=${top.id}>${rows}</tbody>`;
   });
-  return html`<div class="table-wrap"><table class=${`sort-table tree-table${tableClass ? " " + tableClass : ""}`} aria-label=${label}>
+  return html`<div class=${"table-wrap" + (wrapClass ? " " + wrapClass : "")}><table class=${`sort-table tree-table${tableClass ? " " + tableClass : ""}`} aria-label=${label}>
     <colgroup>${columns.map((c) => html`<col ${sty(`width:${c.width || "auto"}`)}>`)}</colgroup>
     <thead><tr>${headView(columns, sort)}</tr></thead>${body}</table></div>`;
 }

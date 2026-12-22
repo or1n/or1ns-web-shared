@@ -30,8 +30,8 @@ export function renderPiecePicker(host, o = {}) {
   const opt = (s) => html`<option value=${s.key}>${s.label}</option>`;
   const row = (s) => {
     const w = worn[s.key];
-    return html`<li class=${"pp-row" + (o.category === s.key ? " is-on" : "") + (w ? "" : " is-empty") + (s.disabled ? " is-disabled" : "")} data-slot=${s.key} tabindex="0" role="button" aria-label=${s.label + (w ? ": " + w.name : ": empty")}>
-          ${icon(w?.icon)}<div class="pp-row__main"><b>${s.disabled ? s.disabled : w ? w.name : "Empty"}</b><small>${s.label}${w?.level != null ? " · Lv " + w.level : ""}</small><div class="stat-chips">${w ? chips(w.stats) : nothing}</div></div>
+    return html`<li class=${"pp-row" + (o.category === s.key ? " is-on" : "") + (w ? "" : " is-empty") + (s.disabled ? " is-disabled" : "")} data-slot=${s.key}>
+          <button type="button" class="pp-row__hit" aria-label=${s.label + (w ? ": " + w.name : ": empty")}></button>${icon(w?.icon)}<div class="pp-row__main"><b>${s.disabled ? s.disabled : w ? w.name : "Empty"}</b><small>${s.label}${w?.level != null ? " · Lv " + w.level : ""}</small><div class="stat-chips">${w ? chips(w.stats) : nothing}</div></div>
           <div class="pp-row__side">${w?.price != null ? html`<span class="pp-price" title="Usual price">${meso(w.price)}</span>` : nothing}${w ? html`<button type="button" class="pp-x" data-clear=${s.key} aria-label=${"Take off " + w.name} title="Take off">✕</button>` : nothing}</div></li>`;
   };
   fresh(html`<div class=${"pp" + (o.allFirst ? " pp--all-first" : "")}>
@@ -114,6 +114,5 @@ export function renderPiecePicker(host, o = {}) {
     const x = e.target.closest("[data-clear]"); if (x) { o.onClear?.(x.dataset.clear); return; }
     const r = e.target.closest(".pp-row"); if (r) { if (r.classList.contains("is-disabled")) { o.onEnable?.(r.dataset.slot); return; } o.onSelect?.(r.dataset.slot); o.onCategory?.(r.dataset.slot); }
   });
-  $(".pp__rows").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.(".pp-row")) { e.preventDefault(); e.target.click(); } });
-  if (o.keepFocus) { qi.focus(); const n = qi.value.length; qi.setSelectionRange(n, n); }
+    if (o.keepFocus) { qi.focus(); const n = qi.value.length; qi.setSelectionRange(n, n); }
 }

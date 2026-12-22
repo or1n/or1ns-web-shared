@@ -59,8 +59,8 @@ input::placeholder { color: var(--muted); opacity: .8; }
 /* Stepper options (an app picks them): --fill takes the full width of its field, --sm is the compact size; --stepper-btn sets the button width.
    .is-changing (set while a wheel or a held button is changing the value) tints the number; the app removes it when it saves. */
 .stepper--fill { display: grid; grid-template-columns: var(--stepper-btn, 2.25rem) minmax(0, 1fr) var(--stepper-btn, 2.25rem); width: 100%; min-width: 0; box-sizing: border-box; }
-.stepper--sm { --stepper-btn: 1.7rem; }
-.stepper input { padding: 0 2px; }
+.stepper--sm { --stepper-btn: max(1.7rem, 24px); }   /* never under the 24 px target size (WCAG 2.5.8) */
+.stepper input { padding: 0 2px; min-inline-size: 24px; }
 .stepper.is-changing input { color: var(--accent); }
 
 /* ---- Table options (the table every app uses: <div class="table-wrap"><table class="sort-table">) ----
@@ -143,3 +143,26 @@ td .stepper > input { font-variant-numeric: tabular-nums; }
 .tt-win-table > tbody > tr.is-selected > td { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .tt-win-table > tbody > tr.tt-ghost > td { color: var(--muted); font-style: italic; }
 .tt-win-table td { overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- Form helpers (COMPONENTS.md "Forms"): .ui-file-btn = a button whose hidden file input covers it; .ui-form = fields fill their column, textareas grow down ---- */
+.ui-file-btn { position: relative; cursor: pointer; }
+.ui-file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ui-form :is(.input, .select) { width: 100%; }
+.ui-form textarea.input { resize: vertical; min-height: 4.5em; }
+.input[readonly] { color: var(--muted); }
+.select--auto { width: auto; }
+.ui-form--tight .field { gap: 4px; }
+.ui-form--tight textarea.input { line-height: 1.4; }
+
+/* table cell inputs: borderless until hovered; .link-btn: a button that reads as text (hover = link); .icon-btn--danger; .input--num right-aligned number; .tabs__divider a thin rule between tab groups */
+.link-btn { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.link-btn:hover { color: var(--link); text-decoration: underline; }
+.cell-input { width: 100%; min-height: 2rem; padding: 0 var(--space-1); background: transparent; color: inherit; font: inherit; border: 0; border-bottom: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent); border-radius: 0; transition: border-color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease); }
+.cell-input:hover { border-bottom-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.cell-input:focus { outline: none; border-bottom: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+select.cell-input { cursor: pointer; appearance: none; padding-right: 1rem; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%); background-position: right 0.45rem center, right 0.15rem center; background-size: 0.3rem 0.3rem; background-repeat: no-repeat; }
+select.cell-input option { background: var(--panel); color: var(--fg); }
+input[type="date"].cell-input::-webkit-calendar-picker-indicator { opacity: 0.5; cursor: pointer; }
+.input--num { width: 100%; text-align: right; }
+.icon-btn--danger:hover { color: var(--bad); }
+.tabs__divider { width: 1px; align-self: stretch; margin: var(--space-1) var(--space-2); background: var(--border); }

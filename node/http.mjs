@@ -16,7 +16,7 @@ export const TYPES = {
   ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
   ".ico": "image/x-icon", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
-  ".webmanifest": "application/manifest+json", ".ics": "text/calendar; charset=utf-8",
+  ".webmanifest": "application/manifest+json", ".specrules": "application/speculationrules+json", ".ics": "text/calendar; charset=utf-8",
 };
 
 export const SECURITY_HEADERS = {
@@ -55,7 +55,7 @@ export async function readJson(req, limit) {
 
 /** File types a page may load (A7). Anything else (databases, logs, notes, scripts, configs) is never served. */
 export const SERVABLE = new Set([".html", ".css", ".js", ".mjs", ".json", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico",
-  ".woff2", ".webmanifest", ".txt", ".ics"]);
+  ".woff2", ".webmanifest", ".txt", ".ics", ".specrules"]);
 const HIDDEN_PART = /(^|[/\\])(\.[^/\\]*|node_modules|logs|backups|scripts|tray)([/\\]|$)/i;
 const HIDDEN_NAME = /(^|[/\\])(server\.mjs|routes-[\w-]+\.mjs|[\w.-]+\.test\.mjs|package(-lock)?\.json|tsconfig\.json|jsconfig\.json|apps\.json|security\.json)$/i;
 
@@ -172,6 +172,8 @@ export function sendFast(req, res, status, headers, body, pre = null) {
     buf = pre ? (pre.gz ??= gzipSync(buf, { level: 5 })) : gzipSync(buf, { level: 5 });   // a cached file is compressed once, not per request
     headers["Content-Encoding"] = "gzip"; headers.Vary = headers.Vary ? headers.Vary + ", Accept-Encoding" : "Accept-Encoding";
   }
+  // speculation rules: hovering a same-site link prefetches the next page's HTML (rules file is external, so the CSP stays as is)
+  if (status === 200 && /^text\/html/i.test(String(headers["Content-Type"] || ""))) headers["Speculation-Rules"] = '"/shared/design/speculation.specrules"';
   headers["Content-Length"] = buf.length;
   res.writeHead(status, headers);
   res.end(req.method === "HEAD" ? undefined : buf);

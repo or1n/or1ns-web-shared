@@ -6,17 +6,11 @@
 // skip   selectors whose content is the user's own (a CV, an invoice preview): never translated
 // Text nodes, and the placeholder / title / aria-label / alt attributes, are swapped; anything drawn later is translated as it appears.
 import { getPref } from "./suite-prefs.mjs";
+import { shellPairs } from "./i18n-shell.mjs";
 
 const ATTRS = ["placeholder", "title", "aria-label", "alt", "data-tip"];
 const norm = (s) => s.replace(/\s+/g, " ").trim();
-const SHELL_NL = new Map(Object.entries({
-  "Apps": "Apps", "Arrange": "Indelen", "Layout": "Indeling", "Arrange blocks": "Blokken indelen", "Menu position": "Plek van het menu", "On top": "Bovenaan", "On the left": "Links", "On the right": "Rechts",
-  "Collapse or expand the menu": "Menu in- of uitklappen", "Cursor size": "Grootte van de cursor", "Switch between sharp and round corners": "Scherpe of ronde hoeken", "Corners: sharp or round": "Hoeken: scherp of rond",
-  "Layout: where the menu sits, and arranging the blocks": "Indeling: waar het menu staat, en blokken indelen", "Arrange: drag and resize the blocks of this page (the layout is remembered)": "Indelen: sleep blokken en maak ze groter of kleiner (de indeling wordt onthouden)",
-  "Page position": "Plek op de pagina", "Go to the top of the page": "Naar boven", "↑ Top": "↑ Boven", "Go to the footer (sources and links)": "Naar de voettekst (bronnen en links)", "↓ Footer": "↓ Voettekst",
-  "Switch to light mode": "Naar licht", "Switch to dark mode": "Naar donker", "Personal apps": "Persoonlijke apps", "Storage": "Opslag", "Where your data is saved": "Waar je gegevens staan",
-  "More settings: theme, auto refresh": "Meer instellingen: thema, automatisch verversen", "Light": "Licht", "Dark": "Donker", "Theme": "Thema", "Look": "Uiterlijk", "Sharp": "Scherp", "Soft": "Rond",
-}));
+const SHELL_NL = new Map(shellPairs());   // the shell strings live in i18n-shell.mjs
 const SHELL_EN = new Map([...SHELL_NL].map(([k, v]) => [v, k]));
 
 export function translatePage({ base = "en", words = {}, patterns = [], skip = [], root = document.body } = {}) {

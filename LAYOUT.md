@@ -42,7 +42,7 @@ Per section: `data-width="text"` (reading column, centred), `data-width="wide"` 
 
 Open and closed sections use the same rules: never set `width` on `.is-collapsed`.
 
-Rules: no per-app `--frame-max`; no fixed pixel breakpoints (rem in container queries); no horizontal page scroll at 390 px; a table scrolls inside its `.table-wrap`.
+Rules: no per-app `--frame-max`; no fixed pixel breakpoints (rem in container queries); supported range 1280 to 3840 px (390 px is not a target: the web apps are desktop tools with wide data); no horizontal page scroll at 1280 px; a table scrolls inside its `.table-wrap`.
 
 ## Audit (repeatable)
 

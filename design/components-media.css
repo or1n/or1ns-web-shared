@@ -52,3 +52,17 @@
 .data-table--fit { --table-min: 0; }
 .ui-flow-grid--wide-first { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
 @media (min-width: 64rem) { .ui-flow-grid--wide-first { grid-template-columns: 2fr 1fr; } }
+
+/* .ui-bar: a progress track with a fill child (<i> or <span>, width set by the page). Sizes: --xs 5px, --thin .35rem, --sm .55rem, --md .6rem, --lg 8px; --pill rounds it; --line draws a border; --faint tints the track with the text colour */
+.ui-bar { display: block; height: var(--bar-h, .6rem); background: var(--panel-2); overflow: hidden; }
+.ui-bar > * { display: block; height: 100%; background: var(--bar-fill, var(--accent)); transition: width .3s; }
+.ui-bar--xs { --bar-h: 5px; } .ui-bar--thin { --bar-h: .35rem; } .ui-bar--sm { --bar-h: .55rem; } .ui-bar--lg { --bar-h: 8px; }
+.ui-bar--pill { border-radius: 99px; }
+.ui-bar--line { border: var(--border-w) solid var(--border); }
+.ui-bar--faint { background: color-mix(in srgb, currentColor 14%, transparent); }
+.ui-bar--grow { flex: 1; }
+
+/* Long lists and below-the-fold sections: the browser skips their layout and paint until they are near the screen.
+   contain-intrinsic-size keeps the scrollbar steady (auto remembers the real size once seen). Use on a list wrapper or a section. */
+.ui-defer { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+.ui-defer--row { contain-intrinsic-size: auto 48px; }

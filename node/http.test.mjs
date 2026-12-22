@@ -36,3 +36,16 @@ test("cachedFile reads once, and again only when the file changes", async () => 
   const c = await cachedFile(f);
   assert.notEqual(c, a); assert.equal(c.body.toString(), "two!"); assert.notEqual(c.tag, a.tag);
 });
+
+import { createServer as _mk } from "node:http";
+import { sendFast as _sf, servable as _sv, TYPES as _T } from "./http.mjs";
+test("HTML answers carry the Speculation-Rules header; the rules file is servable with its own type", async () => {
+  const srv = _mk((req, res) => _sf(req, res, 200, { "Content-Type": req.url === "/h" ? "text/html; charset=utf-8" : "application/json" }, "{}"));
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  try {
+    const b = `http://127.0.0.1:${srv.address().port}`;
+    assert.equal((await fetch(b + "/h")).headers.get("speculation-rules"), '"/shared/design/speculation.specrules"');
+    assert.equal((await fetch(b + "/j")).headers.get("speculation-rules"), null);
+  } finally { srv.close(); }
+  assert.ok(_sv("design/speculation.specrules")); assert.equal(_T[".specrules"], "application/speculationrules+json");
+});

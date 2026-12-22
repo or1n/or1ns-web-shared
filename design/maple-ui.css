@@ -5,11 +5,11 @@
    Load after themes/maplestory.css.
    ========================================================================== */
 :root {
-  --st-pink: #d6477f; --st-green: #8fa628; --st-blue: #4a7fc0; --st-cell: #e6e0d2; --st-cell-ink: #3b2410;
+  --st-pink: #c23a73; --st-green: #6b7d1c; --st-blue: #4172b3; --st-cell: #e6e0d2; --st-cell-ink: #3b2410;
   --slot-bg: color-mix(in srgb, var(--accent) 9%, var(--panel));
   --slot-bd: color-mix(in srgb, var(--accent) 38%, var(--border));
 }
-:root[data-theme="dark"] { --st-pink: #b83c6d; --st-green: #7a8e22; --st-blue: #3f6ca5; --st-cell: #3b352a; --st-cell-ink: #f1e6d0; }
+:root[data-theme="dark"] { --st-pink: #b83c6d; --st-green: #6b7d1c; --st-blue: #3f6ca5; --st-cell: #3b352a; --st-cell-ink: #f1e6d0; }
 
 /* ---- Item icon: the game's art, crisp ---- */
 /* item icon size: components-app.css (single definition) */
@@ -74,6 +74,11 @@
 .pp__rows { list-style: none; margin: 0; padding: var(--space-2); display: grid; gap: var(--space-1); }
 .pp-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; padding: var(--space-2); border: var(--border-w) solid transparent; border-radius: var(--radius, 8px); background: var(--panel-2); cursor: pointer; }
 .pp-row:hover { border-color: var(--border); }
+.pp-row { position: relative; }
+/* the row is a list item; one transparent button over it selects the slot, the take-off button stays a separate target on top (no button inside a button) */
+.pp-row__hit { position: absolute; inset: 0; width: 100%; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+.pp-row__hit:focus-visible { outline: var(--focus-w, 2px) solid var(--accent); outline-offset: -2px; }
+.pp-row .pp-x { position: relative; z-index: 1; min-inline-size: 24px; min-block-size: 24px; }
 .pp-row.is-on { border-color: var(--accent); background: var(--accent-bg, rgba(240,149,46,.14)); }
 .pp-row.is-empty { opacity: .6; background: transparent; border-style: dashed; border-color: var(--border); }
 .pp-row__main { min-width: 0; display: grid; gap: 1px; }

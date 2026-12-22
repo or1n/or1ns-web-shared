@@ -16,7 +16,7 @@ public sealed class TrayHost : IDisposable
     readonly List<ToggleMenuFlyoutItem> toggles = new();   // the server switches: their checkmarks follow the servers without rebuilding the menu
     sealed record DispatcherQueueWrapper(Microsoft.UI.Dispatching.DispatcherQueue Q);
 
-    readonly IntPtr owner; MenuFlyout? menu;
+    readonly IntPtr owner; MenuFlyout? menu; System.Threading.Timer? tick;
     public TrayHost(TrayConfig cfg, IntPtr owner)
     {
         this.cfg = cfg; this.owner = owner;
@@ -32,7 +32,8 @@ public sealed class TrayHost : IDisposable
         icon.ForceCreate();
         ui.ColorValuesChanged += (_, _) => ui2.Q.TryEnqueue(() => { ApplyMenuTheme(); menu = BuildMenu(); });    // theme changed in Windows: dark or light menus
         Refresh();
-        foreach (var r in runners) _ = Task.Run(() => { if (!r.Running) r.Start(); });
+        foreach (var r in runners) _ = Task.Run(() => r.Start());   // always: Start also adopts a copy that already listens, and the watchdog restarts it when it ends
+        tick = new System.Threading.Timer(_ => ui2.Q.TryEnqueue(Refresh), null, 5000, 5000);
     }
 
     // The menu is shown as a native Windows popup menu (PopupMenu mode: at the cursor, on the monitor you clicked). That menu runs each item's
@@ -57,13 +58,14 @@ public sealed class TrayHost : IDisposable
             var t = new ToggleMenuFlyoutItem { Text = $"{r.Name}  ·  port {r.Port}", IsChecked = r.Running, Tag = r, Command = new Cmd(() => _ = Task.Run(() => { if (rr.Running) rr.Stop(); else rr.Start(); })) };
             toggles.Add(t); m.Items.Add(t);
         }
+        foreach (var r in runners) { var rr2 = r; m.Items.Add(Item($"Restart {r.Name}", Symbol.Refresh, () => _ = Task.Run(() => rr2.Restart()))); m.Items.Add(Item($"View {r.Name} log", Symbol.Document, () => ViewLog(rr2.LogFile))); }
         m.Items.Add(new MenuFlyoutSeparator());
         foreach (var r in runners.Where(x => x.OpenUrl != null)) { var u = r.OpenUrl!; m.Items.Add(Item($"Open {r.Name}", Symbol.World, () => Open(u))); }
         foreach (var p in cfg.Pages) { var u = p.Url; m.Items.Add(Item($"Open {p.Name}", Symbol.World, () => Open(u))); }
         m.Items.Add(new MenuFlyoutSeparator());
         m.Items.Add(Item("Open all pages", Symbol.World, () => { foreach (var r in runners.Where(x => x.OpenUrl != null)) Open(r.OpenUrl!); }));
-        m.Items.Add(Item("Restart all", Symbol.Refresh, () => _ = Task.Run(() => { runners.ForEach(r => r.Stop()); System.Threading.Thread.Sleep(900); runners.ForEach(r => r.Start()); })));
-        m.Items.Add(Item("Start all", Symbol.Play, () => _ = Task.Run(() => runners.ForEach(r => { if (!r.Running) r.Start(); }))));
+        m.Items.Add(Item("Restart all", Symbol.Refresh, () => _ = Task.Run(() => runners.ForEach(r => r.Restart()))));
+        m.Items.Add(Item("Start all", Symbol.Play, () => _ = Task.Run(() => runners.ForEach(r => r.Start()))));
         m.Items.Add(Item("Stop all", Symbol.Stop, () => _ = Task.Run(() => runners.ForEach(r => r.Stop()))));
         ToggleMenuFlyoutItem? auto = null;
         auto = new ToggleMenuFlyoutItem { Text = "Start with Windows", IsChecked = AutoStart, Command = new Cmd(() => { AutoStart = !AutoStart; if (auto != null) auto.IsChecked = AutoStart; }) };
@@ -88,7 +90,8 @@ public sealed class TrayHost : IDisposable
     void Refresh()
     {
         var running = runners.Count(r => r.Running);
-        icon.ToolTipText = $"{cfg.Label}: {running} of {runners.Count} running";
+        icon.ToolTipText = runners.Count == 1 ? $"{cfg.Label}: {runners[0].Status}" : $"{cfg.Label}: {running} of {runners.Count} running";
+        if (icon.ToolTipText.Length > 100) icon.ToolTipText = icon.ToolTipText[..100];
         foreach (var t in toggles) if (t.Tag is ServerRunner rr) t.IsChecked = rr.Running;
         var err = runners.FirstOrDefault(r => r.LastError != null);
         if (err != null) icon.ToolTipText += $"\n{err.Name}: {err.LastError}";
@@ -129,6 +132,8 @@ public sealed class TrayHost : IDisposable
         catch (Exception e) { try { Directory.CreateDirectory(logDir); File.AppendAllText(Path.Combine(logDir, "tray.log"), $"{DateTime.Now:HH:mm:ss} could not open {target}: {e.Message}{Environment.NewLine}"); } catch { /* log is best effort */ } }
     }
 
+    void ViewLog(string file) { try { if (File.Exists(file)) Process.Start(new ProcessStartInfo("notepad.exe", "\"" + file + "\"") { UseShellExecute = true }); else Open(logDir); } catch { /* best effort */ } }
+
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     string RunName => $"{cfg.Label}Tray";
     bool AutoStart
@@ -137,5 +142,5 @@ public sealed class TrayHost : IDisposable
         set { using var k = Registry.CurrentUser.OpenSubKey(RunKey, true)!; if (value) k.SetValue(RunName, $"\"{Environment.ProcessPath}\" --suite {cfg.Suite}"); else k.DeleteValue(RunName, false); }
     }
 
-    public void Dispose() { foreach (var r in runners) r.Dispose(); icon.Dispose(); }
+    public void Dispose() { tick?.Dispose(); foreach (var r in runners) r.Dispose(); icon.Dispose(); }
 }

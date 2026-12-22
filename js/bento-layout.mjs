@@ -27,7 +27,8 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   // flatten: wrappers inside the container whose own blocks take part as if they were direct children (display: contents). Blocks are never moved in the
   // DOM: their place is set with CSS order, so a view that redraws a wrapper's content (the Sin Builder planner) does not lose or duplicate anything.
   const wrappers = () => flatten.flatMap((sel) => [...container.querySelectorAll(":scope > " + sel)]);
-  const blocks = () => { const w = wrappers(); w.forEach((x) => { x.style.display = "contents"; }); return [...container.children, ...w.flatMap((x) => [...x.children])].filter(isBlock); };
+  // in page order: a wrapper's blocks sit where the wrapper sits (not after every direct child), so a late-drawn block is placed after the block before it
+  const blocks = () => { const w = new Set(wrappers()); w.forEach((x) => { x.style.display = "contents"; }); return [...container.children].flatMap((x) => (w.has(x) ? [...x.children] : [x])).filter(isBlock); };
   const assign = () => { const used = new Set(); blocks().forEach((b, i) => { if (!b.dataset.bentoId) { let id = slug((b.querySelector(".tile__title, h2, h3") || b.querySelector("summary"))?.textContent) || "b" + i; while (used.has(id)) id += "-"; b.dataset.bentoId = id; } used.add(b.dataset.bentoId); }); };
   assign();
   const ids = () => blocks().map((b) => b.dataset.bentoId);

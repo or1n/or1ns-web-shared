@@ -7,6 +7,8 @@
 //   await initShell({ appId: "sin-builder", footer: { sources: [...] }, theme: false, cursor: false })
 // An app that already starts its own theme or cursor passes theme: false / cursor: false so nothing starts twice.
 import "./central-store.mjs";   // first: saved settings come from the hub before anything reads them
+import { setUiPref } from "./ui-cookie.mjs";
+import { SHELL } from "./i18n-shell.mjs";
 import "./server-log.mjs";
 import { html, svg, render, nothing } from "./view.mjs";      // errors on this page go to the suite log (/api/log)
 import { autoBento } from "./bento-layout.mjs";
@@ -22,7 +24,7 @@ import { loading } from "./loading.mjs";
 import { watchGameStatus } from "./game-status.mjs";
 export { loading };
 import { hub, hubOnline, hubOverview, hubPrefs, hubSetPref as hubSetPrefRaw, extensionVersion } from "./hub.mjs";
-import { getPref, setPref } from "./suite-prefs.mjs";
+import { getPref, setPref, hasPref, applyPrefs } from "./suite-prefs.mjs";
 import { applySuiteSettings, detectSuite } from "./suite-settings.mjs";
 // the personal apps keep their choices in their own (shared) origin, never in the MSClassic hub
 let personalSuite = false;
@@ -36,7 +38,7 @@ const store = {
   set(k, v) {
     try { localStorage.setItem("msclassic." + k, v); } catch { /* storage blocked */ }
     // first-paint copy for /shared/js/early-ui.js (the hub prefs stay the truth; initShell refreshes this after load)
-    if (k === "nav" || k === "shape" || k === "collapsed") { try { const c = JSON.parse(localStorage.getItem("msc.ui.v1") || "null"); localStorage.setItem("msc.ui.v1", JSON.stringify({ ...(c?.v === 1 ? c : {}), v: 1, [k]: String(v) })); } catch { /* storage blocked */ } }
+    if (k === "nav" || k === "shape" || k === "collapsed") { try { setUiPref(k, v); } catch { /* cookie blocked */ } try { const c = JSON.parse(localStorage.getItem("msc.ui.v1") || "null"); localStorage.setItem("msc.ui.v1", JSON.stringify({ ...(c?.v === 1 ? c : {}), v: 1, [k]: String(v) })); } catch { /* storage blocked */ } }
   },
 };
 
@@ -88,7 +90,8 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
 
   // ---- header: apps as links with their own item icon, sections with icons, collapse button, maker button ----
   const here = (reg.apps || []).find((a) => a.id === appId);
-  document.documentElement.dataset.suite = here?.suite || "msclassic";   // the suite decides the section look (shell.css: MSClassic sections have the orange window header)
+  document.documentElement.dataset.suite = here?.suite || "msclassic"; applyPrefs();   // re-read lang now the suite is known (English-only suites ignore a Dutch cookie)
+  // the suite decides the section look (shell.css: MSClassic sections have the orange window header)
   const suiteLabel = reg.suites?.[here?.suite || "msclassic"]?.label || "MSClassic";
   const suiteApps = (reg.apps || []).filter((a) => (a.suite || "msclassic") === (here?.suite || "msclassic"));   // each suite lists only its own apps
   const brand = topbar?.querySelector(".brand");
@@ -162,7 +165,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   const personal = !!here?.suite && here.suite !== "msclassic"; personalSuite = personal;
   const storage = here?.suite === "personal";
   if (personal) {
-    const drawPersonal = () => { const nl = getPref("lang") === "nl"; render(html`<button type="button" class="btn btn--ghost btn--sm" data-lang-toggle title=${nl ? "Taal: Nederlands (klik voor Engels)" : "Language: English (click for Dutch)"}><b>${nl ? "NL" : "EN"}</b><span class="muted">${nl ? "EN" : "NL"}</span></button>${storage ? html`<button type="button" class="btn btn--ghost btn--sm" data-storage title=${nl ? "Waar je gegevens staan" : "Where your data is saved"}>${nl ? "Opslag" : "Storage"}</button>` : nothing}`, dots); };
+    const drawPersonal = () => { const nl = getPref("lang") === "nl"; render(html`<button type="button" class="btn btn--ghost btn--sm" data-lang-toggle title=${SHELL[nl ? "nl" : "en"].langNow} aria-label=${SHELL[nl ? "nl" : "en"].langNow}><b>${nl ? "NL" : "EN"}</b><span class="muted">${nl ? "EN" : "NL"}</span></button>${storage ? html`<button type="button" class="btn btn--ghost btn--sm" data-storage title=${SHELL[nl ? "nl" : "en"].storageTip}>${SHELL[nl ? "nl" : "en"].storage}</button>` : nothing}`, dots); };
     drawPersonal(); addEventListener("suite:prefs", drawPersonal);
     dots.addEventListener("click", async (e) => {
       if (e.target.closest("[data-lang-toggle]")) setPref("lang", getPref("lang") === "nl" ? "en" : "nl");
@@ -250,6 +253,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   const applyTheme = (t, push = true) => {
     document.documentElement.dataset.theme = t;
     try { localStorage.setItem(themeKey, t); } catch { /* storage blocked */ }
+    if (getPref("theme") !== t) setPref("theme", t);   // the shared suite_theme cookie: the same choice on every page, set before first paint by boot-prefs.js
     const icon = document.getElementById("theme-icon"); if (icon) icon.textContent = t === "dark" ? "☾" : "☀";
     sync();
     if (push) hubSetPref("theme", t);
@@ -344,7 +348,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
     if (p.cursorScale && Number(p.cursorScale.value) > 0 && Number(p.cursorScale.value) !== cursorScale()) { const v = setCursorScale(Number(p.cursorScale.value)); /** @type {HTMLInputElement} */ (slider).value = String(v); const out = document.getElementById("cursor-size-out"); if (out) out.textContent = Math.round(v * 100) + "%"; }
     if (p.nav && NAV.includes(p.nav.value) && p.nav.value !== nav) setNav(p.nav.value, false);
     if (p.shape && p.shape.value !== shape) setShape(p.shape.value, false);
-    if (p.theme && (p.theme.value === "light" || p.theme.value === "dark") && p.theme.value !== document.documentElement.dataset.theme) applyTheme(p.theme.value, false);
+    if (!hasPref("theme") && p.theme && (p.theme.value === "light" || p.theme.value === "dark") && p.theme.value !== document.documentElement.dataset.theme) applyTheme(p.theme.value, false);
   }).catch(() => { /* hub off: this app's own choices stay */ });
 
   try { enableCollapse(); } catch { /* optional */ }

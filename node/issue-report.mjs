@@ -8,6 +8,7 @@
 import { execFile } from "node:child_process";
 import { mkdir, readdir, readFile, writeFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
+import { safeFetch } from "./safe-fetch.mjs";
 
 const OWNER = "or1n";
 const BRANCH = "feedback-assets";
@@ -25,12 +26,12 @@ function token() {
 }
 
 async function gh(path, opts = {}) {
-  const r = await fetch(API + path, {
+  const r = await safeFetch(API + path, {
+    allow: ["api.github.com"], timeoutMs: 30000, maxBytes: 10_000_000, maxPerMinute: 60,
     ...opts,
-    signal: AbortSignal.timeout(30000),
     headers: { Authorization: `Bearer ${await token()}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "or1n-feedback", ...(opts.body ? { "Content-Type": "application/json" } : {}) },
   });
-  const body = r.status === 204 ? null : await r.json().catch(() => null);
+  const body = r.status === 204 || !r.bytes.length ? null : (() => { try { return r.json(); } catch { return null; } })();
   if (!r.ok) { const e = /** @type {Error & { status?: number }} */ (new Error(`GitHub ${r.status}: ${body?.message || r.statusText}`)); e.status = r.status; throw e; }
   return body;
 }

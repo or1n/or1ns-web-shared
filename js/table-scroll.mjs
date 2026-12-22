@@ -23,7 +23,7 @@ function setup(wrap) {
   wrap.before(frame);
   // one menu per table (was two bars): the button says which rows you see and opens Top, Up, Down, Bottom
   const menu = document.createElement("details"); menu.className = "tw-menu";
-  render(html`<summary class="tw-hint" aria-label="Scroll this table"></summary><div class="tw-menu__list" role="menu"><button type="button" data-go="top" role="menuitem">Top of the table</button><button type="button" data-go="up" role="menuitem">One page up</button><button type="button" data-go="down" role="menuitem">One page down</button><button type="button" data-go="bottom" role="menuitem">Bottom of the table</button></div>`, menu);
+  render(html`<summary class="tw-hint" title="Scroll this table"></summary><div class="tw-menu__list" role="menu"><button type="button" data-go="top" role="menuitem">Top of the table</button><button type="button" data-go="up" role="menuitem">One page up</button><button type="button" data-go="down" role="menuitem">One page down</button><button type="button" data-go="bottom" role="menuitem">Bottom of the table</button></div>`, menu);
   const up = menu.querySelector("summary");   // one control; the update below writes its label
   frame.append(wrap, menu);   // the menu sits below the table, never over the data
   const rows = () => wrap.querySelectorAll("tbody tr");
