@@ -38,6 +38,8 @@ The index of everything the shared library offers: look first here, then use it.
 | Key box | `.ui-keycap` | read-only box that shows a key; JS `key-capture.mjs` | `key-capture.test.mjs` |
 | Number box + slider | `.ui-number` | typed number, mouse wheel when hovered (Shift = 10 x), arrows, min and max shown, linked slider; JS `number-field.mjs` | `number-field.test.mjs` |
 | Anchor grid | `.ui-anchor-grid` | 3x3 anchor picker (top/middle/bottom x left/centre/right), keyboard; JS `anchor-grid.mjs` | `anchor-grid.test.mjs` |
+| Studio columns | `.ui-cols.ui-cols--studio` | controls, preview with style, details; page scrolls; 2 columns below 1280 | none yet |
+| Part matrix, field grid | `.ui-matrix` (+ `__head`, `__col`, `__cell`), `.ui-fieldgrid` | one column per part with lined-up rows; number rows side by side | none yet |
 | Number box + slider | `.ui-number` | typed number, mouse wheel when hovered (Shift = 10 x), arrows, min and max shown, linked slider; JS `number-field.mjs` | `number-field.test.mjs` |
 | Anchor grid | `.ui-anchor-grid` | 3x3 anchor picker (top/middle/bottom x left/centre/right), keyboard; JS `anchor-grid.mjs` | `anchor-grid.test.mjs` |
 | Save state | `.ui-savestate` (`data-state` = saving, saved or error) | "Saving / Saved / Not saved: reason" line | `save.test.mjs` (saves) |
@@ -119,6 +121,8 @@ Generated from the first comment line and the exports of each file; read the fil
 | `anchor-box.mjs` | The 3x3 anchor model for boxes on a screen, pure: the anchored point stays fixed on resize (top-right box: narrower keeps the right edge, wider grows left), changing the anchor never moves or resizes the box, percent and offset conversions, clamping. | `ANCHORS`, `anchorFraction`, `anchorName`, `anchorPoint`, `resizeFromAnchor`, `moveToPoint`, `moveAnchor`, `toPercent`, `fromPercent`, `clampBox`, `offsetFromAnchor`, `boxFromOffset` | `anchor-box.test.mjs` |
 | `number-field.mjs` | A number box + slider setting: type, wheel (Shift x10), arrows, clamp, min/max shown. | `numberField`, `snap`, `stepValue`, `parseTyped`, `wheelValue` | `number-field.test.mjs` |
 | `anchor-grid.mjs` | 3x3 anchor radio picker with arrow-key movement. | `anchorGrid`, `moveFocus` | `anchor-grid.test.mjs` |
+| `segmented.mjs` | A choice clicked through as buttons (icon and/or word, tooltip each), arrow keys; `ui-seg ui-seg--icons`. | `segmented`, `segIcon`, `nextChoice` | `segmented.test.mjs` |
+| `dry.mjs` | `?dry`: import first and nothing is saved (storage writes, non-GET fetch and beacons become no-ops). | `installDry`, `isDry` | `dry.test.mjs` |
 | `anchor-box.mjs` | The 3x3 anchor model for boxes on a screen, pure: the anchored point stays fixed on resize (top-right box: narrower keeps the right edge, wider grows left), changing the anchor never moves or resizes the box, percent and offset conversions, clamping. | `ANCHORS`, `anchorFraction`, `anchorName`, `anchorPoint`, `resizeFromAnchor`, `moveToPoint`, `moveAnchor`, `toPercent`, `fromPercent`, `clampBox`, `offsetFromAnchor`, `boxFromOffset` | `anchor-box.test.mjs` |
 | `number-field.mjs` | A number box + slider setting: type, wheel (Shift x10), arrows, clamp, min/max shown. | `numberField`, `snap`, `stepValue`, `parseTyped`, `wheelValue` | `number-field.test.mjs` |
 | `anchor-grid.mjs` | 3x3 anchor radio picker with arrow-key movement. | `anchorGrid`, `moveFocus` | `anchor-grid.test.mjs` |

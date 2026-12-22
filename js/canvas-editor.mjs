@@ -10,7 +10,7 @@ import { initialView, zoomAt, panBy, zoomLabel, createLoupe } from "./zoom-loupe
 /** @param {HTMLElement} host
  * @param {{ aspect: () => number, refWidth?: () => number, picture?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void, paint?: (ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => void,
  *   items: (w: number, h: number) => Record<string, { box: { x: number, y: number, w: number, h: number }, label?: string, tone?: string, locked?: boolean, inner?: { box: { x: number, y: number, w: number, h: number }, label: string } }>,
- *   anchor?: (id: string) => string, zoom?: boolean, loupe?: boolean, pictureMs?: () => number, menu?: (id: string) => { label: string, run: () => void }[], unit?: (id: string) => { w: number, h: number }, apply: (fx: any) => void, label?: string, snap?: number, animated?: () => boolean }} o
+ *   anchor?: (id: string) => string, zoom?: boolean, loupe?: boolean, pictureMs?: () => number, menu?: (id: string) => { label: string, run: () => void }[], motion?: () => boolean, unit?: (id: string) => { w: number, h: number }, apply: (fx: any) => void, label?: string, snap?: number, animated?: () => boolean }} o
  * @returns {{ refresh: () => void, select: (ids: string[]) => void, selected: () => string[], size: () => { w: number, h: number }, destroy: () => void, frame: HTMLElement }} */
 export function mountCanvasEditor(host, o) {
   let size = { w: 0, h: 0 }, ready = false;
@@ -31,7 +31,7 @@ export function mountCanvasEditor(host, o) {
   const tools = o.zoom ? document.createElement("div") : null; if (tools) { tools.className = "ui-canvas__zoom"; frame.append(tools); }
   const applyView = () => { stage.style.transform = `translate(${view0.x}px, ${view0.y}px) scale(${view0.z})`; if (tools) render(html`<span role="status">Zoom ${zoomLabel(view0)}</span><button type="button" class="btn btn--sm" ?disabled=${view0.z === 1} @click=${() => { view0 = initialView(); applyView(); }}>Reset zoom</button>`, tools); };
   let items = /** @type {ReturnType<typeof o.items>} */ ({}), sel = /** @type {string[]} */ ([]), visible = true, picAt = 0, last = 0, raf = 0, q = 0, guides = /** @type {any[]} */ ([]), marq = /** @type {any} */ (null);
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, dpr = () => Math.min(2, devicePixelRatio || 1);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, still = () => reduce && !o.motion?.(), dpr = () => Math.min(2, devicePixelRatio || 1);
   function resizeCanvases() { const d = dpr(); for (const c of [pic, ink]) { c.width = Math.max(2, Math.round(size.w * d)); c.height = Math.max(2, Math.round(size.h * d)); } picAt = 0; }
   const ctxOf = (c) => { const x = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d")); x.setTransform(dpr(), 0, 0, dpr(), 0, 0); return x; };
   function drawPic(force) { const n = performance.now(); if (!size.w || (!force && (!visible || document.hidden || n - picAt < (o.pictureMs?.() ?? 950)))) return; picAt = n; const c = ctxOf(pic); c.clearRect(0, 0, size.w, size.h); o.picture?.(c, size.w, size.h); }
@@ -42,10 +42,10 @@ export function mountCanvasEditor(host, o) {
     render(html`${Object.entries(items).map(([id, it]) => html`<div class=${"ui-canvas-item" + (sel.includes(id) ? " is-selected" : "")} data-item=${id} data-tone=${it.tone || nothing} title=${it.label || id} ${sx(it.box)}>${sel.includes(id) ? html`<span class="ui-canvas-item__label">${it.label || id}</span>${it.locked ? nothing : itemHandles(id)}` : nothing}${it.inner ? html`<div class="ui-canvas-inner" ${sty(`left:${it.inner.box.x - it.box.x}px;top:${it.inner.box.y - it.box.y}px;width:${it.inner.box.w}px;height:${it.inner.box.h}px`)}><span>${it.inner.label}</span></div>` : nothing}</div>`)}
       ${marq ? html`<div class="ui-canvas-marquee" ${sty(`left:${marq.x}px;top:${marq.y}px;width:${marq.w}px;height:${marq.h}px`)}></div>` : nothing}
       ${guides.map((g) => html`<div class=${"ui-canvas-guide ui-canvas-guide--" + g.axis} ${sty(g.axis === "x" ? `left:${g.at}px` : `top:${g.at}px`)}></div>`)}`, layer);
-    drawPic(false); if (!o.animated?.() || reduce) drawInk(0);
+    drawPic(false); if (!o.animated?.() || still()) drawInk(0);
   }
   const refresh = () => { const a = String(o.aspect() || 16 / 9); if (host.style.aspectRatio !== a) host.style.aspectRatio = a; if (!q) q = requestAnimationFrame(view); };
-  const loop = (now) => { raf = requestAnimationFrame(loop); if (visible && !document.hidden && (o.pictureMs?.() ?? 950) < 900) drawPic(false); if (!visible || document.hidden || !o.animated?.() || reduce) return; if (now - last < 33) return; last = now; drawInk(now / 1000); drawPic(false); };
+  const loop = (now) => { raf = requestAnimationFrame(loop); if (visible && !document.hidden && (o.pictureMs?.() ?? 950) < 900) drawPic(false); if (!visible || document.hidden || !o.animated?.() || still()) return; if (now - last < 33) return; last = now; drawInk(now / 1000); drawPic(false); };
   raf = requestAnimationFrame(loop); ready = true; resizeCanvases(); refresh();
   const io = new IntersectionObserver((e) => { visible = e[e.length - 1]?.isIntersecting ?? true; if (visible) refresh(); }); io.observe(frame);
   const toUnits = (e) => { const r = layer.getBoundingClientRect(); return { x: ((e.clientX - r.left) / (r.width || 1)) * size.w, y: ((e.clientY - r.top) / (r.height || 1)) * size.h }; };
