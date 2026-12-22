@@ -216,3 +216,37 @@ button.ui-ib[aria-pressed="false"]::after { content: ""; position: absolute; inl
 button.ui-ib--more[aria-expanded="true"] svg { rotate: 180deg; }
 button.ui-ib--danger { color: var(--bad, inherit); }
 button.ui-ib.is-live { border-width: 2px; border-color: var(--bad, currentColor); }
+
+/* ui-cols--studio: controls | preview and style | details; the page scrolls, nothing is squeezed (COMPONENTS.md "Studio columns") */
+.ui-cols.ui-cols--studio { grid-template-columns: minmax(13rem, 18rem) minmax(0, 36rem) minmax(17rem, 1fr); grid-template-rows: none; grid-template-areas: "a main b"; block-size: auto; align-items: start; padding-block: var(--space-1); }
+.ui-cols.ui-cols--studio > * { display: grid; gap: var(--space-2); align-content: start; min-inline-size: 0; overflow: visible; }
+.ui-cols.ui-cols--studio .ui-section-card__basic { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+@media (max-width: 1279px) { .ui-cols.ui-cols--studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "main main" "a b"; } }
+
+/* ui-segfield / ui-seg--icons: a choice clicked through as buttons (shared/js/segmented.mjs) */
+.ui-segfield { display: grid; gap: var(--space-1); justify-items: start; min-inline-size: 0; }
+.ui-segfield__label { font-size: var(--text-xs); color: var(--muted); }
+.ui-seg.ui-seg--icons { flex-wrap: wrap; }
+.ui-seg--icons > .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-block-size: 28px; min-inline-size: 28px; padding: 2px var(--space-2); font-size: var(--text-xs); }
+.ui-seg__icon { inline-size: 32px; block-size: 16px; fill: currentColor; flex: none; }
+
+/* ui-fieldgrid: number rows side by side as room allows */
+.ui-fieldgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: var(--space-2) var(--space-3); align-items: end; }
+
+/* ui-matrix: a row head and one column per part, so size, place and offsets line up */
+.ui-matrix { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: var(--space-2); align-items: center; grid-column: 1 / -1; }
+.ui-matrix__head { font-size: var(--text-xs); color: var(--muted); }
+.ui-matrix__col { font-weight: 600; }
+.ui-matrix__cell { display: grid; gap: var(--space-1); justify-items: start; min-inline-size: 0; }
+.ui-matrix__cell .ui-number__label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.ui-matrix__cell .ui-number__box { inline-size: 3.75rem; }
+.ui-cols .ui-matrix .ui-field-row { flex-direction: column; align-items: start; gap: 2px; }
+.ui-cols .ui-matrix .ui-field-row__reset { position: static; min-block-size: 20px; padding-block: 0; }
+.ui-cols .ui-matrix .ui-number__row { flex-wrap: nowrap; gap: var(--space-1); }
+.ui-matrix .ui-number__unit, .ui-matrix .ui-number__range { display: none; }
+.ui-matrix .ui-seg--icons > .btn { padding-inline: 6px; }
+.ui-matrix { grid-template-columns: 3.25rem repeat(3, minmax(0, 1fr)); }
+/* the first row is as tall as the preview and its share bar, so it never lies over the lists below */
+.ui-cols:not(.ui-cols--studio):not(:has(> .ui-buffarea)) { grid-template-rows: auto minmax(14rem, 1fr); }
+.ui-cols:not(.ui-cols--studio):not(:has(> .ui-buffarea)) > :is(.ui-cols__a, .ui-cols__b) { contain: size; }
+@media (max-width: 1279px) { .ui-cols:not(.ui-cols--studio):not(:has(> .ui-buffarea)) > :is(.ui-cols__a, .ui-cols__b) { contain: none; } }
