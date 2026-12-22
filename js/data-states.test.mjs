@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { skeletonTable, emptyState, errorBanner, freshnessBadge, ageText } from "./data-states.mjs";
+import { skeletonTable, emptyState, errorBanner, freshnessBadge, ageText, showPageError } from "./data-states.mjs";
 
 const text = (r) => r.strings.join("|") + "|" + r.values.map((v) => (v && v.strings ? text(v) : Array.isArray(v) ? v.map((x) => (x && x.strings ? text(x) : x)).join(",") : String(v))).join("|");
 
@@ -32,3 +32,5 @@ test("emptyState shows a hint only when given", () => {
   assert.match(text(emptyState({ kind: "none", hint: "Scan first." })), /Scan first/);
   assert.doesNotMatch(text(emptyState({ kind: "none" })), /small muted/);
 });
+
+test("showPageError needs a document (no-op in node) and is exported", () => { assert.equal(showPageError(new Error("x")), null); });

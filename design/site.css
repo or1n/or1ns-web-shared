@@ -144,3 +144,13 @@ a { color: inherit; }
 .sk-seg button { white-space: nowrap; }
 @media (max-width: 639px) { .mf-path__head .sk-seg, .sk-card .sk-seg { border-radius: 14px; } }
 .sk-dock .sk-seg { flex-wrap: nowrap; border-radius: 999px; }
+
+/* Menu position (site-kit [data-sk-dock]): the dock on the left or right edge, as a vertical pill centred on the screen. */
+html[data-dock="left"] .sk-dock, html[data-dock="right"] .sk-dock { bottom: auto; top: 50%; transform: translateY(-50%); flex-direction: column; border-radius: 24px; }
+html[data-dock="left"] .sk-dock { left: 16px; right: auto; }
+html[data-dock="right"] .sk-dock { left: auto; right: 16px; }
+html[data-dock="left"] .sk-dock .sk-btn, html[data-dock="right"] .sk-dock .sk-btn { border-radius: 16px; }
+html[data-dock="left"] .sk-dock .sk-btn__label, html[data-dock="right"] .sk-dock .sk-btn__label { display: none; }
+html[data-dock="left"] .sk-dock__sep, html[data-dock="right"] .sk-dock__sep { width: 20px; height: 1px; }
+html[data-dock="left"] .sk-dock .sk-seg, html[data-dock="right"] .sk-dock .sk-seg { flex-direction: column; border-radius: 16px; }
+html[data-dock="left"] .sk-page, html[data-dock="right"] .sk-page { padding-inline: 72px; }

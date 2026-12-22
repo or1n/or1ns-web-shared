@@ -13,4 +13,6 @@ export function setGender(g) {
 }
 /** true when the piece may be worn by `want` (unisex pieces and unknown ones always pass). */
 export const genderOk = (pieceGender, want = getGender()) => want === "any" || !pieceGender || pieceGender === want;
+/** Keeps the rows a character of gender `want` can wear. A row says its gender through its game id (`game_id`) or `gender`; rows of unknown gender stay. */
+export const wearableRows = (rows, want = getGender(), genderFor = (/** @type {any} */ r) => r.gender ?? genderOf(r.game_id)) => rows.filter((r) => genderOk(genderFor(r), want));
 export const genderSelect = (id, value = getGender(), label = "Gender") => html`<label class="field"><span class="field__label">${label}</span><select id=${id} aria-label=${label}>${GENDERS.map(([v, l]) => html`<option value=${v} ?selected=${v === value}>${l}</option>`)}</select></label>`;

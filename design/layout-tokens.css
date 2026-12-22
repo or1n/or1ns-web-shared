@@ -5,6 +5,7 @@
   --gutter: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);   /* gap between tiles and columns */
   --measure: 54ch;        /* readable text line: about 60 to 80 characters */
   --measure-wide: 60ch;   /* longest running text line anywhere in a page (hints, notes) */
+  --section-gap: var(--space-3);   /* vertical space between sections / blocks of a page, the same in every app (UI-RULES U5); apps never set their own */
   --wide-max: 120rem;     /* data-width="wide": tables and dashboards stop here */
 }
 

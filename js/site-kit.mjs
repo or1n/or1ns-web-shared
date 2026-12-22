@@ -7,6 +7,8 @@
 //   language  stored in localStorage (<key>.lang); <html lang> is kept in sync; switching re-renders without a reload.
 //             The first visit follows the browser language when it is one of `langs`.
 //   dock      buttons with [data-sk-theme], [data-sk-lang="xx"] anywhere in the page are wired up.
+//   menu      the dock sits at the bottom (default), on the left or on the right: a button with [data-sk-dock="bottom|left|right"] sets it,
+//             [data-sk-dock-cycle] steps through the three; stored in localStorage (<key>.dock), set as <html data-dock>.
 //   spotlight .sk-card follows the cursor (--mx / --my), one requestAnimationFrame per move.
 //   reveal    .sk-reveal fades in when scrolled into view (IntersectionObserver), staggered per row.
 //   copy      [data-sk-copy="text"] copies the text and shows a short toast.
@@ -59,6 +61,15 @@ export function initSite({ key = "site", langs = ["en"], render = () => {} } = {
   };
   applyTheme(get(key + ".theme") || "dark");   // default: dark; a stored choice wins
 
+  // ---- menu (dock) position ----
+  const DOCKS = ["bottom", "left", "right"];
+  const applyDock = (d) => {
+    if (!DOCKS.includes(d)) d = "bottom";
+    root.dataset.dock = d; set(key + ".dock", d);
+    document.querySelectorAll("[data-sk-dock]").forEach((b) => b.setAttribute("aria-pressed", String(/** @type {HTMLElement} */ (b).dataset.skDock === d)));
+  };
+  applyDock(get(key + ".dock") || "bottom");
+
   // ---- language ----
   const browser = (navigator.language || "en").slice(0, 2).toLowerCase();
   let lang = get(key + ".lang") || (langs.includes(browser) ? browser : langs[0]);
@@ -73,6 +84,8 @@ export function initSite({ key = "site", langs = ["en"], render = () => {} } = {
 
   // ---- clicks: theme, language, copy ----
   document.addEventListener("click", (e) => {
+    const dk = /** @type {Element} */ (e.target).closest("[data-sk-dock], [data-sk-dock-cycle]");
+    if (dk) { applyDock(/** @type {HTMLElement} */ (dk).dataset.skDock || DOCKS[(DOCKS.indexOf(root.dataset.dock) + 1) % DOCKS.length]); return; }
     const t = /** @type {Element} */ (e.target).closest("[data-sk-theme]"); if (t) { applyTheme(root.dataset.theme === "dark" ? "light" : "dark"); return; }
     const l = /** @type {Element} */ (e.target).closest("[data-sk-lang]"); if (l) { if (/** @type {HTMLElement} */ (l).dataset.skLang !== lang) applyLang(/** @type {HTMLElement} */ (l).dataset.skLang); return; }
     const c = /** @type {Element} */ (e.target).closest("[data-sk-copy]");

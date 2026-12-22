@@ -39,7 +39,7 @@ export function createLazy({ load, now = () => Date.now(), onChange = () => {} }
   };
 }
 
-/** The progress line, drawn into `el` (ui-progress component, see COMPONENTS.md). @param {HTMLElement} el @param {ReturnType<typeof createLazy>["state"]} s @param {number} now @param {() => void} retry */
+/** The progress line, drawn into `el` (ui-progress component, see COMPONENTS.md). @param {HTMLElement} el @param {{ status: "idle" | "loading" | "ready" | "error", fraction: number, label: string, startedAt: number, error?: string, data?: any }} s @param {number} now @param {() => void} retry */
 export function drawProgress(el, s, now, retry) {
   if (s.status === "error") { draw(html`<div class="ui-progress" role="alert"><p class="ui-progress__label">Could not load: ${s.error}</p><button type="button" class="btn" @click=${retry}>Try again</button></div>`, el); return; }
   const m = progressModel(s, now); if (s.status === "idle") m.label = "Waiting to load";
@@ -84,4 +84,26 @@ export function lazySection({ section, status, host, load, render, prefetch = "o
     state: () => lz.state,
     destroy() { dead = true; mo.disconnect(); clearInterval(tick); lz.abort(); queue?.abort("lazy:" + id); },
   };
+}
+
+/**
+ * Load data into a box that is already on the page (no collapse): shows the progress line (what, %, time left) at once, draws the result, or the error with a retry.
+ * Use it where a block fetches after the page is drawn (history, a detail panel) so nothing is blank or stuck.
+ *   loadInto(box, { load: async ({ progress }) => { progress(0.2, "Reading history"); return await hub(...); }, render: (d, el) => draw(view(d), el), empty: (d) => !d?.rows?.length, emptyView: () => emptyState({ what: "sales" }) });
+ * Returns { reload(), destroy() }. @template T @param {HTMLElement} host
+ * @param {{ load: Parameters<typeof createLazy<T>>[0]["load"], render: (data: T, host: HTMLElement) => void, empty?: (d: T) => boolean, emptyView?: () => any, label?: string }} o
+ */
+export function loadInto(host, { load, render, empty, emptyView, label = "Loading" }) {
+  let tick = 0, dead = false, lz = /** @type {ReturnType<typeof createLazy<T>>} */ (/** @type {any} */ (null));
+  const stop = () => { clearInterval(tick); tick = 0; };
+  const paint = () => {
+    if (dead) return; const s = lz.state;
+    if (s.status === "ready") { stop(); if (empty && emptyView && empty(/** @type {T} */ (s.data))) draw(emptyView(), host); else render(/** @type {T} */ (s.data), host); return; }
+    if (!s.label) s.label = label;
+    drawProgress(host, s, Date.now(), () => { lz.reset(); run(); });
+    if (s.status === "loading" && !tick) tick = /** @type {any} */ (setInterval(paint, 250)); else if (s.status !== "loading") stop();
+  };
+  const run = () => { lz = createLazy({ load, onChange: paint }); lz.ensure(); paint(); };
+  run();
+  return { reload() { lz.abort(); stop(); run(); }, destroy() { dead = true; stop(); lz.abort(); } };
 }

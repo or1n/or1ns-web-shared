@@ -5,6 +5,12 @@
 /** From this many rows tableView() windows by itself (windowed: false opts out, windowed: true forces it). */
 export const WINDOW_AT = 150;
 
+/** How many extra rows to draw above and below: at least `base`, and half a screen, so a fast mouse-wheel burst never outruns the drawn rows (no blank flash, no catch-up jump). */
+export function overscanFor(viewH, rowH, base = 8) { return rowH > 0 && viewH > 0 ? Math.max(base, Math.ceil(viewH / rowH / 2)) : base; }
+
+/** The scrollTop after the row height changed from oldH to newH: the same first row stays in view, whole pixels, never moves when the height did not change. */
+export function rescaleTop(scrollTop, oldH, newH) { return oldH > 0 && newH > 0 && Math.abs(newH - oldH) > 0.5 ? Math.round((scrollTop / oldH) * newH) : scrollTop; }
+
 /**
  * Which rows to draw and how much space stands in for the others.
  * start is rounded down to an even number so the zebra stripes (nth-child) never flip while scrolling.

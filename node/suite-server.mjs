@@ -73,7 +73,7 @@ export function kernelRoutes({ name, log, metrics }) {
     } });
 }
 
-export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null, auth = authFromConfig(guardConfig) }) {
+export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null, auth = authFromConfig(guardConfig, { suite: name }) }) {
   const log = createLog({ dir: logDir, name, catchProcess: true });
   startLoopReport({ histogram: loopDelay, log, dir: logDir, name });   // B10: p99 event-loop delay in the log and a baseline file
   const send = makeSend({ allowOrigin });

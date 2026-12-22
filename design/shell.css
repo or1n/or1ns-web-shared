@@ -20,7 +20,7 @@ html[data-shape="soft"] .tabs { overflow-x: auto; overflow-y: hidden; }
 .frame { --nav-w: 15.5rem; --nav-w-collapsed: 4.1rem; }
 .frame[data-collapsed="1"] { --nav-w: var(--nav-w-collapsed); }
 .app-layout { display: grid; gap: var(--space-4); align-items: start; }
-.app-content { min-width: 0; display: grid; gap: var(--space-3); align-content: start; }
+.app-content { min-width: 0; display: grid; gap: var(--section-gap, var(--space-3)); align-content: start; }
 .app-content > .infobar { margin-top: 0; }
 
 /* A side header is a real sidebar: the full height of the window, flush against its edge, collapsible. */
@@ -266,7 +266,7 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 
 /* closed tiles shrink to their header, even inside a grid row; tiles in the same stack always have the same gap */
 .tile-surface.is-collapsed { align-self: start;  min-width: 0; }   /* width is never set here: open and closed take the same width from the same rules (a width:100% made a closed section 1px narrower than an open one next to the bento border overlap) */
-.tiles, #planner, #lab { display: grid; gap: var(--space-4); align-content: start; }
+.tiles, #planner, #lab { display: grid; gap: var(--section-gap, var(--space-3)); align-content: start; }
 .tile-surface { --tile-pad: var(--space-4); }
 .tile-surface > .tile__head { padding: var(--space-3) var(--tile-pad); }
 .tile-surface > .tile__body { padding: var(--tile-pad); }
