@@ -1,6 +1,7 @@
 // Pick a monster by walking the game's own map list: region, then street, then map, then the monsters that live there (with their pictures and parameters from the
 // game files, via the hub). The caller says what to show next to each monster (for Sin Builder: hit chance and casts to kill) and what to do when one is chosen.
 //   const mp = mountMapMobPicker(host, { storeKey: "sin-builder.mobPick", columns: (mob) => [{ label: "Hit chance", cell: html\`...\` }], onPick: (mob) => {...}, selectedId: () => mob id });
+//   options: read(path) fetches game data (default: hub with a 10 min memory cache; pass a data-cache reader to keep it between visits)
 //   mp.refresh()   redraws (call it when the numbers in the extra columns change)
 import { html, draw, nothing, sty } from "./view.mjs";
 import { hub, hubUrl } from "./hub.mjs";
@@ -25,9 +26,9 @@ const icon = (mob) => html`<img class="mob-ico" src=${hubUrl(`/data/sprites/mobs
 
 /**
  * @param {HTMLElement} host
- * @param {{ storeKey: string, columns?: (mob: any) => Array<{ label: string, cell: any }>, onPick?: (mob: any) => void, selectedId?: () => number | null }} o
+ * @param {{ storeKey: string, columns?: (mob: any) => Array<{ label: string, cell: any }>, onPick?: (mob: any) => void, selectedId?: () => number | null, read?: (path: string) => Promise<any> }} o
  */
-export function mountMapMobPicker(host, { storeKey, columns = () => [], onPick = () => {}, selectedId = () => null }) {
+export function mountMapMobPicker(host, { storeKey, columns = () => [], onPick = () => {}, selectedId = () => null, read = (path) => hub(path, { ttl: 600000 }) }) {   // read(path): how to fetch game data (an app passes a cached reader: data-cache.mjs)
   const saved = (() => { try { return JSON.parse(localStorage.getItem(storeKey) || "{}"); } catch { return {}; } })();
   const S = { groups: /** @type {any[]} */ ([]), region: saved.region || "", street: saved.street || "", mapId: saved.mapId || 0, map: /** @type {any} */ (null), mobs: /** @type {any[]} */ ([]), loading: "", error: "" };
   const keep = () => { try { localStorage.setItem(storeKey, JSON.stringify({ region: S.region, street: S.street, mapId: S.mapId })); } catch { /* blocked */ } };
@@ -36,9 +37,9 @@ export function mountMapMobPicker(host, { storeKey, columns = () => [], onPick =
   async function loadMap(id) {
     S.mapId = id; keep(); S.loading = "Reading the monsters of this map..."; S.error = ""; S.mobs = []; paint();
     try {
-      const m = await hub(`/api/game/maps/${id}`, { ttl: 600000 });
+      const m = await read(`/api/game/maps/${id}`);
       S.map = m;
-      S.mobs = (await Promise.all((m.mobs || []).map((x) => hub(`/api/game/mobs/${x.id}`, { ttl: 600000 }).then((d) => ({ ...d, count: x.count }), () => null)))).filter(Boolean).sort((a, b) => a.level - b.level);
+      S.mobs = (await Promise.all((m.mobs || []).map((x) => read(`/api/game/mobs/${x.id}`).then((d) => ({ ...d, count: x.count }), () => null)))).filter(Boolean).sort((a, b) => a.level - b.level);
     } catch (e) { S.error = "Could not read this map: " + /** @type {any} */ (e).message; }
     S.loading = ""; paint();
   }
@@ -74,7 +75,7 @@ export function mountMapMobPicker(host, { storeKey, columns = () => [], onPick =
 
   (async () => {
     try {
-      const j = await hub("/api/game/maps?limit=1000", { ttl: 600000 });
+      const j = await read("/api/game/maps?limit=1000");
       S.groups = groupMaps(j.items || []);
       if (!region()) S.region = S.groups.find((g) => g.name === "Victoria Island")?.name || S.groups[0]?.name || "";
       if (!street()) S.street = [...(region()?.streets.keys() || [])][0] || "";

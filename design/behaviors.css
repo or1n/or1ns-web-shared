@@ -1,5 +1,5 @@
-/* Behaviours the owner can set per suite (shared/js/suite-settings.mjs sets the attributes on <html>).
-   Colours are set as inline custom properties on <html> by the same helper (see LAYOUT.md "Theming").
+/* Behaviours the owner can set per suite (shared/js/suite-config.mjs, applied by suite-settings.mjs).
+   Colours are set per mode by the same helper (see LAYOUT.md "Theming").
      data-density="compact|comfortable"   spacing scale and control height
      data-motion="off|on"                 off removes transitions and animations
      data-width-mode="text|default|wide|full"   page content cap (--frame-max)

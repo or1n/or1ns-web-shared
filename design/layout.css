@@ -81,6 +81,9 @@ html { scrollbar-gutter: stable; overflow-anchor: auto; }
 [data-width="text"] { max-inline-size: calc(var(--measure) + var(--frame-pad) * 2); margin-inline: auto; }
 [data-width="wide"] { max-inline-size: var(--wide-max); }
 [data-width="full"] { max-inline-size: none; }
+/* document sheet (printable CV, letter, invoice): the paper width in mm is the measure; exempt from the prose cap. Set --sheet-w (default A4 210mm); the sheet never exceeds its container */
+[data-width="sheet"] { inline-size: min(var(--sheet-w, 210mm), 100%); margin-inline: auto; }
+[data-width="sheet"] :where(p, blockquote, .hint, .note) { max-inline-size: none; }
 /* running text never runs wider than a readable line (zero specificity: an app can override) */
 :where(.frame, .app-content, .prose) :where(p, blockquote, .hint, .note) { max-inline-size: var(--measure-wide); }
 :where(.prose) { max-inline-size: var(--measure); }

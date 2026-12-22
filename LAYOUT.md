@@ -29,14 +29,18 @@ Findings: (1) every site caps its reading column (672 to 948 px) and does not gr
 | `--frame-max` | `clamp(87.5rem, 78vw, 120rem)` | page content cap: 1400 px, then 78 % of the window, at most 1920 px |
 | `--frame-pad` | `clamp(.75rem, .5rem + 1.5vw, 2.5rem)` | page side padding (12 px phone, 40 px ultrawide) |
 | `--gutter` | `clamp(.75rem, .5rem + 1vw, 1.5rem)` | gap between columns and tiles |
-| `--measure` | `56ch` (about 75 characters) | `data-width="text"` blocks, `.prose` |
-| `--measure-wide` | `62ch` (about 84 characters) | longest running line anywhere (`p`, `.hint`, `.tile__sub`) |
+| `--measure` | `54ch` (about 72 characters) | `data-width="text"` blocks, `.prose` |
+| `--measure-wide` | `60ch` (about 88 characters; Sin Builder measured 91 at 768 px with 62ch) | longest running line anywhere (`p`, `.hint`, `.tile__sub`) |
 | `--wide-max` | `120rem` | `data-width="wide"` cap |
 | `--tile-min` | `clamp(17.5rem, 14rem + 6vw, 22rem)` | smallest bento tile before it wraps |
 
 Menu aware: `.app-content` is the size container `page`. With the menu left or right its width is the window minus the menu (and the menu collapses to 4.1rem), with the menu on top it is the full width. Queries use `@container page (...)`, so a grid reflows by the room it has, not by the window. `.bento-grid` is 3 columns, 2 below 56rem and 1 below 35rem of page width; `.cols-4` is 4 / 2 / 1 at 56rem and 32rem; auto-fit grids (`.stats`, `.kpis`, `.auto-cols`, `.form-grid`) take any width. The shell sets the menu to a top strip below 900 px.
 
-Per section: `data-width="text"` (reading column, centred), `data-width="wide"` (up to `--wide-max`), `data-width="full"` (no cap). Default is the page cap. Open and closed sections use the same rules: never set `width` on `.is-collapsed`.
+Per section: `data-width="text"` (reading column, centred), `data-width="wide"` (up to `--wide-max`), `data-width="full"` (no cap). Default is the page cap. `data-width="sheet"`: document-sheet pages (a printable CV/letter/invoice with a fixed paper width in mm) are exempt from the prose cap and use the paper width (`--sheet-w`, default 210mm) as their measure. This is a documented rule, not an agent call (Resume qualifies).
+
+4K: from 2560 px the root font-size grows linearly from 100 % to 125 % at 3840 px (`layout-tokens.css`), so all rem tokens (cap 120rem = 1920 px becomes 2400 px at 4K) scale together; below 2560 px nothing changes.
+
+Open and closed sections use the same rules: never set `width` on `.is-collapsed`.
 
 Rules: no per-app `--frame-max`; no fixed pixel breakpoints (rem in container queries); no horizontal page scroll at 390 px; a table scrolls inside its `.table-wrap`.
 
@@ -62,19 +66,26 @@ One documented way per component is in `COMPONENTS.md`; an app css file holds on
 | Personal | `design/ui-personal.css` | `themes/personal.css` | Planner, Resume, Invoices, Expense Splitter, Inventory |
 | Monoframe | `design/ui-monoframe.css` | `themes/monoframe.css` | Monoframe site |
 
-A suite picks its theme by loading its one stylesheet (or `<html data-suite="...">`). The owner then sets per suite, with `shared/js/suite-settings.mjs` (`applySuiteSettings` is called by `initShell`; `saveSuiteSettings(suite, {...})` stores a choice in `localStorage` key `suite.settings.v1.<suite>`):
+A suite picks its theme by loading its one stylesheet (or `<html data-suite="...">`). The look of each suite is then **configured in code by the owner**, in one committed file, `shared/js/suite-config.mjs`. There is no setting, button or panel for a visitor, and nothing about the theme is stored in the browser (the visitor's own light/dark and menu Layout choices are separate). `initShell` calls `applySuiteSettings`, which puts the suite's config on `<html>`.
 
-| Setting | Values | Effect |
+| Setting (per suite) | Values | Effect |
 |---|---|---|
-| `colors.accent / accentInk / background / surface / text / muted / good / warn / bad` | `#rgb`, `#rrggbb`, `#rrggbbaa` | overrides `--accent --accent-ink --bg --panel --fg --muted --good --warn --bad` on `<html>`, wins over the theme in dark and light |
-| `density` | `comfortable` (default), `compact` | `data-density`: smaller spacing scale and control height (`design/behaviors.css`) |
-| `motion` | `on`, `off` | `data-motion`: transitions and animations removed; the system "reduce motion" setting always wins |
-| `nav` | `left`, `top`, `right`, unset | default menu position for a first visit (the user's own Layout menu choice still wins) |
-| `widthMode` | `text`, `default`, `wide`, `full` | `data-width-mode`: sets the page cap `--frame-max` (60rem, fluid default, `--wide-max`, window) |
+| `colors.light` / `colors.dark`: `accent, accentInk, background, surface, text, muted, good, warn, bad` | `#rgb`, `#rrggbb`, `#rrggbbaa` | sets `--accent --accent-ink --bg --panel --fg --muted --good --warn --bad` in that mode, after the theme file, so it wins |
+| `density` | `comfortable`, `compact` | `data-density`: spacing scale and control height (`design/behaviors.css`) |
+| `motion` | `on`, `off`, `system` | `data-motion`: transitions removed; the system "reduce motion" setting always wins |
+| `nav` | `left`, `top`, `right`, `null` | default menu position on a first visit (the visitor's Layout choice wins); `null` = the app's own default |
+| `widthMode` | `text`, `default`, `wide`, `full` | `data-width-mode`: the page cap `--frame-max` |
 
-Tested in `shared/js/suite-settings.test.mjs` (bad input, per-suite storage, clearing a colour). The settings screen is the Look button in the shell header (see Settings panel below).
+### How to theme a suite
 
+Edit `shared/js/suite-config.mjs`, then run `node scripts/check.mjs`. Example, an MSClassic accent in dark mode:
 
-## Settings panel (Look button)
+```js
+msclassic: { /* ... */ colors: { dark: { accent: "#f7a84a", /* the other eight tokens stay */ } } }
+```
 
-`js/settings-panel.mjs` opens a native `<dialog>` (focus trap, Esc, aria-modal; focus returns to the Look button) from the shell header, next to Layout. It edits the suite the page belongs to (`detectSuite()`): nine colour tokens (picker, live preview, per-colour reset), density, motion (on, off, follow system), default menu position for a first visit, page width (text, auto, wide, full). Every change goes through `saveSuiteSettings`, so it applies at once and persists per suite; "Reset this suite" clears all. A warning shows when text on background or text on accent falls under WCAG AA 4.5:1 (`js/contrast.mjs`, pure, tested). Styles: `design/components-settings.css`, tokens only. Apps never build their own settings screen.
+The defaults equal the shipped themes, so the look only changes when you edit them. `shared/js/suite-settings.test.mjs` fails the check when a token is missing, a colour is not valid hex, or text/background, text/surface or accentInk/accent is below WCAG AA 4.5:1 (`js/contrast.mjs`). One shipped pair is below AA today (monoframe light, white on #0ea5a4, 3.03:1) and is listed as a known exception in that test; it can only be removed, never added to.
+
+## Loading and caching
+
+Rule: `UI-RULES.md` section 3 (Loading and caching rule). Parts: `js/data-cache.mjs` (`cached(key, fetcher, { version, ttl, onFresh })`, stale-while-revalidate over IndexedDB, size cap, expiry, versioned keys), `js/prefetch-queue.mjs` (`pagePrefetch().add(id, task)`: idle time, one at a time, pauses on input, abortable), `js/lazy-section.mjs` (`lazySection({ section, status, host, load, render, prefetch: "idle" })`: loads on first open or in idle time, progress line with percent and time left, retry) and the `.ui-progress` look in `design/components-feedback.css`. Example: `msclassic/apps/sin-builder` (Items to scan, Where you train, pre-scrolled variants). Measure with `performance.mark` (`sin:main`, `sin:ready`).

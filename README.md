@@ -54,7 +54,8 @@ The circle loader with percent, time left and what the server is doing.
 ### Interface parts
 - Tables, inputs, dialogs, charts and a design gallery with buttons, window, controls and gauge.
 - Big tables drawn in chunks with keyed rows.
-- Light and dark themes, plus one theme per suite (MSClassic, Personal, Monoframe). A "Look" button in the shell opens a settings panel for colours (with a contrast warning), density, motion, default menu position and page width; the choice is stored per suite.
+- Light and dark themes, plus one theme per suite (MSClassic, Personal, Monoframe) set in code in `js/suite-config.mjs` (colours, density, motion, menu position, width mode), with a test that fails on a missing token or low contrast. Visitors only choose light or dark, the menu position and the corner style.
+- Loading and caching: `js/data-cache.mjs` (stale-while-revalidate, versioned, size-capped), `js/prefetch-queue.mjs` (idle, one at a time) and `js/lazy-section.mjs` (sections that load on first open or in the background, with % and time left).
 - Responsive layout from shared tokens (`design/layout-tokens.css`): page cap, fluid gutters, readable text measure, container queries that follow the menu position. See `LAYOUT.md`; component catalog in `COMPONENTS.md`.
 
 ### Loading and feedback

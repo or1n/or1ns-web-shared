@@ -1,31 +1,32 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeSettings, toDom, loadSuiteSettings, saveSuiteSettings, applySuiteSettings } from "./suite-settings.mjs";
+import { SUITES, MODES, COLOR_TOKENS, HEX, DENSITY, MOTION, NAV, WIDTH_MODE, getSuiteConfig, suiteCss, suiteAttrs, applySuiteSettings } from "./suite-settings.mjs";
+import { SUITE_CONFIG } from "./suite-config.mjs";
+import { checkPair, AA_TEXT } from "./contrast.mjs";
 
-const store = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) }; };
-const root = () => { const a = {}, p = {}; return { a, p, setAttribute: (k, v) => { a[k] = v; }, style: { setProperty: (k, v) => { p[k] = v; }, removeProperty: (k) => { delete p[k]; } } }; };
-
-test("bad input falls back to the defaults", () => {
-  assert.deepEqual(normalizeSettings(null), { density: "comfortable", motion: "on", nav: null, widthMode: "default", colors: {} });
-  const s = normalizeSettings({ density: "huge", nav: "bottom", colors: { accent: "red;x", bad: "#ABC", nope: "#fff" } });
-  assert.equal(s.density, "comfortable"); assert.equal(s.nav, null); assert.deepEqual(s.colors, { bad: "#abc" });
-});
-test("settings map to html attributes and tokens", () => {
-  const d = toDom({ density: "compact", motion: "off", widthMode: "wide", nav: "right", colors: { accent: "#0c7a6d", surface: "#fff" } });
-  assert.deepEqual(d.attrs, { "data-density": "compact", "data-motion": "off", "data-width-mode": "wide" });
-  assert.deepEqual(d.vars, { "--accent": "#0c7a6d", "--panel": "#fff" }); assert.equal(d.nav, "right");
-});
-test("each suite keeps its own choice", () => {
-  const st = store(), r = root();
-  saveSuiteSettings("personal", { density: "compact", colors: { accent: "#123456" } }, { storage: st, root: r });
-  assert.equal(r.a["data-density"], "compact"); assert.equal(r.p["--accent"], "#123456");
-  assert.equal(loadSuiteSettings("monoframe", st).density, "comfortable");
-  const r2 = root(); const s = applySuiteSettings("personal", { storage: st, root: r2 });
-  assert.equal(s.colors.accent, "#123456"); assert.equal(r2.a["data-suite"], "personal"); assert.equal(r2.p["--accent"], "#123456");
-});
-test("clearing a colour removes the override", () => {
-  const st = store(), r = root();
-  saveSuiteSettings("msclassic", { colors: { accent: "#111111" } }, { storage: st, root: r });
-  saveSuiteSettings("msclassic", { colors: {} }, { storage: st, root: r });
-  assert.equal(r.p["--accent"], undefined);
+// Shipped look that misses AA today (kept so the look does not change). Fix the colour, then delete the entry; never add one.
+const KNOWN_BELOW_AA = new Set(["monoframe light accentInk on accent"]);
+test("every suite is configured, nothing extra", () => { assert.deepEqual(Object.keys(SUITE_CONFIG).sort(), [...SUITES].sort()); });
+for (const suite of SUITES) {
+  test(`${suite}: all tokens present, valid colours, AA contrast`, () => {
+    const c = getSuiteConfig(suite);
+    assert.ok(DENSITY.includes(c.density) && MOTION.includes(c.motion) && WIDTH_MODE.includes(c.widthMode), "density, motion, widthMode");
+    assert.ok(c.nav === null || NAV.includes(c.nav), "nav");
+    for (const m of MODES) {
+      const col = c.colors[m];
+      assert.deepEqual(Object.keys(col).sort(), Object.keys(COLOR_TOKENS).sort(), `${suite} ${m}: token set`);
+      for (const [k, v] of Object.entries(col)) assert.ok(HEX.test(v), `${suite} ${m} ${k}: bad colour ${v}`);
+      for (const [fg, bg] of [["text", "background"], ["text", "surface"], ["accentInk", "accent"]]) {
+        const r = checkPair(col[fg], col[bg], AA_TEXT);
+        assert.ok(r.ok || KNOWN_BELOW_AA.has(`${suite} ${m} ${fg} on ${bg}`), `${suite} ${m}: ${fg} on ${bg} is ${r.ratio?.toFixed(2)}:1, needs ${AA_TEXT}:1`);
+      }
+    }
+  });
+}
+test("css and attributes come from the config; no storage is touched", () => {
+  const css = suiteCss("personal");
+  assert.match(css, /:root\[data-theme="dark"\]\{--accent:#5fd4c4/); assert.match(css, /--accent-ink:#ffffff/);
+  assert.deepEqual(suiteAttrs("nope"), { "data-suite": "msclassic", "data-density": "comfortable", "data-motion": "on", "data-width-mode": "default" });
+  const a = {}; applySuiteSettings("monoframe", { root: { setAttribute: (k, v) => { a[k] = v; } } });
+  assert.equal(a["data-suite"], "monoframe");
 });

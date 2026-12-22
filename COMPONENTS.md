@@ -33,9 +33,9 @@ The index of everything the shared library offers: look first here, then use it.
 | Stats | `.stat`, `.stats`, `.stat__label`, `.stat__value`, `.stat__note`, `.ui-stat-row`, `.ui-stat` | counters; `.ui-stat-row` is the row of live counters (session stats) | none yet |
 | Preview still | `.ui-still`, `.ui-still__stage`, `.ui-still__img`, `.ui-still__overlay`, `.ui-still__caption`, `.ui-still__empty`, `.ui-canvas-box` | a canvas picture with an overlay and caption | none yet |
 | Picker grid | `.ui-pick-grid`, `.ui-pick`, `.ui-pick__img`, `.ui-pick__name`, `.ui-pick__sub` | scrolling grid of choices with pictures; `aria-pressed` marks the chosen | none yet |
+| Progress line | `.ui-progress`, `.ui-progress__row`, `.ui-progress__label`, `.ui-progress__pct`, `.ui-progress__bar`, `.ui-progress__left`, `.ui-lazy-status` | a loading line inside a section: label, percent, bar, time left; JS `lazy-section.mjs` | `lazy-section.test.mjs` |
 | Key box | `.ui-keycap` | read-only box that shows a key; JS `key-capture.mjs` | `key-capture.test.mjs` |
 | Save state | `.ui-savestate` (`data-state` = saving, saved or error) | "Saving / Saved / Not saved: reason" line | `save.test.mjs` (saves) |
-| Settings panel | `dialog.ui-settings`, `.ui-settings__form`, `__head`, `__note`, `__warn`, `__colors`, `__color`, `__group`, `__foot` | modal for the per-suite look: colour pickers with per-colour reset, density, motion (on/off/follow system), default menu position, page width, reset suite, WCAG AA contrast warning, saving/saved line. JS `settings-panel.mjs` (`openSettingsPanel({suite, opener})`), `contrast.mjs`; opened by the shell's Look button | `contrast.test.mjs`, `suite-settings.test.mjs` |
 | Misc layout | `.ui-auto-grid`, `.ui-range`, `.ui-stack` | auto-fit grid, slider plus number, vertical stack | none yet |
 | Feedback | `.toast`, `.toasts`, `.job`, `.jobs`, `.meter` (+ `--indeterminate`), `.empty`, `.ask` | toasts, progress jobs, empty states, in-page dialogs (`feedback.mjs`, `dialog.mjs`) | `data-states.test.mjs` |
 | MSClassic windows | `.ms-window`, `.ms-panel`, `.ms-btn`, `.ms-tab`, `.ms-select`, `.ms-check`, `.ms-gauge`, `.ms-num`, `.ms-tip`, `.ms-slot` | the game-style look (`maple-ui.css`) | none yet |
@@ -87,6 +87,9 @@ Generated from the first comment line and the exports of each file; read the fil
 | `hold-layout.mjs` | Keeps a view the same size while it is redrawn, so columns never shrink and jump back while their content loads. | `holdLayout` | none yet |
 | `hub-origin.mjs` | The one place that says where the MSClassic hub is, for every page of every suite (roadmap G6). | `HUB_PATHS`, `HUB_PORT`, `hubOrigin`, `onHub`, `HUB_ORIGIN`, `ON_HUB` | `hub-origin.test.mjs` |
 | `hub-progress.mjs` | One-line request progress for hub calls: shows the page loader and counts each request as it finishes. | `withLoader` | none yet |
+| `data-cache.mjs` | Stale-while-revalidate cache for static data (versioned keys, ttl, size cap, IndexedDB; never personal data or prices). | `cached`, `createDataCache`, `dataCache`, `idbStorage`, `memoryStorage` | `data-cache.test.mjs` |
+| `lazy-section.mjs` | A collapsible section whose data loads on first open or in idle time, with a progress line (percent, time left, retry). | `lazySection`, `createLazy`, `progressModel`, `drawProgress` | `lazy-section.test.mjs` |
+| `prefetch-queue.mjs` | Background prefetch queue: idle time, one task at a time, pauses while the user is busy, abortable. | `prefetchQueue`, `pagePrefetch` | `prefetch-queue.test.mjs` |
 | `hub.mjs` | Client for the MSClassic hub (apps/hub, port 8770). Every web app uses this to read items, prices and categories, | `hubUrl`, `hub`, `hubPost`, `hubAll`, `hubOnline`, `hubItems`, `hubItem`, `hubPrices` | none yet |
 | `i18n-dom.mjs` | Translates an app's interface (not the user's own data) between English and Dutch, following the suite's language switch. | `translatePage` | none yet |
 | `image.mjs` | Image helpers for any app (browser only). | `fileToDataUrl`, `trimImage` | none yet |
@@ -148,4 +151,4 @@ Generated from the first comment line and the exports of each file; read the fil
 
 ### Suite settings (see LAYOUT.md "Token layers and theming")
 
-`shared/js/suite-settings.mjs` holds the per-suite owner choices (colours, density, motion, default menu, width mode). `initShell` applies them; an app never reads or writes them itself. `design/behaviors.css` implements density, motion and width mode.
+`shared/js/suite-config.mjs` is the one file where the owner configures each suite's look in code (colours per light and dark mode, density, motion, default menu, width mode). How to theme a suite: edit `shared/js/suite-config.mjs`, run `node scripts/check.mjs`; example in `LAYOUT.md`. `suite-settings.mjs` applies it (`initShell` calls it; an app never reads or writes it), `contrast.mjs` checks WCAG contrast, and `design/behaviors.css` implements density, motion and width mode. There is no visitor-facing theme setting.

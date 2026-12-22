@@ -3,7 +3,10 @@
   --frame-max: clamp(87.5rem, 78vw, 120rem);   /* page cap: 1400px up to a 1800px window, then 78 % of it, at most 1920px (ultrawide keeps side margins) */
   --frame-pad: clamp(0.75rem, 0.5rem + 1.5vw, 2.5rem);   /* page gutter: 12px phone, 40px ultrawide */
   --gutter: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);   /* gap between tiles and columns */
-  --measure: 56ch;        /* readable text line: about 60 to 80 characters */
-  --measure-wide: 62ch;   /* longest running text line anywhere in a page (hints, notes) */
+  --measure: 54ch;        /* readable text line: about 60 to 80 characters */
+  --measure-wide: 60ch;   /* longest running text line anywhere in a page (hints, notes) */
   --wide-max: 120rem;     /* data-width="wide": tables and dashboards stop here */
 }
+
+/* 4K: above 2560 px the root size grows from 16 px to 20 px at 3840 px, so every rem token (page cap, gutters, type, tiles) scales and the page does not shrink to a strip in empty space */
+@media (min-width: 2560px) { html { font-size: clamp(100%, calc(100% + (100vw - 2560px) / 320), 125%); } }

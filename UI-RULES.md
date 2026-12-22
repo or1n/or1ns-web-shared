@@ -29,12 +29,15 @@ Rules that follow from it:
 - One page frame (`--frame-max`), one left menu, dark mode first. Screenshots are dark, menu on the left.
 - Game art: the game's own extract only, whole-number scaling, `image-rendering: pixelated`.
 - Width (R1, `shared/LAYOUT.md`): the page cap, gutters, text measure and tile minimum are fluid tokens (`--frame-max`, `--frame-pad`, `--gutter`, `--measure`, `--measure-wide`, `--tile-min`); an app never sets its own `--frame-max` or a pixel width. Grids reflow by the width of `.app-content` (container `page`, which already excludes a left or right menu): `@container page`, not `@media`. A section opts in with `data-width="text|wide|full"`. Running text stays within `--measure-wide`; open and closed sections share one width. Audit: `scripts/layout-audit.snippet.js` at 390, 768, 1280, 1920, 2560 with the menu left, top and right.
+- Document-sheet pages (a printable CV, letter or invoice with a fixed paper width in mm) are exempt from the prose cap and use the paper width as their measure: put `data-width="sheet"` (optional `--sheet-w`) on the sheet. Every other page follows the cap.
 - Responsive: usable at 360 px wide; no horizontal page scroll; tables scroll inside their own wrapper.
 - Accessible: real buttons and links, labels on every input, visible focus, `aria-label` on icon buttons, no information by colour alone, `prefers-reduced-motion` respected.
 
 ## 3. Feedback
 
 Every wait, selection, change and add shows what is happening: a step, a percent, the time left and what the back end does. Nothing changes silently. Errors say what failed and what to do.
+
+**Loading and caching rule (every app start and every section open).** (a) Every app start and every section open shows what is loading with a percentage and the time left (`ui-progress`, `shared/js/lazy-section.mjs`); never an empty or stuck panel; an error says why and offers "Try again". (b) The shell is usable first: load only what the visible part needs before first paint. Data of collapsed sections, and of slow extras (for example pre-scrolled listings), loads after first paint in idle time through `shared/js/prefetch-queue.mjs`: one task at a time, paused while the user is busy, cancellable. (c) Opening a section whose data is already there (prefetch or cache) draws at once, with no progress flash. (d) Cache static data only (game maps, monsters, catalogues) with `shared/js/data-cache.mjs`: stale-while-revalidate (cached copy at once, refresh in the background), versioned keys (a new data shape means a new version), IndexedDB, size cap and expiry. Never cache personal data, secrets or live market prices: those are read fresh, and the hub stays the source of truth. (e) Open/closed state has one owner, `collapse.mjs`.
 
 ## 4. Front end
 
