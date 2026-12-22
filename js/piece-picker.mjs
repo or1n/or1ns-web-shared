@@ -15,8 +15,9 @@
 // CSS: design/maple-ui.css (.pp*).
 import { genderOk, getGender } from "./gender.mjs";
 import { html, nothing, render, fresh } from "./view.mjs";
+import { itemIcon } from "./item-icon.mjs";
 const meso = (n) => (n == null ? "" : n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/, "") + "M" : n >= 1e4 ? Math.round(n / 1e3) + "K" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K" : String(n));
-const icon = (src, alt) => (src ? html`<img class="pp-icon" src=${src} data-alt=${alt || nothing} alt="" loading="lazy" decoding="async">` : html`<span class="pp-icon pp-icon--empty" aria-hidden="true">?</span>`);
+const icon = (src, alt, size = 40) => itemIcon({ icon: src, name: alt }, { size, cls: "pp-icon", alt: "" });
 const chips = (stats = []) => stats.slice(0, 4).map((s) => html`<span class=${"stat-chip" + (s.tone ? " stat-chip--" + s.tone : "")}><small>${s.label}</small>${s.value}</span>`);
 const NO_LEVEL = new Set(["stars", "pet", "hair", "face", "skin"]);   // categories without a level, job or gender: those controls are greyed out
 
@@ -87,7 +88,7 @@ export function renderPiecePicker(host, o = {}) {
       const on = worn[p.slot]?.id === p.id;
       const stats = (p.stats || []).filter((x) => x.label !== "Slots" && x.label !== "Lv").slice(0, 3).map((x) => ` · ${x.label} ${x.value}`).join("");
       return html`<button type="button" role="option" class=${"pp-tile" + (on ? " is-worn" : "") + (p.dim ? " is-dim" : "")} data-slot=${p.slot} data-id=${p.id} aria-selected=${String(on)} title=${p.name + (p.level != null ? " · Lv " + p.level : "") + (p.gender ? " · " + p.gender : "") + (p.price != null ? " · " + meso(p.price) : "")}>
-        ${icon(p.icon, p.iconAlt)}<span class="pp-tile__name">${p.name}</span><span class="pp-tile__stats">${p.level != null ? `Lv ${p.level}` : ""}${stats}</span>${p.price != null ? html`<span class="pp-tile__price" title=${p.crafted ? "Cheaper to craft yourself: ingredients at market price plus the crafting fee" : nothing}>${p.crafted ? "⚒ " : ""}${meso(p.price)}</span>` : nothing}</button>`;
+        ${icon(p.icon, p.iconAlt, 32)}<span class="pp-tile__name">${p.name}</span><span class="pp-tile__stats">${p.level != null ? `Lv ${p.level}` : ""}${stats}</span>${p.price != null ? html`<span class="pp-tile__price" title=${p.crafted ? "Cheaper to craft yourself: ingredients at market price plus the crafting fee" : nothing}>${p.crafted ? "⚒ " : ""}${meso(p.price)}</span>` : nothing}</button>`;
     };
     render(list.length ? html`${list.slice(0, limit).map(tile)}${list.length > limit ? html`<button type="button" class="btn btn--sm pp-more" data-more>Show ${Math.min(120, list.length - limit)} more (${list.length - limit} left)</button>` : nothing}` : html`<p class="empty">No pieces match. Widen the level, gender or job, or press Reset.</p>`, grid);
   };

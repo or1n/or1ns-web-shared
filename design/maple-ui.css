@@ -175,7 +175,7 @@
 /* E5: item slot and panel. .ms-slot frames one item icon (--ms-slot: size in game px, default 36); data-grade 1..4 tints the inner edge. .ms-panel is a framed block
    (no title bar) for stats and notes; both fall back to flat token styling without the atlas. */
 .ms-slot { --s: var(--ms-scale, 1); display: inline-grid; place-items: center; box-sizing: border-box; width: calc(var(--ms-slot, 36px) * var(--s)); height: calc(var(--ms-slot, 36px) * var(--s)); padding: calc(2px * var(--s)); background: var(--ms-bg-2, var(--panel-2)); border: calc(2px * var(--s)) solid var(--ms-frame, var(--border)); box-shadow: inset 0 0 0 calc(1px * var(--s)) var(--ms-slot-edge, transparent); image-rendering: pixelated; vertical-align: middle; }
-.ms-slot > img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.ms-slot > img, .ms-slot > .item-icon { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .ms-slot[data-grade="1"] { --ms-slot-edge: var(--ms-accent, #4a90d9); } .ms-slot[data-grade="2"] { --ms-slot-edge: var(--ms-gold, #d9a441); }
 .ms-slot[data-grade="3"] { --ms-slot-edge: var(--ms-purple, #9b6fd1); } .ms-slot[data-grade="4"] { --ms-slot-edge: var(--ms-green, #4cc38a); }
 .ms-panel--game { --s: var(--ms-scale, 1); padding: calc(8px * var(--s)); color: var(--ms-ink, inherit); background: var(--ms-surface, var(--panel)); border: calc(2px * var(--s)) solid var(--ms-frame, var(--border)); border-radius: 0; }
