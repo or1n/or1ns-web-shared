@@ -7,9 +7,9 @@
    .ui-prop               one collapsible property section of the editor
    .ui-sessionbar         the always visible bar: state, time, EXP per hour, buttons
    ========================================================================== */
-.ui-sessionbar { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); align-items: center; padding: var(--space-3); border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); background: var(--surface, transparent); }
-.ui-sessionbar__stat { display: grid; min-width: 6rem; }
-.ui-sessionbar__stat b { font-size: var(--text-lg, 1.15rem); font-variant-numeric: tabular-nums; }
+.ui-sessionbar { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: center; padding: var(--space-1) var(--space-3); border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); background: var(--surface, transparent); }
+.ui-sessionbar__stat { display: grid; min-width: 4.5rem; }
+.ui-sessionbar__stat b { font-size: var(--text-md, 1rem); font-variant-numeric: tabular-nums; }
 .ui-sessionbar__stat span { font-size: var(--text-xs); color: var(--muted); }
 .ui-sessionbar__dot { display: inline-block; inline-size: .6rem; block-size: .6rem; border-radius: 50%; background: var(--muted); margin-inline-end: var(--space-1); }
 .ui-sessionbar__dot[data-state="ok"] { background: var(--good, #3a3); }
@@ -34,7 +34,7 @@
 .ui-readbox span { position: absolute; inset-block-end: 100%; inset-inline-start: 0; white-space: nowrap; font-size: .7rem; line-height: 1.2; padding: 0 .25rem; background: color-mix(in srgb, #000 75%, transparent); color: #fff; }
 .ui-aura-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; max-block-size: 18rem; overflow: auto; }
 .ui-aura { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; padding: var(--space-1) var(--space-2); border: var(--border-w) solid var(--border); border-radius: var(--radius-sm, 4px); cursor: pointer; }
-.ui-aura[aria-selected="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.ui-aura[aria-selected="true"], .ui-aura[data-selected="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .ui-aura[data-on="false"] { opacity: .55; }
 .ui-aura__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-aura__kind { font-size: var(--text-xs); color: var(--muted); }
@@ -63,32 +63,156 @@
 .ui-overlay__frame[data-pick="true"] { cursor: crosshair; }
 
 /* Three columns of the Alerts and Vitals tabs: list | canvas | properties (docs/OVERLAY-UX.md section 2) */
-.ui-cols { display: grid; grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr) minmax(20rem, 28rem); gap: var(--space-4); align-items: start; }
-.ui-cols__list, .ui-cols__main, .ui-cols__props { display: grid; gap: var(--space-3); min-inline-size: 0; align-content: start; }
+/* App shell of the overlay tabs: a medium preview on top in the middle (same place and size on every tab: about 43 % of the width, never taller
+   than 35 % of the window, so it never overlaps the row under it), wide property columns left and right of it, the list and the effects under it. The whole thing fits the window;
+   each region scrolls on its own only when its content truly needs it. Alerts adds .ui-buffarea (which buffs to track) under the preview. */
+.ui-cols { --z: 1; display: grid; gap: var(--space-3); align-items: stretch; box-sizing: border-box; padding-block: var(--space-3);
+  --h: calc((100dvh - var(--top, 10rem)) / var(--z) - 2rem);
+  --stage: min(43%, calc(35dvh * 16 / 9));
+  grid-template-columns: minmax(0, 1fr) var(--stage) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "a main b" "under under under";
+  block-size: max(28rem, var(--h)); min-block-size: 0; }
+.ui-cols__a { grid-area: a; } .ui-cols__main { grid-area: main; justify-self: center; inline-size: 100%; align-self: start; } .ui-cols__b { grid-area: b; } .ui-cols__under { grid-area: under; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); min-block-size: 0; }
+.ui-cols:has(> .ui-buffarea) { grid-template-areas: "a main b" "list buffs fx"; }
+.ui-cols:has(> .ui-buffarea) > .ui-cols__under { display: contents; }
+.ui-cols:has(> .ui-buffarea) .ui-cols__list { grid-area: list; } .ui-cols:has(> .ui-buffarea) .ui-cols__fx { grid-area: fx; }
+.ui-buffarea { grid-area: buffs; display: grid; gap: var(--space-3); align-content: start; min-inline-size: 0; min-block-size: 0; overflow: auto; overscroll-behavior: contain; border: var(--border-w) solid var(--border); padding: var(--space-3); }
+.ui-buffarea h2 { margin: 0; font-size: var(--text-md, 1rem); }
+.ui-buffarea .note { font-size: var(--text-xs); margin: 0; line-height: 1.35; max-inline-size: none; }
+.ui-buffarea .tile-surface { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; min-block-size: 0; }
+.ui-buffarea .tile-surface > :is(.tile__head, .bento-handle) { display: none; }
+.ui-buffarea .tile__body { padding: 0; }
+.ui-cols__a, .ui-cols__b, .ui-cols__list, .ui-cols__fx { min-inline-size: 0; min-block-size: 0; overflow: auto; overscroll-behavior: contain; align-content: start; }
+.ui-cols__list, .ui-cols__fx { display: grid; gap: var(--space-3); }
+.ui-cols__list :is(h2, .row:first-child), .ui-cols__fx > :is(section, details):first-child > :is(summary, h3):first-child { position: sticky; inset-block-start: 0; background: var(--bg); z-index: 1; }
+.ui-cols__main { display: grid; gap: var(--space-2); min-inline-size: 0; align-content: start; }
+@media (min-width: 2400px) { html:has(body[data-shell="fit"]) { font-size: 125%; } }
+@media (min-width: 3200px) { html:has(body[data-shell="fit"]) { font-size: 150%; } }
+@media (max-width: 1279px) { .ui-cols { display: block; block-size: auto; } .ui-cols > * { margin-block-end: var(--space-3); } .ui-cols__main { order: -1; } }
 .ui-seg { display: inline-flex; }
 .ui-seg > .btn { border-radius: 0; }
 .ui-seg > .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .ui-checks { display: grid; gap: var(--space-1); border: var(--border-w) solid var(--border); padding: var(--space-2); }
 .ui-sentence { display: grid; gap: var(--space-2); }
 .ui-fxprev { display: grid; gap: var(--space-2); }
-@media (max-width: 1500px) { .ui-cols { grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr); } .ui-cols__props { grid-column: 1 / -1; } }
-.ui-looks { max-inline-size: 60rem; }
-.ui-looks__grid { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
-/* Share step: a big centred card over the preview */
+/* Share step: one compact row on the preview's bottom edge, so the middle (where alerts sit) stays visible and draggable */
 .ui-stagewrap { position: relative; min-inline-size: 0; }
-.ui-share-cta { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 70%, transparent); z-index: 5; }
-.ui-share-cta__card { display: grid; gap: var(--space-3); justify-items: center; text-align: center; max-inline-size: 28rem; padding: var(--space-5); background: var(--bg-2); border: var(--border-w) solid var(--accent); }
-.ui-share-cta__card h2 { margin: 0; font-size: var(--text-xl, 1.5rem); }
-.ui-share-cta__icon { font-size: 3rem; color: var(--accent); }
-.ui-share-cta__steps { display: flex; gap: var(--space-4); margin: 0; padding-inline-start: var(--space-4); font-size: var(--text-sm); }
+.ui-share-cta { margin-block-start: var(--space-1); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-1) var(--space-2); padding: var(--space-1); background: var(--bg-2); border: var(--border-w) solid var(--accent); z-index: 5; }
+.ui-share-cta h2 { margin: 0; font-size: var(--text-sm); }
+.ui-share-cta p { margin: 0; font-size: var(--text-sm); }
+.ui-share-cta .btn--lg { font-size: var(--text-md, 1rem); padding: var(--space-1) var(--space-2); }
 .btn--lg { font-size: var(--text-lg, 1.2rem); padding: var(--space-3) var(--space-5); }
 .ui-sharechip { display: inline-flex; gap: var(--space-2); align-items: center; padding: var(--space-1) var(--space-2); border: var(--border-w) solid var(--border); font-size: var(--text-sm); }
 .ui-sharechip[data-state="sharing"] { border-color: var(--ok, var(--accent)); }
 .ui-sharechip[data-state="lost"], .ui-sharechip[data-state="none"] { border-color: var(--warn, var(--accent)); }
-/* Empty-state steps and the wide layout: list | canvas on top, properties in a wide row below the preview from 1600 px of container width */
+/* Empty-state steps and the wide layout: the list, the preview and the properties are one row from 1280 px up */
 .ui-step { display: flex; gap: var(--space-2); align-items: baseline; padding: var(--space-2); border: var(--border-w) dashed var(--accent); }
 .ui-step b { color: var(--accent); }
-.ui-cols--wide { grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr); }
-.ui-cols--wide .ui-cols__props { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); align-items: start; }
 .ui-aura--child { margin-inline-start: var(--space-4); }
+/* Compact density: the session bar and the share card shrink so the preview keeps the room (declutter pass) */
+.ui-sessionbar .btn { padding: var(--space-1) var(--space-2); font-size: var(--text-sm); }
+.ui-sessionbar { column-gap: var(--space-2); }
+.ui-sessionbar__stat { min-width: 3.5rem; }
+.ui-stagewrap { container-type: inline-size; }
+@container (max-width: 32rem) { .ui-share-cta p { display: none; } }
+/* Compact list header and effects (layout round 3) */
+.ui-cols__list .btn--primary, .ui-cols__fx .btn--primary { position: relative; }
+.ui-cols__list .btn--primary > select { position: absolute; inset: 0; inline-size: 100%; opacity: 0; cursor: pointer; }
+.ui-cols__fx .ui-section-card__basic, .ui-cols__fx .ui-section-card__advanced { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--space-2); align-items: end; }
+.ui-cols__fx .mw-flat > * { grid-column: 1 / -1 !important; grid-row-end: auto !important; min-inline-size: 0; }
+.ui-cols .ui-section-card__hint { display: none; }
+/* the property columns beside the preview are short: fields pair up side by side, so more fits before anything scrolls */
+.ui-cols__a .ui-sentence, .ui-cols__b .ui-section-card__basic, .ui-cols__b .ui-section-card__advanced { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--space-2); align-items: end; align-content: start; }
+.ui-cols__b .ui-section-card__basic > .note, .ui-cols__b .ui-section-card__advanced > .note { grid-column: 1 / -1; }
+/* the parts of an element (Text, Icon, Key) stand side by side when the card is wide enough; inside each, fields pair up */
+.ui-cols .ui-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--space-2) var(--space-3); align-items: start; grid-column: 1 / -1; }
+.ui-cols .ui-part { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--space-1) var(--space-2); align-content: start; align-items: end; min-inline-size: 0; }
+.ui-cols .ui-part > :is(.opt, .note, .row) { grid-column: 1 / -1; justify-self: start; }
+.ui-cols .ui-parts > :is(.note) { grid-column: 1 / -1; }
+.ui-cols .ui-parts > .ui-part:only-child { grid-column: 1 / -1; }
+.ui-cols .ui-checks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+.ui-cols .ui-checks > legend { grid-column: 1 / -1; }
+.ui-cols__fx .ui-fxprev { grid-column: 1 / -1; }
+.ui-cols__fx .ui-fxprev > .row { justify-content: start; }
+/* a paired (narrow) cell: Reset sits on the label's line at the right, so the box and its unit stay on one line and the field is no taller */
+.ui-cols .ui-field-row { position: relative; }
+.ui-cols .ui-field-row__reset { position: absolute; inset-block-start: -4px; inset-inline-end: 0; padding-block: 0; }
+.ui-cols .ui-number { justify-items: start; }
+.ui-cols .ui-number__row { flex-wrap: wrap; }
+.ui-cols .ui-number__box { inline-size: 4rem; }
+.ui-topline { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.ui-topline > :first-child { flex: 1 1 36rem; min-inline-size: 0; }
+/* the right side stacks the save line over the share chip, so "Saved 8:35:40 PM" never wraps the session bar and moves the page */
+.ui-topline.ui-topline > .row { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: end; row-gap: 2px; }
+.ui-topline.ui-topline > .row > .field { grid-area: 1 / 2 / 3; }
+.ui-topline .ui-savestate { font-size: var(--text-xs); white-space: nowrap; }
+/* Pages of the shell without a canvas (Profile, Sessions): cards in columns that use the width */
+.ui-shell-pages { --z: 1; block-size: max(22rem, calc((100dvh - var(--top, 10rem)) / var(--z) - 2rem)); overflow: hidden; column-width: 26rem; column-gap: var(--space-3); }
+.ui-shell-pages > * { break-inside: avoid; margin-block-end: var(--space-3); }
+.ui-shell-pages:not([hidden]) { display: block; box-sizing: border-box; padding-block-start: var(--space-3); }
+@media (min-width: 1280px) { #sessionsHost.ui-shell-pages { column-count: 2; column-width: auto; } }
+@media (max-width: 3199px) { .ui-shell-pages { overflow: auto; } }
+body[data-shell="fit"] #site-footer, body[data-shell="fit"] .jump-nav { display: none; }
+body[data-shell="fit"] #watch-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)) !important; align-content: start; }
+body[data-shell="fit"] #watch-grid > :is(nav, #overlayHost, #sessionsHost) { grid-column: 1 / -1 !important; min-inline-size: 0; }
+body[data-shell="fit"][data-tab="preset"] #watch-grid { max-block-size: calc(100dvh - 1rem); overflow: auto; }
+/* Profile: the whole width, the preset on the left and the skills beside it on wide screens (the shared grid wraps the card body in .tile__body) */
+body[data-shell="fit"][data-tab="preset"] #watch-grid > #cPreset { grid-column: 1 / -1 !important; }
+@media (min-width: 1280px) {
+  body[data-tab="preset"] #cPreset > .tile__body { display: grid; grid-template-columns: minmax(18rem, 1fr) minmax(0, 2fr); grid-template-rows: auto auto 1fr; gap: var(--space-3) var(--space-5); align-items: start; align-content: start; }
+  body[data-tab="preset"] #cPreset > .tile__body > :is(.row, .form-grid) { grid-column: 1; }
+  body[data-tab="preset"] #cPreset > .tile__body > #pskWrap { grid-column: 2; grid-row: 1 / span 3; min-inline-size: 0; }
+}
+.ui-listhead { gap: var(--space-2); justify-content: flex-start; flex-wrap: wrap; }
+.ui-listhead h2 { margin: 0; font-size: var(--text-md, 1rem); margin-inline-end: auto; }
+.ui-listhead > select { inline-size: auto; }
+.ui-listhead .ui-seg { margin-inline-start: 0; }
+body[data-shell="fit"] .app-content { max-inline-size: none; }
+/* a wide dialog (session history) and the compact sound settings under the alerts list */
+dialog.dlg.dlg--wide { inline-size: min(56rem, 94vw); }
+.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.dlg-head h2 { margin: 0; }
+.ui-sound > summary { cursor: pointer; font-weight: 700; }
+.ui-sound .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-2); align-items: end; }
+/* a rounding pixel must not raise a sideways scrollbar */
+body[data-shell="fit"] #watch-grid#watch-grid { overflow-x: hidden; }
+/* the row name is the keyboard way to pick a row (a button, so the row can hold other controls); checkboxes are a 24 px target */
+.ui-aura__pick { border: 0; background: none; padding: 0; margin: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; text-align: start; min-block-size: 24px; }
+.ui-aura input[type="checkbox"] { inline-size: 1.5rem; block-size: 1.5rem; }
+/* checkbox rows keep 24 px between targets */
+.ui-cols .opt { min-block-size: 24px; align-items: center; }
+.ui-cols .ui-checks { row-gap: var(--space-2); }
+/* Which buffs to track: a dense list, one compact cell per buff, as many columns as fit; the chevron opens the rest over the full width. */
+.ui-cols:has(> .ui-buffarea) { grid-template-rows: auto minmax(0, 1fr); }
+.ui-cols:has(> .ui-buffarea) > :is(.ui-cols__a, .ui-cols__b) { contain: size; }
+.ui-buffarea .tile__body > .note { display: none; }
+.ui-buffarea { gap: var(--space-1); padding: 4px var(--space-2); }
+.ui-buffarea .tile-surface .tile__body, .ui-buffarea #slots { margin: 0; padding: 0; border: 0; }
+.ui-buffarea section.tile-surface { border: 0; }
+.ui-buffarea__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.ui-buffarea__head h2 { margin-inline-end: auto; }
+.ui-buffarea__head details[open] { flex-basis: 100%; }
+.ui-buffarea__head summary { cursor: pointer; font-size: var(--text-xs); }
+.ui-bufflist { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: row dense; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: 4px; }
+.ui-buffrow { display: grid; gap: 2px; align-content: start; min-inline-size: 0; padding: 2px 4px; border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); }
+.ui-buffrow.is-open { grid-column: 1 / -1; }
+.ui-buffrow.is-off :is(b, img, small, .ui-buffrow__key) { opacity: .55; }
+.ui-buffrow__top, .ui-buffrow__line { display: flex; align-items: center; gap: 3px; min-inline-size: 0; }
+.ui-buffrow__top b { flex: 1; min-inline-size: 0; font-size: var(--text-sm, .875rem); line-height: 1.2; overflow-wrap: anywhere; }
+.ui-buffrow__top img { inline-size: 24px; block-size: 24px; object-fit: contain; image-rendering: pixelated; }
+.ui-buffrow .ui-buffrow__key { inline-size: 3.25rem; min-inline-size: 0; min-block-size: 24px; block-size: 24px; padding: 0 2px; text-align: center; font-size: var(--text-xs); cursor: pointer; }
+.ui-buffrow__line small { display: grid; margin-inline-start: auto; text-align: end; font-size: var(--text-xs); line-height: 1.15; white-space: nowrap; overflow: hidden; }
+.ui-buffrow__line small .status { font-size: inherit; min-inline-size: 0; }
+.ui-buffrow__more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); border-block-start: var(--border-w) solid var(--border); padding-block-start: var(--space-1); font-size: var(--text-xs); }
+.ui-buffrow__more label { display: inline-flex; align-items: center; gap: var(--space-1); }
+.ui-buffrow__acts { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+/* Icon-only button (title and aria-label required). A toggle that is on looks pressed in; off is dashed and struck through, so colour is not the only sign. */
+button.ui-ib { position: relative; display: inline-grid; place-items: center; flex: none; inline-size: 24px; block-size: 24px; min-block-size: 24px; min-inline-size: 24px; padding: 0; line-height: 0; }
+button.ui-ib[aria-pressed="true"] { background: color-mix(in srgb, var(--good) 22%, transparent); border-color: var(--good); border-width: 2px; box-shadow: inset 0 1px 3px rgb(0 0 0 / .5); }
+button.ui-ib[aria-pressed="false"] { border-style: dashed; opacity: .65; }
+button.ui-ib[aria-pressed="false"]::after { content: ""; position: absolute; inline-size: 2px; block-size: 20px; background: currentColor; rotate: 45deg; }
+button.ui-ib--more[aria-expanded="true"] svg { rotate: 180deg; }
+button.ui-ib--danger { color: var(--bad, inherit); }
+button.ui-ib.is-live { border-width: 2px; border-color: var(--bad, currentColor); }

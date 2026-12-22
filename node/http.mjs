@@ -14,7 +14,7 @@ export const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
-  ".ico": "image/x-icon", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
+  ".ico": "image/x-icon", ".woff2": "font/woff2", ".ttf": "font/ttf", ".txt": "text/plain; charset=utf-8",
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif",
   ".webmanifest": "application/manifest+json", ".specrules": "application/speculationrules+json", ".ics": "text/calendar; charset=utf-8",
 };
@@ -58,7 +58,7 @@ export async function readJson(req, limit) {
 
 /** File types a page may load (A7). Anything else (databases, logs, notes, scripts, configs) is never served. */
 export const SERVABLE = new Set([".html", ".css", ".js", ".mjs", ".json", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico",
-  ".woff2", ".webmanifest", ".txt", ".ics", ".specrules"]);
+  ".woff2", ".ttf", ".webmanifest", ".txt", ".ics", ".specrules"]);
 const HIDDEN_PART = /(^|[/\\])(\.[^/\\]*|node_modules|logs|backups|scripts|tray)([/\\]|$)/i;
 const HIDDEN_NAME = /(^|[/\\])(server\.mjs|routes-[\w-]+\.mjs|[\w.-]+\.test\.mjs|package(-lock)?\.json|tsconfig\.json|jsconfig\.json|apps\.json|security\.json)$/i;
 

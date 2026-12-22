@@ -10,7 +10,7 @@
 // ctx: { box(id) -> box|null, bounds {w,h}, anchor?(id) -> anchor name, threshold?, snap?: number (units), min?: number, step?: number, ids?: string[] (for Tab) }
 // Events: { type: "down", x, y, hit: {id, handle?}|null, shift?, alt? } { type: "move", x, y, alt? } { type: "up" } { type: "click" }
 //         { type: "key", key, shift?, alt?, ctrl? } { type: "blur" }
-import { anchorFraction, anchorName, clampBox, resizeFromAnchor } from "./anchor-box.mjs";
+import { clampBox, resizeFromAnchor } from "./anchor-box.mjs";
 import { snapBox } from "./canvas-snap.mjs";
 
 export const initialState = () => ({ selected: /** @type {string[]} */ ([]), drag: /** @type {any} */ (null), swallowClick: false });
@@ -19,21 +19,36 @@ const select = (s, ids, fx) => { if (sameSel(s.selected, ids)) return s; fx.push
 const HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 export { HANDLES };
 
-/** Resize by dragging `handle` by (dx, dy): the dragged edge follows the pointer, the anchor point of the box stays fixed. */
-export function resizeByHandle(box, handle, dx, dy, anchor, bounds, min = 0) {
-  const [fx, fy] = anchorFraction(anchorName(anchor));
-  let w = box.w, h = box.h;
-  if (handle.includes("e")) w = box.w + (fx < 1 ? dx / (1 - fx) : dx);
-  if (handle.includes("w")) w = box.w + (fx > 0 ? -dx / fx : -dx);
-  if (handle.includes("s")) h = box.h + (fy < 1 ? dy / (1 - fy) : dy);
-  if (handle.includes("n")) h = box.h + (fy > 0 ? -dy / fy : -dy);
-  return resizeFromAnchor(box, anchor, w, h, bounds, min);
+/**
+ * Resize by dragging `handle` by (dx, dy): the dragged edge follows the pointer exactly and the opposite edge stays where it is
+ * (`sym` = from the centre: the opposite edge mirrors). The box's anchor does not matter here: it is only a reference point for the stored offsets.
+ */
+export function resizeByHandle(box, handle, dx, dy, _anchor, bounds, min = 0, sym = false) {
+  let l = box.x, r = box.x + box.w, t = box.y, b = box.y + box.h;
+  if (handle.includes("e")) { r += dx; if (sym) l -= dx; }
+  if (handle.includes("w")) { l += dx; if (sym) r -= dx; }
+  if (handle.includes("s")) { b += dy; if (sym) t -= dy; }
+  if (handle.includes("n")) { t += dy; if (sym) b -= dy; }
+  const fit = (lo, hi, from, to, max, moveHi) => {
+    lo = Math.max(0, lo); hi = Math.min(max, hi);
+    if (hi - lo < min) { if (moveHi) hi = Math.min(max, lo + min); else lo = Math.max(0, hi - min); if (hi - lo < min) { lo = from; hi = to; } }
+    return [lo, hi];
+  };
+  const horiz = handle.includes("e") || handle.includes("w"), vert = handle.includes("s") || handle.includes("n");
+  if (horiz) [l, r] = fit(l, r, box.x, box.x + box.w, bounds.w, handle.includes("w"));
+  if (vert) [t, b] = fit(t, b, box.y, box.y + box.h, bounds.h, handle.includes("n"));
+  return { x: l, y: t, w: r - l, h: b - t };
 }
-/** Resize with the modifiers: Alt = from the centre, Shift on a corner = keep the shape. */
+/** Resize with the modifiers: Alt = from the centre, Shift on a corner = keep the shape (the opposite corner stays). */
 export function resizeWithModifiers(box, handle, dx, dy, anchor, bounds, min, mod = {}) {
-  const an = mod.alt ? "center" : anchor;
-  let r = resizeByHandle(box, handle, dx, dy, an, bounds, min);
-  if (mod.shift && handle.length === 2 && box.w > 0 && box.h > 0) { const k = Math.max(r.w / box.w, r.h / box.h); r = resizeFromAnchor(box, an, box.w * k, box.h * k, bounds, min); }
+  let r = resizeByHandle(box, handle, dx, dy, anchor, bounds, min, !!mod.alt);
+  if (mod.shift && handle.length === 2 && box.w > 0 && box.h > 0) {
+    const k = Math.max(r.w / box.w, r.h / box.h), w = box.w * k, h = box.h * k;
+    const cx = mod.alt ? box.x + box.w / 2 : handle.includes("e") ? box.x : box.x + box.w, cy = mod.alt ? box.y + box.h / 2 : handle.includes("s") ? box.y : box.y + box.h;
+    const fxr = mod.alt ? 0.5 : handle.includes("e") ? 0 : 1, fyr = mod.alt ? 0.5 : handle.includes("s") ? 0 : 1;
+    const x = Math.min(Math.max(0, cx - w * fxr), Math.max(0, bounds.w - w)), y = Math.min(Math.max(0, cy - h * fyr), Math.max(0, bounds.h - h));
+    r = { x, y, w: Math.max(min || 0, w), h: Math.max(min || 0, h) };
+  }
   return r;
 }
 const boxesOf = (ids, ctx) => Object.fromEntries(ids.map((id) => [id, ctx.box(id)]).filter(([, b]) => b));

@@ -41,11 +41,11 @@ test("drag clamps inside the bounds; snaps to centre and other items with guides
   const alt = run([{ type: "down", x: 15, y: 12, hit: hitA }, { type: "move", x: 53, y: 12, alt: true }], ctx({ snap: 2, ids: ["a"] }));
   assert.equal(alt.fx.at(-1).boxes.a.x, 48);
 });
-test("resize keeps the anchor point; the edge follows the pointer", () => {
+test("resize: the dragged edge follows the pointer, the opposite edge stays", () => {
   const r = resizeByHandle({ x: 60, y: 10, w: 20, h: 10 }, "w", -10, 0, "top-right", { w: 100, h: 100 });
   assert.deepEqual(r, { x: 50, y: 10, w: 30, h: 10 });
   const c = resizeByHandle({ x: 40, y: 40, w: 20, h: 20 }, "e", 5, 0, "center", { w: 100, h: 100 });
-  assert.deepEqual([c.x, c.w], [35, 30]);
+  assert.deepEqual([c.x, c.w], [40, 25]);
   const run2 = run([{ type: "down", x: 30, y: 15, hit: { id: "a", handle: "e" } }, { type: "move", x: 40, y: 15 }, { type: "up" }]);
   assert.equal(run2.fx.find((f) => f.type === "commit").after.a.w, 30);
 });
