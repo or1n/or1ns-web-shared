@@ -187,14 +187,14 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   // compact controls: menu position (3 icons), shape (square or round), cursor size (small slider); theme button is added below
   const ico = (shapes) => html`<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">${shapes}</svg>`;
   const ctrl = el("div", "hdr-controls");
-  render(html`<details class="menu layout-menu"><summary class="btn btn--ghost btn--sm" title="Layout: where the menu sits, and arranging the blocks" aria-label="Layout">${ico(svg`<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14"/>`)}<span class="layout-menu__t">Layout</span></summary><div class="menu__list" role="menu">
+  render(html`<details class="menu layout-menu"><summary class="btn btn--ghost btn--sm hdr-icon" title="Layout: where the menu sits, and arranging the blocks" aria-label="Layout">${ico(svg`<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14"/>`)}</summary><div class="menu__list" role="menu">
       <p class="menu__h">Menu position</p>
       <button type="button" role="menuitemradio" data-nav="top" aria-pressed="false">${ico(svg`<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 7h16"/>`)} On top</button>
       <button type="button" role="menuitemradio" data-nav="left" aria-pressed="false">${ico(svg`<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14"/>`)} On the left</button>
       <button type="button" role="menuitemradio" data-nav="right" aria-pressed="false">${ico(svg`<rect x="2" y="3" width="16" height="14" rx="2"/><path d="M13 3v14"/>`)} On the right</button>
 </div></details>
-    <button type="button" class="btn btn--ghost btn--sm hdr-arrange" title="Arrange: drag and resize the blocks of this page (the layout is remembered)" aria-label="Arrange blocks" aria-pressed="false">${ico(svg`<rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="2" y="11" width="16" height="7" rx="1"/>`)}<span>Arrange</span></button>
-    <button type="button" class="seg__btn hdr-shape" title="Corners: sharp or round" aria-label="Switch between sharp and round corners">${ico(svg`<rect class="sq" x="3" y="3" width="14" height="14" rx="1"/>`)}</button>`, ctrl);
+    <button type="button" class="btn btn--ghost btn--sm hdr-icon hdr-arrange" title="Arrange: drag and resize the blocks of this page (the layout is remembered)" aria-label="Arrange blocks" aria-pressed="false">${ico(svg`<rect x="2" y="2" width="7" height="7" rx="1"/><rect x="11" y="2" width="7" height="7" rx="1"/><rect x="2" y="11" width="16" height="7" rx="1"/>`)}</button>
+    <button type="button" class="seg__btn hdr-icon hdr-shape" title="Corners: sharp or round" aria-label="Switch between sharp and round corners">${ico(svg`<rect class="sq" x="3" y="3" width="14" height="14" rx="1"/>`)}</button>`, ctrl);
   try { if (localStorage.getItem("bento.arrange") === "1") ctrl.querySelector(".hdr-arrange")?.setAttribute("aria-pressed", "true"); } catch { /* ignore */ }
   ctrl.querySelector(".hdr-arrange")?.addEventListener("click", (e) => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", String(on)); try { localStorage.setItem("bento.arrange", on ? "1" : "0"); } catch { /* ignore */ } window.dispatchEvent(new CustomEvent("msc-arrange", { detail: { on } })); });
   ctrl.querySelector(".hdr-shape").addEventListener("click", () => setShape(shape === "soft" ? "sharp" : "soft"));
@@ -241,8 +241,8 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   try {
     const row = (cls) => { const r = el("div", "hdr-row " + cls); return r; };
     const r1 = row("hdr-row--buttons"), r2 = row("hdr-row--cursor"), r3 = row("hdr-row--status");
-    ctrl.querySelectorAll(":scope > .layout-menu, :scope > .hdr-shape").forEach((x) => r1.appendChild(x));
-    if (themeBtn) r1.appendChild(themeBtn);
+    ctrl.querySelectorAll(":scope > .layout-menu, :scope > .hdr-arrange, :scope > .hdr-shape").forEach((x) => r1.appendChild(x));
+    if (themeBtn) { themeBtn.classList.add("hdr-icon"); if (!themeBtn.getAttribute("aria-label")) themeBtn.setAttribute("aria-label", "Switch between light and dark"); if (!themeBtn.title) themeBtn.title = "Light or dark"; r1.appendChild(themeBtn); }
     const cur = ctrl.querySelector(".cursor-size"); if (cur) r2.appendChild(cur);
     r3.appendChild(dots);
     ctrl.append(r1, r2, r3);

@@ -314,3 +314,34 @@ html[data-shell="minimal"] .topbar { background: transparent !important; border:
    so keep the frame hidden for that moment; the animation reveals it after 2 s even if the shell script never runs. */
 .frame[data-nav]:not(:has(> .app-layout)) { visibility: hidden; animation: ms-reveal 0s linear 2s forwards; }
 @keyframes ms-reveal { to { visibility: visible; } }
+
+/* Header tool buttons are icon only (aria-label + title carry the name): one square hit area, 2rem (>= 24 px) */
+.hdr-icon, .report-bug-inline { inline-size: 2rem; block-size: 2rem; min-height: 2rem; padding: 0 !important; display: inline-grid !important; place-items: center; gap: 0 !important; }
+.hdr-icon svg, .report-bug-inline svg { inline-size: 1.1rem; block-size: 1.1rem; }
+.hdr-controls { max-inline-size: 100%; }
+.hdr-row { min-inline-size: 0; max-inline-size: 100%; }
+.hdr-row--cursor .cursor-size { max-inline-size: 100%; min-inline-size: 0; }
+.hdr-row--cursor .cursor-size input[type=range] { inline-size: clamp(2.5rem, 100%, 5rem); min-inline-size: 0; }
+/* Narrow menu (top strip below 900 px, or a menu column under 14rem): each icon button gets its own cell, a tidy grid */
+@media (max-width: 900px) { .frame[data-nav] .hdr-row--buttons { display: grid; grid-template-columns: repeat(auto-fill, 2rem); gap: var(--space-2); } }
+/* Collapsed to the side: one compact column, one icon per row, the slider shrinks to the column */
+@media (min-width: 901px) {
+.frame[data-collapsed="1"][data-nav] .hdr-controls { justify-items: center; gap: var(--space-2); }
+.frame[data-collapsed="1"][data-nav] .hdr-row { flex-direction: column; flex-wrap: nowrap; gap: var(--space-2); }
+.frame[data-collapsed="1"][data-nav] .hdr-row--cursor .cursor-size { display: inline-flex !important; inline-size: 2.6rem; }
+.frame[data-collapsed="1"][data-nav] .hdr-row--cursor .cursor-size input[type=range] { inline-size: 2.4rem; }
+.frame[data-collapsed="1"][data-nav] .hdr-row--status { display: none; }
+}
+/* Phone and narrow top strip: the controls are one wrapped row of icon cells, whatever the saved collapsed state */
+@media (max-width: 900px) {
+  .frame[data-nav] .hdr-controls { grid-auto-flow: row; justify-items: start; }
+  .frame[data-nav] .hdr-row { flex-direction: row; flex-wrap: wrap; }
+  .frame[data-nav] .hdr-row--cursor .cursor-size { inline-size: auto; }
+  .frame[data-nav] .hdr-row--cursor .cursor-size input[type=range] { inline-size: 5rem; }
+}
+
+/* One padding rule for a section body (UI-RULES section 1 anatomy): the body is inset by --tile-pad once. Whatever sits directly in it
+   (a nested section, a tabs panel, a table wrap) adds no second inset and no margin of its own, so Crates / Items (wiki Cash shop) line up with every other tab. */
+.tile-surface > .tile__body > :is(.tile-surface, .tabs__panel, .ui-tabs__panel, [role="tabpanel"], .table-wrap) { margin-inline: 0; padding-inline: 0; }
+.tile-surface > .tile__body > .tile-surface { margin-block: 0; }
+.tile-surface > .tile__body:has(> .tile-surface:only-child) { padding: 0; }

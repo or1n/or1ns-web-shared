@@ -246,7 +246,8 @@ export function mountReportBug(appId, host = null) {
   const b = document.createElement("button");
   b.type = "button"; b.className = "report-bug";
   b.title = "Report a bug, ask for a feature or tell about an unexpected effect (goes to GitHub, with a screenshot you can draw on)";
-  render(html`${BUG_SVG}<span>Report</span>`, b);
+  render(html`${BUG_SVG}`, b);
+  b.setAttribute("aria-label", "Report a bug or ask for a feature");
   b.onclick = () => openReport(appId);
   if (host) {
     b.classList.add("btn", "btn--ghost", "btn--sm", "report-bug-inline");

@@ -95,3 +95,10 @@ One token, `--section-gap` (layout-tokens.css, 12 px), is the space between page
 
 ## Layout settle and shifts (T15)
 Cause first, hold last. (1) A host that appears after load (preview, tab host) is in its final shown/hidden state from the first paint or has its settled height reserved with `min-height` (Maple Watch: `#frameHost` 5.75rem; it used to push every card down 92 px at ~600 ms). (2) `makeBento` fires `bento-packed` on the grid after its first pack. (3) `settleLayout` (`shared/js/layout-settle.mjs`) hides the grid content (tabs stay, `data-settle-keep`) only until that signal plus <= 150 ms of quiet, so the first big paint is not delayed by a long hold (Maple Watch LCP ~950 ms with a 300 ms quiet period, ~500 ms now, CLS ~0).
+
+## Header tools, narrow menus and section frames (owner request 2026-12-22)
+- Tool buttons in the menu (Report, Arrange, Layout, corner style, theme) are icon only: class `hdr-icon` (a 2 rem square, 32 px hit area, 1.1 rem glyph), with `aria-label` and `title` carrying the name. `report-bug.mjs` follows the same size in a header.
+- Rows: `.hdr-row--buttons` (icons), `.hdr-row--cursor` (slider), `.hdr-row--status`. Menu on top or phone (<= 900 px): the icons are a grid of 2 rem cells that wraps (2 x 2 at 390 px), the slider keeps 5 rem. Menu left/right expanded: one wrapped row. Collapsed (> 900 px): a single column, one icon per row, the slider shrinks to 2.4 rem, status lights hidden. The saved collapsed state is ignored below 900 px (the menu is a top strip there).
+- Section frame: a legacy `.tile-surface.ms-window` (NX Portfolio Inventory and Cash items) got `border: var(--border-w) solid var(--line)` with `--line` undefined, so the border dropped and its header ran 4 px wider than other sections; now it takes the same 2 px `--ms-frame` as every MSClassic section (`maple-ui.css`).
+- Section body padding: one inset (`--tile-pad`) on `.tile__body`; a nested section, tabs panel or table wrap directly inside adds none (end of `shell.css`).
+- Bento tiles overlap the grid's right edge by 1 px by design (shared border); a section outside a grid (math panel) is 1 px narrower. Not changed.

@@ -36,7 +36,7 @@ The index of everything the shared library offers: look first here, then use it.
 | Progress line | `.ui-progress`, `.ui-progress__row`, `.ui-progress__label`, `.ui-progress__pct`, `.ui-progress__bar`, `.ui-progress__left`, `.ui-lazy-status` | a loading line inside a section: label, percent, bar, time left; JS `lazy-section.mjs` | `lazy-section.test.mjs` |
 | Key box | `.ui-keycap` | read-only box that shows a key; JS `key-capture.mjs` | `key-capture.test.mjs` |
 | Save state | `.ui-savestate` (`data-state` = saving, saved or error) | "Saving / Saved / Not saved: reason" line | `save.test.mjs` (saves) |
-| Misc layout | `.ui-auto-grid`, `.ui-range`, `.ui-stack` | auto-fit grid, slider plus number, vertical stack | none yet |
+| Misc layout | `.ui-auto-grid` (+ `--narrow` small fields, `--wide` whole cards), `.ui-flow-grid` (+ `__full`, `--wide-first`), `.data-table--fit`, `.ui-range`, `.ui-stack` | auto-fit grids, editor blocks two across when wide, slider plus number, vertical stack | none yet |
 | Feedback | `.toast`, `.toasts`, `.job`, `.jobs`, `.meter` (+ `--indeterminate`), `.empty`, `.ask` | toasts, progress jobs, empty states, in-page dialogs (`feedback.mjs`, `dialog.mjs`) | `data-states.test.mjs` |
 | MSClassic windows | `.ms-window`, `.ms-panel`, `.ms-btn`, `.ms-tab`, `.ms-select`, `.ms-check`, `.ms-gauge`, `.ms-num`, `.ms-tip`, `.ms-slot` | the game-style look (`maple-ui.css`) | none yet |
 | Source bar | `.source-bar` (+ `__main`, `__age`, `__actions`...) | where data came from and how old (`source-bar.mjs`) | none yet |
@@ -89,6 +89,7 @@ Generated from the first comment line and the exports of each file; read the fil
 | `hub-progress.mjs` | One-line request progress for hub calls: shows the page loader and counts each request as it finishes. | `withLoader` | none yet |
 | `data-cache.mjs` | Stale-while-revalidate cache for static data (versioned keys, ttl, size cap, IndexedDB; never personal data or prices). | `cached`, `createDataCache`, `dataCache`, `idbStorage`, `memoryStorage` | `data-cache.test.mjs` |
 | `lazy-section.mjs` | A collapsible section whose data loads on first open or in idle time, with a progress line (percent, time left, retry). | `lazySection`, `createLazy`, `progressModel`, `drawProgress`, `loadInto` (a box that fetches after the page is drawn: progress, empty, error with retry) | `lazy-section.test.mjs` |
+| `read-steps.mjs` | Parallel reads with real progress ("Reading A, B (2 of 5)", fraction done/total); an optional read that fails gives null. Feeds loadInto / lazySection / a progress line. | `readSteps` | `read-steps.test.mjs` |
 | `prefetch-queue.mjs` | Background prefetch queue: idle time, one task at a time, pauses while the user is busy, abortable. | `prefetchQueue`, `pagePrefetch` | `prefetch-queue.test.mjs` |
 | `hub.mjs` | Client for the MSClassic hub (apps/hub, port 8770). Every web app uses this to read items, prices and categories, | `hubUrl`, `hub`, `hubPost`, `hubAll`, `hubOnline`, `hubItems`, `hubItem`, `hubPrices` | none yet |
 | `i18n-dom.mjs` | Translates an app's interface (not the user's own data) between English and Dutch, following the suite's language switch. | `translatePage` | none yet |
@@ -154,3 +155,10 @@ Generated from the first comment line and the exports of each file; read the fil
 ### Suite settings (see LAYOUT.md "Token layers and theming")
 
 `shared/js/suite-config.mjs` is the one file where the owner configures each suite's look in code (colours per light and dark mode, density, motion, default menu, width mode). How to theme a suite: edit `shared/js/suite-config.mjs`, run `node scripts/check.mjs`; example in `LAYOUT.md`. `suite-settings.mjs` applies it (`initShell` calls it; an app never reads or writes it), `contrast.mjs` checks WCAG contrast, and `design/behaviors.css` implements density, motion and width mode. There is no visitor-facing theme setting.
+
+### Alert layout editor (Maple Watch)
+
+`msclassic/apps/hub/web/js/alert-layout.mjs` (`mountAlertLayout(root, { title, label, field, values, onSaved })`): one editor for how an alert is drawn (icon and key linked, place top/bottom/left/right/overlap, order, scale, text) with a live canvas preview. It is instantiated once per alert kind with its own saved layout: `field: "design"` (buff alerts, Buffs tab) and `field: "hpmpDesign"` (HP and MP alerts, Vitals tab), both stored by `POST /api/overlay` and drawn by MWatch with the same renderer (`AlertRender.Draw`). `reload()` re-reads the saved layout so two editors never overwrite each other.
+
+## Header icon buttons (`hdr-icon`)
+Menu tool buttons (Layout, Arrange, corner style, theme, Report) show only the glyph: `class="btn btn--ghost btn--sm hdr-icon"` plus `aria-label` and `title`. Size 2 rem square (32 px). Rows `.hdr-row--buttons/--cursor/--status` reflow by menu position and collapsed state; see `LAYOUT.md` "Header tools, narrow menus and section frames". Section body inset: one `--tile-pad`, nested sections and tab panels add none.
