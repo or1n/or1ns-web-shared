@@ -26,7 +26,7 @@ test("every Personal, Monoframe and MSClassic page references boot-prefs.js befo
   const root = join(here, "..", "..");
   const pages = [join(root, "monoframe", "index.html"), ...["planner", "resume", "invoices", "splitter", "home-inventory", "app-inventory"].map((a) => join(root, "personal", a, "index.html"))].filter(existsSync);
   const ms = join(root, "msclassic", "apps");
-  for (const d of [join(ms, "hub", "web")]) if (existsSync(d)) pages.push(...readdirSync(d).filter((f) => f.endsWith(".html")).map((f) => join(d, f)));
+  for (const d of [join(ms, "hub", "web"), join(ms, "maple-watch", "web")]) if (existsSync(d)) pages.push(...readdirSync(d).filter((f) => f.endsWith(".html")).map((f) => join(d, f)));
   for (const p of ["market/index.html", "nx-portfolio/index.html", "scroll-lab/index.html", "sin-builder/index.html", "sin-builder/planner.html", "sin-builder/workbook.html"]) if (existsSync(join(ms, p))) pages.push(join(ms, p));
   assert.ok(pages.length >= 1);
   for (const p of pages) {
