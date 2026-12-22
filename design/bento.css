@@ -38,4 +38,4 @@
 .bento-bar:not(.is-on) { display: none; }
 
 /* a plain wrapper that holds sections (a box an app fills later) is one full-width row, never a half-width cell; an explicit span (bento-layout.mjs) still wins */
-.bento-grid div:has(> .tile-surface) { grid-column: 1 / -1; }   /* any depth: a display:contents wrapper (#lab) can sit between the grid and the box */
+.bento-grid div:has(> .tile-surface):not(.tile-surface *) { grid-column: 1 / -1; }   /* never inside a section (an app's own inner grid, like Sin Builder's .bt cells, keeps its grid-area); any depth outside sections: a display:contents wrapper (#lab) can sit between the grid and the box */

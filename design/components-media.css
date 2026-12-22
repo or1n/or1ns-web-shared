@@ -41,3 +41,14 @@
 .ui-savestate { font-size: var(--text-sm); color: var(--muted); }
 .ui-savestate[data-state="saved"] { color: var(--good); }
 .ui-savestate[data-state="error"] { color: var(--bad); }
+
+/* .ui-auto-grid modifiers: --narrow packs small fields (text, key) into a card without clipping; --wide keeps whole cards 18rem or more, so a half-width section stacks them instead of squeezing sliders */
+.ui-auto-grid--narrow { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.ui-auto-grid--wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); align-items: start; }
+/* .ui-flow-grid: an editor panel whose blocks sit two (or more) across when the section is wide; full-width children carry .ui-flow-grid__full */
+.ui-flow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-3); align-items: start; }
+.ui-flow-grid > .ui-flow-grid__full { grid-column: 1 / -1; }
+/* .data-table--fit: a small table that fits its section (no 1200 px minimum, no sideways scroll); .ui-flow-grid--wide-first gives the first block twice the width */
+.data-table--fit { --table-min: 0; }
+.ui-flow-grid--wide-first { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+@media (min-width: 64rem) { .ui-flow-grid--wide-first { grid-template-columns: 2fr 1fr; } }
