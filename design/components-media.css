@@ -33,7 +33,7 @@
 .ui-pick__img { width: 2.5rem; height: 2.5rem; object-fit: contain; image-rendering: pixelated; }
 .ui-pick__name { font-size: var(--text-sm); font-weight: 600; line-height: 1.2; }
 .ui-pick__sub { font-size: var(--text-xs); color: var(--muted); }
-.ui-keycap { width: 6rem; text-align: center; font-family: var(--font-mono); font-weight: 700; cursor: pointer; }
+.ui-keycap { width: 10rem; max-inline-size: 100%; text-align: center; font-family: var(--font-mono); font-weight: 700; cursor: pointer; }
 .ui-stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); }
 .ui-stat { display: grid; gap: var(--space-1); padding: var(--space-3); border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); }
 .ui-stat__label { font-size: var(--text-xs); color: var(--muted); text-transform: uppercase; }

@@ -109,6 +109,7 @@ Generated from the first comment line and the exports of each file; read the fil
 | `inputs.mjs` | The shared controls layer. Every app gets it through shell.mjs (startControls), nothing to call per app: | `enhanceInputs`, `startControls` | none yet |
 | `layout-settle.mjs` | T15: keeps a container's content invisible (in place) until its layout stopped changing, so self-arranging grids and late-filled cards cause no layout shift. Markup: `data-settle-hold` on the container, `data-settle-keep` on children that stay visible (css in layout.css). The quiet clock starts only after the shared bento grid fires its `bento-packed` event (first pack done); then `data-settled` follows after `quietMs` (default 120, capped at 150) without a size or child change, hard cap `maxMs` (1500). It is a safety net: reserve sizes (min-height of late hosts) and set hidden/shown state in markup first. `packedEvent: ""` for a container without a bento grid. | `settleLayout` | `layout-settle.test.mjs` |
 | `item-icon.mjs` | E6: the one item/skill icon every app draws. Pictures come only from the hub's own game extract through /api/icon (never another site). | `iconSrc`, `iconOf`, `itemIcon` | `item-icon.test.mjs` |
+| `ui-icons.mjs` | Line icons for icon-only buttons; with the `ui-ib` button (pressed / off look) and the `ui-bufflist` / `ui-buffrow` dense list in `design/components-overlay.css`. | `uiIcon`, `ICON_NAMES` | `ui-icons.test.mjs` |
 | `item-link.mjs` | D6: the link from any app's item name to the hub's item page (/hub/item.html). One part, options not copies. | `itemHref`, `itemLink` | `item-link.test.mjs` |
 | `item-search.mjs` | Item search picker: type part of a name or id, pick a hit from the hub compact index (`/api/items/search`); accessible combobox, late replies dropped. | `mountItemSearch`, `searchItems` | `item-search.test.mjs` |
 | `item-pool.mjs` | Item pool picker: choose which items a scan covers, by clicking their icons in a sortable, filterable table. | `mountItemPool` | none yet |
@@ -195,6 +196,7 @@ Menu tool buttons (Layout, Arrange, corner style, theme, Report) show only the g
 | Stats | `.stats--compact` | narrower stat columns |
 
 | Overlay editor (frame, handles, aura list, property sections, session bar) | `.ui-overlay`, `.ui-overlay__frame`, `.ui-handle`, `.ui-readbox`, `.ui-aura-list`, `.ui-aura`, `.ui-prop`, `.ui-sessionbar` | WeakAura-style editor layout: screen frame with handles over a picture, list and property sections on the side, a session bar. CSS `design/components-overlay.css`; the hub's `web/js/overlay-*.mjs` call it. | `overlay-frame-math.test.mjs`, `overlay-store.test.mjs`, `overlay-presets.test.mjs` (hub) |
+| Editor extras | `.ui-topline` (save line stacked over the share chip), `.ui-parts`/`.ui-part` (parts in columns), `.ui-aura__pick`, `.ui-sound`, `.dlg--wide`/`.dlg-head`, `.ui-stagewrap[data-cta=top]`; in `design/components-overlay.css` |
 
 ## Canvas editing parts (group L, Maple Watch overlay editor; names are generic)
 
