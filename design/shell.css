@@ -76,7 +76,11 @@ html[data-shape="soft"] .tabs { overflow-x: auto; overflow-y: hidden; }
 .frame[data-collapsed="1"][data-nav] .tab { padding: 0; justify-content: center; width: 2.6rem; }
 .frame[data-collapsed="1"][data-nav] .app-link { justify-content: center; padding: .3rem; }
 .frame[data-collapsed="1"][data-nav] .topbar__actions { justify-content: center; }
-.frame[data-collapsed="1"][data-nav] .dots, .frame[data-collapsed="1"][data-nav] .cursor-size, .frame[data-collapsed="1"][data-nav] #site-actions { display: none; }
+.frame[data-collapsed="1"][data-nav] .dots:not(:has([data-lang-toggle], [data-storage])), .frame[data-collapsed="1"][data-nav] .cursor-size, .frame[data-collapsed="1"][data-nav] #site-actions { display: none; }
+/* collapsed rail keeps the language (and storage) buttons, one per row, short label only (storage stays in the expanded menu) */
+.frame[data-collapsed="1"][data-nav] .dots:has([data-lang-toggle], [data-storage]) { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); font-size: .75rem; }
+.frame[data-collapsed="1"][data-nav] .dots [data-lang-toggle] > .muted, .frame[data-collapsed="1"][data-nav] .dots [data-storage] { display: none; }
+.frame[data-collapsed="1"][data-nav] .dots .btn { min-width: 2rem; padding-inline: .2rem; justify-content: center; }
 .frame[data-collapsed="1"][data-nav] .by-maker { padding: .3rem .45rem; }
 
 @media (max-width: 760px) {
@@ -330,7 +334,8 @@ html[data-shell="minimal"] .topbar { background: transparent !important; border:
 .frame[data-collapsed="1"][data-nav] .hdr-row { flex-direction: column; flex-wrap: nowrap; gap: var(--space-2); }
 .frame[data-collapsed="1"][data-nav] .hdr-row--cursor .cursor-size { display: inline-flex !important; inline-size: 2.6rem; }
 .frame[data-collapsed="1"][data-nav] .hdr-row--cursor .cursor-size input[type=range] { inline-size: 2.4rem; }
-.frame[data-collapsed="1"][data-nav] .hdr-row--status { display: none; }
+.frame[data-collapsed="1"][data-nav] .hdr-row--status:not(:has([data-lang-toggle])) { display: none; }
+.frame[data-collapsed="1"][data-nav] .hdr-row--status:has([data-lang-toggle]) { display: flex; justify-content: center; }
 }
 /* Phone and narrow top strip: the controls are one wrapped row of icon cells, whatever the saved collapsed state */
 @media (max-width: 900px) {

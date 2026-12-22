@@ -12,6 +12,10 @@ export const SHELL = {
     moreSettings: "More settings: theme, auto refresh", light: "Light", dark: "Dark", theme: "Theme", look: "Look", sharp: "Sharp", soft: "Soft",
     personal: "Personal", planner: "Planner", resume: "Resume Builder", invoices: "Invoices and Quotes", splitter: "Expense Splitter",
     themeTip: "Light or dark, the same in every app", langTip: "Language of the apps: English or Dutch", langNow: "Language: English (click for Dutch)",
+    appInventory: "App Inventory", homeInventory: "Home Inventory", monoframe: "Monoframe", shape: "Shape", monoframeApps: "Monoframe apps", moreSettingsLabel: "More settings",
+    dotsOnLines: "Dots on graph lines", dotsTip: "Off: graphs are drawn as plain lines (hovering still shows each value)",
+    tipPlanner: "Planner: Tasks, lists and calendar", tipResume: "Resume Builder: CV in one or more pages", tipInvoices: "Invoices and Quotes: Invoices and quotes, ready to send",
+    tipSplitter: "Expense Splitter: Trip and event costs, split fairly", tipAppInventory: "App Inventory: Installed programs, sizes and updates", tipHomeInventory: "Home Inventory: Where everything is, room by room", tipMonoframe: "Monoframe: Design and photography",
     loading: "Loading…", empty: "Nothing here yet.", error: "Something went wrong. Try again.", retry: "Try again", saved: "Saved", copied: "Copied",
   },
   nl: {
@@ -23,6 +27,10 @@ export const SHELL = {
     moreSettings: "Meer instellingen: thema, automatisch verversen", light: "Licht", dark: "Donker", theme: "Thema", look: "Uiterlijk", sharp: "Scherp", soft: "Rond",
     personal: "Persoonlijk", planner: "Planner", resume: "Cv-bouwer", invoices: "Facturen en offertes", splitter: "Kosten delen",
     themeTip: "Licht of donker, in elke app hetzelfde", langTip: "Taal van de apps: Engels of Nederlands", langNow: "Taal: Nederlands (klik voor Engels)",
+    appInventory: "Appoverzicht", homeInventory: "Huisinventaris", monoframe: "Monoframe", shape: "Vorm", monoframeApps: "Monoframe-apps", moreSettingsLabel: "Meer instellingen",
+    dotsOnLines: "Stippen op grafieklijnen", dotsTip: "Uit: grafieken zijn gewone lijnen (de waarde verschijnt nog steeds bij aanwijzen)",
+    tipPlanner: "Planner: Taken, lijsten en agenda", tipResume: "Cv-bouwer: Cv op een of meer pagina's", tipInvoices: "Facturen en offertes: Facturen en offertes, klaar om te versturen",
+    tipSplitter: "Kosten delen: Reis- en evenementkosten, eerlijk verdeeld", tipAppInventory: "Appoverzicht: Geïnstalleerde programma's, grootte en updates", tipHomeInventory: "Huisinventaris: Waar alles staat, kamer voor kamer", tipMonoframe: "Monoframe: Ontwerp en fotografie",
     loading: "Laden…", empty: "Hier staat nog niets.", error: "Er ging iets mis. Probeer het opnieuw.", retry: "Opnieuw proberen", saved: "Opgeslagen", copied: "Gekopieerd",
   },
 };
