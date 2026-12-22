@@ -57,6 +57,11 @@ export function createI18n({ lang = "en", dicts, fallback = "en" }) {
     missing: () => [...gaps],
     num: (n, opts) => new Intl.NumberFormat(api.locale, opts).format(n),
     date: (d, opts = /** @type {Intl.DateTimeFormatOptions} */ ({ dateStyle: "medium" })) => new Intl.DateTimeFormat(api.locale, opts).format(d instanceof Date ? d : new Date(d)),
+    /** "11 months ago" / "2 dagen geleden" from a number of days (past), in the active language */
+    ago(days) {
+      const rf = new Intl.RelativeTimeFormat(api.locale, { numeric: "auto" });
+      return days < 1 ? rf.format(0, "day") : days < 45 ? rf.format(-Math.round(days), "day") : days < 600 ? rf.format(-Math.round(days / 30.4), "month") : rf.format(-Math.round(days / 365.25 * 10) / 10, "year");
+    },
     money: (n, currency = "EUR") => new Intl.NumberFormat(api.locale, { style: "currency", currency }).format(n),
   };
   return api;

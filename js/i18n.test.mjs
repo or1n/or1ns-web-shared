@@ -42,3 +42,13 @@ test("suite config: defaults and offered languages are valid", () => {
   }
   assert.deepEqual(SUITE_CONFIG.monoframe.langs, ["en", "nl"]); assert.deepEqual(SUITE_CONFIG.personal.langs, ["en", "nl"]);
 });
+
+test("ago(days) uses Intl.RelativeTimeFormat in the active language", async () => {
+  const { createI18n } = await import("./i18n.mjs");
+  const i = createI18n({ lang: "nl", dicts: { en: {}, nl: {} } });
+  assert.match(i.ago(100), /maanden geleden/);
+  assert.match(i.ago(3), /dagen geleden/);
+  i.setLang("en");
+  assert.equal(i.ago(100), "3 months ago");
+  assert.equal(i.ago(0), "today");
+});
