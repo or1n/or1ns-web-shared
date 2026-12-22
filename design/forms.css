@@ -166,3 +166,17 @@ input[type="date"].cell-input::-webkit-calendar-picker-indicator { opacity: 0.5;
 .input--num { width: 100%; text-align: right; }
 .icon-btn--danger:hover { color: var(--bad); }
 .tabs__divider { width: 1px; align-self: stretch; margin: var(--space-1) var(--space-2); background: var(--border); }
+
+/* ui-number: number box + slider (shared/js/number-field.mjs) */
+.ui-number { display: grid; gap: var(--space-1, .25rem); min-inline-size: 0; }
+.ui-number__row { display: flex; align-items: center; gap: var(--space-2, .5rem); }
+.ui-number__box { inline-size: 5.5rem; flex: none; text-align: end; font-variant-numeric: tabular-nums; }
+.ui-number__slider { flex: 1; min-inline-size: 4rem; }
+.ui-number__unit { color: var(--muted); font-size: .85em; }
+.ui-number__range { color: var(--muted); font-size: .75rem; }
+/* ui-anchor-grid: 3x3 anchor picker (shared/js/anchor-grid.mjs) */
+.ui-anchor-grid { display: inline-grid; grid-template-columns: repeat(3, 1.75rem); gap: 3px; padding: 4px; border: var(--border-w, 1px) solid var(--border); background: var(--panel-2); inline-size: max-content; }
+.ui-anchor-grid button { inline-size: 1.75rem; block-size: 1.75rem; padding: 0; border: var(--border-w, 1px) solid var(--border); background: transparent; cursor: pointer; }
+.ui-anchor-grid button:hover { background: color-mix(in srgb, transparent, var(--fg) var(--state-hover, 9%)); }
+.ui-anchor-grid button[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.ui-anchor-grid button:focus-visible { outline: var(--focus-w, 2px) solid var(--accent); outline-offset: 1px; }
