@@ -286,3 +286,10 @@ body[data-shell="fit"] { --text-xs: .75rem; }
 .ui-swatches > .ui-swatch--none { background: linear-gradient(135deg, transparent 45%, currentColor 45% 55%, transparent 55%); }
 .ui-swatches > .ui-swatch--own { inline-size: 36px; }
 .ui-swatches > .ui-swatch[aria-pressed="true"], .ui-swatches > .ui-swatch[data-on="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* ui-profiles: named saved set-ups (shared/js/saved-profiles.mjs): a name box with Save, then one row per profile */
+.ui-profiles { display: grid; gap: var(--space-2); align-content: start; border: var(--border-w) solid var(--border); padding: var(--space-3); margin-block-start: var(--space-3); }
+.ui-profiles h2 { margin: 0; font-size: var(--text-md, 1rem); }
+.ui-profiles .note { margin: 0; font-size: var(--text-xs); }
+.ui-profiles form, .ui-profiles li { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.ui-profiles .input { flex: 1 1 9rem; min-inline-size: 0; }
+.ui-profiles__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
