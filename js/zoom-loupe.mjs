@@ -18,6 +18,8 @@ export const toPicture = (v, px, py) => ({ x: (px - v.x) / v.z, y: (py - v.y) / 
 export function loupeRect(cx, cy, n, w, h) { const s = Math.min(n, w, h), x = clamp(Math.round(cx - s / 2), 0, Math.max(0, w - s)), y = clamp(Math.round(cy - s / 2), 0, Math.max(0, h - s)); return { x, y, s }; }
 /** Backing-store pixels per picture unit for a canvas w x h shown at zoom z: dpr x z, never a side over maxSide (memory and browser limits). */
 export const backingDensity = (dpr, z, w, h, maxSide = 4096) => (w > 0 && h > 0 ? Math.max(1, Math.min(dpr * z, maxSide / Math.max(w, h))) : dpr);
+/** A resize handle's size in canvas units so that on screen it is 30 % of the box's short side, never under 6 or over 11 px. */
+export const handleSize = (box, z) => Math.min(11, Math.max(6, Math.min(box.w, box.h) * z * 0.3)) / (z || 1);
 /** Zoom label: "1x", "2.5x". */
 export const zoomLabel = (v) => `${Math.round(v.z * 10) / 10}x`;
 

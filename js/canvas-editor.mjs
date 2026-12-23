@@ -5,7 +5,7 @@
 import { html, render, nothing, sty } from "./view.mjs";
 import { mountAspectFrame } from "./aspect-frame.mjs";
 import { bindCanvasSelect, itemHandles } from "./canvas-select-dom.mjs";
-import { initialView, zoomAt, panBy, zoomLabel, createLoupe, backingDensity } from "./zoom-loupe.mjs";
+import { initialView, zoomAt, panBy, zoomLabel, createLoupe, backingDensity, handleSize } from "./zoom-loupe.mjs";
 
 /** @param {HTMLElement} host
  * @param {{ aspect: () => number, refWidth?: () => number, picture?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void, paint?: (ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => void,
@@ -41,7 +41,7 @@ export function mountCanvasEditor(host, o) {
   const ctxOf = (c) => { const x = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d")); x.setTransform(drawn, 0, 0, drawn, 0, 0); return x; };
   function drawPic(force) { const n = performance.now(); if (!size.w || (!force && (!visible || document.hidden || n - picAt < (o.pictureMs?.() ?? 950)))) return; picAt = n; const c = ctxOf(pic); c.clearRect(0, 0, size.w, size.h); o.picture?.(c, size.w, size.h); }
   function drawInk(t) { if (!size.w) return; const c = ctxOf(ink); c.clearRect(0, 0, size.w, size.h); o.paint?.(c, size.w, size.h, t); }
-  const sx = (b) => sty(`left:${b.x}px;top:${b.y}px;width:${Math.max(1, b.w)}px;height:${Math.max(1, b.h)}px`);
+  const sx = (b) => sty(`left:${b.x}px;top:${b.y}px;width:${Math.max(1, b.w)}px;height:${Math.max(1, b.h)}px;--hs:${handleSize(b, view0.z)}px`);
   function view() {
     q = 0; items = o.items(size.w, size.h);
     render(html`${Object.entries(items).map(([id, it]) => html`<div class=${"ui-canvas-item" + (sel.includes(id) ? " is-selected" : "")} data-item=${id} data-tone=${it.tone || nothing} title=${it.label || id} ${sx(it.box)}>${sel.includes(id) ? html`<span class="ui-canvas-item__label">${it.label || id}</span>${it.locked ? nothing : itemHandles(id)}` : nothing}${it.inner ? html`<div class="ui-canvas-inner" ${sty(`left:${it.inner.box.x - it.box.x}px;top:${it.inner.box.y - it.box.y}px;width:${it.inner.box.w}px;height:${it.inner.box.h}px`)}><span>${it.inner.label}</span></div>` : nothing}</div>`)}
