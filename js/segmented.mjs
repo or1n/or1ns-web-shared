@@ -12,11 +12,12 @@ const rects = (list) => svg`<svg class="ui-seg__icon" viewBox="0 0 32 16" aria-h
 /** A small picture from rectangles [x, y, w, h, opacity?] on a 32 x 16 field, drawn in the button's text colour. */
 export const segIcon = (list) => rects(list);
 
-/** @param {{ label: string, value: any, options: { value: any, title: string, text?: string, icon?: any }[], onChange: (v: any) => void, showLabel?: boolean }} o */
-export function segmented({ label, value, options, onChange, showLabel = true }) {
+/** @param {{ label: string, value: any, options: { value: any, title: string, text?: string, icon?: any }[], onChange: (v: any) => void, showLabel?: boolean, caption?: boolean }} o */
+export function segmented({ label, value, options, onChange, showLabel = true, caption = false }) {
+  const chosen = caption ? options.find((o) => o.value === value) : null;
   const values = options.map((o) => o.value);
   const key = (e) => { const n = nextChoice(values, value, e.key); if (n === null) return; e.preventDefault(); if (n !== value) onChange(n); /** @type {HTMLElement} */ (e.currentTarget.parentElement?.children[values.indexOf(n)])?.focus(); };
   return html`<div class="ui-segfield">${showLabel ? html`<span class="ui-segfield__label">${label}</span>` : nothing}
     <div class="ui-seg ui-seg--icons" role="radiogroup" aria-label=${label}>${options.map((o) => html`<button type="button" class="btn" role="radio" aria-checked=${String(o.value === value)} aria-pressed=${String(o.value === value)}
-      tabindex=${o.value === value || (!values.includes(value) && o === options[0]) ? "0" : "-1"} title=${o.title} aria-label=${o.title} @click=${() => onChange(o.value)} @keydown=${key}>${o.icon ?? nothing}${o.text ? html`<span>${o.text}</span>` : nothing}</button>`)}</div></div>`;
+      tabindex=${o.value === value || (!values.includes(value) && o === options[0]) ? "0" : "-1"} title=${o.title} aria-label=${o.title} @click=${() => onChange(o.value)} @keydown=${key}>${o.icon ?? nothing}${o.text ? html`<span>${o.text}</span>` : nothing}</button>`)}</div>${chosen ? html`<span class="ui-segfield__caption">${chosen.title}</span>` : nothing}</div>`;
 }

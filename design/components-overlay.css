@@ -157,13 +157,13 @@
 body[data-shell="fit"] #site-footer, body[data-shell="fit"] .jump-nav { display: none; }
 body[data-shell="fit"] #watch-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)) !important; align-content: start; }
 body[data-shell="fit"] #watch-grid > :is(nav, #overlayHost, #sessionsHost) { grid-column: 1 / -1 !important; min-inline-size: 0; }
-body[data-shell="fit"][data-tab="preset"] #watch-grid { max-block-size: calc(100dvh - 1rem); overflow: auto; }
-/* Profile: the whole width, the preset on the left and the skills beside it on wide screens (the shared grid wraps the card body in .tile__body) */
-body[data-shell="fit"][data-tab="preset"] #watch-grid > #cPreset { grid-column: 1 / -1 !important; }
+body:not([data-tab="setup"]) #watch-grid > #cPreset { display: none; }
+/* The preset card under Setup: the whole width, the preset on the left and the skills beside it on wide screens (the shared grid wraps the card body in .tile__body) */
+body[data-shell="fit"][data-tab="setup"] #watch-grid > #cPreset { grid-column: 1 / -1 !important; }
 @media (min-width: 1280px) {
-  body[data-tab="preset"] #cPreset > .tile__body { display: grid; grid-template-columns: minmax(18rem, 1fr) minmax(0, 2fr); grid-template-rows: auto auto 1fr; gap: var(--space-3) var(--space-5); align-items: start; align-content: start; }
-  body[data-tab="preset"] #cPreset > .tile__body > :is(.row, .form-grid) { grid-column: 1; }
-  body[data-tab="preset"] #cPreset > .tile__body > #pskWrap { grid-column: 2; grid-row: 1 / span 3; min-inline-size: 0; }
+  body[data-tab="setup"] #cPreset > .tile__body { display: grid; grid-template-columns: minmax(18rem, 1fr) minmax(0, 2fr); grid-template-rows: auto auto 1fr; gap: var(--space-3) var(--space-5); align-items: start; align-content: start; }
+  body[data-tab="setup"] #cPreset > .tile__body > :is(.row, .form-grid) { grid-column: 1; }
+  body[data-tab="setup"] #cPreset > .tile__body > #pskWrap { grid-column: 2; grid-row: 1 / span 3; min-inline-size: 0; }
 }
 .ui-listhead { gap: var(--space-2); justify-content: flex-start; flex-wrap: wrap; }
 .ui-listhead h2 { margin: 0; font-size: var(--text-md, 1rem); margin-inline-end: auto; }
@@ -250,3 +250,31 @@ button.ui-ib.is-live { border-width: 2px; border-color: var(--bad, currentColor)
 .ui-cols:not(.ui-cols--studio):not(:has(> .ui-buffarea)) { grid-template-rows: auto minmax(14rem, 1fr); }
 .ui-cols:not(.ui-cols--studio):not(:has(> .ui-buffarea)) > :is(.ui-cols__a, .ui-cols__b) { contain: size; }
 @media (max-width: 1279px) { .ui-cols:not(.ui-cols--studio):not(:has(> .ui-buffarea)) > :is(.ui-cols__a, .ui-cols__b) { contain: none; } }
+/* Nothing is squeezed at any width: columns take their natural height and the page scrolls instead of each column keeping a small scroll box. */
+@media (min-width: 1280px) {
+  .ui-cols.ui-cols.ui-cols:not(.ui-cols--studio) { block-size: auto; grid-template-rows: auto auto; align-items: start; }
+  .ui-cols.ui-cols.ui-cols:not(.ui-cols--studio) > :is(.ui-cols__a, .ui-cols__b, .ui-cols__under),
+  .ui-cols.ui-cols.ui-cols:not(.ui-cols--studio) :is(.ui-cols__list, .ui-cols__fx, .ui-buffarea) { contain: none; overflow: visible; block-size: auto; max-block-size: none; }
+}
+/* First-run checklist (setup-steps.mjs) */
+.ui-steps h2 { margin: 0 0 var(--space-2); font-size: var(--text-md, 1rem); }
+.ui-steps ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.ui-steps li { counter-increment: step; display: grid; gap: 2px; padding: var(--space-2) var(--space-3); border: var(--border-w) solid var(--border); }
+.ui-steps li::before { content: counter(step); font-weight: 700; }
+.ui-steps li[data-state="next"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.ui-steps li[data-state="done"]::before { content: "\2713"; }
+.ui-steps span { font-size: var(--text-xs); color: var(--muted); }
+/* Chosen option in words under an icon choice; a row's actions behind one button; one look part open at a time. */
+.ui-segfield__caption { font-size: var(--text-xs); color: var(--muted); }
+.ui-rowmenu { position: relative; margin-inline-start: auto; }
+.ui-rowmenu > summary { list-style: none; min-inline-size: 2rem; min-block-size: 24px; cursor: pointer; }
+.ui-rowmenu > summary::-webkit-details-marker { display: none; }
+.ui-rowmenu > .row { position: absolute; z-index: 5; inset-inline-end: 0; flex-wrap: nowrap; gap: var(--space-1); padding: var(--space-2); background: var(--bg); border: var(--border-w) solid var(--border); }
+.ui-lookparts { display: grid; gap: var(--space-2); }
+.ui-lookpart { border: var(--border-w) solid var(--border); padding: var(--space-2) var(--space-3); }
+.ui-lookpart > summary { display: flex; justify-content: space-between; gap: var(--space-2); min-block-size: 24px; align-items: center; cursor: pointer; font-weight: 700; }
+.ui-lookpart > summary span { font-weight: 400; color: var(--muted); }
+.ui-lookpart[open] > summary { margin-block-end: var(--space-2); }
+/* Legibility floor in the overlay editor: nothing under 12 px, switches at least 24 px high (WCAG 2.5.8). */
+body[data-shell="fit"] { --text-xs: .75rem; }
+.ui-cols .sw > input { min-block-size: 24px; }
