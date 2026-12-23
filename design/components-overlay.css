@@ -218,7 +218,8 @@ button.ui-ib--danger { color: var(--bad, inherit); }
 button.ui-ib.is-live { border-width: 2px; border-color: var(--bad, currentColor); }
 
 /* ui-cols--studio: controls | preview and style | details; the page scrolls, nothing is squeezed (COMPONENTS.md "Studio columns") */
-.ui-cols.ui-cols--studio { grid-template-columns: minmax(13rem, 18rem) minmax(0, 36rem) minmax(17rem, 1fr); grid-template-rows: none; grid-template-areas: "a main b"; block-size: auto; align-items: start; padding-block: var(--space-1); }
+/* same three tracks and top edge as .ui-cols, so the preview does not move between tabs that use either */
+.ui-cols.ui-cols--studio { grid-template-columns: minmax(0, 1fr) var(--stage) minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "a main b"; block-size: auto; align-items: start; }
 .ui-cols.ui-cols--studio > * { display: grid; gap: var(--space-2); align-content: start; min-inline-size: 0; overflow: visible; }
 .ui-cols.ui-cols--studio .ui-section-card__basic { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 @media (max-width: 1279px) { .ui-cols.ui-cols--studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "main main" "a b"; } }
@@ -231,7 +232,7 @@ button.ui-ib.is-live { border-width: 2px; border-color: var(--bad, currentColor)
 .ui-seg__icon { inline-size: 32px; block-size: 16px; fill: currentColor; flex: none; }
 
 /* ui-fieldgrid: number rows side by side as room allows */
-.ui-fieldgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: var(--space-2) var(--space-3); align-items: end; }
+.ui-fieldgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: var(--space-2) var(--space-3); align-items: end; }
 
 /* ui-matrix: a row head and one column per part, so size, place and offsets line up */
 .ui-matrix { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: var(--space-2); align-items: center; grid-column: 1 / -1; }
@@ -256,7 +257,8 @@ button.ui-ib.is-live { border-width: 2px; border-color: var(--bad, currentColor)
   .ui-cols.ui-cols.ui-cols:not(.ui-cols--studio) > :is(.ui-cols__a, .ui-cols__b, .ui-cols__under),
   .ui-cols.ui-cols.ui-cols:not(.ui-cols--studio) :is(.ui-cols__list, .ui-cols__fx, .ui-buffarea) { contain: none; overflow: visible; block-size: auto; max-block-size: none; }
 }
-/* First-run checklist (setup-steps.mjs) */
+/* First-run checklist (setup-steps.mjs); inside a side column the steps stack two by two */
+.ui-cols__a .ui-steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ui-steps h2 { margin: 0 0 var(--space-2); font-size: var(--text-md, 1rem); }
 .ui-steps ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; counter-reset: step; }
 .ui-steps li { counter-increment: step; display: grid; gap: 2px; padding: var(--space-2) var(--space-3); border: var(--border-w) solid var(--border); }
@@ -278,3 +280,9 @@ button.ui-ib.is-live { border-width: 2px; border-color: var(--bad, currentColor)
 /* Legibility floor in the overlay editor: nothing under 12 px, switches at least 24 px high (WCAG 2.5.8). */
 body[data-shell="fit"] { --text-xs: .75rem; }
 .ui-cols .sw > input { min-block-size: 24px; }
+/* ui-swatches: a colour picked from squares (shared/js/swatch-field.mjs); the pressed one has the accent ring */
+.ui-swatches { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.ui-swatches > .ui-swatch { inline-size: 26px; block-size: 26px; min-block-size: 0; padding: 0; border: var(--border-w) solid var(--border); border-radius: var(--radius-sm, 4px); background: var(--swatch, transparent); cursor: pointer; }
+.ui-swatches > .ui-swatch--none { background: linear-gradient(135deg, transparent 45%, currentColor 45% 55%, transparent 55%); }
+.ui-swatches > .ui-swatch--own { inline-size: 36px; }
+.ui-swatches > .ui-swatch[aria-pressed="true"], .ui-swatches > .ui-swatch[data-on="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
