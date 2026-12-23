@@ -15,3 +15,11 @@ test("pan is clamped; reset is the initial view; label", () => {
 test("loupe square stays inside the picture", () => {
   assert.deepEqual(loupeRect(0, 0, 24, 100, 100), { x: 0, y: 0, s: 24 }); assert.deepEqual(loupeRect(100, 100, 24, 100, 100), { x: 76, y: 76, s: 24 }); assert.equal(loupeRect(5, 5, 24, 10, 10).s, 10);
 });
+
+test("the backing store follows the zoom up to a largest side", async () => {
+  const { backingDensity } = await import("./zoom-loupe.mjs");
+  assert.equal(backingDensity(1.5, 1, 700, 400), 1.5);
+  assert.equal(backingDensity(1.5, 4, 700, 400), 4096 / 700);
+  assert.equal(backingDensity(2, 2, 500, 300), 4);
+  assert.equal(backingDensity(2, 4, 0, 0), 2);
+});

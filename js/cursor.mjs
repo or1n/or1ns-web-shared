@@ -126,6 +126,8 @@ export async function initCursor(options = {}) {
   const box = document.createElement("div");   // sheet mode: one background image, moved with background-position
   if (sheetUrl) { img.hidden = true; box.style.backgroundImage = `url("${sheetUrl}")`; box.style.backgroundRepeat = "no-repeat"; el.appendChild(box); }
   document.body.appendChild(el);
+  // Moving the element (into or out of a dialog) closes its popover, which hides it: every move goes through here.
+  const moveTo = (h) => { if (el.parentNode !== h) h.appendChild(el); if (el.popover && !el.matches(":popover-open")) { try { el.showPopover(); } catch {} } };
   // Always in front (mandatory): the cursor lives in the browser's top layer, and goes back on top
   // whenever a dialog, menu, tooltip or picker opens there after it.
   if (typeof el.showPopover === "function") {
@@ -229,7 +231,7 @@ export async function initCursor(options = {}) {
     if (e.pointerType !== "mouse") { hideSprite(); return; }
     x = e.clientX; y = e.clientY; over = e.target; shown = true; lastEvent = e;
     // a dialog that closed may still hold the cursor (it then stays invisible): move it back out
-    const ph = el.parentNode; if (!el.isConnected || (/** @type {Element} */ (ph)?.tagName === "DIALOG" && !/** @type {HTMLDetailsElement} */ (ph).open)) (([...document.querySelectorAll("dialog[open]")].pop()) || document.body).appendChild(el);
+    const ph = el.parentNode; moveTo(!el.isConnected || (/** @type {Element} */ (ph)?.tagName === "DIALOG" && !/** @type {HTMLDetailsElement} */ (ph).open) ? host() : /** @type {HTMLElement} */ (ph));
     decide();
     place();
   }, { passive: true });
@@ -280,13 +282,12 @@ export async function initCursor(options = {}) {
   // A modal dialog sits in the browser's top layer: the cursor moves into it while it is open.
   const host = () => [...document.querySelectorAll("dialog[open]")].pop() || document.body;
   new MutationObserver(() => {
-    const h = host();
-    if (el.parentNode !== h) h.appendChild(el);
+    moveTo(host());
     if (shown) decide();
   }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["aria-busy", "aria-disabled", "disabled", "data-loading", "open"] });
 
   // also when a dialog closes without its open attribute being seen (close() from script)
-  document.addEventListener("close", () => { const h = host(); if (el.parentNode !== h) h.appendChild(el); if (shown) decide(); }, true);
+  document.addEventListener("close", () => { moveTo(host()); if (shown) decide(); }, true);
 
   el.hidden = true;
   syncNative();
