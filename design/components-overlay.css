@@ -293,3 +293,47 @@ body[data-shell="fit"] { --text-xs: .75rem; }
 .ui-profiles form, .ui-profiles li { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .ui-profiles .input { flex: 1 1 9rem; min-inline-size: 0; }
 .ui-profiles__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+/* a group of ticks in three even columns */
+.ui-cols .ui-checks.ui-checks--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* ui-grouphead: a group's title with its small number boxes on the same line (groupHead in shared/js/number-field.mjs) */
+.ui-grouphead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ui-grouphead h3 { margin: 0; margin-inline-end: auto; font-size: var(--text-md, 1rem); }
+.ui-grouphead__label, .ui-grouphead label { font-size: var(--text-xs); color: var(--muted); }
+.ui-grouphead label { display: inline-flex; align-items: center; gap: var(--space-1); }
+.ui-grouphead .input { inline-size: 3.25rem; min-block-size: 24px; padding-block: 0; font-size: var(--text-xs); }
+/* ui-fieldgrid--3: three even columns (number rows, short choices); --top lines up choices of different height by their labels */
+.ui-fieldgrid.ui-fieldgrid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ui-fieldgrid.ui-fieldgrid--top { align-items: start; }
+.ui-center { display: flex; justify-content: center; }
+/* in the editor columns the reset button is a small arrow at the label's right, so it never lies over a label */
+.ui-cols .ui-field-row:not(.ui-matrix .ui-field-row) .ui-number__label { padding-inline-end: 26px; }
+.ui-cols .ui-field-row__reset { font-size: 0; min-inline-size: 24px; min-block-size: 22px; padding-inline: 0; }
+.ui-cols .ui-field-row__reset::after { content: "\21BA"; font-size: var(--text-sm, .875rem); }
+.ui-fieldgrid--3 .ui-seg--icons > .btn { padding-inline: 6px; }
+/* a card's own section of controls takes the whole width: one choice per line, its buttons side by side from the left */
+.ui-cols__b .ui-section-card__basic > :is(.field, section) { grid-column: 1 / -1; }
+.ui-cols__b .ui-section-card__basic > section .row { justify-content: flex-start; }
+.ui-fieldgrid.ui-fieldgrid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* ui-group: one frame around a titled part of a card, the title inside it; the ticks in it need no frame of their own */
+.ui-group { display: grid; gap: var(--space-2); border: var(--border-w) solid var(--border); padding: var(--space-2) var(--space-3); }
+.ui-group .ui-checks { border: 0; padding: 0; }
+/* ui-cols--stack: the same three tracks, each column stacking its own parts, so a section that opens in one column never moves another */
+.ui-cols.ui-cols.ui-cols.ui-cols--stack { grid-template-columns: minmax(0, 1fr) var(--stage) minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "a main b"; block-size: auto; align-items: start; }
+.ui-cols.ui-cols.ui-cols.ui-cols--stack > * { display: flex; flex-direction: column; gap: var(--space-3); min-inline-size: 0; contain: none; overflow: visible; block-size: auto; max-block-size: none; }
+.ui-cols.ui-cols--stack .ui-buffarea { grid-area: auto; overflow: visible; }
+.ui-cols.ui-cols--stack .ui-profiles { margin-block-start: 0; }
+/* ui-menu: a row's actions, opened in the top layer by shared/js/row-menu.mjs */
+.ui-menu { position: fixed; inset: auto; margin: 0; flex-wrap: nowrap; gap: var(--space-1); padding: var(--space-2); background: var(--bg); color: var(--fg); border: var(--border-w) solid var(--accent); box-shadow: 0 4px 16px color-mix(in srgb, #000 45%, transparent); }
+.ui-menu:popover-open { display: flex; }
+/* Which buffs to track: one card like its neighbours. The blocks inside it lose their own frame, and a tracked buff is marked like a chosen alert. */
+.ui-cols .ui-buffarea { gap: var(--space-2); padding: var(--space-3); }
+.ui-cols .ui-buffarea section.tile-surface.tile-surface.tile-surface { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; margin: 0; }
+.ui-cols .ui-buffarea__head { align-items: center; }
+.ui-cols .ui-buffarea__head summary { list-style: none; min-block-size: 24px; }
+.ui-cols .ui-buffarea__head summary::-webkit-details-marker { display: none; }
+.ui-cols .ui-buffarea__head details[open] summary { border-color: var(--accent); margin-block-end: var(--space-2); }
+.ui-cols .ui-bufflist { gap: var(--space-2); }
+.ui-cols .ui-buffrow { gap: var(--space-1); padding: var(--space-2); border-radius: 0; background: var(--panel-2); }
+.ui-cols .ui-buffrow:not(.is-off) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.ui-cols .ui-buffrow__line { gap: var(--space-1); }
+.ui-cols .ui-bufflist { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }   /* room for the key, three switches and the time without cutting it */

@@ -131,3 +131,5 @@ For every `.tile-surface` that is visible: it has a `.tile__head` as a direct ch
 - A grid track that holds a table or wide content is `minmax(0, 1fr)`, never `1fr` or `auto`, or the page scrolls sideways.
 - Forms are grids (`.form-grid`, `.ui-flow-grid`), fields aligned in columns.
 - Bento tabs are ordered so the column heights balance (no empty gap beside a tall block); check at 1440 and 1920.
+
+- Columns are independent: a section that opens or grows in one column must never move the content of another (use `.ui-cols--stack` or `--studio`, never one shared grid row under several columns).
