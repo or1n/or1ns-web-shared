@@ -16,6 +16,8 @@ export const panBy = (v, dx, dy, size) => fitView({ ...v, x: v.x + dx, y: v.y + 
 /** Frame px of the view to picture px (what is under the pointer). */
 export const toPicture = (v, px, py) => ({ x: (px - v.x) / v.z, y: (py - v.y) / v.z });
 export function loupeRect(cx, cy, n, w, h) { const s = Math.min(n, w, h), x = clamp(Math.round(cx - s / 2), 0, Math.max(0, w - s)), y = clamp(Math.round(cy - s / 2), 0, Math.max(0, h - s)); return { x, y, s }; }
+/** Backing-store pixels per picture unit for a canvas w x h shown at zoom z: dpr x z, never a side over maxSide (memory and browser limits). */
+export const backingDensity = (dpr, z, w, h, maxSide = 4096) => (w > 0 && h > 0 ? Math.max(1, Math.min(dpr * z, maxSide / Math.max(w, h))) : dpr);
 /** Zoom label: "1x", "2.5x". */
 export const zoomLabel = (v) => `${Math.round(v.z * 10) / 10}x`;
 

@@ -5,7 +5,7 @@
 import { html, render, nothing, sty } from "./view.mjs";
 import { mountAspectFrame } from "./aspect-frame.mjs";
 import { bindCanvasSelect, itemHandles } from "./canvas-select-dom.mjs";
-import { initialView, zoomAt, panBy, zoomLabel, createLoupe } from "./zoom-loupe.mjs";
+import { initialView, zoomAt, panBy, zoomLabel, createLoupe, backingDensity } from "./zoom-loupe.mjs";
 
 /** @param {HTMLElement} host
  * @param {{ aspect: () => number, refWidth?: () => number, picture?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void, paint?: (ctx: CanvasRenderingContext2D, w: number, h: number, t: number) => void,
@@ -29,11 +29,16 @@ export function mountCanvasEditor(host, o) {
   const gaps = (b) => ` · to the edges: left ${Math.round(b.x)}, right ${Math.round(size.w - b.x - b.w)}, top ${Math.round(b.y)}, bottom ${Math.round(size.h - b.y - b.h)} px`;
   const pct = (b) => `x ${Math.round(b.x)} px (${(b.x / size.w * 100).toFixed(1)} %), y ${Math.round(b.y)} px (${(b.y / size.h * 100).toFixed(1)} %), ${Math.round(b.w)} x ${Math.round(b.h)} px (${(b.w / size.w * 100).toFixed(1)} x ${(b.h / size.h * 100).toFixed(1)} %)`;
   const tools = o.zoom ? document.createElement("div") : null; if (tools) { tools.className = "ui-canvas__zoom"; frame.append(tools); }
-  const applyView = () => { stage.style.transform = `translate(${view0.x}px, ${view0.y}px) scale(${view0.z})`; if (tools) render(html`<span role="status">Zoom ${zoomLabel(view0)}</span><button type="button" class="btn btn--sm" ?disabled=${view0.z === 1} @click=${() => { view0 = initialView(); applyView(); }}>Reset zoom</button>`, tools); };
+  let drawn = 1, sharpen = 0;
+  /** After the zoom changes, draw once more at the new density (next frame, so a wheel burst costs one redraw). */
+  const resharpen = () => { if (sharpen) return; sharpen = requestAnimationFrame(() => { sharpen = 0; if (!size.w || density() === drawn) return; resizeCanvases(); drawPic(true); drawInk(last / 1000); }); };
+  const applyView = () => { resharpen(); stage.style.transform = `translate(${view0.x}px, ${view0.y}px) scale(${view0.z})`; if (tools) render(html`<span role="status">Zoom ${zoomLabel(view0)}</span><button type="button" class="btn btn--sm" ?disabled=${view0.z === 1} @click=${() => { view0 = initialView(); applyView(); }}>Reset zoom</button>`, tools); };
   let items = /** @type {ReturnType<typeof o.items>} */ ({}), sel = /** @type {string[]} */ ([]), visible = true, picAt = 0, last = 0, raf = 0, q = 0, guides = /** @type {any[]} */ ([]), marq = /** @type {any} */ (null);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, still = () => reduce && !o.motion?.(), dpr = () => Math.min(2, devicePixelRatio || 1);
-  function resizeCanvases() { const d = dpr(); for (const c of [pic, ink]) { c.width = Math.max(2, Math.round(size.w * d)); c.height = Math.max(2, Math.round(size.h * d)); } picAt = 0; }
-  const ctxOf = (c) => { const x = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d")); x.setTransform(dpr(), 0, 0, dpr(), 0, 0); return x; };
+  // backing pixels per picture unit: follows the zoom, so zoomed pictures are drawn again in real detail instead of being stretched
+  const density = () => backingDensity(dpr(), view0.z, size.w, size.h);
+  function resizeCanvases() { const d = density(); drawn = d; for (const c of [pic, ink]) { c.width = Math.max(2, Math.round(size.w * d)); c.height = Math.max(2, Math.round(size.h * d)); } picAt = 0; }
+  const ctxOf = (c) => { const x = /** @type {CanvasRenderingContext2D} */ (c.getContext("2d")); x.setTransform(drawn, 0, 0, drawn, 0, 0); return x; };
   function drawPic(force) { const n = performance.now(); if (!size.w || (!force && (!visible || document.hidden || n - picAt < (o.pictureMs?.() ?? 950)))) return; picAt = n; const c = ctxOf(pic); c.clearRect(0, 0, size.w, size.h); o.picture?.(c, size.w, size.h); }
   function drawInk(t) { if (!size.w) return; const c = ctxOf(ink); c.clearRect(0, 0, size.w, size.h); o.paint?.(c, size.w, size.h, t); }
   const sx = (b) => sty(`left:${b.x}px;top:${b.y}px;width:${Math.max(1, b.w)}px;height:${Math.max(1, b.h)}px`);
