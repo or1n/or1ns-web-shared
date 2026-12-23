@@ -207,6 +207,8 @@ Menu tool buttons (Layout, Arrange, corner style, theme, Report) show only the g
 | Overlay editor (frame, handles, aura list, property sections, session bar) | `.ui-overlay`, `.ui-overlay__frame`, `.ui-handle`, `.ui-readbox`, `.ui-aura-list`, `.ui-aura`, `.ui-prop`, `.ui-sessionbar` | WeakAura-style editor layout: screen frame with handles over a picture, list and property sections on the side, a session bar. CSS `design/components-overlay.css`; the hub's `web/js/overlay-*.mjs` call it. | `overlay-frame-math.test.mjs`, `overlay-store.test.mjs`, `overlay-presets.test.mjs` (hub) |
 | Editor extras | `.ui-topline` (save line stacked over the share chip), `.ui-parts`/`.ui-part` (parts in columns), `.ui-aura__pick`, `.ui-sound`, `.dlg--wide`/`.dlg-head`, `.ui-stagewrap[data-cta=top]`; in `design/components-overlay.css` |
 
+`canvas-text.mjs` (`drawFxText`, `measureFxText`): sharp canvas lettering in a real font with an optional dark outline, drop shadow and glow; `y` is the top of the digits and `size` their height. Test `canvas-text.test.mjs`.
+
 ## Canvas editing parts (group L, Maple Watch overlay editor; names are generic)
 
 CSS in `design/components-canvas.css` (loaded by `ui.css`): `.ui-canvas`, `.ui-canvas-item` (+ `.is-selected`, `__label`), `.ui-canvas-handle`, `.ui-canvas-guide`, `.ui-aspect-host`, `.ui-aspect-frame`, `.ui-aspect-tools`, `.ui-section-card` (+ `__head`, `__title`, `__hint`, `__basic`, `__advanced`, `__toggle`), `.ui-field-row` (+ `__reset`).
