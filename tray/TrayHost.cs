@@ -24,7 +24,7 @@ public sealed class TrayHost : IDisposable
         ui2 = new DispatcherQueueWrapper(Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread());
         foreach (var s in cfg.Servers) { var r = new ServerRunner(s, cfg.Root, logDir); r.Changed += () => ui2.Q.TryEnqueue(Refresh); runners.Add(r); }
         // No library menu: a left or right click shows our own native menu exactly at the pointer (NativeMenu.cs)
-        var show = new Cmd(() => { if (menu != null) NativeMenu.Show(owner, menu); });
+        var show = new Cmd(() => { if (menu != null) NativeMenu.Show; });
         icon = new TaskbarIcon { ToolTipText = cfg.Label, NoLeftClickDelay = true, LeftClickCommand = show, RightClickCommand = show };
         var ico = Path.Combine(AppContext.BaseDirectory, "Assets", cfg.Suite + ".ico");   // msclassic.ico, personal.ico, monoframe.ico
         if (File.Exists(ico)) icon.Icon = new System.Drawing.Icon(ico);

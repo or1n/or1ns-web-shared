@@ -1,4 +1,4 @@
-// The one place that says where the MSClassic hub is, for every page of every suite (roadmap G6).
+// The one place that says where the MSClassic hub is, for every page of every suite.
 // Order: a <meta name="hub-origin" content="https://hub.example"> on the page (a domain or reverse proxy later), else the hub's own
 // port on this page's machine name (127.0.0.1, localhost, *.localhost or a NAS name). The port must equal shared/apps.json suites.msclassic.port;
 // shared/js/hub-origin.test.mjs checks that, so changing the port in apps.json fails the test until this is updated.

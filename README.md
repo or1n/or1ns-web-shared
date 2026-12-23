@@ -64,7 +64,7 @@ The circle loader with percent, time left and what the server is doing.
 - Big tables drawn in chunks with keyed rows.
 - Light and dark themes, plus one theme per suite (MSClassic, Personal, Monoframe) set in code in `js/suite-config.mjs` (colours, density, motion, menu position, width mode), with a test that fails on a missing token or low contrast. Visitors only choose light or dark, the menu position and the corner style.
 - Loading and caching: `js/data-cache.mjs` (stale-while-revalidate, versioned, size-capped), `js/prefetch-queue.mjs` (idle, one at a time) and `js/lazy-section.mjs` (sections that load on first open or in the background, with % and time left).
-- Responsive layout from shared tokens (`design/layout-tokens.css`): page cap, fluid gutters, readable text measure, container queries that follow the menu position. See `LAYOUT.md`; component catalog in `COMPONENTS.md`.
+- Responsive layout from shared tokens (`design/layout-tokens.css`): page cap, fluid gutters, readable text measure, container queries that follow the menu position.
 
 ### Loading and feedback
 - A loader overlay with a bar, percentage and time left, based on the average of finished steps.
@@ -85,7 +85,6 @@ The circle loader with percent, time left and what the server is doing.
 ## Quick start
 1. Link the design CSS (`design/ui.css`) and call `initShell({ appId: "your-app" })` from `js/shell.mjs`.
 2. Use the shared parts (tables, inputs, dialogs, loader) instead of writing your own.
-3. Every option is listed in [UI-DATABASE.md](UI-DATABASE.md).
 
 ## Layout
 - `design/*.css`: tokens, layout, components, forms, themes, site kit; `design/cursors/`: the cursor frames and one sprite sheet.
@@ -113,7 +112,6 @@ The circle loader with percent, time left and what the server is doing.
 [SECURITY.md](SECURITY.md) here, and the workspace policy in the umbrella repo.
 
 ## More
-Full guide (folder map, options, rules for contributing): [docs/GUIDE.md](docs/GUIDE.md). Caching, cursor and first paint details: the "Speed" and "Cursor never disappears" sections of [UI-DATABASE.md](UI-DATABASE.md).
 
 - live-reload.mjs: the first /__build check now waits until the page has loaded plus one interval, so it no longer competes with the page's first requests.
 
@@ -140,4 +138,4 @@ How a page starts with this library, and the story every repo tells (server hold
 ![Backup, export and import](docs/diagrams/backup-export-import.svg)
 
 ## Loading speed
-Served HTML gets a generated modulepreload list and a Speculation-Rules header; layout choices live in the small `suite_ui` cookie. See `docs/PERFORMANCE.md`.
+Served HTML gets a generated modulepreload list and a Speculation-Rules header; layout choices live in the small `suite_ui` cookie.

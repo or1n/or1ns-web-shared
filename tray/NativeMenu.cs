@@ -39,7 +39,7 @@ static class NativeMenu
         GetCursorPos(out var p);
         SetForegroundWindow(owner);   // without this the menu does not close when you click elsewhere
         var chosen = TrackPopupMenuEx(menu, TPM_RIGHTBUTTON | TPM_RETURNCMD | TPM_NONOTIFY | TPM_BOTTOMALIGN, p.X, p.Y, owner, IntPtr.Zero);
-        PostMessageW(owner, 0, IntPtr.Zero, IntPtr.Zero);   // WM_NULL: lets the menu close properly
+        PostMessageW;   // WM_NULL: lets the menu close properly
         DestroyMenu(menu);
         if (chosen > 0 && actions.TryGetValue(chosen, out var cmd)) cmd.Execute(null);
     }
