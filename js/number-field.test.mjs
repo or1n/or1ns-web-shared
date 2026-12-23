@@ -19,3 +19,9 @@ test("typed text", () => {
   assert.equal(parseTyped("", o), null); assert.equal(parseTyped("-", o), null); assert.equal(parseTyped("1.", o), null); assert.equal(parseTyped("abc", o), null);
   assert.equal(parseTyped("-5", { min: -50, max: 50 }), -5);
 });
+
+test("typing is applied only once the number is inside the limits", async () => {
+  const { liveTyped } = await import("./number-field.mjs");
+  const o = { min: 5, max: 100 };
+  assert.equal(liveTyped("3", o), null); assert.equal(liveTyped("30", o), 30); assert.equal(liveTyped("300", o), null); assert.equal(liveTyped("-", o), null); assert.equal(liveTyped("7,5", o), 7.5);
+});

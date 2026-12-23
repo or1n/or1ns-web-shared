@@ -66,3 +66,6 @@
    contain-intrinsic-size keeps the scrollbar steady (auto remembers the real size once seen). Use on a list wrapper or a section. */
 .ui-defer { content-visibility: auto; contain-intrinsic-size: auto 600px; }
 .ui-defer--row { contain-intrinsic-size: auto 48px; }
+/* one line of choices scrolled sideways, so a long list never makes the page taller (shared/js/wheel-row.mjs) */
+.ui-pick-grid.ui-pick-grid--row { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 6.5rem; max-height: none; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
+.ui-pick-grid--row > .ui-pick { scroll-snap-align: start; align-content: start; }

@@ -8,6 +8,8 @@
 .bento-grid > * { min-width: 0; }
 /* true bento: blocks touch, no empty room between them; one shared line marks where one ends and the next begins (borders overlap, never doubled) */
 .bento-grid { gap: 0 !important; }   /* wins over any app or view gap: blocks always touch */
+/* the shared line of the last column and the last row lies 1 line outside its track: keep that room inside the grid, or a clipping grid cuts it */
+.bento-grid.bento-grid { padding-inline-end: var(--border-w, 1px); padding-block-end: var(--border-w, 1px); }
 .bento-grid > :is(.tile-surface, .card, section, details) { margin: 0 calc(-1 * var(--border-w, 1px)) calc(-1 * var(--border-w, 1px)) 0; border-radius: 0; }
 @container page (max-width: 56rem) { .bento-grid { --bento-cols: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); } .bento-grid > * { grid-column: span min(var(--bento-span, 1), 2) !important; } }
 @container page (max-width: 35rem) { .bento-grid { --bento-cols: 1; grid-template-columns: minmax(0, 1fr); } .bento-grid > * { grid-column: span 1 !important; } }
