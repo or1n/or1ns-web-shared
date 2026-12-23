@@ -25,6 +25,8 @@ Rules that follow from it:
 
 ## 2. Layout and look
 
+- Never squeeze a column into a small scroll box to avoid page scroll: show the content and let the page scroll (at 4K the page should fit).
+
 - Colours, spacing, type and radii come from tokens (`design/tokens.css`, `themes/maplestory.css`). No raw colours or inline `style=` (the ratchets `rawColors` and `inlineStyles` only go down).
 - One page frame (`--frame-max`), one left menu, dark mode first. Screenshots are dark, menu on the left.
 - Game art: the game's own extract only, whole-number scaling, `image-rendering: pixelated`.
@@ -34,6 +36,8 @@ Rules that follow from it:
 - Accessible: real buttons and links, labels on every input, visible focus, `aria-label` on icon buttons, no information by colour alone, `prefers-reduced-motion` respected.
 
 ## 3. Feedback
+
+A click that deletes or zeroes something can be taken back (undo toast) or is confirmed first. A status area shows one state at a time and only the buttons that work in it.
 
 Every wait, selection, change and add shows what is happening: a step, a percent, the time left and what the back end does. Nothing changes silently. Errors say what failed and what to do.
 
