@@ -1,43 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 837 400" width="837" height="400" role="img" aria-label="What the server holds and what the browser holds" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 837 392" width="837" height="392" role="img" aria-label="What the server holds and what the browser holds" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
 <title>What the server holds and what the browser holds</title>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa7b4"/></marker></defs>
-<rect width="837" height="400" rx="14" fill="#0d1117"/>
+<rect width="837" height="392" rx="14" fill="#0d1117"/>
 <text x="30" y="36" fill="#f0f6fc" font-size="19" font-weight="700">What the server holds and what the browser holds</text>
 <text x="30" y="58" fill="#8b949e" font-size="13">Data and maths stay on the server; the page only draws</text>
 <path d="M209 166L330.8 166" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M543.8 166L608.4 166L608.4 156L622.4 156" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M543.8 280L608.4 280L608.4 166L622.4 166" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-start="url(#a)"/>
-<path d="M209 280L330.8 280" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-start="url(#a)"/>
-<path d="M714.4 242L714.4 204" fill="none" stroke="#f85149" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M543.8 166L608.4 166L608.4 161L622.4 161" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M543.8 272L608.4 272L608.4 171L622.4 171" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-start="url(#a)"/>
+<path d="M209 272L330.8 272" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-start="url(#a)"/>
 <rect x="30" y="128" width="179" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="42" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">Server holds</text>
 <text x="42" y="173" fill="#8b949e" font-size="12">database (node:sqlite)</text>
 <text x="42" y="189" fill="#8b949e" font-size="12">all formulas and totals</text>
-<rect x="30" y="242" width="179" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="42" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">Server checks</text>
-<text x="42" y="287" fill="#8b949e" font-size="12">write shape gate</text>
-<text x="42" y="303" fill="#8b949e" font-size="12">paging and field caps</text>
+<rect x="30" y="234" width="179" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="42" y="257" fill="#f0f6fc" font-size="13.5" font-weight="700">Server checks</text>
+<text x="42" y="279" fill="#8b949e" font-size="12">write shape gate</text>
+<text x="42" y="295" fill="#8b949e" font-size="12">paging and field caps</text>
 <rect x="330.76" y="128" width="213" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="342.76" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">API answer</text>
 <text x="342.76" y="173" fill="#8b949e" font-size="12">only declared fields</text>
 <text x="342.76" y="189" fill="#8b949e" font-size="12">paged, capped, ETag</text>
-<rect x="330.76" y="242" width="213" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="342.76" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">Preferences</text>
-<text x="342.76" y="287" fill="#8b949e" font-size="12">localStorage for first paint</text>
-<text x="342.76" y="303" fill="#8b949e" font-size="12">hub copy is the truth</text>
+<rect x="330.76" y="234" width="213" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="342.76" y="257" fill="#f0f6fc" font-size="13.5" font-weight="700">Preferences</text>
+<text x="342.76" y="279" fill="#8b949e" font-size="12">localStorage for first paint</text>
+<text x="342.76" y="295" fill="#8b949e" font-size="12">hub copy is the truth</text>
 <rect x="622.4" y="128" width="184" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="634.4" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">Browser holds</text>
 <text x="634.4" y="173" fill="#8b949e" font-size="12">layout and theme cache</text>
 <text x="634.4" y="189" fill="#8b949e" font-size="12">the current page view</text>
-<rect x="622.4" y="242" width="184" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="634.4" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">Browser never holds</text>
-<text x="634.4" y="287" fill="#8b949e" font-size="12">raw captures, tokens</text>
-<text x="634.4" y="303" fill="#8b949e" font-size="12">other people's data</text>
+<rect x="622.4" y="234" width="184" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="634.4" y="257" fill="#f0f6fc" font-size="13.5" font-weight="700">Browser never holds</text>
+<text x="634.4" y="279" fill="#8b949e" font-size="12">raw captures, tokens</text>
+<text x="634.4" y="295" fill="#8b949e" font-size="12">other people's data</text>
 <rect data-role="label" x="253" y="157" width="35" height="16" rx="4" fill="#0d1117"/><text x="270" y="169" text-anchor="middle" fill="#c9d1d9" font-size="11">read</text>
 <rect data-role="label" x="559" y="157" width="35" height="16" rx="4" fill="#0d1117"/><text x="576" y="169" text-anchor="middle" fill="#c9d1d9" font-size="11">JSON</text>
-<rect data-role="label" x="231" y="271" width="78" height="16" rx="4" fill="#0d1117"/><text x="270" y="283" text-anchor="middle" fill="#c9d1d9" font-size="11">newest wins</text>
-<rect x="30" y="337" width="14" height="12" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/><text x="50" y="348" fill="#8b949e" font-size="11">Part of the app</text>
-<path d="M30 367h30" stroke="#9aa7b4" stroke-width="1.6" fill="none" marker-end="url(#a)"/><text x="68" y="370" fill="#8b949e" font-size="11">Data flow</text>
-<path d="M153.44 367h30" stroke="#8b949e" stroke-width="1.6" stroke-dasharray="8 5" stroke-linecap="round" fill="none" marker-end="url(#a)"/><text x="191.44" y="370" fill="#8b949e" font-size="11">Read only or optional</text>
-<path d="M350.8 367h30" stroke="#f85149" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round" fill="none" marker-end="url(#a)"/><text x="388.8" y="370" fill="#8b949e" font-size="11">Never or refused</text>
+<rect data-role="label" x="231" y="263" width="78" height="16" rx="4" fill="#0d1117"/><text x="270" y="275" text-anchor="middle" fill="#c9d1d9" font-size="11">newest wins</text>
+<rect x="30" y="329" width="14" height="12" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/><text x="50" y="340" fill="#8b949e" font-size="11">Part of the app</text>
+<path d="M30 359h30" stroke="#9aa7b4" stroke-width="1.6" fill="none" marker-end="url(#a)"/><text x="68" y="362" fill="#8b949e" font-size="11">Data flow</text>
+<path d="M153.44 359h30" stroke="#8b949e" stroke-width="1.6" stroke-dasharray="8 5" stroke-linecap="round" fill="none" marker-end="url(#a)"/><text x="191.44" y="362" fill="#8b949e" font-size="11">Read only or optional</text>
 </svg>

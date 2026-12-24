@@ -60,11 +60,11 @@
         },
         {
           "id": "n7",
-          "title": "Secret-free exports",
+          "title": "Separate: secret guard",
           "role": "component",
           "row": 2,
           "lines": [
-            "secret scan in checks",
+            "scan at commit and push;",
             "no tokens in VITE_/PUBLIC_"
           ]
         }
@@ -131,11 +131,6 @@
     {
       "from": "n5",
       "to": "n6"
-    },
-    {
-      "from": "n6",
-      "to": "n7",
-      "style": "optional"
     },
     {
       "from": "n3",

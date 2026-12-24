@@ -9,6 +9,10 @@ Code, documentation and original design: **[or1n](https://github.com/or1n)**.
 | [lit-html](https://lit.dev/) | drawing every view (`vendor/lit-html/`) | BSD-3-Clause (`vendor/lit-html/LICENSE`) |
 | Galmuri11 by Lee Minseo | optional pixel font (`design/fonts/`) | SIL OFL 1.1 (`design/fonts/OFL-Galmuri.txt`) |
 
+## Windows tray (`tray/`)
+
+[Windows App SDK](https://github.com/microsoft/WindowsAppSDK) (Microsoft) and [H.NotifyIcon](https://github.com/HavenDV/H.NotifyIcon) (MIT).
+
 ## Game art
 
 MapleStory and its art, sprites, icons and game data are by **Nexon** (originally Wizet). Used non-commercially, as a fan project not affiliated with or endorsed by Nexon.

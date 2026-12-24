@@ -1,40 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 899 498" width="899" height="498" role="img" aria-label="Three suites, one shared base" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 833 490" width="833" height="490" role="img" aria-label="Three suites, one shared base" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
 <title>Three suites, one shared base</title>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa7b4"/></marker></defs>
-<rect width="899" height="498" rx="14" fill="#0d1117"/>
+<rect width="833" height="490" rx="14" fill="#0d1117"/>
 <text x="30" y="36" fill="#f0f6fc" font-size="19" font-weight="700">Three suites, one shared base</text>
 <text x="30" y="58" fill="#8b949e" font-size="13">Link order everywhere: MSClassic, Personal, Monoframe</text>
 <path d="M460 188L460 226" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M153 302L153 356" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
-<path d="M460 302L460 356" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
-<path d="M756.5 302L756.5 356" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M153 302L153 348" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
+<path d="M460 302L460 348" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
 <path d="M276 259L290 259L290 158L320 158" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-start="url(#a)"/>
 <path d="M600 163L614 163L614 264L644 264" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>
 <rect x="30" y="226" width="246" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="42" y="249" fill="#f0f6fc" font-size="13.5" font-weight="700">MSClassic :8770</text>
 <text x="42" y="271" fill="#8b949e" font-size="12">pixel-art theme</text>
-<text x="42" y="287" fill="#8b949e" font-size="12">hub + 4 apps + extension + MWatch</text>
-<rect x="30" y="356" width="246" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="42" y="379" fill="#f0f6fc" font-size="13.5" font-weight="700">Loading screen: pixel bar</text>
-<text x="42" y="401" fill="#8b949e" font-size="12">percent, time left</text>
+<text x="42" y="287" fill="#8b949e" font-size="12">hub + 5 apps + extension + MWatch</text>
+<rect x="30" y="348" width="246" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="42" y="371" fill="#f0f6fc" font-size="13.5" font-weight="700">Loading screen: pixel bar</text>
+<text x="42" y="393" fill="#8b949e" font-size="12">percent, time left</text>
 <rect x="320" y="128" width="280" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="332" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">Shared UI/UX library</text>
 <text x="332" y="173" fill="#8b949e" font-size="12">tokens, loader, tables, server helpers</text>
 <rect x="320" y="226" width="280" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="332" y="249" fill="#f0f6fc" font-size="13.5" font-weight="700">Personal :8780</text>
 <text x="332" y="271" fill="#8b949e" font-size="12">flat non-pixel theme</text>
-<text x="332" y="287" fill="#8b949e" font-size="12">5 apps + tray</text>
-<rect x="320" y="356" width="280" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="332" y="379" fill="#f0f6fc" font-size="13.5" font-weight="700">Loading screen: flat bar</text>
-<text x="332" y="401" fill="#8b949e" font-size="12">percent, time left</text>
-<rect x="644" y="226" width="225" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="332" y="287" fill="#8b949e" font-size="12">6 apps + tray</text>
+<rect x="320" y="348" width="280" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="332" y="371" fill="#f0f6fc" font-size="13.5" font-weight="700">Loading screen: ring</text>
+<text x="332" y="393" fill="#8b949e" font-size="12">percent, time left</text>
+<rect x="644" y="226" width="159" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
 <text x="656" y="249" fill="#f0f6fc" font-size="13.5" font-weight="700">Monoframe :8790</text>
 <text x="656" y="271" fill="#8b949e" font-size="12">flat non-pixel theme</text>
-<text x="656" y="287" fill="#8b949e" font-size="12">static site</text>
-<rect x="644" y="356" width="225" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="656" y="379" fill="#f0f6fc" font-size="13.5" font-weight="700">Loading screen: flat bar</text>
-<text x="656" y="401" fill="#8b949e" font-size="12">percent, time left</text>
-<rect x="30" y="435" width="14" height="12" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/><text x="50" y="446" fill="#8b949e" font-size="11">Part of the app</text>
-<path d="M30 465h30" stroke="#9aa7b4" stroke-width="1.6" fill="none" marker-end="url(#a)"/><text x="68" y="468" fill="#8b949e" font-size="11">Data flow</text>
-<path d="M153.44 465h30" stroke="#8b949e" stroke-width="1.6" stroke-dasharray="8 5" stroke-linecap="round" fill="none" marker-end="url(#a)"/><text x="191.44" y="468" fill="#8b949e" font-size="11">Read only or optional</text>
+<text x="656" y="287" fill="#8b949e" font-size="12">static site + tray</text>
+<rect x="30" y="427" width="14" height="12" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/><text x="50" y="438" fill="#8b949e" font-size="11">Part of the app</text>
+<path d="M30 457h30" stroke="#9aa7b4" stroke-width="1.6" fill="none" marker-end="url(#a)"/><text x="68" y="460" fill="#8b949e" font-size="11">Data flow</text>
+<path d="M153.44 457h30" stroke="#8b949e" stroke-width="1.6" stroke-dasharray="8 5" stroke-linecap="round" fill="none" marker-end="url(#a)"/><text x="191.44" y="460" fill="#8b949e" font-size="11">Read only or optional</text>
 </svg>

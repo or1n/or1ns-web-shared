@@ -12,7 +12,7 @@
           "row": 1,
           "lines": [
             "pixel-art theme",
-            "hub + 4 apps + extension + MWatch"
+            "hub + 5 apps + extension + MWatch"
           ]
         },
         {
@@ -44,12 +44,12 @@
           "row": 1,
           "lines": [
             "flat non-pixel theme",
-            "5 apps + tray"
+            "6 apps + tray"
           ]
         },
         {
           "id": "n5",
-          "title": "Loading screen: flat bar",
+          "title": "Loading screen: ring",
           "role": "component",
           "row": 2,
           "lines": [
@@ -67,16 +67,7 @@
           "row": 1,
           "lines": [
             "flat non-pixel theme",
-            "static site"
-          ]
-        },
-        {
-          "id": "n6",
-          "title": "Loading screen: flat bar",
-          "role": "component",
-          "row": 2,
-          "lines": [
-            "percent, time left"
+            "static site + tray"
           ]
         }
       ]
@@ -95,11 +86,6 @@
     {
       "from": "n2",
       "to": "n5",
-      "style": "optional"
-    },
-    {
-      "from": "n3",
-      "to": "n6",
       "style": "optional"
     },
     {

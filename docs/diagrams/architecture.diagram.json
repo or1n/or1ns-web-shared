@@ -70,7 +70,7 @@
           "row": 1,
           "lines": [
             "planner, resume, invoices,",
-            "splitter, app inventory"
+            "splitter, home and app inventory"
           ]
         },
         {
@@ -141,19 +141,16 @@
     },
     {
       "from": "n8",
-      "to": "n6",
-      "style": "optional",
+      "to": "n3",
       "label": "starts"
     },
     {
-      "from": "n4",
-      "to": "n5",
-      "style": "optional"
+      "from": "n3",
+      "to": "n5"
     },
     {
-      "from": "n5",
-      "to": "n6",
-      "style": "optional"
+      "from": "n3",
+      "to": "n6"
     }
   ]
 }

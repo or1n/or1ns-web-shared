@@ -2,7 +2,7 @@
 
 **One design system, browser parts and server helpers for every web app here**
 
-![Node 26](https://img.shields.io/badge/Node_26-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white) ![lit-html](https://img.shields.io/badge/lit--html-324FFF?style=flat-square&logo=lit&logoColor=white) ![no build step](https://img.shields.io/badge/no_build_step-555555?style=flat-square)
+![Node 26](https://img.shields.io/badge/Node_26-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white) ![lit-html](https://img.shields.io/badge/lit--html-324FFF?style=flat-square&logo=lit&logoColor=white) ![no build step](https://img.shields.io/badge/no_build_step-555555?style=flat-square) [![Apache 2.0](https://img.shields.io/badge/licence-Apache_2.0-blue?style=flat-square)](LICENSE)
 
 [What is in it](#what-is-in-it) · [How it is built](#how-it-is-built) · [Quick start](#quick-start) · [Security](#security) · [Credits](#credits-and-licence)
 
@@ -33,7 +33,7 @@ Apps keep only their own data and maths; there is no game logic here.
 - One suite server with a guard, a rate limit, the CSP and cross-site write checks.
 - Caching with fingerprinted links and brotli or gzip answers.
 - User data in AppData with an optional server copy, and versioned JSON files.
-- A shared C# tray program for the MSClassic and Personal trays.
+- A shared C# tray program for the MSClassic, Personal and Monoframe trays.
 
 <details>
 <summary><b>Screenshots and component gallery</b></summary>
@@ -41,7 +41,6 @@ Apps keep only their own data and maths; there is no game logic here.
 
 Dark theme, menu on the left, 1440 x 900. Personal data is covered with black boxes.
 
-UI gallery: every shared component in one place, in the dark theme with the menu on the left.
 
 
 
@@ -103,7 +102,7 @@ The circle loader with percent, time left and what the server is doing.
 - `design/*.css`: tokens, layout, components, forms, themes, site kit; `design/cursors/`: the cursor frames and one sprite sheet.
 - `js/*.mjs`: browser parts (shell, tables, inputs, dialogs, charts, loader, hub client).
 - `node/*.mjs`: server parts, Node built-ins only. `vendor/lit-html` is copied in by `scripts/vendor-update.mjs`.
-- `tray/`: the C# tray program used by both the MSClassic and Personal trays.
+- `tray/`: the C# tray program used by both the MSClassic, Personal and Monoframe trays.
 
 </details>
 
@@ -112,7 +111,7 @@ The circle loader with percent, time left and what the server is doing.
 <br>
 
 - `design/fonts/galmuri11-latin-400.woff2` and `-700.woff2` (about 5 KB each, Latin and digits) are Galmuri11 by Lee Minseo, licensed SIL OFL 1.1 (`design/fonts/OFL-Galmuri.txt`). It is a bitmap-style face in the spirit of the game's Dotum UI; no Nexon files are used. Switch: `setGameFont(true)` from `js/game-font.mjs` (preloads the bold file, sets `html[data-font="game"]`); it styles headings, table heads, badges and numbers only. Token: `--font-game`. System fonts stay the default. Font files are served with a one-year immutable cache.
-- CSP (single source `node/guard.mjs`): scripts, connections, fonts, frames and workers are own-origin only; `object-src 'none'`; images only from `maplestory.io`, `cdn.meowdb.com`, `meowdb.com`, `cozy.markets`, `meso.watch`, `msclassicfashion.com`, `g.nexonstatic.com`. `style-src` is `'self'` only: no style attributes or `<style>` elements; use a class, `sty()` (view.mjs, sets the style through the CSSOM) or `adoptCss()` (css-sheet.mjs); there is no CSP report route yet.
+- CSP (single source `node/guard.mjs`): scripts, fonts, frames and workers are own-origin only; connections also allow maplestory.io; `object-src 'none'`; images only from `maplestory.io`, `cdn.meowdb.com`, `meowdb.com`, `cozy.markets`, `meso.watch`, `msclassicfashion.com`, `g.nexonstatic.com`. `style-src` is `'self'` only: no style attributes or `<style>` elements; use a class, `sty()` (view.mjs, sets the style through the CSSOM) or `adoptCss()` (css-sheet.mjs); there is no CSP report route yet.
 
 The shared library offers a style switch: `maple-pixel` (MapleStory sprites, MSClassic suite, MWatch, Chrome extension) or `standard` (flat, no pixel art: Personal and Monoframe, each with its own loading screen). See `design/maple/README.md`.
 
@@ -133,7 +132,7 @@ Policy and how to report: [SECURITY.md](SECURITY.md).
 
 ## Credits and licence
 
-Code and design by or1n. Third-party material (lit-html, the Galmuri font, MapleStory art) is listed in [CREDITS.md](CREDITS.md).
+Code and design by or1n, under the [Apache License 2.0](LICENSE) ([NOTICE](NOTICE)). Third-party material is listed in [CREDITS.md](CREDITS.md) and keeps its own terms.
 
 <!-- shared:begin -->
 > [!NOTE]

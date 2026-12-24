@@ -99,11 +99,6 @@
       "reverse": true,
       "style": "optional",
       "label": "newest wins"
-    },
-    {
-      "from": "n4",
-      "to": "n3",
-      "style": "never"
     }
   ]
 }

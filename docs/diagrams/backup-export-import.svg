@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 809 408" width="809" height="408" role="img" aria-label="Backup, export and import" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 408" width="832" height="408" role="img" aria-label="Backup, export and import" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
 <title>Backup, export and import</title>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa7b4"/></marker></defs>
-<rect width="809" height="408" rx="14" fill="#0d1117"/>
+<rect width="832" height="408" rx="14" fill="#0d1117"/>
 <text x="30" y="36" fill="#f0f6fc" font-size="19" font-weight="700">Backup, export and import</text>
-<text x="30" y="58" fill="#8b949e" font-size="13">User data lives in AppData; every write is atomic; exports carry no secrets</text>
+<text x="30" y="58" fill="#8b949e" font-size="13">User data lives in AppData and every write is atomic; backup, export and import where an app supports them</text>
 <path d="M236 166L314.6 166" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
 <path d="M527.6 166L565.6 166L565.6 161L579.6 161" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
 <path d="M679.1 204L679.1 250" fill="none" stroke="#8b949e" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="8 5" stroke-linecap="round" marker-end="url(#a)"/>

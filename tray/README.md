@@ -15,7 +15,7 @@ It starts and stops the suite's local servers, opens their pages in Chrome, rest
 .\publish.ps1 -BuildOnly      # build into dist\ only
 ```
 
-Built with .NET 8, WinUI 3 and H.NotifyIcon; the menu is a native Windows popup menu (`NativeMenu.cs`).
+Built with .NET 10, WinUI 3 and H.NotifyIcon; the menu is a native Windows popup menu (`NativeMenu.cs`).
 
 ## Supervision (one implementation for all three trays)
 `ServerRunner.cs` supervises each server. It is the same code for MSClassic (8770), Personal (8780) and Monoframe (8790); the port comes from `shared/apps.json` (config.json is only the fallback).

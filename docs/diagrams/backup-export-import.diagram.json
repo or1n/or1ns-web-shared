@@ -1,6 +1,6 @@
 {
   "title": "Backup, export and import",
-  "subtitle": "User data lives in AppData; every write is atomic; exports carry no secrets",
+  "subtitle": "User data lives in AppData and every write is atomic; backup, export and import where an app supports them",
   "alt": "Backup, export and import",
   "columns": [
     {
