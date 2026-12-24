@@ -8,7 +8,7 @@ Flow: `shared/design/tokens/maple.tokens.json` -> `node scripts/build-tokens.mjs
 
 Sprites: `hub/tools/build-ui-atlas.mjs` reads the hub's own extract and writes `atlas.png`, `atlas.json`, `parts/` and `atlas.css` to the private, git-ignored `hub/data/sprites/ui-atlas/`. Sizes are game pixels times `--ms-scale` (any factor, `image-rendering: pixelated`).
 
-Commit policy: no Nexon art in a public repo. `demo/` (`node tools/build-ui-atlas.mjs --demo`) holds flat stand-ins with the same layout, so a clone renders. The extension's `ui.sprites.generated.js` is the demo version; `node scripts/build-tokens.mjs --private` embeds real sprites locally and that file must not be committed.
+Commit policy: the sprite atlas stays private; the only Nexon art published here is the cursor sheet and a few icons, listed in [CREDITS.md](../../CREDITS.md). `demo/` (`node tools/build-ui-atlas.mjs --demo`) holds flat stand-ins with the same layout, so a clone renders. The extension's `ui.sprites.generated.js` is the demo version; `node scripts/build-tokens.mjs --private` embeds real sprites locally and that file must not be committed.
 
 Loading screens: MSClassic pages show the game gauge (`.ms-gauge` inside `js/loading.mjs`, or `startLoad` in `js/loader.mjs`) with percent, step text and time left. Personal and Monoframe pages keep the flat ring loader in their own non-pixel theme (`design/themes/personal.css`, `monoframe.css`).
 

@@ -1,63 +1,16 @@
-# Shared UI and UX (or1ns-web-shared)
+# Shared UI library
 
-**Shared design system, browser parts and server helpers for every web app**
+**One design system, browser parts and server helpers for every web app here**
 
-<!-- shared:begin -->
-> **How this is made.** I'm a software developer (or1n). I build and learn in the open and use AI coding assistants, mainly Claude (Anthropic), to draft, review and explain code. I design, test and decide every change myself. This is stated openly.
-<!-- shared:end -->
+![Node 26](https://img.shields.io/badge/Node_26-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white) ![lit-html](https://img.shields.io/badge/lit--html-324FFF?style=flat-square&logo=lit&logoColor=white) ![no build step](https://img.shields.io/badge/no_build_step-555555?style=flat-square)
 
-<!-- showcase:begin -->
-
-[![Open repo](https://img.shields.io/badge/Open%20repo-or1ns--web--shared-2ea043?style=for-the-badge&logo=github)](https://github.com/or1n/or1ns-web-shared)
-
-**MSClassic:** [Hub (Wiki)](https://github.com/or1n/or1ns-web-msclassic-hub) · [Sin Builder](https://github.com/or1n/or1ns-web-msclassic-sin-builder) · [Scroll Lab](https://github.com/or1n/or1ns-web-msclassic-scroll-lab) · [Market](https://github.com/or1n/or1ns-web-msclassic-market) · [NX Portfolio](https://github.com/or1n/or1ns-web-msclassic-nx-portfolio) · [Chrome extension](https://github.com/or1n/or1ns-web-msclassic-market-chromium-extension) · [Tray](https://github.com/or1n/or1ns-web-msclassic-tray)  
-**Personal:** [Planner](https://github.com/or1n/or1ns-web-personal-planner) · [Resume Builder](https://github.com/or1n/or1ns-web-personal-resume) · [Invoices](https://github.com/or1n/or1ns-web-personal-invoices) · [Expense Splitter](https://github.com/or1n/or1ns-web-personal-splitter) · [App Inventory](https://github.com/or1n/or1ns-web-personal-app-inventory) · [Tray](https://github.com/or1n/or1ns-web-personal-tray)  
-**Monoframe:** [Monoframe site](https://github.com/or1n/or1ns-web-monoframe)  
-**Shared base:** [Shared UI/UX library](https://github.com/or1n/or1ns-web-shared)
-
-**Theme.** The library has two styles: `maple-pixel` (only for the MapleStory Classic web apps, MWatch and the Chrome extension) and `standard` (flat, no pixel art, for Personal and Monoframe). Both show a loading screen.
-
-### How a page starts with the shared library
-
-![How a page starts with the shared library](docs/diagrams/page-start.svg)
-
-<img src="docs/screenshots/02-gallery-buttons.png" width="900" alt="The component gallery">
-
-**Stack.** Plain ES modules and CSS custom properties built from one token file (`design/tokens/maple.tokens.json`), plus the suite server (Node 26, `node:http`) that serves every app.
-
-<!-- showcase:end -->
-
-The styling, layout, behaviour and server parts that every web app in this workspace uses (MSClassic, Personal, Monoframe). Apps keep only their own data and maths; there is no game logic here.
-
-## Screenshots
-
-Dark theme, menu on the left, 1440 x 900. Personal data is covered with black boxes.
-
-UI gallery: every shared component in one place, in the dark theme with the menu on the left.
+[What is in it](#what-is-in-it) · [How it is built](#how-it-is-built) · [Quick start](#quick-start) · [Security](#security) · [Credits](#credits-and-licence)
 
 <img src="docs/screenshots/gallery.png" width="900" alt="UI gallery">
 
-## Features gallery
+## What is in it
 
-### Loading screen
-The circle loader with percent, time left and what the server is doing.
-
-<img src="docs/screenshots/01-loader.png" width="352" alt="Loading screen">
-
-### Buttons
-<img src="docs/screenshots/02-gallery-buttons.png" width="900" alt="Gallery: buttons">
-
-### Window
-<img src="docs/screenshots/03-gallery-window.png" width="900" alt="Gallery: window">
-
-### Controls
-<img src="docs/screenshots/04-gallery-controls.png" width="900" alt="Gallery: controls">
-
-### Gauge
-<img src="docs/screenshots/05-gallery-gauge.png" width="900" alt="Gallery: gauge">
-
-
-## Features
+Apps keep only their own data and maths; there is no game logic here.
 
 ### Interface parts
 - Tables, inputs, dialogs, charts and a design gallery with buttons, window, controls and gauge.
@@ -82,17 +35,53 @@ The circle loader with percent, time left and what the server is doing.
 - User data in AppData with an optional server copy, and versioned JSON files.
 - A shared C# tray program for the MSClassic and Personal trays.
 
-## Quick start
-1. Link the design CSS (`design/ui.css`) and call `initShell({ appId: "your-app" })` from `js/shell.mjs`.
-2. Use the shared parts (tables, inputs, dialogs, loader) instead of writing your own.
+<details>
+<summary><b>Screenshots and component gallery</b></summary>
+<br>
 
-## Layout
-- `design/*.css`: tokens, layout, components, forms, themes, site kit; `design/cursors/`: the cursor frames and one sprite sheet.
-- `js/*.mjs`: browser parts (shell, tables, inputs, dialogs, charts, loader, hub client).
-- `node/*.mjs`: server parts, Node built-ins only. `vendor/lit-html` is copied in by `scripts/vendor-update.mjs`.
-- `tray/`: the C# tray program used by both the MSClassic and Personal trays.
+Dark theme, menu on the left, 1440 x 900. Personal data is covered with black boxes.
 
-## What this repo does, and how
+UI gallery: every shared component in one place, in the dark theme with the menu on the left.
+
+
+
+### Loading screen
+The circle loader with percent, time left and what the server is doing.
+
+<img src="docs/screenshots/01-loader.png" width="352" alt="Loading screen">
+
+### Buttons
+<img src="docs/screenshots/02-gallery-buttons.png" width="900" alt="Gallery: buttons">
+
+### Window
+<img src="docs/screenshots/03-gallery-window.png" width="900" alt="Gallery: window">
+
+### Controls
+<img src="docs/screenshots/04-gallery-controls.png" width="900" alt="Gallery: controls">
+
+### Gauge
+<img src="docs/screenshots/05-gallery-gauge.png" width="900" alt="Gallery: gauge">
+
+</details>
+
+## How it is built
+
+<img src="docs/diagrams/page-start.svg" width="900" alt="How a page starts with the shared library">
+
+| Layer | How |
+| --- | --- |
+| **Design** | Plain CSS custom properties built from one token file; two styles (`maple-pixel`, `standard`) and a theme per suite |
+| **Front end** | ES modules drawn with lit-html only; Trusted Types makes a raw `innerHTML` write throw |
+| **Back end** | One suite server (`node:http`, built-ins only) that every suite runs |
+| **Data** | User data in the user's own folder; JSON files with a schema number and migrations |
+| **Speed** | Fingerprinted files kept a year, ETag (304), module preload list, small first-paint script |
+| **Safety** | Security headers and CSP, cross-site write check, rate limit with timed blocks |
+| **Quality** | `node scripts/check.mjs` from the suite: tests, types, lint, raw HTML, secrets |
+
+<details>
+<summary><b>What each part does, in detail</b></summary>
+<br>
+
 - **Drawing: lit-html only.** All views go through `js/view.mjs` (`draw`, `fresh`). The CSP sets `require-trusted-types-for 'script'` with the policies `lit-html` and `app-worker`, so a raw `innerHTML` write throws; `tableView` (`js/table-view.mjs`) draws big tables in chunks with keyed rows.
 - **Loader overlay.** `js/loader.mjs` (`startLoad` -> `step`, `done`, `fail`) freezes and dims the page with a pixel bar and percentage; `js/load-math.mjs` works out percent and time left from the average of finished steps (tested); `js/hub-progress.mjs` (`withLoader`) runs hub requests in parallel and counts each as it finishes. It removes itself after 30 s at most.
 - **Cursor.** `js/cursor.mjs` draws the MapleStory cursor from one sprite sheet (`sheet.png` + `sheet.json`, one request instead of about 30) and hides the system cursor only while the sprite is drawn; it is shown again on pointer leave, blur, hidden tab, touch or pen, and a sprite error, so the cursor never disappears.
@@ -105,37 +94,48 @@ The circle loader with percent, time left and what the server is doing.
 - **Game-status banner.** `js/game-status.mjs` asks the hub whether the game files may be out of date (the game changed since the last extract, or sites listed names the files lack). It offers an extract, and a "Review the names" window to mark a name as not in the game, a different spelling or not an item (`/api/game/triage`, reversible). A "Not now" is remembered for six hours.
 - **Data on the server.** `node/userdir.mjs` keeps user data in AppData with an optional copy to a server folder; `node/versioned-json.mjs` writes JSON files with a schema number and migrations.
 
-## Tests
-`node scripts/check.mjs` from `web-apps` (tests next to the code as `*.test.mjs`, plus type check, lint, raw HTML count and secret scan).
+</details>
 
-## Security
-[SECURITY.md](SECURITY.md) here, and the workspace policy in the umbrella repo.
+<details>
+<summary><b>Folder layout</b></summary>
+<br>
 
-## More
+- `design/*.css`: tokens, layout, components, forms, themes, site kit; `design/cursors/`: the cursor frames and one sprite sheet.
+- `js/*.mjs`: browser parts (shell, tables, inputs, dialogs, charts, loader, hub client).
+- `node/*.mjs`: server parts, Node built-ins only. `vendor/lit-html` is copied in by `scripts/vendor-update.mjs`.
+- `tray/`: the C# tray program used by both the MSClassic and Personal trays.
 
-- live-reload.mjs: the first /__build check now waits until the page has loaded plus one interval, so it no longer competes with the page's first requests.
+</details>
 
-## Game font (opt-in) and CSP
+<details>
+<summary><b>Game font, themes and CSP</b></summary>
+<br>
+
 - `design/fonts/galmuri11-latin-400.woff2` and `-700.woff2` (about 5 KB each, Latin and digits) are Galmuri11 by Lee Minseo, licensed SIL OFL 1.1 (`design/fonts/OFL-Galmuri.txt`). It is a bitmap-style face in the spirit of the game's Dotum UI; no Nexon files are used. Switch: `setGameFont(true)` from `js/game-font.mjs` (preloads the bold file, sets `html[data-font="game"]`); it styles headings, table heads, badges and numbers only. Token: `--font-game`. System fonts stay the default. Font files are served with a one-year immutable cache.
 - CSP (single source `node/guard.mjs`): scripts, connections, fonts, frames and workers are own-origin only; `object-src 'none'`; images only from `maplestory.io`, `cdn.meowdb.com`, `meowdb.com`, `cozy.markets`, `meso.watch`, `msclassicfashion.com`, `g.nexonstatic.com`. `style-src` is `'self'` only: no style attributes or `<style>` elements; use a class, `sty()` (view.mjs, sets the style through the CSSOM) or `adoptCss()` (css-sheet.mjs); there is no CSP report route yet.
 
-## Themes: pixel style is MSClassic only
-
 The shared library offers a style switch: `maple-pixel` (MapleStory sprites, MSClassic suite, MWatch, Chrome extension) or `standard` (flat, no pixel art: Personal and Monoframe, each with its own loading screen). See `design/maple/README.md`.
 
-## Schematics
+</details>
 
-How a page starts with this library, and the story every repo tells (server holds vs browser holds, safety measures, backup).
+## Quick start
 
-![How a page starts](docs/diagrams/page-start.svg)
+1. Link the design CSS (`design/ui.css`) and call `initShell({ appId: "your-app" })` from `js/shell.mjs`.
+2. Use the shared parts (tables, inputs, dialogs, loader) instead of writing your own.
 
-![Architecture](docs/diagrams/architecture.svg)
+## Security
 
-![Server vs browser](docs/diagrams/server-vs-browser.svg)
+Policy and how to report: [SECURITY.md](SECURITY.md).
 
-![Safety measures](docs/diagrams/safety.svg)
+## Related
 
-![Backup, export and import](docs/diagrams/backup-export-import.svg)
+[All repositories](https://github.com/or1n/or1ns-web-apps)
 
-## Loading speed
-Served HTML gets a generated modulepreload list and a Speculation-Rules header; layout choices live in the small `suite_ui` cookie.
+## Credits and licence
+
+Code and design by or1n. Third-party material (lit-html, the Galmuri font, MapleStory art) is listed in [CREDITS.md](CREDITS.md).
+
+<!-- shared:begin -->
+> [!NOTE]
+> **How this is made.** I'm a software developer (or1n). I build and learn in the open and use AI coding assistants, mainly Claude (Anthropic), to draft, review and explain code. I design, test and decide every change myself.
+<!-- shared:end -->
