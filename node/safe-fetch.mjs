@@ -15,9 +15,12 @@ export function isPrivateIp(ip) {
     return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
   }
   if (isIP(v) === 6) {
-    if (v === "::" || v === "::1") return true;
-    const m = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(v); if (m) return isPrivateIp(m[1]);
-    return /^f[cd]/.test(v) || /^fe[89ab]/.test(v) || v.startsWith("ff");
+    let c; try { c = new URL(`http://[${v}]/`).hostname.slice(1, -1); } catch { return true; } // one canonical spelling; a zone id refuses
+    if (c === "::" || c === "::1") return true;
+    // an IPv4 address carried inside IPv6 (mapped, compatible or NAT64), written in hex after canonicalising
+    const m = /^(?:::ffff:|::|64:ff9b::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(c);
+    if (m) { const h = parseInt(m[1], 16), l = parseInt(m[2], 16); return isPrivateIp(`${h >> 8}.${h & 255}.${l >> 8}.${l & 255}`); }
+    return /^f[cd]/.test(c) || /^fe[89ab]/.test(c) || c.startsWith("ff");
   }
   return true; // not an address: refuse
 }

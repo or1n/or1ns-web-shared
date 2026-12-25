@@ -1,6 +1,7 @@
-// Files a bug report, feature request or "unexpected effect" as a GitHub issue, with a screenshot.
+// Files a bug report, feature request or "unexpected effect" as a GitHub issue, with a screenshot, in one PRIVATE repository (REPORT_REPO).
+// Reports and screenshots are private: nothing is sent unless GitHub says that repository is private.
 // The browser never sees a token: the server reads it from the GitHub CLI (`gh auth token`) or GITHUB_TOKEN.
-// The screenshot is committed to the branch `feedback-assets` of the same repository (GitHub's API has no issue attachments),
+// The screenshot is committed to the branch `feedback-assets` of that repository (GitHub's API has no issue attachments),
 // and the issue links to it. If GitHub cannot be reached, the report waits in <queueDir> and is sent later.
 //
 //   import { routeIssueReport } from "../../../shared/node/issue-report.mjs";
@@ -9,6 +10,7 @@ import { execFile } from "node:child_process";
 import { mkdir, readdir, readFile, writeFile, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { safeFetch } from "./safe-fetch.mjs";
+import { REPORT_REPO } from "../js/report-bug.mjs";
 
 const OWNER = "or1n";
 const BRANCH = "feedback-assets";
@@ -36,25 +38,32 @@ async function gh(path, opts = {}) {
   return body;
 }
 
+/** Refuses (error.refused) unless the report repository is private; asked before every report. */
+async function requirePrivate(api) {
+  const info = await api(`/repos/${OWNER}/${REPORT_REPO}`);
+  if (info?.private !== true) throw Object.assign(new Error(`${OWNER}/${REPORT_REPO} is not private: nothing was sent`), { refused: true });
+}
+
 /** The asset branch, made from the default branch the first time. */
-async function ensureBranch(repo) {
+async function ensureBranch(repo, gh) {
   try { await gh(`/repos/${OWNER}/${repo}/git/ref/heads/${BRANCH}`); return; } catch (e) { if (e.status !== 404) throw e; }
   const info = await gh(`/repos/${OWNER}/${repo}`);
   const base = await gh(`/repos/${OWNER}/${repo}/git/ref/heads/${info.default_branch}`);
   await gh(`/repos/${OWNER}/${repo}/git/refs`, { method: "POST", body: JSON.stringify({ ref: `refs/heads/${BRANCH}`, sha: base.object.sha }) });
 }
 
-async function uploadShot(repo, id, dataUrl) {
+async function uploadShot(repo, id, dataUrl, gh) {
   const m = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
   if (!m) return null;
-  await ensureBranch(repo);
+  await ensureBranch(repo, gh);
   const path = `feedback/${id}.${m[1] === "jpeg" ? "jpg" : m[1]}`;
   await gh(`/repos/${OWNER}/${repo}/contents/${path}`, { method: "PUT", body: JSON.stringify({ message: `Screenshot for report ${id}`, content: m[2], branch: BRANCH }) });
   return `https://github.com/${OWNER}/${repo}/blob/${BRANCH}/${path}?raw=true`;
 }
 
 /** Open issues with a similar title, so a report can be added to one instead of opening a copy. */
-export async function similarIssues(repo, title) {
+export async function similarIssues(title) {
+  const repo = REPORT_REPO;
   const words = String(title).toLowerCase().match(/[a-z0-9]{4,}/g)?.slice(0, 6) || [];
   if (!words.length) return [];
   const q = encodeURIComponent(`repo:${OWNER}/${repo} is:issue is:open in:title ${words.join(" ")}`);
@@ -80,30 +89,31 @@ export function issueBody(rep, shotUrl) {
 }
 
 /** Sends one report; returns { number, url }. */
-export async function fileIssue(rep, repos) {
-  const repo = repos[rep.context?.app] || "or1ns-web-shared";
+export async function fileIssue(rep, api = gh) {
+  const repo = REPORT_REPO;
+  await requirePrivate(api);
   const k = KINDS[rep.kind] || KINDS.bug;
   const id = rep.id || new Date().toISOString().replace(/\D/g, "").slice(0, 14) + Math.random().toString(36).slice(2, 6);
-  const shot = rep.screenshot ? await uploadShot(repo, id, rep.screenshot) : null;
+  const shot = rep.screenshot ? await uploadShot(repo, id, rep.screenshot, api) : null;
   const body = issueBody(rep, shot);
   if (rep.addTo) {
-    const c = await gh(`/repos/${OWNER}/${repo}/issues/${Number(rep.addTo)}/comments`, { method: "POST", body: JSON.stringify({ body }) });
+    const c = await api(`/repos/${OWNER}/${repo}/issues/${Number(rep.addTo)}/comments`, { method: "POST", body: JSON.stringify({ body }) });
     return { number: Number(rep.addTo), url: c.html_url, repo };
   }
-  const title = clip(rep.title, 200).trim() || `${k.word} in ${rep.context?.app || "app"}`;
+  const title = `[${clip(rep.context?.app, 40) || "app"}] ${clip(rep.title, 200).trim() || k.word}`;
   let issue;
-  try { issue = await gh(`/repos/${OWNER}/${repo}/issues`, { method: "POST", body: JSON.stringify({ title, body, labels: [k.label, "from app"] }) }); }
-  catch (e) { if (e.status !== 422) throw e; issue = await gh(`/repos/${OWNER}/${repo}/issues`, { method: "POST", body: JSON.stringify({ title, body }) }); } // a label the repo does not allow
+  try { issue = await api(`/repos/${OWNER}/${repo}/issues`, { method: "POST", body: JSON.stringify({ title, body, labels: [k.label, "from app"] }) }); }
+  catch (e) { if (e.status !== 422) throw e; issue = await api(`/repos/${OWNER}/${repo}/issues`, { method: "POST", body: JSON.stringify({ title, body }) }); } // a label the repo does not allow
   return { number: issue.number, url: issue.html_url, repo };
 }
 
 /** Sends the reports that waited; called on start and every 10 minutes. */
-export async function flushQueue(queueDir, repos, log = console.warn) {
+export async function flushQueue(queueDir, log = console.warn) {
   let names = [];
   try { names = (await readdir(queueDir)).filter((n) => n.endsWith(".json")); } catch { return 0; }
   let sent = 0;
   for (const n of names) {
-    try { const rep = JSON.parse(await readFile(join(queueDir, n), "utf8")); const r = await fileIssue(rep, repos); await unlink(join(queueDir, n)); sent++; log(`feedback: queued report sent as ${r.url}`); }
+    try { const rep = JSON.parse(await readFile(join(queueDir, n), "utf8")); const r = await fileIssue(rep); await unlink(join(queueDir, n)); sent++; log(`feedback: queued report sent as ${r.url}`); }
     catch (e) {
       log(`feedback: ${n} still waiting (${e.message})`);
       if (e?.name === "TypeError" || e?.name === "TimeoutError") break;   // no network: the rest would fail too; a refused report does not hold up the others
@@ -114,9 +124,9 @@ export async function flushQueue(queueDir, repos, log = console.warn) {
 
 let timer = null;
 /** POST /api/feedback { kind, title, notes, expected?, screenshot?, addTo?, context }, GET /api/feedback/similar?app=&title=, GET /api/feedback/status */
-export async function routeIssueReport(req, res, p, { send, readBody, queueDir, repos }) {
+export async function routeIssueReport(req, res, p, { send, readBody, queueDir }) {
   if (!p.startsWith("/api/feedback")) return false;
-  if (!timer) { timer = setInterval(() => flushQueue(queueDir, repos), 600e3); timer.unref?.(); flushQueue(queueDir, repos); }
+  if (!timer) { timer = setInterval(() => flushQueue(queueDir), 600e3); timer.unref?.(); flushQueue(queueDir); }
   const url = new URL(req.url, "http://x");
   if (req.method === "GET" && p === "/api/feedback/status") {
     let queued = 0; try { queued = (await readdir(queueDir)).filter((n) => n.endsWith(".json")).length; } catch { /* none */ }
@@ -124,8 +134,7 @@ export async function routeIssueReport(req, res, p, { send, readBody, queueDir, 
     send(req, res, 200, { ok: true, signedIn, queued }); return true;
   }
   if (req.method === "GET" && p === "/api/feedback/similar") {
-    const repo = repos[url.searchParams.get("app")] || "or1ns-web-shared";
-    send(req, res, 200, { issues: await similarIssues(repo, url.searchParams.get("title") || "").catch(() => []) }); return true;
+    send(req, res, 200, { issues: await similarIssues(url.searchParams.get("title") || "").catch(() => []) }); return true;
   }
   if (req.method === "POST" && p === "/api/feedback") {
     let rep;
@@ -133,8 +142,9 @@ export async function routeIssueReport(req, res, p, { send, readBody, queueDir, 
     if (!KINDS[rep.kind]) { send(req, res, 400, { error: "kind must be bug, feature or effect" }); return true; }
     if (!String(rep.notes || "").trim() && !String(rep.title || "").trim()) { send(req, res, 400, { error: "write a title or a note" }); return true; }
     rep.id = new Date().toISOString().replace(/\D/g, "").slice(0, 14) + Math.random().toString(36).slice(2, 6);
-    try { const r = await fileIssue(rep, repos); send(req, res, 200, { ok: true, ...r }); }
+    try { const r = await fileIssue(rep); send(req, res, 200, { ok: true, ...r }); }
     catch (e) {
+      if (e?.refused) { send(req, res, 409, { error: e.message }); return true; }
       await mkdir(queueDir, { recursive: true });
       await writeFile(join(queueDir, rep.id + ".json"), JSON.stringify(rep));
       console.warn("[issue-report] queued:", e?.message); send(req, res, 202, { ok: true, queued: true, why: "could not reach GitHub; saved to send later" });

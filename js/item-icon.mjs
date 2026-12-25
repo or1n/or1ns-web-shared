@@ -28,20 +28,28 @@ export const iconOf = (item) => iconSrc(item?.icon_url ?? item?.icon);
 
 const missing = (size, cls, name) => html`<span class=${"item-icon item-icon--empty " + cls} ${sty(`--icon-size:${size}px`)} role="img" aria-label="No icon" title=${name ? name + ": no icon in the game files" : "No icon"}>?</span>`;
 
+/** Shows the picture again and takes its placeholder away. @param {HTMLImageElement} img */
+export function unmark(img) {
+  if (img.nextElementSibling?.hasAttribute("data-icon-failed")) img.nextElementSibling.remove();
+  img.hidden = false;
+}
+
 /** @param {{ icon_url?: unknown, icon?: unknown, name?: string | null, cash?: boolean } | null | undefined} item
  *  @param {{ size?: number, frame?: boolean, grade?: number, alt?: string, eager?: boolean, href?: string, cls?: string }} [o] */
 export function itemIcon(item, o = {}) {
   const size = Math.max(12, Math.min(256, Math.trunc(Number(o.size)) || 32)), cls = o.cls ? " " + o.cls : "";
   const src = iconOf(item), name = item?.name || "";
   const grade = o.grade ?? (item?.cash && o.frame ? 2 : undefined);
+  // The picture stays in the page (lit owns it, and reuses it for the next row): a failed one is hidden behind a placeholder, and a later good load undoes that.
   const onError = (/** @type {Event} */ e) => {
-    const img = /** @type {HTMLElement} */ (e.currentTarget), ph = document.createElement("span");
-    ph.className = "item-icon item-icon--empty" + cls; ph.textContent = "?"; ph.setAttribute("role", "img"); ph.setAttribute("aria-label", "No icon");
+    const img = /** @type {HTMLImageElement} */ (e.currentTarget); unmark(img);
+    const ph = document.createElement("span");
+    ph.className = "item-icon item-icon--empty" + cls; ph.textContent = "?"; ph.setAttribute("role", "img"); ph.setAttribute("aria-label", "No icon"); ph.setAttribute("data-icon-failed", "");
     ph.style.setProperty("--icon-size", size + "px"); ph.title = name ? name + ": picture not available" : "Picture not available";
-    img.replaceWith(ph);
+    img.hidden = true; img.after(ph);
   };
   const pic = src
-    ? html`<img class=${"item-icon" + cls} src=${src} alt=${o.alt ?? ""} title=${name || nothing} width=${size} height=${size} ${sty(`--icon-size:${size}px`)} loading=${o.eager ? "eager" : "lazy"} decoding="async" @error=${onError}>`
+    ? html`<img class=${"item-icon" + cls} src=${src} alt=${o.alt ?? ""} title=${name || nothing} width=${size} height=${size} ${sty(`--icon-size:${size}px`)} loading=${o.eager ? "eager" : "lazy"} decoding="async" @error=${onError} @load=${(/** @type {Event} */ e) => unmark(/** @type {HTMLImageElement} */ (e.currentTarget))}>`
     : missing(size, cls, name);
   const framed = o.frame || grade ? html`<span class="ms-slot item-ic" ${sty(`--ms-slot:${size + 4}px`)} data-grade=${grade ?? nothing}>${pic}</span>` : pic;
   return o.href ? html`<a class="item-ic-link" href=${o.href} tabindex="-1" aria-hidden="true">${framed}</a>` : framed;

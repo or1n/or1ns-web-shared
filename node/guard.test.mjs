@@ -1,3 +1,4 @@
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import { noteDenied, deniedSummary, resetDenied, watchDenials, clientAddress, forwardedProto, take, agentBlocked, isHost, hostAllowed, privacyHeaders, config } from "./guard.mjs";
 
@@ -79,3 +80,20 @@ assert.match(config.csp, /trusted-types lit-html app-worker/);
     assert.ok(d["require-trusted-types-for"]);
   });
 }
+
+test("only a suite that asks for it may be indexed", async () => {
+  const { shield } = await import("./guard.mjs");
+  const call = (url, options) => {
+    const out = { headers: {}, body: "" };
+    const res = { setHeader: (k, v) => { out.headers[k] = v; }, removeHeader() {}, writeHead() {}, end: (b) => { out.body = b; } };
+    shield({ url, method: "GET", headers: { host: "127.0.0.1", "user-agent": "Mozilla/5.0" }, socket: { remoteAddress: "127.0.0.1" } }, res, options);
+    return out;
+  };
+  assert.match(call("/robots.txt").body, /^Disallow: \/$/m);
+  assert.match(call("/").headers["X-Robots-Tag"], /noindex/);
+  const open = call("/robots.txt", { indexable: true });
+  assert.match(open.body, /^Allow: \/$/m);
+  assert.ok(!open.body.includes("Disallow"));
+  assert.equal(open.headers["X-Robots-Tag"], undefined);
+  assert.ok(open.headers["Content-Security-Policy"], "the other headers stay");
+});

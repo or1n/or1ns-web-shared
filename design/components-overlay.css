@@ -8,7 +8,7 @@
    .ui-sessionbar         the always visible bar: state, time, EXP per hour, buttons
    ========================================================================== */
 .ui-sessionbar { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: center; padding: var(--space-1) var(--space-3); border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); background: var(--surface, transparent); }
-.ui-sessionbar__stat { display: grid; min-width: 4.5rem; }
+.ui-sessionbar__stat { display: grid; }
 .ui-sessionbar__stat b { font-size: var(--text-md, 1rem); font-variant-numeric: tabular-nums; }
 .ui-sessionbar__stat span { font-size: var(--text-xs); color: var(--muted); }
 .ui-sessionbar__dot { display: inline-block; inline-size: .6rem; block-size: .6rem; border-radius: 50%; background: var(--muted); margin-inline-end: var(--space-1); }
@@ -77,7 +77,7 @@
 .ui-cols:has(> .ui-buffarea) { grid-template-areas: "a main b" "list buffs fx"; }
 .ui-cols:has(> .ui-buffarea) > .ui-cols__under { display: contents; }
 .ui-cols:has(> .ui-buffarea) .ui-cols__list { grid-area: list; } .ui-cols:has(> .ui-buffarea) .ui-cols__fx { grid-area: fx; }
-.ui-buffarea { grid-area: buffs; display: grid; gap: var(--space-3); align-content: start; min-inline-size: 0; min-block-size: 0; overflow: auto; overscroll-behavior: contain; border: var(--border-w) solid var(--border); padding: var(--space-3); }
+.ui-buffarea { grid-area: buffs; display: grid; align-content: start; min-inline-size: 0; min-block-size: 0; overflow: auto; overscroll-behavior: contain; border: var(--border-w) solid var(--border); }
 .ui-buffarea h2 { margin: 0; font-size: var(--text-md, 1rem); }
 .ui-buffarea .note { font-size: var(--text-xs); margin: 0; line-height: 1.35; max-inline-size: none; }
 .ui-buffarea .tile-surface { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; min-block-size: 0; }
@@ -92,7 +92,7 @@
 @media (max-width: 1279px) { .ui-cols { display: block; block-size: auto; } .ui-cols > * { margin-block-end: var(--space-3); } .ui-cols__main { order: -1; } }
 .ui-seg { display: inline-flex; }
 .ui-seg > .btn { border-radius: 0; }
-.ui-seg > .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.ui-seg > .btn[aria-pressed="true"], .ui-seg > .btn[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); }
 .ui-checks { display: grid; gap: var(--space-1); border: var(--border-w) solid var(--border); padding: var(--space-2); }
 .ui-sentence { display: grid; gap: var(--space-2); }
 .ui-fxprev { display: grid; gap: var(--space-2); }
@@ -100,6 +100,7 @@
 /* Share step: one compact row on the preview's bottom edge, so the middle (where alerts sit) stays visible and draggable */
 .ui-stagewrap { position: relative; min-inline-size: 0; }
 .ui-share-cta { margin-block-start: var(--space-1); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-1) var(--space-2); padding: var(--space-1); background: var(--bg-2); border: var(--border-w) solid var(--accent); z-index: 5; }
+.ui-share-cta[data-level="warn"] { border-color: var(--warn); }
 .ui-share-cta h2 { margin: 0; font-size: var(--text-sm); }
 .ui-share-cta p { margin: 0; font-size: var(--text-sm); }
 .ui-share-cta .btn--lg { font-size: var(--text-md, 1rem); padding: var(--space-1) var(--space-2); }
@@ -222,7 +223,7 @@ button.ui-ib.is-live { border-width: 2px; border-color: var(--bad, currentColor)
 .ui-fieldgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); gap: var(--space-2) var(--space-3); align-items: end; }
 
 /* ui-matrix: a row head and one column per part, so size, place and offsets line up */
-.ui-matrix { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: var(--space-2); align-items: center; grid-column: 1 / -1; }
+.ui-matrix { display: grid; gap: var(--space-2); align-items: center; grid-column: 1 / -1; }
 .ui-matrix__head { font-size: var(--text-xs); color: var(--muted); }
 .ui-matrix__col { font-weight: 600; }
 .ui-matrix__cell { display: grid; gap: var(--space-1); justify-items: start; min-inline-size: 0; }
@@ -252,6 +253,7 @@ button.ui-ib.is-live { border-width: 2px; border-color: var(--bad, currentColor)
 .ui-steps li::before { content: counter(step); font-weight: 700; }
 .ui-steps li[data-state="next"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .ui-steps li[data-state="done"]::before { content: "\2713"; }
+.ui-steps li a { color: var(--fg); text-decoration: underline; }   /* the link token is under 4.5:1 on the light page */
 .ui-steps span { font-size: var(--text-xs); color: var(--muted); }
 /* Chosen option in words under an icon choice; a row's actions behind one button; one look part open at a time. */
 .ui-segfield__caption { font-size: var(--text-xs); color: var(--muted); }

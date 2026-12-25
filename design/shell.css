@@ -30,18 +30,17 @@ html[data-shape="soft"] .tabs { overflow-x: auto; overflow-y: hidden; }
 .frame[data-nav="right"] > .app-layout > .topbar { order: 2; }
 .frame[data-nav="left"] .topbar, .frame[data-nav="right"] .topbar {
   display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3);
-  position: sticky; top: 0; height: 100vh; max-height: 100vh; overflow-x: hidden; overflow-y: auto;
   padding: var(--space-3) var(--space-2); margin: 0; border-radius: 0; box-shadow: none;
   background: var(--panel); transition: width .15s ease;
 }
 .frame[data-nav="left"] .topbar { border: 0; border-right: var(--border-w) solid var(--border); }
 .frame[data-nav="right"] .topbar { border: 0; border-left: var(--border-w) solid var(--border); }
 .frame[data-nav="left"] .app-content, .frame[data-nav="right"] .app-content { width: 100%; max-width: calc(var(--frame-max) + var(--frame-pad) * 2); margin-inline: auto; padding: var(--space-3) var(--frame-pad); box-sizing: border-box; }
-.frame[data-nav="left"] #site-footer { margin-left: var(--nav-w); padding-inline: var(--frame-pad); }
-.frame[data-nav="right"] #site-footer { margin-right: var(--nav-w); padding-inline: var(--frame-pad); }
+.frame[data-nav="left"] #site-footer { padding-inline: var(--frame-pad); }
+.frame[data-nav="right"] #site-footer { padding-inline: var(--frame-pad); }
 .frame[data-nav="left"] .topbar .tabs, .frame[data-nav="right"] .topbar .tabs { display: grid; background: transparent; border: 0; gap: 2px; }
 .frame[data-nav="left"] .tab, .frame[data-nav="right"] .tab { justify-content: flex-start; border: 0; height: 2.4rem; padding: 0 var(--space-3); }
-.frame[data-nav="left"] .topbar__actions, .frame[data-nav="right"] .topbar__actions { flex-wrap: wrap; justify-content: flex-start; padding-top: var(--space-2); border-top: var(--border-w) solid var(--border); margin-top: auto; }
+.frame[data-nav="left"] .topbar__actions, .frame[data-nav="right"] .topbar__actions { flex-wrap: wrap; justify-content: flex-start; padding-top: var(--space-2); border-top: var(--border-w) solid var(--border); }
 .frame[data-nav="left"] .menu__list { right: auto; left: 0; }
 .frame[data-nav="right"] .menu__list { left: auto; right: 0; }
 
@@ -57,7 +56,7 @@ html[data-shape="soft"] .tabs { overflow-x: auto; overflow-y: hidden; }
 .app-link:hover { background: color-mix(in srgb, transparent, var(--fg) var(--state-hover)); }
 .app-link[aria-current="page"] { background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 700; }
 .app-link__ico { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; flex: none; }
-.frame[data-nav="top"] .app-links { display: flex; flex-wrap: wrap; align-items: center; border: 0; padding: 0; gap: var(--space-1); }
+.frame[data-nav="top"] .app-links { flex-wrap: wrap; align-items: center; border: 0; padding: 0; gap: var(--space-1); }
 .frame[data-nav="top"] .app-links__label { display: none; }
 .frame[data-nav="top"] .app-link { padding: .2rem .5rem; border: var(--border-w) solid var(--border); }
 
@@ -155,7 +154,7 @@ html[data-shape="soft"] .tabs { overflow-x: auto; overflow-y: hidden; }
 
 /* ---- Source bar: where this data came from, how old it is, and a button to get new data ---- */
 .source-bar { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-3); background: var(--panel); border: var(--border-w) solid var(--border); border-left: 4px solid var(--accent); font-size: var(--text-sm); }
-.source-bar__main { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); align-items: baseline; min-width: 0; }
+.source-bar__main { min-width: 0; }
 .source-bar__label { font-weight: 800; }
 .source-bar__main a { color: var(--link); }
 .source-bar__age { font-weight: 700; }
@@ -179,7 +178,6 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 .tab__ico img { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
 
 /* The side header and its menus sit above the page content. */
-.frame[data-nav="left"] .topbar, .frame[data-nav="right"] .topbar { z-index: 60; }
 .view-menu .menu__list, .app-switch .menu__list { background: var(--panel); border: var(--border-w) solid var(--border); box-shadow: var(--shadow-pop, 0 8px 24px rgba(0,0,0,.45)); }
 
 /* Top header: one tidy row (brand, sections, apps, tools) that wraps neatly on small screens. */
@@ -201,7 +199,7 @@ html:has(.frame[data-nav="left"]) .jump-nav { left: auto; right: var(--space-3);
 .is-sorting { background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: var(--radius); }
 
 /* Header controls: icons instead of a View menu; apps in a hamburger when the menu is on top */
-.hdr-controls { display: inline-flex; align-items: center; gap: var(--space-2); }
+.hdr-controls { align-items: center; }
 .hdr-controls .seg { display: inline-flex; }
 .hdr-controls .seg__btn { padding: .2rem .35rem; display: inline-grid; place-items: center; }
 .apps-menu { display: none; }

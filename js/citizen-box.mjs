@@ -5,7 +5,7 @@ import { html } from "./view.mjs";
 import { getCitizen } from "./citizen.mjs";
 
 /** @type {{ towns: string[], gradeNames: string[], crafts: string[][], discounts: number[] }} */
-const T = await fetch("/api/citizen-tables").then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).catch(() => ({ towns: [], gradeNames: [], crafts: [], discounts: [] }));
+const T = await fetch("/api/citizen-tables", { signal: AbortSignal.timeout(4000) }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).catch(() => ({ towns: [], gradeNames: [], crafts: [], discounts: [] }));
 const TOWNS = T.towns, GRADE_NAMES = T.gradeNames, CRAFTS = T.crafts;
 const shopDiscountPct = (g) => T.discounts[Math.max(0, Math.min(10, Math.floor(Number(g) || 0)))] ?? 0;
 

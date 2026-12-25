@@ -7,7 +7,7 @@
 //                 Point root at a NAS share later (\\nas\share\userdata): nothing else changes.
 // First start: files from the app's old folder (legacy) are COPIED in, never moved or deleted.
 import { existsSync, mkdirSync, cpSync, readFileSync, writeFileSync, statSync, readdirSync } from "node:fs";
-import { join, dirname, basename, resolve } from "node:path";
+import { join, dirname, basename, resolve, isAbsolute } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 
@@ -86,7 +86,7 @@ export async function storageRoutes(req, res, path, opts, { send, readJson }) {
   if (!path.startsWith("/api/storage")) return false;
   const c = readStorageConfig();
   if (req.method === "GET" && path === "/api/storage") { send(res, 200, { suite: opts.suite, app: opts.app, local: opts.dir, mirror: c.mirror, serverFolder: join(c.mirror.root, opts.suite, opts.app) }); return true; }
-  if (req.method === "POST" && path === "/api/storage") { const b = await readJson(req); const n = writeStorageConfig({ mirror: { enabled: !!b?.mirror?.enabled, ...(b?.mirror?.root ? { root: String(b.mirror.root) } : {}) } }); if (n.mirror.enabled) mirrorNow(opts); send(res, 200, { mirror: n.mirror }); return true; }
+  if (req.method === "POST" && path === "/api/storage") { const b = await readJson(req); if (b?.mirror?.root && !isAbsolute(String(b.mirror.root))) { send(res, 400, { error: "The server folder must be a full path." }); return true; } const n = writeStorageConfig({ mirror: { enabled: !!b?.mirror?.enabled, ...(b?.mirror?.root ? { root: String(b.mirror.root) } : {}) } }); if (n.mirror.enabled) mirrorNow(opts); send(res, 200, { mirror: n.mirror }); return true; }
   if (req.method === "POST" && path === "/api/storage/sync") { send(res, 200, mirrorNow(opts)); return true; }
   if (req.method === "POST" && path === "/api/storage/pull") { send(res, 200, pullNow(opts)); return true; }
   return false;

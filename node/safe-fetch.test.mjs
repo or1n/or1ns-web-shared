@@ -6,7 +6,7 @@ const pub = async () => ["93.184.216.34"];
 const res = (status, body = "ok", headers = {}) => new Response(body, { status, headers });
 
 test("private and loopback addresses are recognised", () => {
-  for (const ip of ["127.0.0.1", "10.1.2.3", "192.168.0.5", "172.16.0.1", "169.254.1.1", "::1", "fd00::1", "fe80::1", "::ffff:127.0.0.1", "0.0.0.0"]) assert.ok(isPrivateIp(ip), ip);
+  for (const ip of ["127.0.0.1", "10.1.2.3", "192.168.0.5", "172.16.0.1", "169.254.1.1", "::1", "fd00::1", "fe80::1", "::ffff:127.0.0.1", "0.0.0.0", "::ffff:7f00:1", "0:0:0:0:0:ffff:c0a8:5", "::127.0.0.1", "64:ff9b::a01:203"]) assert.ok(isPrivateIp(ip), ip);
   for (const ip of ["93.184.216.34", "8.8.8.8", "2606:4700::1"]) assert.ok(!isPrivateIp(ip), ip);
 });
 test("host outside the allow-list is refused", async () => {

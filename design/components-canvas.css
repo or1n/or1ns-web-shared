@@ -2,7 +2,7 @@
    Basic/Advanced (section-card.mjs), compact field rows (field-row.mjs). Tokens only. */
 .ui-canvas { position: relative; touch-action: none; user-select: none; outline: none; }
 .ui-canvas:focus-visible { outline: var(--focus-w) solid var(--accent); outline-offset: 2px; }
-.ui-canvas-item { position: absolute; box-sizing: border-box; cursor: move; }
+.ui-canvas-item { position: absolute; box-sizing: border-box; }
 .ui-canvas-item.is-selected { outline: calc(var(--hs, 12px) / 6) dashed var(--accent); outline-offset: 0; }
 .ui-canvas-item__label { position: absolute; inset-block-start: -1.4em; inset-inline-start: 0; font-size: var(--text-xs); background: var(--accent); color: var(--accent-ink); padding: 0 var(--space-1); white-space: nowrap; }
 .ui-canvas-handle { position: absolute; inline-size: var(--hs, 12px); block-size: var(--hs, 12px); background: var(--accent); border: calc(var(--hs, 12px) / 10) solid var(--accent-ink); box-sizing: border-box; translate: -50% -50%; }
@@ -29,7 +29,7 @@
 .ui-section-card__hint { margin: 0; font-size: var(--text-sm); opacity: .8; }
 .ui-section-card__basic, .ui-section-card__advanced { display: grid; gap: var(--space-3); }
 .ui-section-card__advanced[hidden] { display: none; }
-.ui-section-card__toggle { justify-self: start; background: none; border: 0; color: var(--accent); font: inherit; font-size: var(--text-sm); cursor: pointer; padding: var(--space-1) 0; min-block-size: 24px; }
+.ui-section-card__toggle { justify-self: start; background: none; border: 0; color: color-mix(in srgb, var(--accent) 55%, var(--fg)); font: inherit; font-size: var(--text-sm); cursor: pointer; padding: var(--space-1) 0; min-block-size: 24px; }
 .ui-section-card__toggle::before { content: "\25B8"; display: inline-block; margin-inline-end: var(--space-1); transition: rotate .15s; }
 .ui-section-card__toggle[aria-expanded="true"]::before { rotate: 90deg; }
 .ui-section-card__toggle:focus-visible { outline: var(--focus-w) solid var(--accent); }

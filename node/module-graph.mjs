@@ -3,7 +3,7 @@
 // files themselves (cached by their change stamp in asset-links.mjs), so the list can never go stale. Dynamic import() is not followed.
 import { dirname, join, normalize } from "node:path";
 
-const SPEC = /(?:^|[\n;}])\s*(?:import|export)\s*(?:[^'"();]*?\sfrom\s*)?(["'])([^"'\n]+)\1/g;
+const SPEC = /(?:^|[\n;}])\s*(?:import|export)\s*(?:[^'"();]*?(?<![\w$])from\s*)?(["'])([^"'\n]+)\1/g;
 /** Module specifiers a source imports statically (import ... from "x", import "x", export ... from "x"). Pure. */
 export function importSpecs(source) {
   const out = [];

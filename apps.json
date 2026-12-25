@@ -49,7 +49,7 @@
       "name": "Maple Watch",
       "title": "MSClassic Maple Watch",
       "tagline": "Buffs, HP, MP, EXP and the map from your screen",
-      "url": "http://127.0.0.1:8770/hub/maple-watch.html",
+      "url": "http://127.0.0.1:8770/maple-watch/",
       "port": 8770,
       "glyph": "⏱",
       "icon": "/shared/assets/app-icons/haste.png",
@@ -60,7 +60,7 @@
       "name": "Wiki",
       "title": "MSClassic Hub",
       "tagline": "Every item, formula and guide",
-      "url": "http://127.0.0.1:8770/hub/",
+      "url": "http://127.0.0.1:8770/wiki/",
       "port": 8770,
       "glyph": "📖",
       "icon": "/shared/assets/app-icons/wiki.png",
@@ -99,6 +99,7 @@
       "suite": "personal",
       "header": "x-invoices-app"
     },
+    { "id": "finance", "name": "Finance", "title": "Finance", "tagline": "Your bank export: income, spending and fixed costs", "url": "http://127.0.0.1:8780/finance/", "port": 8780, "glyph": "€", "suite": "personal", "header": "x-finance-app" },
     {
       "id": "splitter",
       "name": "Expense Splitter",

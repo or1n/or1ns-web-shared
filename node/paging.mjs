@@ -22,15 +22,15 @@ export function pageParams(url, { loopback, defaultLimit = 100, maxLoopback = 50
 
 /**
  * Cuts one page out of rows (an array, or an async function (offset, limit) => rows for lazy rows).
- * @param {any[]} rows @param {{ limit: number, offset: number }} p @param {{ budgetBytes?: number }} [o]
+ * @param {any[]} rows @param {{ limit: number, offset: number }} p @param {{ budgetBytes?: number, shape?: (row: any) => any }} [o]
  * @returns {{ items: any[], total: number, next_cursor: string | null }}
  */
-export function pageOf(rows, { limit, offset }, { budgetBytes = Infinity } = {}) {
+export function pageOf(rows, { limit, offset }, { budgetBytes = Infinity, shape = (/** @type {any} */ r) => r } = {}) {
   const items = []; let bytes = 2, i = offset;
   for (; i < rows.length && items.length < limit; i++) {
-    const n = budgetBytes === Infinity ? 0 : JSON.stringify(rows[i]).length + 1;
+    const row = shape(rows[i]), n = budgetBytes === Infinity ? 0 : JSON.stringify(row).length + 1;
     if (items.length && bytes + n > budgetBytes) break;   // always at least one row, so a huge row cannot stall the paging
-    items.push(rows[i]); bytes += n;
+    items.push(row); bytes += n;
   }
   return { items, total: rows.length, next_cursor: i < rows.length ? enc(i) : null };
 }
@@ -46,6 +46,6 @@ export function pageOf(rows, { limit, offset }, { budgetBytes = Infinity } = {})
 export function paged(rows, url, { loopback, declared, key = "id", defaultLimit = 100, maxLoopback = 5000, maxRemote = 100, budgetLoopback = 4 * 1024 * 1024, budgetRemote = 256 * 1024 }) {
   const asked = String(url.searchParams.get("fields") || "").split(",").map((s) => s.trim()).filter((f) => declared.includes(f));
   const use = asked.length ? [...new Set(declared.includes(key) ? [key, ...asked] : asked)] : declared;
-  const shaped = rows.map((r) => { const o = {}; for (const f of use) if (f in r) o[f] = r[f]; return o; });
-  return pageOf(shaped, pageParams(url, { loopback, defaultLimit, maxLoopback, maxRemote }), { budgetBytes: loopback ? budgetLoopback : budgetRemote });
+  const shape = (r) => { const o = {}; for (const f of use) if (f in r) o[f] = r[f]; return o; };   // only the rows of this page are projected
+  return pageOf(rows, pageParams(url, { loopback, defaultLimit, maxLoopback, maxRemote }), { budgetBytes: loopback ? budgetLoopback : budgetRemote, shape });
 }

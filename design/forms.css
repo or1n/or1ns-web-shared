@@ -1,5 +1,5 @@
 /* Modern form controls (js/inputs.mjs): one height, clear focus, custom select arrow, number steppers, slider with a live value. */
-.field select, .field input[type="number"], .field input[type="search"], .field input[type="text"] { height: var(--control-h, 2.25rem); padding: 0 var(--space-3); background: var(--panel-2); color: var(--fg); border: var(--border-w) solid var(--border); font: inherit; transition: border-color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease); }
+.field select, .field input[type="number"], .field input[type="search"], .field input[type="text"], .field input[type="date"], .field input:where(:not([type])) { height: var(--control-h, 2.25rem); padding: 0 var(--space-3); background: var(--panel-2); color: var(--fg); border: var(--border-w) solid var(--border); font: inherit; transition: border-color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease); }
 .field select { appearance: none; padding-right: 2rem; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 1.05rem) 55%, calc(100% - .75rem) 55%; background-size: .3rem .3rem, .3rem .3rem; background-repeat: no-repeat; cursor: pointer; }
 .field select:hover, .field input:hover { border-color: var(--accent); }
 .field select:focus-visible, .field input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 var(--focus-w, 2px) color-mix(in srgb, var(--accent) 45%, transparent); }
@@ -40,9 +40,9 @@ input[type="range"][data-enhanced]:hover::-webkit-slider-thumb { transform: scal
 input[type="range"][data-enhanced]:focus-visible { outline: none; } input[type="range"][data-enhanced]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 40%, transparent); }
 
 /* ---- Text and search inputs everywhere: the same flat modern box as the dropdowns and steppers (no inner shadow, no native clear glyph) ---- */
-input[type="search"], input[type="text"], input[type="url"], input[type="email"] { -webkit-appearance: none; appearance: none; height: var(--control-h, 2.25rem); padding: 0 var(--space-3); background: var(--panel-2); color: var(--fg); border: var(--border-w) solid var(--border); box-shadow: none; font: inherit; min-width: 0; transition: border-color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease); }
-input[type="search"]:hover, input[type="text"]:hover { border-color: var(--accent); }
-input[type="search"]:focus-visible, input[type="text"]:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 var(--focus-w, 2px) color-mix(in srgb, var(--accent) 45%, transparent); }
+input[type="search"], input[type="text"], input[type="url"], input[type="email"], input:where(:not([type])) { -webkit-appearance: none; appearance: none; height: var(--control-h, 2.25rem); padding: 0 var(--space-3); background: var(--panel-2); color: var(--fg); border: var(--border-w) solid var(--border); box-shadow: none; font: inherit; min-width: 0; transition: border-color var(--dur-hover) var(--ease), box-shadow var(--dur-hover) var(--ease); }
+input[type="search"]:hover, input[type="text"]:hover, input:where(:not([type])):hover { border-color: var(--accent); }
+input[type="search"]:focus-visible, input[type="text"]:focus-visible, input:where(:not([type])):focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 var(--focus-w, 2px) color-mix(in srgb, var(--accent) 45%, transparent); }
 input[type="search"]::-webkit-search-decoration, input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
 input::placeholder { color: var(--muted); opacity: .8; }
 
@@ -180,3 +180,9 @@ input[type="date"].cell-input::-webkit-calendar-picker-indicator { opacity: 0.5;
 .ui-anchor-grid button:hover { background: color-mix(in srgb, transparent, var(--fg) var(--state-hover, 9%)); }
 .ui-anchor-grid button[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
 .ui-anchor-grid button:focus-visible { outline: var(--focus-w, 2px) solid var(--accent); outline-offset: 1px; }
+
+/* ---- Plain table: a small list of rows (no sorting or column tools; those are .sort-table and .data-table). Put it in .table-wrap. ---- */
+.ui-table { width: 100%; border-collapse: collapse; }
+.ui-table :is(th, td) { padding: var(--space-2) var(--space-3); border-top: var(--border-w) solid var(--border); text-align: left; vertical-align: middle; }
+.ui-table th { color: var(--muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: .05em; }
+.ui-table :is(th, td):is(.num, .r) { text-align: right; font-variant-numeric: tabular-nums; }

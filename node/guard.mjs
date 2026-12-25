@@ -2,7 +2,8 @@
 // Use at the top of a request handler:   if (shield(req, res)) return;     (true = the request was answered)
 // Settings live in shared/security.json (edit and restart) or the env var MSC_SECURITY (JSON), so they can change when this moves to a NAS.
 //
-// The host (this PC, a loopback address) is never limited. Anyone else gets: a robots.txt that disallows everything, "noindex" headers,
+// The host (this PC, a loopback address) is never limited. Anyone else gets: a robots.txt that disallows everything, "noindex" headers
+// (a suite made to be found passes { indexable: true }: only the public Monoframe site does),
 // no known scraper or script user agents, and a token bucket per address (a human browsing makes a few requests a second in bursts,
 // a scraper makes hundreds). Going over earns a 429 with Retry-After, and repeated offences a timed block.
 import { readFileSync, existsSync } from "node:fs";
@@ -41,6 +42,7 @@ function loadConfig() {
 export const config = loadConfig();
 
 const ROBOTS = "User-agent: *\nDisallow: /\n\n# no crawling, no indexing, no archiving\n";
+const ROBOTS_OPEN = "User-agent: *\nAllow: /\n";   // a public site that wants to be found
 const buckets = new Map();      // address -> { tokens, at, strikes, blockedUntil }
 const LOOPBACK = /^(::1|127\.\d+\.\d+\.\d+|::ffff:127\.\d+\.\d+\.\d+)$/;
 
@@ -128,9 +130,9 @@ export const PERMISSIONS_OFF = ["accelerometer", "autoplay", "bluetooth", "camer
   "fullscreen", "geolocation", "gyroscope", "hid", "idle-detection", "magnetometer", "microphone", "midi", "payment",
   "picture-in-picture", "publickey-credentials-get", "screen-wake-lock", "serial", "usb", "xr-spatial-tracking"].map((f) => `${f}=()`).concat("display-capture=(self)").join(", ");   // screen share: bug reports, buff timers, NX capture
 
-/** Headers every response should carry. */
-export const privacyHeaders = () => ({
-  "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex",
+/** Headers every response should carry. `indexable`: leave out the "do not index" header. */
+export const privacyHeaders = ({ indexable = false } = {}) => ({
+  ...(indexable ? {} : { "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet, noimageindex" }),
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "SAMEORIGIN",
   "Referrer-Policy": "same-origin",   // the page names itself only to its own server (suite routing); other sites get nothing
@@ -144,10 +146,10 @@ export const privacyHeaders = () => ({
  * Call first in a request handler. Sets the privacy headers on the response (so later writeHead calls keep them), answers /robots.txt,
  * and for a non-host address refuses scraper agents and over-fast clients. Returns true when it has answered.
  */
-export function shield(req, res) {
+export function shield(req, res, { indexable = false } = {}) {
   if (!config.enabled || req.__shielded) return false;   // once per request: a suite server and the app inside it both call it
   req.__shielded = true;
-  for (const [k, v] of Object.entries(privacyHeaders())) { try { res.setHeader(k, v); } catch { /* already sent */ } }
+  for (const [k, v] of Object.entries(privacyHeaders({ indexable }))) { try { res.setHeader(k, v); } catch { /* already sent */ } }
   try {
     res.removeHeader("Server"); res.removeHeader("X-Powered-By");
     // HTTPS directly, or through a proxy we trust that says the browser used https (C11)
@@ -155,7 +157,7 @@ export function shield(req, res) {
     if (req.socket?.encrypted || viaProxy) res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");   // HSTS only over HTTPS
   } catch { /* already sent */ }
   const url = req.url || "/", path = url.split("?")[0];
-  if (path === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }); res.end(ROBOTS); return true; }
+  if (path === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }); res.end(indexable ? ROBOTS_OPEN : ROBOTS); return true; }
   const addr = clientAddress(req);
   if (isHost(addr)) {
     if (!hostAllowed(req.headers.host)) { res.writeHead(421, { "Content-Type": "text/plain; charset=utf-8" }); res.end("Unknown host name.\n"); return true; }

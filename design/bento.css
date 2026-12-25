@@ -1,5 +1,5 @@
 /* Arrangeable tiles (shared/js/bento-layout.mjs): a grid of separate blocks the user can reorder and resize without breaking any of them. */
-.bento-grid { display: grid; grid-template-columns: repeat(var(--bento-cols, 3), minmax(0, 1fr)); gap: var(--space-3, 1rem); align-items: start; }
+.bento-grid { display: grid; grid-template-columns: repeat(var(--bento-cols, 3), minmax(0, 1fr)); align-items: start; }
 /* a tab view (.view, shown as flex) that holds blocks is a grid all the same: otherwise its blocks shrink to their content */
 .view.is-active.bento-grid { --view-display: grid; display: grid; }
 .view.bento-grid:not(.is-active) { display: none; }   /* a tab view that is a grid stays hidden until its tab is picked */
@@ -20,7 +20,6 @@
 .bento-handle button:focus-visible { outline: 2px solid var(--accent, Highlight); outline-offset: 2px; }
 .bento-edit > * { position: relative; outline: 1px dashed color-mix(in srgb, currentColor 35%, transparent); outline-offset: 4px; }
 .bento-edit > * > .bento-handle { display: inline-flex; }
-.bento-dragging { opacity: .45; }
 .bento-over { outline: 2px solid var(--accent, Highlight) !important; }
 @media (prefers-reduced-motion: no-preference) { .bento-grid > * { transition: opacity .15s, outline-color .15s; } }
 

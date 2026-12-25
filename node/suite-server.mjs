@@ -113,7 +113,9 @@ export async function loadApp(prefix, load) {
   }
 }
 
-export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null, browserLog = true, auth = authFromConfig(guardConfig, { suite: name }) }) {
+// indexable: search engines may list this suite (default no). sharedFiles(rel): the only /shared/ files this suite gives out
+// (default: every page asset and apps.json).
+export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null, browserLog = true, indexable = false, sharedFiles = null, auth = authFromConfig(guardConfig, { suite: name }) }) {
   const log = createLog({ dir: logDir, name, catchProcess: true });
   startLoopReport({ histogram: loopDelay, log, dir: logDir, name });   // B10: p99 event-loop delay in the log and a baseline file
   const send = makeSend({ allowOrigin });
@@ -136,7 +138,7 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
     requestId(req, res);   // every answer carries X-Request-Id, and its log line the same id
     res.on("finish", () => { const ms = Math.round(performance.now() - t0); const sent = Math.max(0, (req.socket?.bytesWritten || 0) - w0); metrics.bytes += sent; if (sent > metrics.biggest) metrics.biggest = sent; if (sent > 8 * 1024 * 1024) log.warn(`big response: ${req.method} ${String(req.url).split("?")[0]} ${(sent / 1048576).toFixed(1)} MiB (page it: B3)`, { src: "http", route: String(req.url).split("?")[0], bytes: sent }); metrics.count++; metrics.seconds += (performance.now() - t0) / 1000; metrics.classes[`${Math.floor(res.statusCode / 100)}xx`] = (metrics.classes[`${Math.floor(res.statusCode / 100)}xx`] || 0) + 1; if (res.statusCode >= 400 || ms > 3000 || process.env.LOG_REQUESTS === "1") log[res.statusCode >= 500 ? "error" : res.statusCode >= 400 || ms > 3000 ? "warn" : "info"](`${req.method} ${req.url} ${res.statusCode} ${ms} ms`, { src: "http", request_id: req.requestId, method: req.method, route: String(req.url || "").split("?")[0], status: res.statusCode, duration_ms: ms }); });
     watchDenials(req, res, log);   // G-10
-    if (shield(req, res)) return;
+    if (shield(req, res, { indexable })) return;
     const refused = writeRefusal(req, allowOrigin);
     if (refused) { log.warn("write refused", { src: "http", path: req.url, why: refused }); return send(req, res, 403, { error: refused }); }
     // "//x" is a path here, not another host name (new URL("//", base) throws)
@@ -152,11 +154,11 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
       const rel = path.slice("/shared/".length);
       if (rel === "__v") {   // GET /shared/__v?p=js/a.mjs,design/b.css  ->  { "js/a.mjs": "<fingerprint>" }: what to put after ?v= (max 100 files)
         const out = {};
-        for (const p of String(url.searchParams.get("p") || "").split(",").slice(0, 100)) if (isSharedAsset(p)) { try { out[p] = fingerprint(await cachedFile(join(SHARED, p))); } catch { /* missing file: left out */ } }
+        for (const p of String(url.searchParams.get("p") || "").split(",").slice(0, 100)) if (isSharedAsset(p) && (sharedFiles?.(p) ?? true)) { try { out[p] = fingerprint(await cachedFile(join(SHARED, p))); } catch { /* missing file: left out */ } }
         res.setHeader("Cache-Control", "no-cache");
         return send(req, res, 200, out);
       }
-      if (!isSharedAsset(rel) && rel !== "apps.json") return send(req, res, 403, "Forbidden", "text/plain; charset=utf-8");
+      if (sharedFiles ? !sharedFiles(rel) : !isSharedAsset(rel) && rel !== "apps.json") return send(req, res, 403, "Forbidden", "text/plain; charset=utf-8");
       try { const e = await cachedFile(join(SHARED, rel)); res.setHeader("Cache-Control", sharedCacheControl(rel, url.searchParams.get("v"), e)); return send(req, res, 200, e.body, TYPES[extname(rel).toLowerCase()] || "application/octet-stream", e); }
       catch { return send(req, res, 404, "Not found", "text/plain; charset=utf-8"); }
     }

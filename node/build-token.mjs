@@ -25,12 +25,14 @@ async function newest(dir, depth = 0) {
 /** createBuildToken([dirs]) -> async () => "<server start>-<newest file time>" (cached for one second). */
 export function createBuildToken(dirs) {
   const started = Date.now();
-  let cached = null, at = 0;
+  let cached = null, at = 0, keep = 1000;
   return async function token() {
-    if (cached && Date.now() - at < 1000) return cached;
+    if (cached && Date.now() - at < keep) return cached;
+    const from = Date.now();
     const times = await Promise.all(dirs.map((d) => newest(d)));
     cached = `${started}-${Math.round(Math.max(...times))}`;
     at = Date.now();
+    keep = Math.max(1000, Math.min(10_000, (at - from) * 20));   // a big tree is read less often, so watching it stays under 5 % of the time
     return cached;
   };
 }

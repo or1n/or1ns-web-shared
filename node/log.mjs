@@ -6,11 +6,20 @@
 //
 //   const log = createLog({ dir, name: "msclassic" });  log.info("started", { port });  log.error("scan failed", { err });
 //   log.tail({ n: 200, level: "warn" })  -> the newest lines (for /api/log and for reading by hand)
-import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync } from "node:fs";
+import { appendFileSync, mkdirSync, readdirSync, openSync, readSync, closeSync, statSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 
 const LEVELS = { debug: 10, info: 20, warn: 30, error: 40 };
 const day = (d = new Date()) => d.toISOString().slice(0, 10);
+
+/** The last `bytes` of a file as whole lines (the first, cut line is dropped); { text, whole } where whole = the file was read from its start. */
+function readEnd(file, bytes) {
+  let size = 0; try { size = statSync(file).size; } catch { return { text: "", whole: true }; }
+  const n = Math.min(size, bytes), buf = Buffer.alloc(n), fd = openSync(file, "r");
+  try { readSync(fd, buf, 0, n, size - n); } finally { closeSync(fd); }
+  const text = buf.toString("utf8");
+  return n >= size ? { text, whole: true } : { text: text.slice(text.indexOf("\n") + 1), whole: false };
+}
 
 /** Turns an Error (or anything) into plain data that JSON can hold. */
 export function errorData(e) {
@@ -66,19 +75,24 @@ export function createLog({ dir, name, service = name, version = "", keepDays = 
   const log = {
     file, dir, name,
     debug: (m, d) => write("debug", m, d), info: (m, d) => write("info", m, d), warn: (m, d) => write("warn", m, d), error: (m, d) => write("error", m, d),
-    /** The newest lines of today and yesterday, filtered. */
+    /** The newest lines of today and yesterday, filtered. Only the end of a day file is read, more of it when the filter leaves too few. */
     tail({ n = 200, level: atLeast = "debug", src = null, q = null } = {}) {
-      const floor = LEVELS[atLeast] ?? 10, out = [];
-      for (const f of [join(dir, `${name}-${day(new Date(Date.now() - 864e5))}.jsonl`), file()]) {
-        let text = ""; try { text = readFileSync(f, "utf8"); } catch { continue; }
-        for (const s of text.split("\n")) {
-          if (!s) continue;
-          let o; try { o = JSON.parse(s); } catch { continue; }
-          if ((LEVELS[o.level] ?? 0) < floor || (src && o.src !== src) || (q && !s.toLowerCase().includes(String(q).toLowerCase()))) continue;
-          out.push(o);
+      const floor = LEVELS[atLeast] ?? 10, want = Math.max(1, Math.min(5000, n)), needle = q ? String(q).toLowerCase() : "";
+      const match = (f) => {
+        for (let bytes = 256 * 1024; ; bytes *= 8) {
+          let part; try { part = readEnd(f, bytes); } catch { return []; }
+          const found = [];
+          for (const s of part.text.split("\n")) {
+            if (!s) continue;
+            let o; try { o = JSON.parse(s); } catch { continue; }
+            if ((LEVELS[o.level] ?? 0) < floor || (src && o.src !== src) || (needle && !s.toLowerCase().includes(needle))) continue;
+            found.push(o);
+          }
+          if (part.whole || found.length >= want) return found;
         }
-      }
-      return out.slice(-Math.max(1, Math.min(5000, n)));
+      };
+      const today = match(file()), older = today.length >= want ? [] : match(join(dir, `${name}-${day(new Date(Date.now() - 864e5))}.jsonl`));
+      return [...older, ...today].slice(-want);
     },
   };
   if (catchProcess) {

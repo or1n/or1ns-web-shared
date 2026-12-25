@@ -18,6 +18,6 @@ export function segmented({ label, value, options, onChange, showLabel = true, c
   const values = options.map((o) => o.value);
   const key = (e) => { const n = nextChoice(values, value, e.key); if (n === null) return; e.preventDefault(); if (n !== value) onChange(n); /** @type {HTMLElement} */ (e.currentTarget.parentElement?.children[values.indexOf(n)])?.focus(); };
   return html`<div class="ui-segfield">${showLabel ? html`<span class="ui-segfield__label">${label}</span>` : nothing}
-    <div class="ui-seg ui-seg--icons" role="radiogroup" aria-label=${label}>${options.map((o) => html`<button type="button" class="btn" role="radio" aria-checked=${String(o.value === value)} aria-pressed=${String(o.value === value)}
+    <div class="ui-seg ui-seg--icons" role="radiogroup" aria-label=${label}>${options.map((o) => html`<button type="button" class="btn" role="radio" aria-checked=${String(o.value === value)}
       tabindex=${o.value === value || (!values.includes(value) && o === options[0]) ? "0" : "-1"} title=${o.title} aria-label=${o.title} @click=${() => onChange(o.value)} @keydown=${key}>${o.icon ?? nothing}${o.text ? html`<span>${o.text}</span>` : nothing}</button>`)}</div>${chosen ? html`<span class="ui-segfield__caption">${chosen.title}</span>` : nothing}</div>`;
 }

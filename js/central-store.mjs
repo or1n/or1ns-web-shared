@@ -18,7 +18,7 @@ const q = new URL(import.meta.url).searchParams;
 const explicit = q.has("app");
 const onHub = typeof location !== "undefined" && location.origin === HUB;
 // the app file for each page path (older names kept, so saved settings are found)
-const PATH_APP = { "sin-builder": "sin-funding", compass: "market-compass", "scroll-lab": "scroll-lab", hub: "hub", "nx-portfolio": "nx-portfolio" };
+const PATH_APP = { "sin-builder": "sin-funding", compass: "market-compass", "scroll-lab": "scroll-lab", hub: "hub", wiki: "hub", "maple-watch": "hub", "nx-portfolio": "nx-portfolio" };
 const first = (typeof location !== "undefined" ? location.pathname.split("/").filter(Boolean)[0] : "") || "home";
 const PAGE_APP = PATH_APP[first] || first;
 const PREFIXES = (q.get("prefix") || "").split(",").filter(Boolean);

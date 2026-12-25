@@ -2,36 +2,21 @@
 // 1. It takes a screenshot of this tab (the browser asks which tab to share; pick this one). You can skip it.
 // 2. You draw on it: pen, arrow, box, blur (hides names) and text, with undo.
 // 3. You pick the kind, write a title and notes. App, version, page, browser and the last errors are added; you can see them first.
-// 4. The hub creates the issue (it holds the GitHub sign-in; the page never sees a token). Similar open issues are shown,
+// 4. The hub creates the issue in one private repository (it holds the GitHub sign-in; the page never sees a token). Similar open issues are shown,
 //    so you can add to one instead of opening a copy. If GitHub is offline the hub keeps the report and sends it later.
-// Without a hub (an app on its own server) it opens GitHub's "new issue" page with your text filled in and the picture on the clipboard.
+// Without a hub (an app on its own server) it opens that repository's "new issue" page with your text filled in and the picture on the clipboard.
 //
 //   import { mountReportBug } from "/shared/js/report-bug.mjs";  mountReportBug("nx");
 //   or: <script type="module" src="/shared/js/report-bug.mjs?app=nx"></script>
 //   Version shown in reports: <meta name="app-version" content="1.2.3"> or window.APP_VERSION.
-export const REPOS = {
-  "sin-builder": "or1ns-web-msclassic-sin-builder",
-  "scroll-lab": "or1ns-web-msclassic-scroll-lab",
-  nx: "or1ns-web-msclassic-nx-portfolio",
-  "market-compass": "or1ns-web-msclassic-market",
-  buffs: "or1ns-web-msclassic-hub",
-  wiki: "or1ns-web-msclassic-hub",
-  hub: "or1ns-web-msclassic-hub",
-  planner: "or1ns-web-personal-planner",
-  resume: "or1ns-web-personal-resume",
-  invoices: "or1ns-web-personal-invoices",
-  splitter: "or1ns-web-personal-splitter",
-  "app-inventory": "or1ns-web-personal-app-inventory",
-  monoframe: "or1ns-web-monoframe",
-  mwatch: "or1ns-web-apps",
-};
 const OWNER = "or1n";
+/** Every report goes to this one private repository (screenshots too): never to the apps' public repositories. */
+export const REPORT_REPO = "or1ns-bug-reports";
 const KINDS = [["bug", "Bug"], ["feature", "Feature request"], ["effect", "Unexpected effect"]];
 
 export function issueUrl(appId, title = "", notes = "") {
-  const repo = REPOS[appId] || "or1ns-web-shared";
   const body = `${notes || "**What happened**\n\n\n**What I expected**\n\n"}\n\n---\nApp: ${appId}\nPage: ${typeof location !== "undefined" ? location.pathname : ""}\nBrowser: ${typeof navigator !== "undefined" ? navigator.userAgent : ""}\n`;
-  return `https://github.com/${OWNER}/${repo}/issues/new?labels=bug&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  return `https://github.com/${OWNER}/${REPORT_REPO}/issues/new?labels=bug&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }
 
 // GitHub's own bug icon (Octicons "bug-16", MIT licence)
@@ -63,6 +48,9 @@ function context(appId) {
     errors: [...ERRORS],
   };
 }
+
+/** Apps whose screen holds private figures: no screen capture, a report is text only. */
+export const NO_CAPTURE = new Set(["finance"]);
 
 /** One frame of this tab, as a canvas, or null when the user says no. */
 async function grab() {
@@ -158,7 +146,8 @@ function annotator(stage, base) {
 /** Opens the report window. `kind` preselects bug / feature / effect. */
 export async function openReport(appId, kind = "bug") {
   styles();
-  const shot = await grab(); // before the dialog opens, so it is not in the picture
+  const capture = !NO_CAPTURE.has(appId);
+  const shot = capture ? await grab() : null; // before the dialog opens, so it is not in the picture
   const d = document.createElement("dialog"); d.className = "fb"; d.setAttribute("aria-label", "Report to GitHub");
   const ctx = context(appId);
   const TOOLS = [["pen", "Pen", "✎"], ["arrow", "Arrow", "➚"], ["box", "Box", "▭"], ["blur", "Blur (hide names)", "▦"], ["text", "Text", "T"]];
@@ -169,7 +158,7 @@ export async function openReport(appId, kind = "bug") {
         <input type="color" value="#e5243b" title="Colour" aria-label="Colour" data-color>
         <button type="button" class="btn btn--ghost btn--sm" data-undo title="Undo (Ctrl+Z)">Undo</button>
         <button type="button" class="btn btn--ghost btn--sm" data-clear title="Remove all drawings">Clear</button>
-        <button type="button" class="btn btn--ghost btn--sm" data-retake title="Take the screenshot again">New screenshot</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-retake title="Take the screenshot again" ?disabled=${!capture}>New screenshot</button>
       </div>
       <div class="fb__stage" data-stage></div>
     </section>
@@ -181,7 +170,7 @@ export async function openReport(appId, kind = "bug") {
       <label class="f"><span data-notes-label>What happened</span><textarea name="notes" placeholder="Steps, what you clicked, what you saw"></textarea></label>
       <label class="f" data-expected>What I expected<textarea name="expected" rows="2"></textarea></label>
       <label class="check"><input type="checkbox" name="withShot" ?checked=${!!shot} ?disabled=${!shot}> Include the screenshot</label>
-      <p class="small muted">The text and screenshot are posted publicly on GitHub: cover names and private details first.</p>
+      <p class="small muted">The text and screenshot go to a private GitHub repository. Still cover passwords and other people's names.</p>
       <details class="fb__details"><summary>What is sent with it</summary><pre>${JSON.stringify(ctx, null, 1)}</pre></details>
       <p class="fb__msg" role="status" data-msg></p>
       <div class="fb__actions"><button type="submit" class="btn btn--primary" value="send" data-send>Send</button><button type="submit" class="btn btn--ghost" value="cancel" formnovalidate>Cancel</button></div>
@@ -189,7 +178,7 @@ export async function openReport(appId, kind = "bug") {
   document.body.appendChild(d);
   const $ = (s) => d.querySelector(s), form = /** @type {HTMLFormElement} */ (d.querySelector("form")), titleEl = /** @type {HTMLInputElement} */ (form.elements.namedItem("title")), msg = $("[data-msg]");
   let ann = null, base = shot;
-  const show = () => { if (base) ann = annotator($("[data-stage]"), base); else { const p = document.createElement("p"); p.className = "fb__empty"; p.textContent = 'No screenshot. Use "New screenshot" and pick this tab, or send without one.'; $("[data-stage]").replaceChildren(p); } };
+  const show = () => { if (base) ann = annotator($("[data-stage]"), base); else { const p = document.createElement("p"); p.className = "fb__empty"; p.textContent = capture ? 'No screenshot. Use "New screenshot" and pick this tab, or send without one.' : "Screenshots are off in this app, so private figures are never sent."; $("[data-stage]").replaceChildren(p); } };
   show();
   d.querySelectorAll("[data-tool]").forEach((b) => /** @type {HTMLElement} */ (b).onclick = () => { d.querySelectorAll("[data-tool]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); if (ann) ann.tool = /** @type {HTMLElement} */ (b).dataset.tool; });
   $("[data-color]").oninput = (e) => { if (ann) ann.color = e.target.value; };

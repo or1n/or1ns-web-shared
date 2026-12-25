@@ -38,7 +38,7 @@ export function ask({ title, text = "", list = [], note = "", ok = "OK", cancel 
       ${note ? view.html`<p class="ask__note">${note}</p>` : view.nothing}
       <div class="ask__actions">
         <button class=${"btn btn--" + String(tone).replace(/[^a-z-]/gi, "")} value="ok" type="submit" data-ok>${ok}</button>
-        <button class="btn btn--ghost" value="cancel" type="submit">${cancel}</button>
+        <button class="btn btn--ghost" value="cancel" type="submit" formnovalidate>${cancel}</button>
       </div>
     </form>`, d);
   if (html) view.fresh(html, d.querySelector("[data-trusted]"));

@@ -190,6 +190,5 @@ html:not([data-chart-dots="on"]) .chart .dots circle, html:not([data-chart-dots=
 .ui-progress__bar > span { display: block; block-size: 100%; background: var(--accent, Highlight); border-radius: inherit; transition: inline-size .25s ease; }
 .ui-progress__left { margin: 0; }
 .ui-lazy-status[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .ui-progress__bar > span { transition: none; } }
 /* Every summary is at least 24 px tall: a bare details/summary line is still a big enough click target (WCAG 2.5.8). */
 details > summary { min-block-size: 24px; }

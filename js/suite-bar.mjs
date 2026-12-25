@@ -57,12 +57,14 @@ export function mountSuiteBar({ appId, header = null } = {}) {
 async function call(path, header, body, base = "") {
   const h = { "Content-Type": "application/json" }; if (header) h[header[0]] = header[1];
   const r = await fetch(base + path, { method: body === undefined ? "GET" : "POST", headers: h, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
-  return r.json();
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) return { ...j, ok: false, error: j.error || `The server answered ${r.status}.` };
+  return j;
 }
 
 /** The Storage dialog: your data lives on this PC; you may also copy it to the server folder (and pull it back). */
 export async function storageDialog(header = null, base = "") {
-  let s; try { s = await call("/api/storage", header, undefined, base); } catch { alert("This app's server did not answer."); return; }
+  let s; try { s = await call("/api/storage", header, undefined, base); if (!s.mirror) throw new Error(s.error); } catch { alert("This app's server did not answer."); return; }
   /** @type {HTMLDialogElement} */ let d = document.querySelector("dialog.suite-dialog"); d?.remove();
   d = document.createElement("dialog"); d.className = "suite-dialog";
   const draw = (msg = "") => {

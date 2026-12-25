@@ -69,7 +69,7 @@
 .pp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--space-3); align-items: start; }
 @media (max-width: 900px) { .pp { grid-template-columns: minmax(0, 1fr); } }
 .pp__col { border: var(--border-w) solid var(--border); background: var(--panel); border-radius: var(--radius, 8px); display: grid; align-content: start; min-width: 0; }
-.pp__head { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) var(--space-3); border-bottom: var(--border-w) solid var(--border); font-weight: 700; }
+.pp__head { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) var(--space-3); font-weight: 700; }
 .pp__count { font-size: .75rem; color: var(--muted); font-weight: 400; }
 .pp__rows { list-style: none; margin: 0; padding: var(--space-2); display: grid; gap: var(--space-1); }
 .pp-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; padding: var(--space-2); border: var(--border-w) solid transparent; border-radius: var(--radius, 8px); background: var(--panel-2); cursor: pointer; }
@@ -91,13 +91,11 @@
 .pp-icon { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; }
 .pp-icon--empty { display: grid; place-items: center; opacity: .35; border: var(--border-w) dashed var(--border); border-radius: 6px; }
 .pp__tools { display: grid; grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr); gap: var(--space-2); padding: var(--space-2) var(--space-3); }
-.pp { --pp-row: 6.4rem; }
 /* the piece list is always three rows tall and scrolls; shadows at the top / bottom edge show that more pieces are hidden */
-.pp__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); grid-auto-rows: var(--pp-row); gap: var(--space-2); padding: var(--space-2) var(--space-3); height: calc(3 * var(--pp-row) + 2 * var(--space-2) + 2 * var(--space-2)); overflow-y: auto; overscroll-behavior: contain;
+.pp__grid { display: grid; grid-auto-rows: var(--pp-row); gap: var(--space-2); padding: var(--space-2) var(--space-3); height: calc(3 * var(--pp-row) + 2 * var(--space-2) + 2 * var(--space-2)); overflow-y: auto; overscroll-behavior: contain;
 }
 .pp__hint { padding: 0 var(--space-3) var(--space-2); font-size: .72rem; color: var(--muted); text-align: center; }
-.pp-tile { height: var(--pp-row); align-content: start; }
-.pp-tile { position: relative; display: grid; justify-items: center; gap: 2px; padding: var(--space-2) .2rem; background: var(--panel-2); color: inherit; border: var(--border-w) solid transparent; border-radius: var(--radius, 8px); cursor: pointer; font: inherit; }
+.pp-tile { position: relative; display: grid; justify-items: center; padding: var(--space-2) .2rem; background: var(--panel-2); color: inherit; border: var(--border-w) solid transparent; border-radius: var(--radius, 8px); cursor: pointer; font: inherit; }
 .pp-tile:hover { border-color: var(--border); }
 .pp-tile.is-worn { border-color: var(--accent); background: var(--accent-bg, rgba(240,149,46,.14)); }
 .pp-tile.is-dim { opacity: .55; }
@@ -109,7 +107,6 @@
 .pp__head .pp__count { color: color-mix(in srgb, var(--ms-head-ink, #fff) 80%, transparent); }
 /* notes in the coloured head use the head's own ink (the grey "muted" text could not be read on orange, light or dark) */
 .pp__head .muted, .pp__head .small { color: color-mix(in srgb, var(--ms-head-ink, #fff) 88%, transparent); text-transform: none; letter-spacing: 0; font-weight: 600; }
-.pp__filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.2rem, 1fr)); gap: var(--space-2); padding: var(--space-2) var(--space-3) 0; }
 .pp-row.is-disabled { opacity: .45; filter: grayscale(.8); cursor: pointer; }
 
 /* Piece picker filters: job toggles on one row, level from / to / Reset on the next, sort chips above the tiles. */

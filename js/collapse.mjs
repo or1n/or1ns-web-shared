@@ -4,7 +4,9 @@ import { html, render } from "./view.mjs";
 const KEY = "msc.collapsed.v1";
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* storage blocked */ } };
-const label = (tile, head) => `${location.pathname.split("/")[1] || "app"}|${(head.querySelector(".tile__title, h2, h3")?.textContent || tile.id || tile.getAttribute("aria-label") || "").trim().slice(0, 60)}`;
+// the Wiki and Maple Watch moved from /hub/ to their own paths: they keep the old name, so closed tiles stay closed
+const pageKey = () => (location.pathname.split("/")[1] || "app").replace(/^(wiki|maple-watch)$/, "hub");
+const label = (tile, head) => `${pageKey()}|${(head.querySelector(".tile__title, h2, h3")?.textContent || tile.id || tile.getAttribute("aria-label") || "").trim().slice(0, 60)}`;
 
 /**
  * The shared section header, whatever the app drew (U6): a section (.tile-surface) with no .tile__head gets one built from what it has: data-title (and data-sub),
@@ -61,7 +63,7 @@ function enhanceHead(sec) {
   if (sec.dataset.collapseReady) return;
   const head = sec.querySelector(":scope > .collapse-head, :scope > h2, :scope > h3, :scope > h4, :scope > header"); if (!head) return;
   sec.dataset.collapseReady = "1"; head.classList.add("collapse-head"); head.tabIndex = 0; head.setAttribute("role", "button");
-  const key = `${location.pathname.split("/")[1] || "app"}|sec|${sec.dataset.collapse || head.textContent.trim().slice(0, 60)}`;
+  const key = `${pageKey()}|sec|${sec.dataset.collapse || head.textContent.trim().slice(0, 60)}`;
   const set = (closed, remember = true) => { sec.classList.toggle("is-collapsed", closed); head.setAttribute("aria-expanded", String(!closed)); if (remember) { const s = load(); if (closed) s[key] = 1; else delete s[key]; save(s); } };
   head.addEventListener("click", (e) => { if (e.target.closest("button, a, input, select, label")) return; set(!sec.classList.contains("is-collapsed")); });
   head.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set(!sec.classList.contains("is-collapsed")); } });

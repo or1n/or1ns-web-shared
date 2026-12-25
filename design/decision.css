@@ -7,7 +7,7 @@
 .dt-card__head b { flex: 1; min-width: 0; }
 .dt-card__body { display: grid; gap: var(--space-1); }
 .dt-num { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: var(--text-xs); }
-.dt-prob { color: var(--muted); font-size: var(--text-xs); white-space: nowrap; }
+.dt-prob { color: var(--muted); white-space: nowrap; }
 .dt-card--action { border-color: var(--accent); }
 .dt-card--good { border-color: var(--good); background: var(--good-bg); }
 .dt-card--sell { border-color: var(--info); background: var(--info-bg); }

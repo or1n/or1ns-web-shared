@@ -60,13 +60,20 @@ export function createDataCache({ storage = memoryStorage(), now = Date.now, max
     let json; try { json = JSON.stringify(data); } catch { return false; }
     if (json === undefined || json.length > maxBytes / 2) return false;   // one entry may take half the budget at most
     await storage.set(prefix + key, { v: version, t: now(), ttl, s: json.length, d: data });
+    hold(prefix + key, json.length);
     await trim();
     return true;
   }
+  // A running count of what is stored, so a write only reads every entry when the cache may be over its caps (or on the first write of a page).
+  let held = /** @type {Map<string, number> | null} */ (null), heldBytes = 0;
+  const hold = (k, s) => { if (!held) return; heldBytes += s - (held.get(k) || 0); held.set(k, s); };
   async function trim() {
+    if (held && heldBytes <= maxBytes && held.size <= maxEntries) return;
     const all = (await storage.entries()).filter(([k]) => k.startsWith(prefix)).map(([k, e]) => ({ k, t: e?.t ?? 0, s: e?.s ?? 0 })).sort((a, b) => a.t - b.t);
     let bytes = all.reduce((n, e) => n + e.s, 0), count = all.length;
-    for (const e of all) { if (bytes <= maxBytes && count <= maxEntries) break; await storage.delete(e.k); bytes -= e.s; count--; }
+    let gone = 0;
+    for (const e of all) { if (bytes <= maxBytes && count <= maxEntries) break; await storage.delete(e.k); bytes -= e.s; count--; gone++; }
+    held = new Map(all.slice(gone).map((e) => [e.k, e.s])); heldBytes = bytes;
   }
   /** Stale-while-revalidate. @template T @param {string} key @param {() => Promise<T>} fetcher @param {{ version?: string, ttl?: number, onFresh?: (d: T) => void, personal?: boolean }} [o] @returns {Promise<T>} */
   async function cached(key, fetcher, o = {}) {

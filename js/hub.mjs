@@ -27,7 +27,7 @@ async function callOnce(path, { method = "GET", body, ttl = 30000, timeout = 500
   const timer = setTimeout(() => ctl.abort(), timeout);
   try {
     const resp = await fetch(BASE + path, {
-      method, signal: ctl.signal, cache: "no-store",
+      method, signal: ctl.signal, cache: method === "GET" ? "no-cache" : "no-store",   // no-cache: revalidate with If-None-Match, a 304 reuses the body
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -80,7 +80,7 @@ export const hubGameItems = ({ prefix, kind, cash, q, full = 1, limit = 5000 } =
 export const hubGameScrolls = () => call("/api/game/scrolls?limit=5000", { ttl: 600000 }).then((r) => r.items);
 /** The footer source line every app shows when it uses the game data. */
 export const GAME_CREDIT = "MapleStory and all its art, sprites, icons and game data are by Nexon (originally Wizet). Extracted from the MapleStory Classic client at C:/Nexon/Library/maplestorycw with our own extractor (msclassic/apps/hub/tools/wz: PKG1 .wz reader and encrypted .ms packs, ms-file.mjs ported from WzComparerR2, MIT), by or1n. Used non-commercially; all rights Nexon.";
-export const GAME_SOURCE = { name: "MapleStory Classic client (Nexon, originally Wizet)", url: HUB_ORIGIN + "/hub/game.html#credit", used: GAME_CREDIT };
+export const GAME_SOURCE = { name: "MapleStory Classic client (Nexon, originally Wizet)", url: HUB_ORIGIN + "/wiki/game.html#credit", used: GAME_CREDIT };
 export const hubOverview = () => call("/api/overview", { ttl: 10000 });
 export const hubEquip = (category) => hubAll(`/api/equip?${qs({ category })}`).then((r) => r.items);
 export const hubItemStats = (names) => call(`/api/item-stats?names=${encodeURIComponent(names.join("|"))}`).then((r) => r.stats);

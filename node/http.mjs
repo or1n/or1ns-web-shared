@@ -161,7 +161,7 @@ export function makeSend({ allowOrigin = () => null } = {}) {
     const headers = { "Content-Type": type, "Cache-Control": String(res.getHeader("Cache-Control") || "no-store"), "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin" };
     if (!res.hasHeader("Content-Security-Policy")) headers["Content-Security-Policy"] = SECURITY_HEADERS["Content-Security-Policy"];
     const origin = allowOrigin(req.headers.origin);
-    if (origin) Object.assign(headers, { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Local-App", "Access-Control-Allow-Private-Network": "true" });
+    if (origin) Object.assign(headers, { "Access-Control-Allow-Origin": origin, Vary: "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Local-App, X-Hub-Token, Idempotency-Key", "Access-Control-Allow-Private-Network": "true" });
     sendFast(req, res, status, headers, body, pre);
   };
 }

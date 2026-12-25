@@ -1,7 +1,3 @@
-/* Stable layout (mandatory): room for the scrollbar is always kept, so a page that grows or shrinks
-   (filters, tabs, redrawn tables) never shifts sideways. */
-html { scrollbar-gutter: stable; }
-
 /* ==========================================================================
    LAYOUT: bento grid, frame, stacks. No fixed pixel breakpoints.
    Tiles fill the full width and height of their row, and every tile in a
