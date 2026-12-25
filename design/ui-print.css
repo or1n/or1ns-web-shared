@@ -1,11 +1,21 @@
 /* Printing an app page as a plain document: black on white, no chrome. Link after the theme file.
    Put .no-print on anything that is only for the screen. */
 @media print {
+  /* real margins and a page number on every page */
+  @page { size: A4; margin: 15mm 14mm 17mm; @bottom-right { content: counter(page) " / " counter(pages); font: 8pt system-ui, "Segoe UI", sans-serif; color: #555; } }
   :root { color-scheme: light; }
-  body, .frame, .ui-card, .tile-surface, .tile__body { background: #fff; color: #000; box-shadow: none; }
-  .topbar, .tabs, .filters, .footer, .toasts, .apps-menu, .app-switch, .nav-toggle, .no-print, .btn, .tile__toggle { display: none; }
-  .tile__head { background: none; color: #000; }
+  html, body, .frame, .ui-card, .tile-surface, .tile__body { background: #fff !important; color: #000; box-shadow: none; }
+  /* the whole shell stays on screen: side menu or header, jump buttons, footer (!important beats the shell's menu-position rules) */
+  .frame .topbar, .topbar, .tabs, .page-tabs, .filters, .footer, #site-footer, .jump-nav, .page-actions, .toasts, .apps-menu, .app-switch, .nav-toggle, .profile-pick, .no-print, .btn, .tile__toggle, .report-bug { display: none !important; }
+  body, .frame, .app-layout, .app-content, main { display: block !important; margin: 0 !important; padding: 0 !important; max-width: none !important; min-height: 0 !important; }
+  .ui-card:not(:has(*:not(.no-print, .filters, p, button))) { border: 0; }
+  .tile-surface, .ui-card { border: 0; margin: 0 0 6mm; overflow: visible !important; }
+  .tile__head { background: none !important; color: #000; border: 0; border-bottom: 0.3mm solid #999; padding: 0 0 1.5mm !important; margin-bottom: 2mm; min-height: 0; break-after: avoid; }
+  .tile__body { padding: 0 !important; }
   .tile__title, .tile__sub, .muted { color: #000; }
-  .tile-surface, .ui-card { break-inside: avoid; }
-  .table-wrap { overflow: visible; }
+  /* a short block stays on one page; a long one (a table) may run over, its heading row repeats and rows are not split */
+  .table-wrap { overflow: visible !important; max-height: none !important; }
+  table, table td, table th { font-size: 8.5pt !important; }
+  thead { display: table-header-group; }
+  tr, li { break-inside: avoid; }
 }

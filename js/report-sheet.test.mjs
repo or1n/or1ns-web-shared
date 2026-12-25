@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reportWidths, columnLayout } from "./report-sheet.mjs";
+import { readFileSync } from "node:fs";
+import { reportWidths, columnLayout, cellOf } from "./report-sheet.mjs";
 
 test("bar widths are relative to the largest value", () => {
   assert.deepEqual(reportWidths([{ value: 5 }, { value: -10 }]), [50, 100]);
@@ -12,4 +13,15 @@ test("columns stay inside the box and the largest fills the plot", () => {
   assert.equal(out.length, 2);
   assert.ok(out.every((g) => g.rects.every((r) => r.x >= 0 && r.x + r.width <= 700 && r.y >= 0 && r.y + r.height <= 150)));
   assert.equal(out[0].rects[0].height, 2 * out[0].rects[1].height);
+});
+
+test("a cell is plain text or { text, tone, sub }", () => {
+  assert.deepEqual(cellOf("a"), { text: "a" });
+  assert.deepEqual(cellOf({ text: "1", tone: "bad" }), { text: "1", tone: "bad" });
+});
+
+test("the printed report keeps page margins and page numbers", () => {
+  const css = readFileSync(new URL("../design/ui-report.css", import.meta.url), "utf8");
+  assert.match(css, /@page \{ size: A4; margin: \d+mm \d+mm \d+mm;/);
+  assert.match(css, /counter\(page\)/);
 });

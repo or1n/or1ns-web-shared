@@ -13,6 +13,10 @@ test("iconSrc: the hub's own addresses stay as they are", () => {
 test("iconSrc: other sites, data urls and scripts give no picture", () => {
   for (const bad of ["", null, undefined, "data:image/png;base64,AA", "javascript:alert(1)", "https://evil.example/x.png", "//evil.example/x.png"]) assert.equal(iconSrc(bad), null);
 });
+test("iconSrc: an app's own assets folder is allowed, nothing outside it", () => {
+  assert.equal(iconSrc("assets/crates/founders.png"), "assets/crates/founders.png");
+  for (const bad of ["assets/../secret.png", "assets/x.html", "other/a.png"]) assert.equal(iconSrc(bad), null);
+});
 test("iconOf reads icon_url first, then icon", () => {
   assert.equal(iconOf({}), null);
   assert.match(iconOf({ icon: "/api/icons/3.png" }), /3\.png$/);

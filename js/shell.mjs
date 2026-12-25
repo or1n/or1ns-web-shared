@@ -15,7 +15,7 @@ import { autoBento } from "./bento-layout.mjs";
 import { initTableScroll } from "./table-scroll.mjs";
 import { mountReportBug } from "./report-bug.mjs";
 import { initTheme, initMenus } from "./ui.mjs";
-import { initMapleCursor, bindCursorSize, setCursorScale, cursorScale } from "./cursor.mjs";
+import { initMapleCursor, bindCursorSize, setCursorScale, cursorScale, suiteCursor } from "./cursor.mjs";
 import { renderFooter, initJumpButtons, loadApps } from "./footer.mjs";
 import { initLiveReload } from "./live-reload.mjs";
 import { enableCollapse } from "./collapse.mjs";
@@ -217,20 +217,24 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   }
   setCollapsed(collapsed, false); store.set("nav", nav); store.set("shape", shape);
 
-  // cursor size: reuse the app's own slider when it has one, else make one
-  const group = view.querySelector("#vm-cursor");
-  let slider = document.getElementById("cursor-size");
-  if (slider) group.appendChild(slider.closest("label") || slider);
-  else {
-    const lab = el("label", "cursor-size", html`<input id="cursor-size" type="range" min="1" max="3" step="0.1" aria-label="Cursor size"><output id="cursor-size-out" class="small"></output>`);
-    group.appendChild(lab);
-    slider = lab.querySelector("input");
-  }
-  const lab = slider.closest("label");
-  lab?.querySelector("span.small.muted")?.remove();
-  if (lab) { lab.classList.add("cursor-size"); lab.title = "Cursor size"; ctrl.appendChild(lab); }   // the cursor size slider lives in the header
-  if (cursor) { initMapleCursor(); bindCursorSize(slider, document.getElementById("cursor-size-out")); }
-  slider.addEventListener("change", () => hubSetPref("cursorScale", String(/** @type {HTMLInputElement} */ (slider).value)));
+  /** @type {HTMLElement | null} */ let slider = null;   // stays null without a game cursor
+  // only a suite with a game cursor (MSClassic) gets the cursor and its size slider; the others keep the system cursor
+  if (suiteCursor(document.documentElement.dataset.suite)) {
+    // cursor size: reuse the app's own slider when it has one, else make one
+    const group = view.querySelector("#vm-cursor");
+    slider = document.getElementById("cursor-size");
+    if (slider) group.appendChild(slider.closest("label") || slider);
+    else {
+      const lab = el("label", "cursor-size", html`<input id="cursor-size" type="range" min="1" max="3" step="0.1" aria-label="Cursor size"><output id="cursor-size-out" class="small"></output>`);
+      group.appendChild(lab);
+      slider = lab.querySelector("input");
+    }
+    const lab = slider.closest("label");
+    lab?.querySelector("span.small.muted")?.remove();
+    if (lab) { lab.classList.add("cursor-size"); lab.title = "Cursor size"; ctrl.appendChild(lab); }   // the cursor size slider lives in the header
+    if (cursor) { initMapleCursor(); bindCursorSize(slider, document.getElementById("cursor-size-out")); }
+    slider.addEventListener("change", () => hubSetPref("cursorScale", String(/** @type {HTMLInputElement} */ (slider).value)));
+  } else view.querySelector("#vm-cursor")?.remove();
 
   // theme: a quick toggle button stays in the header; the View menu has the same choice
   let themeBtn = document.getElementById("theme-btn");
@@ -347,7 +351,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   // ---- settings that follow you across apps: the hub keeps the last choice ----
   if (!personal) hubPrefs(["theme", "nav", "shape", "collapsed", "cursorScale"]).then((p) => {
     if (p.collapsed && (p.collapsed.value === "1") !== collapsed) setCollapsed(p.collapsed.value === "1", false);
-    if (p.cursorScale && Number(p.cursorScale.value) > 0 && Number(p.cursorScale.value) !== cursorScale()) { const v = setCursorScale(Number(p.cursorScale.value)); /** @type {HTMLInputElement} */ (slider).value = String(v); const out = document.getElementById("cursor-size-out"); if (out) out.textContent = Math.round(v * 100) + "%"; }
+    if (p.cursorScale && Number(p.cursorScale.value) > 0 && Number(p.cursorScale.value) !== cursorScale()) { const v = setCursorScale(Number(p.cursorScale.value)); if (slider) /** @type {HTMLInputElement} */ (slider).value = String(v); const out = document.getElementById("cursor-size-out"); if (out) out.textContent = Math.round(v * 100) + "%"; }
     if (p.nav && NAV.includes(p.nav.value) && p.nav.value !== nav) setNav(p.nav.value, false);
     if (p.shape && p.shape.value !== shape) setShape(p.shape.value, false);
     if (!hasPref("theme") && p.theme && (p.theme.value === "light" || p.theme.value === "dark") && p.theme.value !== document.documentElement.dataset.theme) applyTheme(p.theme.value, false);

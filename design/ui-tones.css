@@ -1,0 +1,21 @@
+/* Category tones: eight colours that tell groups of things apart, on tags, table rows, bar lists and section headers. A name or
+   icon always stands next to the colour. Link after the suite's ui file.
+   .ui-tone--1..8 sets --tone; .ui-tag (coloured label), tr.ui-row-tone (stripe and tint), .ui-head-tone (tile with a tinted header),
+   .ui-amount--out / --move (money going out or between own accounts; --in is in ui-bars.css). */
+.ui-tone--1 { --tone: var(--info); }
+.ui-tone--2 { --tone: light-dark(#2e7d32, #7ee787); }
+.ui-tone--3 { --tone: light-dark(#a35200, #ffab57); }
+.ui-tone--4 { --tone: light-dark(#8e24aa, #d9a0ff); }
+.ui-tone--5 { --tone: light-dark(#00796b, #5fd4c4); }
+.ui-tone--6 { --tone: light-dark(#8d6e00, #f2cc60); }
+.ui-tone--7 { --tone: light-dark(#c2185b, #ff8fc0); }
+.ui-tone--8 { --tone: light-dark(#546e7a, #a9bcc7); }
+.ui-tag { display: inline-flex; align-items: center; gap: .35em; padding: 0 var(--space-2); white-space: nowrap; font-size: var(--text-sm); border-radius: 999px; border: 1px solid color-mix(in srgb, var(--tone, var(--muted)) 60%, transparent); background: color-mix(in srgb, var(--tone, var(--muted)) 16%, transparent); }
+tr.ui-row-tone > td { background: color-mix(in srgb, var(--tone, transparent) 6%, transparent); }
+tr.ui-row-tone > td:first-child { box-shadow: inset 4px 0 0 var(--tone, transparent); }
+.ui-bars__row[class*="ui-tone--"] .ui-bars__fill { background: var(--tone); }
+.ui-bars__row[class*="ui-tone--"] { border-left: 4px solid var(--tone); padding-left: var(--space-2); }
+:root[data-theme] .tile-surface.ui-head-tone.ui-head-tone > .tile__head { background: color-mix(in srgb, var(--tone, var(--accent)) 24%, var(--panel)); border-bottom: 3px solid var(--tone, var(--accent)); color: var(--fg); text-shadow: none; }
+:root[data-theme] .tile-surface.ui-head-tone.ui-head-tone > .tile__head :is(.tile__title, .tile__sub) { color: var(--fg); text-shadow: none; }
+.ui-amount--out { color: var(--bad); }
+.ui-amount--move { color: var(--muted); }

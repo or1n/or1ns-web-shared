@@ -1,0 +1,21 @@
+/* Clickable filter controls: period picker (js/period-picker.mjs), toggle chips (js/toggle-chips.mjs) and the grouped picker
+   (js/group-picker.mjs). Link after the suite's ui file.
+   .ui-period (+ __step, __now, __note), .ui-chips (+ __label), .ui-picker__button, .ui-picker__panel (+ __top, __groups, __group, __option, __none) */
+.ui-period { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.ui-period__step { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ui-period__now { min-width: 10rem; text-align: center; font-variant-numeric: tabular-nums; }
+.ui-period__note { color: var(--muted); font-size: var(--text-sm); }
+.ui-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.ui-chips__label { color: var(--muted); font-size: var(--text-sm); font-weight: 700; }
+.ui-picker__button { justify-content: flex-start; text-align: left; white-space: nowrap; }
+.ui-picker__panel { width: min(62rem, 94vw); max-height: 82vh; overflow: auto; padding: var(--space-4); color: var(--fg); background: var(--panel); border: var(--border-w) solid var(--accent); box-shadow: var(--shadow); }
+.ui-picker__panel::backdrop { background: rgb(0 0 0 / .45); }
+.ui-picker__top { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-bottom: var(--space-3); }
+.ui-picker__top .input { flex: 1; min-width: 12rem; }
+.ui-picker__groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--space-3); align-items: start; }
+.ui-picker__group { border-top: 3px solid var(--tone, var(--accent)); padding-top: var(--space-2); }
+.ui-picker__group h4 { margin: 0 0 var(--space-1); font-size: var(--text-sm); color: var(--tone, var(--accent)); }
+.ui-picker__group[hidden], .ui-picker__option[hidden] { display: none; }
+.ui-picker__option { display: block; width: 100%; padding: var(--space-1) var(--space-2); text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.ui-picker__option:hover, .ui-picker__option:focus-visible { background: color-mix(in srgb, var(--tone, var(--accent)) 18%, transparent); }
+.ui-picker__option[aria-pressed="true"] { background: color-mix(in srgb, var(--tone, var(--accent)) 30%, transparent); font-weight: 700; }

@@ -266,3 +266,9 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 .freshness.stale { opacity: 1; font-weight: 600; }
 .item-link { color: inherit; text-decoration: underline dotted; text-underline-offset: 0.2em; }
 .item-link:hover, .item-link:focus-visible { color: var(--accent); text-decoration-style: solid; }
+
+/* Name with role (shared/js/name-role.mjs): picture, bold name, quiet role line */
+.ui-name-role { display: inline-flex; align-items: center; gap: var(--space-2, 0.5rem); min-width: 0; text-align: start; }
+.ui-name-role__text { display: grid; line-height: 1.25; }
+.ui-name-role__name { font-weight: 700; }
+.ui-name-role__role { font-size: 0.82em; opacity: 0.72; }

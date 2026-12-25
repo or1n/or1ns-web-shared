@@ -17,6 +17,9 @@
 import { setUiPref } from "./ui-cookie.mjs";
 import { initPickers } from "./pickers.mjs";
 
+/** The game cursor a suite uses: only MSClassic has one (Personal and Monoframe keep the system cursor). */
+export const suiteCursor = (suite) => ((suite || "msclassic") === "msclassic" ? "maplestory" : null);
+
 const THEMES = {
   maplestory: new URL("../design/cursors/maplestory/frames/", import.meta.url),
   system: null,

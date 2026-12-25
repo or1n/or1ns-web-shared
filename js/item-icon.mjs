@@ -10,6 +10,8 @@ import { hubUrl } from "./hub.mjs";
 
 const OWN = /^(?:https?:\/\/(?:www\.)?(?:meowdb\.com|cdn\.meowdb\.com|maplestory\.io)\/|\/(?:api\/icons?[/?]|data\/(?:icons|sprites)\/))/;
 
+const APP_FILE = /^assets\/[\w .()\/-]+\.(?:png|gif|webp|jpg|svg)$/i;
+
 /** @param {unknown} raw @returns {string | null} */
 export function iconSrc(raw) {
   const s = String(raw ?? "").trim();
@@ -20,6 +22,7 @@ export function iconSrc(raw) {
   if (/^https?:\/\//.test(s) && !OWN.test(s)) return null;
   if (/^https?:\/\//.test(s)) return hubUrl("/api/icon?src=" + encodeURIComponent(s));
   if (s.startsWith("/") && !s.startsWith("//")) return hubUrl(s);
+  if (APP_FILE.test(s) && !s.includes("..")) return s;   // a picture the app keeps in its own assets folder
   return null;
 }
 

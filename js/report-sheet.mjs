@@ -6,6 +6,8 @@
 //                  columns: { groups: [{ label: "Dec", values: [10, 5] }], series: ["In", "Out"] },
 //                  table: { head: ["Item", "Amount"], rows: [["Bread", "€ 2,00"]], foot: ["Total", "€ 2,00"], num: [1] }, note: "..." }],
 //     footer: "..." });
+// Options: calloutFirst puts the callout above the figures; a section with pageBreak: true starts a new page; a table row { group: "Name", value: "€ 2,00" } is a sub-heading that
+// stays with the row after it; a cell may be { text, tone: "good"|"bad", sub: "small second line" }. Pages are numbered by the CSS.
 // Everything is text: nothing from the data is ever read as HTML.
 import { html, svg, nothing, draw, sty } from "./view.mjs";
 
@@ -34,19 +36,23 @@ const columnsView = ({ groups, series }) => html`<svg class="ui-report__columns"
 
 const barsView = (bars) => { const widths = reportWidths(bars); return bars.map((b, i) => html`<div class="ui-report__bar"><span>${b.label}</span><span class="ui-report__track"><span class="ui-report__fill" ${sty(`width:${widths[i]}%`)}></span></span><b>${b.text}</b></div>`); };
 
-const tableView = ({ head, rows, foot, num = [] }) => {
-  const cls = (i) => (num.includes(i) ? "num" : "");
-  return html`<table class="ui-report__table"><thead><tr>${head.map((h, i) => html`<th class=${cls(i)}>${h}</th>`)}</tr></thead>
-    <tbody>${rows.map((r) => html`<tr>${r.map((c, i) => html`<td class=${cls(i)}>${c}</td>`)}</tr>`)}</tbody>
-    ${foot ? html`<tfoot><tr>${foot.map((c, i) => html`<td class=${cls(i)}>${c}</td>`)}</tr></tfoot>` : nothing}</table>`;
-};
+/** A table cell as { text, tone, sub }; plain strings and numbers pass through. Pure. */
+export const cellOf = (c) => (c && typeof c === "object" && "text" in c ? c : { text: c });
+
+const cellView = (c, num, tag) => { const { text, tone, sub } = cellOf(c); const cls = [num ? "num" : "", tone ? "is-" + tone : ""].filter(Boolean).join(" "); const body = html`${text}${sub ? html`<small>${sub}</small>` : nothing}`; return tag === "th" ? html`<th class=${cls}>${body}</th>` : html`<td class=${cls}>${body}</td>`; };
+
+const tableView = ({ head, rows, foot, num = [] }) => html`<table class="ui-report__table"><thead><tr>${head.map((h, i) => cellView(h, num.includes(i), "th"))}</tr></thead>
+    <tbody>${rows.map((r) => (Array.isArray(r) ? html`<tr>${r.map((c, i) => cellView(c, num.includes(i)))}</tr>`
+      : html`<tr class="ui-report__group"><td colspan=${head.length - (r.value ? 1 : 0)}>${r.group}</td>${r.value ? html`<td class="num">${r.value}</td>` : nothing}</tr>`))}</tbody>
+    ${foot ? html`<tfoot><tr>${foot.map((c, i) => cellView(c, num.includes(i)))}</tr></tfoot>` : nothing}</table>`;
 
 /** The report as a template (also usable for a preview). */
 export function reportView(r) {
   return html`<header class="ui-report__head"><div><h1 class="ui-report__title">${r.title}</h1>${r.subtitle ? html`<p class="ui-report__sub">${r.subtitle}</p>` : nothing}</div><div class="ui-report__meta">${r.meta || ""}</div></header>
+    ${r.calloutFirst && r.callout ? html`<div class="ui-report__callout">${r.callout}</div>` : nothing}
     ${r.stats?.length ? html`<div class="ui-report__stats">${r.stats.map((s) => html`<div class=${"ui-report__stat" + (s.tone ? ` ui-report__stat--${s.tone}` : "")}><span>${s.label}</span><b>${s.value}</b></div>`)}</div>` : nothing}
-    ${r.callout ? html`<div class="ui-report__callout">${r.callout}</div>` : nothing}
-    <div class="ui-report__grid">${(r.sections || []).map((s) => html`<section class=${"ui-report__section" + (s.full ? " ui-report__section--full" : "")}><h2>${s.title}</h2>
+    ${!r.calloutFirst && r.callout ? html`<div class="ui-report__callout">${r.callout}</div>` : nothing}
+    <div class="ui-report__grid">${(r.sections || []).map((s) => html`<section class=${"ui-report__section" + (s.full || s.pageBreak ? " ui-report__section--full" : "") + (s.pageBreak ? " ui-report__section--break" : "")}><h2>${s.title}</h2>
       ${s.columns ? columnsView(s.columns) : nothing}${s.bars ? barsView(s.bars) : nothing}${s.table ? tableView(s.table) : nothing}${s.note ? html`<p class="ui-report__note">${s.note}</p>` : nothing}</section>`)}</div>
     ${r.footer ? html`<footer class="ui-report__foot">${r.footer}</footer>` : nothing}`;
 }
