@@ -29,7 +29,7 @@ const budgets = new Map(); // host -> timestamps of recent requests
  * @param {{ allow: string[], allowPrivate?: boolean, maxBytes?: number, timeoutMs?: number, maxPerMinute?: number,
  *   headers?: Record<string,string>, method?: string, body?: string, resolve?: (host:string)=>Promise<string[]>, fetchImpl?: typeof fetch }} o
  */
-export async function safeFetch(url, o) {
+export async function safeFetch(url, o, hops = 0) {
   const { allow, allowPrivate = false, maxBytes = 2_000_000, timeoutMs = 20000, maxPerMinute = 30, resolve, fetchImpl = fetch } = o;
   const u = new URL(url);
   if (u.protocol !== "https:" && !(allowPrivate && u.protocol === "http:")) throw new Error(`safeFetch: protocol ${u.protocol} refused`);
@@ -48,7 +48,8 @@ export async function safeFetch(url, o) {
     const loc = r.headers.get("location");
     const next = loc ? new URL(loc, u) : null;
     if (!next || next.hostname.toLowerCase() !== host) throw new Error(`safeFetch: redirect to another host refused`);
-    return safeFetch(next.href, { ...o, maxPerMinute });
+    if (hops >= 5) throw new Error("safeFetch: too many redirects");
+    return safeFetch(next.href, { ...o, maxPerMinute }, hops + 1);
   }
   const len = Number(r.headers.get("content-length") || 0);
   if (len > maxBytes) throw new Error(`safeFetch: response of ${len} bytes is over the ${maxBytes} cap`);

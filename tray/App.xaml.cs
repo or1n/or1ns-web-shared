@@ -20,9 +20,21 @@ public partial class App : Application
         var suite = argv.SkipWhile(a => a != "--suite").Skip(1).FirstOrDefault() ?? DefaultSuite;
         single = new Mutex(true, $"Local\\MSClassicTrayWinUI.{suite}", out var created);
         if (!created) { Exit(); return; }                        // already running: one icon per suite
-        var cfg = TrayConfig.Load(suite);
-        // WinUI needs a window to live in; this one is never shown (Windows 11 Mica shows on the menu itself)
-        anchor = new Window { Title = $"{cfg.Label} tray" };
-        host = new TrayHost(cfg, WinRT.Interop.WindowNative.GetWindowHandle(anchor));
+        try
+        {
+            var cfg = TrayConfig.Load(suite);
+            // WinUI needs a window to live in; this one is never shown (Windows 11 Mica shows on the menu itself)
+            anchor = new Window { Title = $"{cfg.Label} tray" };
+            host = new TrayHost(cfg, WinRT.Interop.WindowNative.GetWindowHandle(anchor));
+        }
+        catch (Exception e)
+        {
+            // without this the process stayed alive with no icon, holding the mutex
+            MessageBoxW(IntPtr.Zero, $"The {suite} tray could not start.\n\n{e.Message}", "Tray", 0x10);
+            Exit();
+        }
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern int MessageBoxW(IntPtr owner, string text, string caption, uint type);
 }

@@ -16,7 +16,7 @@ import { monitorEventLoopDelay } from "node:perf_hooks";
 import { readFile } from "node:fs/promises";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { shield, watchDenials, deniedSummary, config as guardConfig } from "./guard.mjs";
+import { shield, watchDenials, deniedSummary, isHost, config as guardConfig } from "./guard.mjs";
 import { authFromConfig } from "./auth/index.mjs";
 import { createRouteTable } from "./route-table.mjs";
 import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES, requestId, cachedFile, sharedCacheControl, fingerprint } from "./http.mjs";
@@ -46,14 +46,40 @@ export function cleanBrowserEntries(body) {
   })).filter((e) => e.msg);
 }
 
-/** The routes every suite server answers itself (G12). Exported so scripts/gen-api.mjs can list them. @param {{ name: string, log: any, metrics: any }} o */
+// Headers a reverse proxy adds. A request that carries one was passed on for someone else, even when the proxy runs on this PC.
+const FORWARDED = ["forwarded", "x-forwarded-for", "x-forwarded-host", "x-forwarded-proto", "x-real-ip", "x-client-ip", "true-client-ip", "cf-connecting-ip", "via"];
+/**
+ * Is the client on this PC? A loopback socket, a loopback Host name and no forwarded header. A proxy on this PC that rewrites Host
+ * to 127.0.0.1 and adds no forwarded header cannot be told apart: a public proxy must send X-Forwarded-For.
+ * @param {any} req
+ */
+export function isLocalClient(req) {
+  if (!isHost(req.socket?.remoteAddress) || FORWARDED.some((h) => req.headers[h] !== undefined)) return false;
+  const name = String(req.headers.host || "").toLowerCase().replace(/:\d+$/, "");
+  return name === "localhost" || name === "[::1]" || /^127\.\d+\.\d+\.\d+$/.test(name) || name.endsWith(".localhost");
+}
+
+// The log and the metrics are never for another web page, whatever the CORS allow-list says: a cross-origin read carries an Origin.
+const ownSend = makeSend();   // no Access-Control-Allow-Origin
+const foreignOrigin = (req) => { const o = req.headers.origin; return o !== undefined && o !== `http://${req.headers.host}` && o !== `https://${req.headers.host}`; };
+/** Answers and returns true when this read is refused. */
+const privateRead = (req, res) => {
+  if (!isLocalClient(req)) ownSend(req, res, 404, "Not found", "text/plain; charset=utf-8");
+  else if (foreignOrigin(req)) ownSend(req, res, 403, { error: "not readable from another site" });
+  else return false;
+  return true;
+};
+
+/** The routes every suite server answers itself (G12). Exported so scripts/gen-api.mjs can list them. @param {{ name: string, log: any, metrics: any, browserLog?: boolean }} o */
 // B10: how late the event loop runs its timers (a blocked loop makes every request wait); sampled every 20 ms, read by /metrics
 const loopDelay = monitorEventLoopDelay({ resolution: 20 }); loopDelay.enable();
 
-export function kernelRoutes({ name, log, metrics }) {
+export function kernelRoutes({ name, log, metrics, browserLog = true }) {
+  const absent = (req, res, c) => c.send(req, res, 404, "Not found", "text/plain; charset=utf-8");   // what only this PC may see
   return createRouteTable()
-    .add({ method: "GET", path: "/__health", summary: "Is this suite up (ok, pid, uptime).", handler: (req, res, c) => c.send(req, res, 200, { ok: true, suite: name, pid: process.pid, uptime: Math.round(process.uptime()) }) })
-    .add({ method: "GET", path: "/metrics", summary: "Prometheus text: request counts by class, duration, uptime, memory.", handler: (req, res, c) => {
+    .add({ method: "GET", path: "/__health", summary: "Is this suite up (ok; pid and uptime only for this PC).", handler: (req, res, c) => c.send(req, res, 200, { ok: true, suite: name, ...(isLocalClient(req) ? { pid: process.pid, uptime: Math.round(process.uptime()) } : {}) }) })
+    .add({ method: "GET", path: "/metrics", summary: "Prometheus text: request counts by class, duration, uptime, memory (this PC only).", handler: (req, res, c) => {
+      if (privateRead(req, res)) return;
       const lines = ["# TYPE msc_http_requests_total counter", ...Object.entries(metrics.classes).map(([k, n]) => `msc_http_requests_total{suite="${name}",code="${k}"} ${n}`),
         "# TYPE msc_http_request_duration_seconds summary", `msc_http_request_duration_seconds_sum{suite="${name}"} ${metrics.seconds.toFixed(4)}`, `msc_http_request_duration_seconds_count{suite="${name}"} ${metrics.count}`,
         "# TYPE msc_denial_alerts_total counter", `msc_denial_alerts_total{suite="${name}"} ${deniedSummary().alerts}`,
@@ -61,25 +87,40 @@ export function kernelRoutes({ name, log, metrics }) {
         "# TYPE msc_http_response_bytes_total counter", `msc_http_response_bytes_total{suite="${name}"} ${metrics.bytes}`, `msc_http_response_bytes_max{suite="${name}"} ${metrics.biggest}`,
         "# TYPE msc_event_loop_delay_seconds gauge", `msc_event_loop_delay_seconds{suite="${name}",quantile="0.99"} ${(loopDelay.percentile(99) / 1e9).toFixed(4)}`, `msc_event_loop_delay_seconds{suite="${name}",quantile="max"} ${(loopDelay.max / 1e9).toFixed(4)}`,
         "# TYPE msc_process_resident_memory_bytes gauge", `msc_process_resident_memory_bytes{suite="${name}"} ${process.memoryUsage().rss}`];
-      return c.send(req, res, 200, lines.join("\n") + "\n", "text/plain; version=0.0.4; charset=utf-8");
+      return ownSend(req, res, 200, lines.join("\n") + "\n", "text/plain; version=0.0.4; charset=utf-8");
     } })
     .add({ method: "POST", path: "/api/log", body: logBody, summary: "Page errors and notes from the browser go to the server log (cut to plain fields).", limit: 256 * 1024, handler: (req, res, c) => {
+      if (!browserLog) return absent(req, res, c);
       for (const { level, msg, ...rest } of cleanBrowserEntries(c.body)) log[level](msg, { ...rest, src: "browser" });
       return c.send(req, res, 204, "");
     } })
-    .add({ method: "GET", path: "/api/log", summary: "The newest log lines (n, level, src, q).", handler: (req, res, c) => {
+    .add({ method: "GET", path: "/api/log", summary: "The newest log lines (n, level, src, q); this PC only.", handler: (req, res, c) => {
+      if (privateRead(req, res)) return;
       const q = c.url.searchParams;
-      return c.send(req, res, 200, { file: log.file(), lines: log.tail({ n: Number(q.get("n")) || 200, level: q.get("level") || "debug", src: q.get("src"), q: q.get("q") }) });
+      return ownSend(req, res, 200, { file: log.file(), lines: log.tail({ n: Number(q.get("n")) || 200, level: q.get("level") || "debug", src: q.get("src"), q: q.get("q") }) });
     } });
 }
 
-export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null, auth = authFromConfig(guardConfig, { suite: name }) }) {
+/** One mounted app, loaded on its own: an app that does not load answers 503 and the others keep running (H3).
+ * @param {string} prefix @param {() => Promise<any>} load for example () => import("../planner/server.mjs") */
+export async function loadApp(prefix, load) {
+  try {
+    const { handler } = await load();
+    if (typeof handler !== "function") throw new Error("no handler export");
+    return { prefix, handler };
+  } catch (error) {
+    return { prefix, error, handler: (req, res) => req.suite.send(req, res, 503, { error: `${prefix} failed to start` }) };
+  }
+}
+
+export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null, browserLog = true, auth = authFromConfig(guardConfig, { suite: name }) }) {
   const log = createLog({ dir: logDir, name, catchProcess: true });
   startLoopReport({ histogram: loopDelay, log, dir: logDir, name });   // B10: p99 event-loop delay in the log and a baseline file
   const send = makeSend({ allowOrigin });
   const metrics = { classes: { "2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0 }, seconds: 0, count: 0, bytes: 0, biggest: 0 };   // H7: counters for /metrics (Prometheus text format)
-  const kernel = kernelRoutes({ name, log, metrics });
+  const kernel = kernelRoutes({ name, log, metrics, browserLog });
   const byPrefix = new Map(apps.map((a) => [a.prefix, a]));
+  for (const a of apps) if (a.error) log.error(`${a.prefix} failed to start`, { app: a.prefix, err: a.error });
 
   function appOf(req, path) {
     const first = path.split("/")[1];
@@ -98,7 +139,8 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
     if (shield(req, res)) return;
     const refused = writeRefusal(req, allowOrigin);
     if (refused) { log.warn("write refused", { src: "http", path: req.url, why: refused }); return send(req, res, 403, { error: refused }); }
-    const url = new URL(req.url, `http://${host}:${port}`);
+    // "//x" is a path here, not another host name (new URL("//", base) throws)
+    let url; try { url = new URL(req.url.startsWith("/") ? `http://${host}:${port}${req.url}` : req.url, `http://${host}:${port}`); } catch { return send(req, res, 400, { error: "bad address" }); }
     let path; try { path = decodeURIComponent(url.pathname); } catch { return send(req, res, 400, { error: "bad address" }); }
     if (path.includes("\0")) return send(req, res, 400, { error: "bad address" });
     const needToken = tokenRefusal(req, path);

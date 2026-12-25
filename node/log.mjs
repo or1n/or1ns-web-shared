@@ -1,6 +1,7 @@
 // One log for a whole suite (server and browsers), as JSON lines we can read and search:
 //   <logDir>/<name>-YYYY-MM-DD.jsonl   one object per line: { t, level, src, msg, ...details }
 // level: debug | info | warn | error.  src: "server", "http" (each request), "browser" (sent by pages), or an app name.
+// A day file stops growing at `maxDayBytes` (env LOG_MAX_DAY_BYTES, default 20 MiB): one last line says so, the next day starts empty.
 // Files older than `keepDays` are removed when the log starts. Uncaught errors and rejected promises are logged too.
 //
 //   const log = createLog({ dir, name: "msclassic" });  log.info("started", { port });  log.error("scan failed", { err });
@@ -20,9 +21,11 @@ export function errorData(e) {
 // Secrets never reach a log file: these keys are blanked, and the same names in a URL query are too (B4).
 const SECRET_KEY = /pass(word)?|secret|token|api[-_]?key|authorization|cookie|session/i;
 const SECRET_QUERY = /([?&](?:pass(?:word)?|secret|token|api[-_]?key|key|session)=)[^&#\s]*/gi;
-/** A copy of `v` with secret fields and secret URL query values replaced by "[redacted]". */
+// the planner's calendar feed link carries its secret in the path, not in the query (H2)
+const SECRET_PATH = /(\/api\/feed\/)[^/?#\s.]+/gi;
+/** A copy of `v` with secret fields, feed link tokens and secret URL query values replaced by "[redacted]". */
 export function redact(v, depth = 0) {
-  if (typeof v === "string") return v.replace(SECRET_QUERY, "$1[redacted]");
+  if (typeof v === "string") return v.replace(SECRET_QUERY, "$1[redacted]").replace(SECRET_PATH, "$1[redacted]");
   if (!v || typeof v !== "object" || depth > 4) return v;
   if (Array.isArray(v)) return v.map((x) => redact(x, depth + 1));
   const out = {};
@@ -31,7 +34,7 @@ export function redact(v, depth = 0) {
 }
 
 // Every line: { t, level, service, version, src, msg, ...details }; requests add request_id, method, route, status, duration_ms.
-export function createLog({ dir, name, service = name, version = "", keepDays = 30, level = process.env.LOG_LEVEL || "info", console: toConsole = true, catchProcess = false }) {
+export function createLog({ dir, name, service = name, version = "", keepDays = 30, level = process.env.LOG_LEVEL || "info", console: toConsole = true, catchProcess = false, maxDayBytes = Number(process.env.LOG_MAX_DAY_BYTES) || 20 * 1024 * 1024 }) {
   mkdirSync(dir, { recursive: true });
   const min = LEVELS[level] ?? 20;
   try {
@@ -40,13 +43,24 @@ export function createLog({ dir, name, service = name, version = "", keepDays = 
   } catch { /* old logs stay */ }
   const file = () => join(dir, `${name}-${day()}.jsonl`);
 
+  let full = "";   // the day file that already got its "log full" line
+  /** Appends one line unless today's file would pass the cap (a flood of requests must not fill the disk). */
+  function append(line) {
+    const f = file(), text = JSON.stringify(line) + "\n";
+    let size = 0; try { size = statSync(f).size; } catch { /* first line of the day */ }
+    if (size + Buffer.byteLength(text) <= maxDayBytes) return appendFileSync(f, text);
+    if (full === f) return;
+    full = f;
+    appendFileSync(f, JSON.stringify({ t: line.t, level: "warn", service, src: "server", msg: `log full: ${maxDayBytes} bytes reached, the rest of today is not written` }) + "\n");
+  }
+
   /** @param {string} lvl @param {unknown} msg @param {Record<string, any>} [details] */
   function write(lvl, msg, details = {}) {
     if ((LEVELS[lvl] ?? 20) < min) return;
     const d = { ...details };
     for (const k of Object.keys(d)) if (d[k] instanceof Error) d[k] = errorData(d[k]);
     const line = { ...redact(d), t: new Date().toISOString(), level: lvl, service, ...(version ? { version } : {}), src: d.src || "server", msg: redact(String(msg).slice(0, 4000)) };
-    try { appendFileSync(file(), JSON.stringify(line) + "\n"); } catch { /* disk full: keep running */ }
+    try { append(line); } catch { /* disk full: keep running */ }
     if (toConsole && lvl !== "debug" && line.src !== "http") (lvl === "error" ? console.error : lvl === "warn" ? console.warn : console.log)(`[${line.t.slice(11, 19)}] ${lvl.toUpperCase()} ${line.src}: ${line.msg}`);
   }
   const log = {

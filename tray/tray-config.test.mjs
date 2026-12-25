@@ -1,39 +1,101 @@
-// The tray's per-suite config.json must name the same port as shared/apps.json (the tray prefers apps.json; config.json is only the fallback).
+// The tray's per-suite config.json must name the same port as shared/apps.json (the tray prefers apps.json; config.json is only the fallback),
+// watch every file its server imports, and never ignore one of them. The restart rules under test are the real C# (RestartRules.cs, compiled by pwsh).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { dirname, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { suitePort } from "../node/suites.mjs";
 
 const dirs = { msclassic: "../../msclassic/apps/tray", personal: "../../personal/tray", monoframe: "../../monoframe/tray" };
-for (const [suite, rel] of Object.entries(dirs)) {
-  const f = new URL(rel + "/config.json", import.meta.url);
-  test(`tray config port matches apps.json: ${suite}`, { skip: !existsSync(f) }, () => {
-    const cfg = JSON.parse(readFileSync(f, "utf8"));
+const suites = Object.entries(dirs).map(([suite, rel]) => {
+  const dir = fileURLToPath(new URL(rel + "/", import.meta.url));
+  const file = resolve(dir, "config.json");
+  return { suite, dir, cfg: existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null };
+});
+const slash = (p) => p.replaceAll("\\", "/");
+
+for (const { suite, cfg } of suites) {
+  test(`tray config port matches apps.json: ${suite}`, { skip: !cfg }, () => {
     for (const s of cfg.servers) assert.equal(s.port, suitePort(suite));
   });
 }
 
-// Restart rules: JS port of RestartRules.cs (same globs, same code-extension rule); the patterns come from each config.json.
-const toRe = (glob) => {
-  let g = glob.replaceAll("\\", "/"); if (!g.startsWith("/") && !g.startsWith("**/")) g = "**/" + g;
-  let o = "^";
-  for (let i = 0; i < g.length; i++) {
-    const c = g[i];
-    if (c === "*" && g[i + 1] === "*") { i++; if (g[i + 1] === "/") { i++; o += "(?:.*/)?"; } else o += ".*"; }
-    else if (c === "*") o += "[^/]*"; else if (c === "?") o += "[^/]"; else o += c.replace(/[.+^${}()|[\]\\]/g, "\\$&");
-  }
-  return new RegExp(o + "$", "i");
-};
-const needs = (path, globs) => /\.(mjs|js|cjs|json)$/i.test(path) && !globs.map(toRe).some((r) => r.test(path.replaceAll("\\", "/")));
-for (const [suite, rel] of Object.entries(dirs)) {
-  const f = new URL(rel + "/config.json", import.meta.url);
-  test(`tray restartIgnore: only server code restarts: ${suite}`, { skip: !existsSync(f) }, () => {
-    const cfg = JSON.parse(readFileSync(f, "utf8"));
+const registry = JSON.parse(readFileSync(new URL("../apps.json", import.meta.url), "utf8"));
+for (const { suite, cfg } of suites) {
+  test(`tray menu lists every app of apps.json: ${suite}`, { skip: !cfg || !cfg.servers.some((s) => s.pages) }, () => {
+    const pages = cfg.servers.flatMap((s) => s.pages || []).map((p) => new URL(p.url).pathname);
+    assert.deepEqual(registry.apps.filter((a) => a.suite === suite).map((a) => new URL(a.url).pathname).filter((p) => !pages.includes(p)), []);
+  });
+}
+
+/** Every file a server imports (static, dynamic and `file:` mounts with a relative path), the entry included. */
+function imports(entry) {
+  const re = /(?:\bfrom\s*|\bimport\s*\(?\s*|\bfile:\s*)["'](\.\.?\/[^"']+\.(?:mjs|js|cjs|json))["']/g;
+  const seen = new Set();
+  const walk = (f) => {
+    if (seen.has(f) || !existsSync(f)) return;
+    seen.add(f);
+    for (const m of readFileSync(f, "utf8").matchAll(re)) walk(resolve(dirname(f), m[1]));
+  };
+  walk(entry);
+  return [...seen];
+}
+const serverFiles = (dir, s) => imports(resolve(dir, s.folder, s.script));
+
+for (const { suite, dir, cfg } of suites) {
+  test(`tray watch covers every server import: ${suite}`, { skip: !cfg }, () => {
     for (const s of cfg.servers) {
-      assert.ok(Array.isArray(s.restartIgnore) && s.restartIgnore.length > 0, "restartIgnore missing");
-      const g = s.restartIgnore;
-      for (const p of ["C:/x/hub/server.mjs", "C:/x/hub/lib/map-reader.mjs", "C:/x/hub/routes-a.mjs", "C:/x/hub/formulas/dmg.mjs", "C:/x/shared/node/suites.mjs", "C:/x/hub/package.json"]) assert.ok(needs(p, g), p);
-      for (const p of ["C:/x/hub/lib/a.test.mjs", "C:/x/hub/web/app.mjs", "C:\\x\\hub\\web\\app.js", "C:/x/hub/docs/a.json", "C:/x/hub/data/s.json", "C:/x/hub/README.md", "C:/x/hub/a.png", "C:/x/hub/x.svg", "C:/x/hub/logs/a.log", "C:/x/hub/node_modules/a/b.js"]) assert.ok(!needs(p, g), p);
+      const watched = s.watch.map((w) => resolve(dir, w.replaceAll("\\", sep))).filter(existsSync);
+      const files = serverFiles(dir, s);
+      assert.ok(files.length > 1, "no imports found");
+      const missed = files.filter((f) => !watched.some((w) => (statSync(w).isDirectory() ? f.startsWith(w + sep) : f === w)));
+      assert.deepEqual(missed.map(slash), []);
     }
   });
 }
+
+// One PowerShell run compiles RestartRules.cs and answers "does this path restart?" for every suite's cases.
+const probe = `
+$ErrorActionPreference = "Stop"
+$in = [Console]::In.ReadToEnd() | ConvertFrom-Json
+$src = "#nullable enable" + [Environment]::NewLine + "using System; using System.Linq; using System.Collections.Generic;" + [Environment]::NewLine + [IO.File]::ReadAllText($in.rules)
+Add-Type -TypeDefinition $src
+$out = foreach ($c in $in.cases) {
+  $re = [MscTray.RestartRules]::Compile([string[]]$c.ignore, [string[]]$c.extra)
+  , @(foreach ($p in $c.paths) { [MscTray.RestartRules]::NeedsRestart($p, $re) })
+}
+ConvertTo-Json @($out) -Depth 4 -Compress
+`;
+const server = ["C:/x/hub/server.mjs", "C:/x/hub/lib/map-reader.mjs", "C:/x/hub/routes-a.mjs", "C:/x/hub/formulas/dmg.mjs", "C:/x/shared/node/suites.mjs", "C:/x/hub/package.json"];
+const quiet = ["C:/x/hub/lib/a.test.mjs", "C:/x/hub/web/app.mjs", "C:\\x\\hub\\web\\app.js", "C:/x/hub/docs/a.json", "C:/x/hub/data/s.json", "C:/x/hub/README.md", "C:/x/hub/a.png", "C:/x/hub/x.svg", "C:/x/hub/logs/a.log", "C:/x/hub/node_modules/a/b.js"];
+const client = {
+  msclassic: ["C:/x/apps/sin-builder/js/planner/app.mjs", "C:/x/apps/scroll-lab/js/main.mjs", "C:/x/apps/market/js/hunt.mjs", "C:/x/apps/nx-portfolio/js/app.js"],
+  personal: ["C:/x/planner/js/app.mjs", "C:/x/resume/js/render.mjs", "C:/x/app-inventory/js/ui/a.mjs", "C:/x/home-inventory/js/room3d.mjs"],
+  monoframe: ["C:/x/monoframe/js/site.mjs"],
+};
+const cases = suites.filter((x) => x.cfg).flatMap(({ suite, dir, cfg }) => cfg.servers.map((s) => ({
+  suite, ignore: s.restartIgnore ?? null, extra: s.clientOnly ?? [],
+  // a file that is its own watch entry restarts whatever the globs say (ServerRunner.OnFile), so the rules are not asked about it
+  imported: serverFiles(dir, s).filter((f) => !s.watch.some((w) => resolve(dir, w.replaceAll("\\", sep)) === f)).map(slash),
+})));
+const run = spawnSync("pwsh", ["-NoProfile", "-NonInteractive", "-Command", probe], {
+  encoding: "utf8",
+  input: JSON.stringify({
+    rules: fileURLToPath(new URL("RestartRules.cs", import.meta.url)),
+    cases: cases.map((c) => ({ ignore: c.ignore, extra: c.extra, paths: [...server, ...quiet, ...client[c.suite], ...c.imported] })),
+  }),
+});
+const noPwsh = run.error?.code === "ENOENT";
+
+test("tray restart rules (RestartRules.cs): only server code restarts, no imported file is ignored", { skip: noPwsh && "pwsh not installed" }, () => {
+  assert.equal(run.status, 0, run.stderr);
+  const answers = JSON.parse(run.stdout);
+  assert.equal(answers.length, cases.length);
+  cases.forEach((c, i) => {
+    const paths = [...server, ...quiet, ...client[c.suite], ...c.imported];
+    const got = paths.filter((_, j) => answers[i][j]);
+    assert.deepEqual(got, [...server, ...c.imported.filter((f) => !/\.test\.m?js$/.test(f))], c.suite);
+  });
+});

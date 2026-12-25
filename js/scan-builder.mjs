@@ -24,7 +24,8 @@ const PRESETS = [["All scrolls", { scope: "scrolls" }], ["Weapon scrolls", { sco
 let S = { scope: "scrolls", gear: [], stats: [], tiers: [], job: "all", lvMin: 30, lvMax: 60, redo: false };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { /* defaults */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
-let plan = null, busy = null, host = null, runInfo = { pct: 0, text: "" };
+let plan = null, host = null;
+const running = new Map();   // kind -> { pct, text }: history, listings and meso.watch may run at the same time, each with its own bar
 
 const pick = () => { const rows = Object.values(GEAR).flat().filter((g) => S.gear.includes(g[0] + "|" + g[1])); return S.scope === "scrolls" ? rows.map((g) => g[1]) : rows.map((g) => g[2]); };
 const query = () => { const q = new URLSearchParams({ scope: S.scope }), subs = pick(); if (subs.length) q.set("subs", subs.join(",")); if (S.scope === "scrolls") { if (S.stats.length) q.set("stats", S.stats.join(",")); if (S.tiers.length) q.set("tiers", S.tiers.join(",")); } else { q.set("job", S.job); if (S.lvMin) q.set("lvMin", String(S.lvMin)); if (S.lvMax) q.set("lvMax", String(S.lvMax)); } return q.toString(); };
@@ -34,8 +35,8 @@ const chips = (name, list, sel) => list.map(([k, l]) => html`<label><input type=
 async function refresh() { try { plan = await hub("/api/scan-plan?" + query(), { ttl: 0 }); } catch (e) { plan = { error: e.message }; } draw(); }
 
 function actionBtn(kind, title, sub, have, total, disabled) {
-  const p = total ? Math.round((have / total) * 100) : 0, running = busy === kind, w = running ? runInfo.pct : p;
-  return html`<button type="button" class="sb-btn" data-go=${kind} ?disabled=${disabled}><span class="sb-btn__fill" ${sty(`width:${w}%`)}></span><strong>${title}</strong><span class="sb-btn__t">${running ? runInfo.text : total ? `${fmt(have)} of ${fmt(total)} done (${p}%)` : "nothing matches yet"}</span><small>${sub}</small></button>`;
+  const p = total ? Math.round((have / total) * 100) : 0, run = running.get(kind), w = run ? run.pct : p;
+  return html`<button type="button" class="sb-btn" data-go=${kind} ?disabled=${disabled}><span class="sb-btn__fill" ${sty(`width:${w}%`)}></span><strong>${title}</strong><span class="sb-btn__t">${run ? run.text : total ? `${fmt(have)} of ${fmt(total)} done (${p}%)` : "nothing matches yet"}</span><small>${sub}</small></button>`;
 }
 function draw() {
   if (!host) return; const ok = plan && !plan.error, total = ok ? plan.total : 0, scrolls = S.scope === "scrolls";
@@ -60,47 +61,48 @@ function draw() {
     <label class="small" ${sty("display:inline-flex;gap:.4rem;margin-top:.6rem")}><input type="checkbox" id="sb-redo" .checked=${live(!!S.redo)}> Also redo what is already done</label>
     <p id="sb-msg" class="small" role="status" ${sty("min-height:1.4em")}></p>`, host);
 }
-const say = (t, pct = null) => {
-  const m = $("#sb-msg"); if (m) m.textContent = t; runInfo.text = t;
-  if (pct != null) { runInfo.pct = pct; draw(); }   // the running button shows the new bar and text
+const say = (kind, t, pct = null) => {
+  const m = $("#sb-msg"); if (m) m.textContent = t;
+  const run = running.get(kind); if (!run) return;
+  run.text = t; if (pct != null) { run.pct = pct; draw(); }   // the running button shows the new bar and text
 };
-const progress = (label, t0, offset, total) => (txt) => {
+const progress = (say, label, t0, offset, total) => (txt) => {
   const m = /(\d[\d,]*)\s+of\s+(\d[\d,]*)/i.exec(txt); if (!m) { say(`${label}: ${txt}`); return; }
   const n = +m[1].replace(/,/g, "") + offset, el = (Date.now() - t0) / 1000, rate = n / Math.max(1, el), left = rate > 0 ? Math.round((total - n) / rate) : 0;
   say(`${label}: ${Math.round((n / total) * 100)}% (${n} of ${total})${n > 1 ? `, ${rate.toFixed(1)}/s, about ${left < 90 ? left + " s" : Math.round(left / 60) + " min"} left` : ""}`, (n / total) * 100);
 };
 
-const running = new Set();   // kinds running now: history, listings and meso.watch may run at the same time
 async function go(kind) {
-  if (running.has(kind)) { say("This scan is already running."); return; }
-  const items = plan.items, day = Date.now() - 24 * 3600e3; running.add(kind); busy = kind; runInfo = { pct: 0, text: "starting" };
+  if (running.has(kind)) { say(kind, "This scan is already running."); return; }
+  const items = plan.items, day = Date.now() - 24 * 3600e3; running.set(kind, { pct: 0, text: "starting" }); draw();
+  const tell = (t, pct = null) => say(kind, t, pct);
   try {
     if (kind === "history") {
       const ids = items.filter((i) => i.meowdb_id && (S.redo || !i.history_days)).map((i) => i.meowdb_id);
-      if (!ids.length) { say("Nothing to do: every match already has history."); return; }
+      if (!ids.length) { tell("Nothing to do: every match already has history."); return; }
       let done = 0, asked = 0; const t0 = Date.now();
-      for (const part of chunks(ids, 300)) { const j = await getNewData({ kind: "history-scan", params: { meowdb_ids: part } }, { onProgress: progress("History", t0, asked, ids.length) }); done += j.result?.count || 0; asked += part.length; }
-      say(`History filed for ${done} of ${ids.length} items.`, 100);
+      for (const part of chunks(ids, 300)) { const j = await getNewData({ kind: "history-scan", params: { meowdb_ids: part } }, { onProgress: progress(tell, "History", t0, asked, ids.length) }); done += j.result?.count || 0; asked += part.length; }
+      tell(`History filed for ${done} of ${ids.length} items.`, 100);
     } else if (kind === "listings") {
       const ids = items.filter((i) => S.redo || !i.last_scan || Date.parse(i.last_scan) < day).map((i) => i.id);
-      if (!ids.length) { say("Nothing to do: every match was scanned in the last day."); return; }
+      if (!ids.length) { tell("Nothing to do: every match was scanned in the last day."); return; }
       let n = 0, listings = 0, asked = 0; const t0 = Date.now();
-      for (const part of chunks(ids, 40)) { const j = await getNewData({ kind: "items-scan", params: { ids: part, window_seconds: 86400 } }, { onProgress: progress("Listings", t0, asked, ids.length) }); n += j.result?.count || 0; listings += j.result?.listings || 0; asked += part.length; }
-      say(`Scanned ${n} items, ${fmt(listings)} listings saved.`, 100);
+      for (const part of chunks(ids, 40)) { const j = await getNewData({ kind: "items-scan", params: { ids: part, window_seconds: 86400 } }, { onProgress: progress(tell, "Listings", t0, asked, ids.length) }); n += j.result?.count || 0; listings += j.result?.listings || 0; asked += part.length; }
+      tell(`Scanned ${n} items, ${fmt(listings)} listings saved.`, 100);
     } else if (kind === "meso") {
       const ids = items.filter((i) => i.game_id).map((i) => i.game_id);
-      if (!ids.length) { say("No item here has a game id yet: run the meowdb card scan first."); return; }
+      if (!ids.length) { tell("No item here has a game id yet: run the meowdb card scan first."); return; }
       let done = 0, asked = 0; const t0 = Date.now();
-      for (const part of chunks(ids, 150)) { const j = await getNewData({ kind: "mesowatch-scan", params: { game_ids: part, history: true } }, { onProgress: progress("meso.watch", t0, asked, ids.length) }); done += j.result?.count || 0; asked += part.length; }
-      say(`meso.watch: ${done} of ${ids.length} items read.`, 100);
+      for (const part of chunks(ids, 150)) { const j = await getNewData({ kind: "mesowatch-scan", params: { game_ids: part, history: true } }, { onProgress: progress(tell, "meso.watch", t0, asked, ids.length) }); done += j.result?.count || 0; asked += part.length; }
+      tell(`meso.watch: ${done} of ${ids.length} items read.`, 100);
     } else {
       const subs = S.scope === "scrolls" ? null : (pick().length ? pick() : Object.values(GEAR).flat().map((g) => g[2]));
       const urls = S.scope === "scrolls" ? ["https://cozy.markets/items?cat=Use&sub=Scroll"] : subs.map((sub) => `https://cozy.markets/items?cat=Equip&sub=${encodeURIComponent(sub)}${S.job !== "all" ? "&job=" + S.job : ""}${S.lvMax ? "&lvl=" + S.lvMax : ""}`);
       let k = 0;
-      for (const u of urls) { await getNewData({ kind: "list-prices", params: { url: u } }, { onProgress: (t) => say(`Prices, list ${k + 1} of ${urls.length}: ${t}`, (k / urls.length) * 100) }); k++; }
-      say(`Price lists read: ${urls.length}.`, 100);
+      for (const u of urls) { await getNewData({ kind: "list-prices", params: { url: u } }, { onProgress: (t) => tell(`Prices, list ${k + 1} of ${urls.length}: ${t}`, (k / urls.length) * 100) }); k++; }
+      tell(`Price lists read: ${urls.length}.`, 100);
     }
-  } catch (e) { say(e.message); } finally { running.delete(kind); busy = [...running][0] ?? null; await refresh(); }
+  } catch (e) { tell(e.message); } finally { running.delete(kind); await refresh(); }
 }
 
 export function mountScanBuilder(el) {

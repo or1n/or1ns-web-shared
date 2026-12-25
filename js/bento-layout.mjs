@@ -55,7 +55,7 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   /** @type {ReturnType<typeof setTimeout> | 0} */ let packT = 0; const packSoon = () => { clearTimeout(packT); packT = setTimeout(pack, 0); };   /* a timer, not an animation frame: a background tab still packs */
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver(packSoon) : null;
   // size events can stop (a background tab) and a block can change height without one (fonts, images): a light re-check keeps every span true
-  const packTimer = setInterval(() => { if (!container.isConnected) { clearInterval(packTimer); ro?.disconnect(); return; } pack(); }, 700);
+  const packTimer = setInterval(() => { if (!container.isConnected) { clearInterval(packTimer); ro?.disconnect(); return; } if (!document.hidden) pack(); }, 700);
   addEventListener("toggle", packSoon, true); addEventListener("click", packSoon, true);   /* opening / closing a section or a panel */
   const watchSizes = () => { if (!ro) return; ro.disconnect(); ro.observe(container); items().forEach((x) => ro.observe(x)); pack(); };
   let applying = false;

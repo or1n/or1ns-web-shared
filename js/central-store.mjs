@@ -31,24 +31,42 @@ export function ownerOf(key, { explicitApp = null, prefixes = [], pageApp = "hom
   return SUITE_KEYS.some((p) => k.startsWith(p)) ? "suite" : pageApp.replace(/[^a-z0-9-]/gi, "").slice(0, 40) || "home";
 }
 const owner = (k) => ownerOf(k, { explicitApp: explicit ? q.get("app") : null, prefixes: PREFIXES, pageApp: PAGE_APP });
-const send = (app, key, value) => fetch(`${HUB}/api/appstate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ app, key, value }), keepalive: value == null || value.length < 60000 }).catch(() => {});
+/** Sends one key to the hub; true when the hub stored it. */
+const send = (app, key, value) => fetch(`${HUB}/api/appstate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ app, key, value }), keepalive: value == null || value.length < 60000 }).then((r) => r.ok, () => false);
+
+// Keys changed here that the hub has not confirmed yet (saved while it was off). Kept in this browser only, so the next start
+// sends them up instead of overwriting them with the hub's older copy.
+const DIRTY = "__central.dirty";
+/** @param {Storage} store @returns {Set<string>} */
+export function dirtyKeys(store) { try { return new Set(JSON.parse(store.getItem(DIRTY) || "[]")); } catch { return new Set(); } }
+/** @param {Storage} store @param {(this: Storage, k: string, v: string) => void} [write] the unpatched setItem */
+export function markDirty(store, key, on, write = store.setItem) {
+  const s = dirtyKeys(store); if (s.has(key) === on) return;
+  if (on) s.add(key); else s.delete(key);
+  try { write.call(store, DIRTY, JSON.stringify([...s])); } catch { /* storage full: this change is only sent once */ }
+}
+/** Should the hub's value be copied over this browser's one? Not while a local change waits to be sent. */
+export const hubWins = (key, pending) => !pending.has(key);
 
 let ls = null; try { ls = typeof window !== "undefined" ? window.localStorage : null; } catch { /* blocked */ }
 if (ls && (explicit ? PREFIXES.length : onHub) && !/** @type {any} */ (window).__centralStore) {
   /** @type {any} */ (window).__centralStore = true;
   const apps = [...new Set(explicit ? [q.get("app")] : ["suite", PAGE_APP])];
+  const set = Storage.prototype.setItem, del = Storage.prototype.removeItem;
+  const push = (k) => { const v = ls.getItem(k); return send(owner(k), k, v).then((ok) => { if (ok && ls.getItem(k) === v) markDirty(ls, k, false, set); }); };
   try {
+    const pending = dirtyKeys(ls);
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 1500);
     const got = await Promise.all(apps.map((a) => fetch(`${HUB}/api/appstate?app=${encodeURIComponent(a)}`, { signal: ctl.signal, cache: "no-store" }).then((r) => r.json()).then((j) => [a, j.state || {}])));
     clearTimeout(t);
     const hub = Object.fromEntries(got);
-    for (const [a, st] of got) for (const [k, v] of Object.entries(st)) if (owner(k) === a && typeof v === "string") ls.setItem(k, v);
-    for (let i = 0; i < ls.length; i++) { const k = ls.key(i), a = owner(k); if (a && hub[a] && !(k in hub[a])) send(a, k, ls.getItem(k)); }
+    for (const [a, st] of got) for (const [k, v] of Object.entries(st)) if (owner(k) === a && typeof v === "string" && hubWins(k, pending)) ls.setItem(k, v);
+    for (let i = 0; i < ls.length; i++) { const k = ls.key(i), a = owner(k); if (a && hub[a] && !(k in hub[a]) && !pending.has(k)) send(a, k, ls.getItem(k)); }
+    for (const k of pending) { if (owner(k)) push(k); else markDirty(ls, k, false); }
   } catch { /* hub off: this browser's copy for now */ }
   const timers = {};
-  const later = (k, v) => { clearTimeout(timers[k]); timers[k] = setTimeout(() => { delete timers[k]; send(owner(k), k, v); }, 500); };
-  const set = Storage.prototype.setItem, del = Storage.prototype.removeItem;
-  Storage.prototype.setItem = function (k, v) { set.call(this, k, v); if (this === ls && owner(k)) later(k, String(v)); };
-  Storage.prototype.removeItem = function (k) { del.call(this, k); if (this === ls && owner(k)) later(k, null); };
-  addEventListener("pagehide", () => { for (const k of Object.keys(timers)) { clearTimeout(timers[k]); send(owner(k), k, ls.getItem(k)); } });
+  const later = (k) => { markDirty(ls, k, true, set); clearTimeout(timers[k]); timers[k] = setTimeout(() => { delete timers[k]; push(k); }, 500); };
+  Storage.prototype.setItem = function (k, v) { set.call(this, k, v); if (this === ls && owner(k)) later(k); };
+  Storage.prototype.removeItem = function (k) { del.call(this, k); if (this === ls && owner(k)) later(k); };
+  addEventListener("pagehide", () => { for (const k of Object.keys(timers)) { clearTimeout(timers[k]); push(k); } });
 }

@@ -90,9 +90,9 @@
     },
     {
       "id": "invoices",
-      "name": "Invoices and Quotes",
-      "title": "Invoices and Quotes",
-      "tagline": "Invoices and quotes, ready to send",
+      "name": "Invoices",
+      "title": "Invoices",
+      "tagline": "Invoices, ready to send",
       "url": "http://127.0.0.1:8780/invoices/",
       "port": 8780,
       "glyph": "€",

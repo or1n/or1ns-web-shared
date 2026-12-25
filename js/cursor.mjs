@@ -192,7 +192,12 @@ export async function initCursor(options = {}) {
     showFrame();
   };
 
-  const busyNow = () => document.documentElement.hasAttribute("data-loading") || !!document.querySelector('[aria-busy="true"]');
+  // asked on every mouse move: the page is searched at most a few times a second (the observer below asks again at once)
+  let busy = false, busyAt = -Infinity;
+  const busyNow = () => {
+    if (performance.now() - busyAt > 200) { busyAt = performance.now(); busy = document.documentElement.hasAttribute("data-loading") || !!document.querySelector('[aria-busy="true"]'); }
+    return busy;
+  };
   const scrollbarAt = (e) => {
     const de = document.documentElement;
     if (e.clientX >= de.clientWidth) return "v";
@@ -283,6 +288,7 @@ export async function initCursor(options = {}) {
   const host = () => [...document.querySelectorAll("dialog[open]")].pop() || document.body;
   new MutationObserver(() => {
     moveTo(host());
+    busyAt = -Infinity;
     if (shown) decide();
   }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["aria-busy", "aria-disabled", "disabled", "data-loading", "open"] });
 

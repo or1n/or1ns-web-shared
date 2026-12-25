@@ -57,14 +57,14 @@
 .ui-canvas__zoom { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); display: flex; gap: var(--space-2); align-items: center; background: var(--bg-2); padding: var(--space-1) var(--space-2); font-size: var(--text-xs); z-index: 2; }
 .ui-loupe { position: absolute; inset-block-end: var(--space-2); inset-inline-end: var(--space-2); inline-size: 192px; block-size: 192px; image-rendering: pixelated; border: 2px solid var(--accent); background: var(--bg-2); z-index: 3; pointer-events: none; }
 .ui-canvas-inner { position: absolute; outline: 1px dotted var(--ok, var(--accent)); pointer-events: none; font-size: var(--text-xs); }
-.ui-canvas-inner > span { position: absolute; inset-block-start: 100%; inset-inline-start: 0; white-space: nowrap; background: var(--bg-2); color: var(--text); padding: 0 var(--space-1); }
+.ui-canvas-inner > span { position: absolute; inset-block-start: 100%; inset-inline-start: 0; white-space: nowrap; background: var(--bg-2); color: var(--fg); padding: 0 var(--space-1); }
 
 .ui-canvas-item { cursor: grab; }
 .ui-canvas-item:active { cursor: grabbing; }
 .ui-canvas-handle::after { content: ""; position: absolute; inset: -6px; }
 @media (pointer: coarse) { .ui-canvas-handle { inline-size: calc(var(--hs, 12px) * 2); block-size: calc(var(--hs, 12px) * 2); } }
-.ui-canvas__readout { position: absolute; inset-block-end: var(--space-2); inset-inline-start: var(--space-2); background: var(--bg-2); color: var(--text); font-size: var(--text-xs); padding: var(--space-1) var(--space-2); z-index: 2; pointer-events: none; }
-.ui-canvas__help { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-2); background: var(--bg-2); color: var(--text); border: var(--border-w) solid var(--border); padding: var(--space-2); font-size: var(--text-xs); z-index: 4; max-block-size: 90%; overflow: auto; }
+.ui-canvas__readout { position: absolute; inset-block-end: var(--space-2); inset-inline-start: var(--space-2); background: var(--bg-2); color: var(--fg); font-size: var(--text-xs); padding: var(--space-1) var(--space-2); z-index: 2; pointer-events: none; }
+.ui-canvas__help { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-2); background: var(--bg-2); color: var(--fg); border: var(--border-w) solid var(--border); padding: var(--space-2); font-size: var(--text-xs); z-index: 4; max-block-size: 90%; overflow: auto; }
 .ui-canvas__help dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); margin: 0; }
 .ui-canvas__help dt { font-weight: 700; white-space: nowrap; } .ui-canvas__help dd { margin: 0; }
 .ui-canvas__help[hidden], .ui-canvas__readout[hidden], .ui-loupe[hidden] { display: none; }

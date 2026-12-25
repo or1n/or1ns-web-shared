@@ -152,19 +152,8 @@
 .ui-shell-pages { --z: 1; block-size: max(22rem, calc((100dvh - var(--top, 10rem)) / var(--z) - 2rem)); overflow: hidden; column-width: 26rem; column-gap: var(--space-3); }
 .ui-shell-pages > * { break-inside: avoid; margin-block-end: var(--space-3); }
 .ui-shell-pages:not([hidden]) { display: block; box-sizing: border-box; padding-block-start: var(--space-3); }
-@media (min-width: 1280px) { #sessionsHost.ui-shell-pages { column-count: 2; column-width: auto; } }
 @media (max-width: 3199px) { .ui-shell-pages { overflow: auto; } }
 body[data-shell="fit"] #site-footer, body[data-shell="fit"] .jump-nav { display: none; }
-body[data-shell="fit"] #watch-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)) !important; align-content: start; }
-body[data-shell="fit"] #watch-grid > :is(nav, #overlayHost, #sessionsHost) { grid-column: 1 / -1 !important; min-inline-size: 0; }
-body:not([data-tab="setup"]) #watch-grid > #cPreset { display: none; }
-/* The preset card under Setup: the whole width, the preset on the left and the skills beside it on wide screens (the shared grid wraps the card body in .tile__body) */
-body[data-shell="fit"][data-tab="setup"] #watch-grid > #cPreset { grid-column: 1 / -1 !important; }
-@media (min-width: 1280px) {
-  body[data-tab="setup"] #cPreset > .tile__body { display: grid; grid-template-columns: minmax(18rem, 1fr) minmax(0, 2fr); grid-template-rows: auto auto 1fr; gap: var(--space-3) var(--space-5); align-items: start; align-content: start; }
-  body[data-tab="setup"] #cPreset > .tile__body > :is(.row, .form-grid) { grid-column: 1; }
-  body[data-tab="setup"] #cPreset > .tile__body > #pskWrap { grid-column: 2; grid-row: 1 / span 3; min-inline-size: 0; }
-}
 .ui-listhead { gap: var(--space-2); justify-content: flex-start; flex-wrap: wrap; }
 .ui-listhead h2 { margin: 0; font-size: var(--text-md, 1rem); margin-inline-end: auto; }
 .ui-listhead > select { inline-size: auto; }
@@ -176,8 +165,6 @@ dialog.dlg.dlg--wide { inline-size: min(56rem, 94vw); }
 .dlg-head h2 { margin: 0; }
 .ui-sound > summary { cursor: pointer; font-weight: 700; }
 .ui-sound .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-2); align-items: end; }
-/* a rounding pixel must not raise a sideways scrollbar */
-body[data-shell="fit"] #watch-grid#watch-grid { overflow-x: hidden; }
 /* the row name is the keyboard way to pick a row (a button, so the row can hold other controls); checkboxes are a 24 px target */
 .ui-aura__pick { border: 0; background: none; padding: 0; margin: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; text-align: start; min-block-size: 24px; }
 .ui-aura input[type="checkbox"] { inline-size: 1.5rem; block-size: 1.5rem; }

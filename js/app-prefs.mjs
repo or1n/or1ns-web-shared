@@ -22,7 +22,8 @@ export function appPrefs({ app, readLocal, writeLocal, profile = "default", debo
   };
   const send = async (doc, at) => {
     try {
-      const r = await fetchFn(url(app, profile), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ v: 1, doc, updated_at: at }) });
+      const body = JSON.stringify({ v: 1, doc, updated_at: at });
+      const r = await fetchFn(url(app, profile), { method: "PUT", headers: { "Content-Type": "application/json" }, body, keepalive: body.length < 60000 });   // still sent when the tab closes
       if (r.status === 409) { const j = await r.json(); if (j?.stored?.doc) { writeLocal(j.stored.doc); lsSet(AT(app, profile), j.stored.updated_at); return "hub"; } }
       return r.ok ? "pushed" : "failed";
     } catch { return "offline"; }

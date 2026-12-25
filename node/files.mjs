@@ -1,5 +1,6 @@
 // Shared file helpers for local web apps: atomic writes, JSON reads with a fallback, safe names and time stamps.
-import { readFile, writeFile, rename, mkdir, unlink } from "node:fs/promises";
+import { readFile, open, rename, mkdir, unlink } from "node:fs/promises";
+import { copyFileSync, statSync } from "node:fs";
 import { dirname } from "node:path";
 
 /** A safe file-name stem: lower-case letters, digits and dashes. */
@@ -12,11 +13,12 @@ export function stampOf(iso) {
   return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}.${p(d.getHours())}.${p(d.getMinutes())}.${p(d.getSeconds())}`;
 }
 
-/** Writes a file atomically: a temporary file first, then a rename, so a crash never leaves half a file. */
+/** Writes a file atomically: a temporary file first, then a rename, flushed to disk, then a rename, so a crash or power cut never leaves half a file. */
 export async function writeAtomic(file, text) {
   await mkdir(dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.${Date.now()}.${++seq}.tmp`;   // one temp file per write: two writes in the same millisecond must not share it
-  await writeFile(tmp, text, "utf8");
+  const fh = await open(tmp, "w");
+  try { await fh.writeFile(text, "utf8"); await fh.sync(); } finally { await fh.close(); }
   // Windows refuses a rename onto a file that is open for a moment: try again a few times
   for (let i = 0; ; i++) {
     try { await rename(tmp, file); return; }
@@ -25,7 +27,14 @@ export async function writeAtomic(file, text) {
 }
 let seq = 0;
 
-/** Reads a JSON file (a byte-order mark is fine), or returns the fallback when it is missing or broken. */
+/** Copies a file that no longer parses to "<file>.corrupt-<time of its last change>", so the next save cannot destroy the only copy. */
+export function keepCorrupt(file) {
+  try { copyFileSync(file, `${file}.corrupt-${Math.round(statSync(file).mtimeMs)}`); } catch { /* unreadable: nothing to keep */ }
+}
+
+/** Reads a JSON file (a byte-order mark is fine), or returns the fallback when it is missing or broken (a broken one is kept aside). */
 export async function readJsonFile(file, fallback) {
-  try { return JSON.parse((await readFile(file, "utf8")).replace(/^﻿/, "")); } catch { return fallback; }
+  let text;
+  try { text = await readFile(file, "utf8"); } catch { return fallback; }
+  try { return JSON.parse(text.replace(/^﻿/, "")); } catch { keepCorrupt(file); return fallback; }
 }

@@ -24,7 +24,7 @@ public sealed class TrayHost : IDisposable
         ui2 = new DispatcherQueueWrapper(Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread());
         foreach (var s in cfg.Servers) { var r = new ServerRunner(s, cfg.Root, logDir); r.Changed += () => ui2.Q.TryEnqueue(Refresh); runners.Add(r); }
         // No library menu: a left or right click shows our own native menu exactly at the pointer (NativeMenu.cs)
-        var show = new Cmd(() => { if (menu != null) NativeMenu.Show; });
+        var show = new Cmd(() => { if (menu != null) NativeMenu.Show(owner, menu); });
         icon = new TaskbarIcon { ToolTipText = cfg.Label, NoLeftClickDelay = true, LeftClickCommand = show, RightClickCommand = show };
         var ico = Path.Combine(AppContext.BaseDirectory, "Assets", cfg.Suite + ".ico");   // msclassic.ico, personal.ico, monoframe.ico
         if (File.Exists(ico)) icon.Icon = new System.Drawing.Icon(ico);
@@ -55,7 +55,7 @@ public sealed class TrayHost : IDisposable
         foreach (var r in runners)
         {
             var rr = r;
-            var t = new ToggleMenuFlyoutItem { Text = $"{r.Name}  ·  port {r.Port}", IsChecked = r.Running, Tag = r, Command = new Cmd(() => _ = Task.Run(() => { if (rr.Running) rr.Stop(); else rr.Start(); })) };
+            var t = new ToggleMenuFlyoutItem { Text = SwitchText(r), IsChecked = r.Wanted, Tag = r, Command = new Cmd(() => _ = Task.Run(() => { if (rr.Wanted) rr.Stop(); else rr.Start(); })) };
             toggles.Add(t); m.Items.Add(t);
         }
         foreach (var r in runners) { var rr2 = r; m.Items.Add(Item($"Restart {r.Name}", Symbol.Refresh, () => _ = Task.Run(() => rr2.Restart()))); m.Items.Add(Item($"View {r.Name} log", Symbol.Document, () => ViewLog(rr2.LogFile))); }
@@ -63,7 +63,7 @@ public sealed class TrayHost : IDisposable
         foreach (var r in runners.Where(x => x.OpenUrl != null)) { var u = r.OpenUrl!; m.Items.Add(Item($"Open {r.Name}", Symbol.World, () => Open(u))); }
         foreach (var p in cfg.Pages) { var u = p.Url; m.Items.Add(Item($"Open {p.Name}", Symbol.World, () => Open(u))); }
         m.Items.Add(new MenuFlyoutSeparator());
-        m.Items.Add(Item("Open all pages", Symbol.World, () => { foreach (var r in runners.Where(x => x.OpenUrl != null)) Open(r.OpenUrl!); }));
+        m.Items.Add(Item("Open all pages", Symbol.World, () => { foreach (var u in runners.Where(x => x.OpenUrl != null).Select(x => x.OpenUrl!).Concat(cfg.Pages.Select(p => p.Url)).Distinct(StringComparer.OrdinalIgnoreCase)) Open(u); }));
         m.Items.Add(Item("Restart all", Symbol.Refresh, () => _ = Task.Run(() => runners.ForEach(r => r.Restart()))));
         m.Items.Add(Item("Start all", Symbol.Play, () => _ = Task.Run(() => runners.ForEach(r => r.Start()))));
         m.Items.Add(Item("Stop all", Symbol.Stop, () => _ = Task.Run(() => runners.ForEach(r => r.Stop()))));
@@ -87,14 +87,16 @@ public sealed class TrayHost : IDisposable
     [System.Runtime.InteropServices.DllImport("uxtheme.dll", EntryPoint = "#136")] static extern void FlushMenuThemes();
     void ApplyMenuTheme() { try { SetPreferredAppMode(IsDark() ? 2 : 3); FlushMenuThemes(); } catch { /* older Windows: light menus */ } }
 
+    static string SwitchText(ServerRunner r) => $"{r.Name}  ·  port {r.Port}  ·  {(!r.Wanted ? "stopped" : r.Running ? "running" : "restarting")}";
+
     void Refresh()
     {
         var running = runners.Count(r => r.Running);
-        icon.ToolTipText = runners.Count == 1 ? $"{cfg.Label}: {runners[0].Status}" : $"{cfg.Label}: {running} of {runners.Count} running";
-        if (icon.ToolTipText.Length > 100) icon.ToolTipText = icon.ToolTipText[..100];
-        foreach (var t in toggles) if (t.Tag is ServerRunner rr) t.IsChecked = rr.Running;
+        var tip = runners.Count == 1 ? $"{cfg.Label}: {runners[0].Status}" : $"{cfg.Label}: {running} of {runners.Count} running";
         var err = runners.FirstOrDefault(r => r.LastError != null);
-        if (err != null) icon.ToolTipText += $"\n{err.Name}: {err.LastError}";
+        if (err != null) tip += $"\n{err.Name}: {err.LastError}";
+        icon.ToolTipText = tip.Length > 127 ? tip[..127] : tip;   // Windows limit for a tray tooltip
+        foreach (var t in toggles) if (t.Tag is ServerRunner rr) { t.IsChecked = rr.Wanted; t.Text = SwitchText(rr); }
     }
 
     // Follows Windows' own app theme (Settings > Personalization > Colors > Choose your mode).

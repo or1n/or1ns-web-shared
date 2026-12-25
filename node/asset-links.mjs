@@ -8,9 +8,10 @@
 // load (and run) the same file twice, and a dependency's new fingerprint would not reach an importer that is already kept as immutable.
 // For the same reason a /shared/js/ module used as a <script type="module" src> is left alone (other modules import it plainly).
 import { createHash } from "node:crypto";
-import { join, dirname, normalize, sep, extname, relative } from "node:path";
+import { stat } from "node:fs/promises";
+import { join, dirname, normalize, sep, extname, relative, posix } from "node:path";
 import { moduleGraph, makeResolver } from "./module-graph.mjs";
-import { cachedFile, fingerprint, isSharedAsset, makeSend, serveFile, servable, TYPES } from "./http.mjs";
+import { cachedFile, fingerprint, isSharedAsset, makeSend, sendStatic, servable, TYPES } from "./http.mjs";
 
 const TAG = /<(script|link)\b[^>]*>/gi;
 const ATTR = { script: /(\ssrc\s*=\s*)(["'])([^"']*)\2/i, link: /(\shref\s*=\s*)(["'])([^"']*)\2/i };
@@ -36,6 +37,27 @@ function fileFor(link, htmlFile, root, sharedRoot) {
 }
 
 /**
+ * Every style sheet a sheet imports, at any depth, as page addresses. Without a preload the browser finds them one
+ * level at a time (ui.css, then components.css, then a theme, then its tokens), each a round trip before the first paint.
+ */
+async function cssImports(href, htmlFile, root, sharedRoot, seen, deps) {
+  const file = fileFor(href, htmlFile, root, sharedRoot);
+  if (!file) return [];
+  let text;
+  try { const e = await cachedFile(file); deps.push([file, e.stamp]); text = e.body.toString("utf8"); } catch { return []; }
+  const next = [];
+  for (const m of text.matchAll(/@import\s+(?:url\()?["']([^"']+)["']/g)) {
+    const to = m[1];
+    if (/^[a-z]+:|^\/\//i.test(to)) continue;
+    const url = posix.normalize(to.startsWith("/") ? to : posix.join(posix.dirname(href), to));
+    if (seen.has(url) || !fileFor(url, htmlFile, root, sharedRoot)) continue;
+    seen.add(url); next.push(url);
+  }
+  const deeper = await Promise.all(next.map((u) => cssImports(u, htmlFile, root, sharedRoot, seen, deps)));
+  return [...next, ...deeper.flat()];
+}
+
+/**
  * The page with fingerprinted links, remembered until the page or one of the files it links to changes.
  * @param {string} htmlFile @param {string} root the folder this page is served from @param {string} sharedRoot the shared folder
  * @returns {Promise<{ body: Buffer, tag: string, gz: any, br: any }>} an entry for sendFast (its own ETag, compressed once)
@@ -48,7 +70,7 @@ export async function linkedHtml(htmlFile, root, sharedRoot) {
     for (const [f, st] of hit.deps) { try { if ((await cachedFile(f)).stamp !== st) { same = false; break; } } catch { same = false; break; } }
     if (same) return hit.out;
   }
-  const deps = [], entries = [];
+  const deps = [], entries = [], sheets = [];
   const parts = [], text = page.body.toString("utf8");
   let last = 0;
   for (const m of text.matchAll(TAG)) {
@@ -61,6 +83,7 @@ export async function linkedHtml(htmlFile, root, sharedRoot) {
     if (path) {
       const file = fileFor(path, htmlFile, root, sharedRoot);
       if (kind === "script" && file && /type\s*=\s*["']module["']/i.test(tag)) entries.push(file);
+      if (file && kind === "link" && /\brel\s*=\s*["']?stylesheet/i.test(tag) && path.endsWith(".css")) sheets.push(path);
       const sharedModule = /type\s*=\s*["']module["']/i.test(tag) && path.startsWith("/shared/js/");
       if (file && !sharedModule) {
         try {
@@ -82,6 +105,8 @@ export async function linkedHtml(htmlFile, root, sharedRoot) {
       if (links && html.includes("</head>")) html = html.replace("</head>", links + "</head>");
     } catch { /* no preload list: the page loads as before */ }
   }
+  const seen = new Set(sheets), imported = (await Promise.all(sheets.map((s) => cssImports(s, htmlFile, root, sharedRoot, seen, deps)))).flat();
+  if (imported.length && html.includes("</head>")) html = html.replace("</head>", imported.map((h) => `<link rel="preload" as="style" href="${h}">`).join("") + "</head>");
   const body = Buffer.from(html);
   const out = { body, tag: `"${createHash("sha1").update(body).digest("base64url")}"`, gz: null, br: null, stamp: page.stamp };
   MEMO.set(htmlFile, { stamp: page.stamp, deps, out });
@@ -116,5 +141,7 @@ export async function serveAppFile(req, res, base, rel, sharedRoot) {
     res.setHeader("Cache-Control", fileCacheControl(file, new URL(req.url, "http://x").searchParams.get("v"), e));
     return send(req, res, 200, e.body, TYPES[ext], e);
   }
-  return serveFile(res, base, rel);
+  const s = await stat(file);
+  if (!s.isFile()) return plain(404, "Not found");
+  return sendStatic(req, res, file, s.size, send);
 }

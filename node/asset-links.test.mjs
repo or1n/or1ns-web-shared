@@ -107,3 +107,16 @@ test("a module page gets modulepreload links for its static imports (app-local r
   assert.ok(out.includes('<link rel="modulepreload" href="/shared/js/view.mjs">'));
   assert.ok(!out.includes("lazy.mjs") && !/modulepreload" href="js\/main/.test(out));
 });
+
+test("a page preloads the style sheets its sheet imports, at any depth, once", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "css-")), shared = join(dir, "shared"), app = join(dir, "app");
+  mkdirSync(join(shared, "design", "themes"), { recursive: true }); mkdirSync(app);
+  writeFileSync(join(shared, "design", "ui.css"), '@import url("a.css");\n@import url("themes/t.css");');
+  writeFileSync(join(shared, "design", "a.css"), "a{}");
+  writeFileSync(join(shared, "design", "themes", "t.css"), '@import url("../a.css");\n@import "../b.css";\n@import url("/data/x.css");');
+  writeFileSync(join(shared, "design", "b.css"), "b{}");
+  writeFileSync(join(app, "index.html"), '<head><link rel="stylesheet" href="/shared/design/ui.css"></head>');
+  const out = (await linkedHtml(join(app, "index.html"), app, shared)).body.toString();
+  const got = [...out.matchAll(/rel="preload" as="style" href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(got.sort(), ["/shared/design/a.css", "/shared/design/b.css", "/shared/design/themes/t.css"]);
+});

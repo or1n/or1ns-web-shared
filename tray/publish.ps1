@@ -29,15 +29,23 @@ foreach ($t in $trays) {
   if ($LASTEXITCODE -ne 0) { throw "build failed for $($t.Name): $((Select-String -Path $log -Pattern 'error|MSB3026' | Select-Object -First 3 | ForEach-Object { $_.Line.Trim() }) -join ' | ') (full log: $log)" }
   if ($BuildOnly) { "Built: $out\$($t.Exe).exe"; continue }
   $dest = Join-Path $env:LOCALAPPDATA ("Programs\" + $t.Folder)
-  Get-Process $t.Exe -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dest*" } | Stop-Process -Force
+  $first = -not (Test-Path (Join-Path $dest ($t.Exe + ".exe")))
+  foreach ($p in @(Get-Process $t.Exe -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$dest*" })) {
+    # its node servers go too (with their children); browsers it opened stay
+    $nodes = @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id) AND Name='node.exe'")
+    Stop-Process -Id $p.Id -Force
+    foreach ($n in $nodes) { if (Get-Process -Id $n.ProcessId -ErrorAction SilentlyContinue) { taskkill.exe /PID $n.ProcessId /T /F | Out-Null } }
+  }
   Start-Sleep 1
   New-Item -ItemType Directory -Force $dest | Out-Null
   Copy-Item "$out\*" $dest -Recurse -Force
-  Set-Content -Path (Join-Path $dest "config-dir.txt") -Value $cfgDirs[$t.Suite] -Encoding ascii
+  Set-Content -Path (Join-Path $dest "config-dir.txt") -Value $cfgDirs[$t.Suite] -Encoding utf8
   $exe = Join-Path $dest ($t.Exe + ".exe")
   $l = $sh.CreateShortcut((Join-Path $programs ($t.Name + ".lnk")))
   $l.TargetPath = $exe; $l.Arguments = "--suite " + $t.Suite; $l.WorkingDirectory = $dest; $l.IconLocation = (Join-Path $dest ("Assets\" + $t.Icon)); $l.Description = $t.Name + ": starts and stops the local apps"; $l.Save()
-  Set-ItemProperty -Path $run -Name ($t.Folder) -Value ('"' + $exe + '" --suite ' + $t.Suite)
+  # "Start with Windows": set on the first install, refreshed while on, left off when the user switched it off
+  if ($first -or $null -ne (Get-ItemProperty -Path $run -Name $t.Folder -ErrorAction SilentlyContinue)) { Set-ItemProperty -Path $run -Name ($t.Folder) -Value ('"' + $exe + '" --suite ' + $t.Suite) }
+  Start-Process -FilePath $exe -ArgumentList "--suite", $t.Suite -WorkingDirectory $dest
   "Installed $($t.Name) to $dest"
 }
 if (-not $BuildOnly) {

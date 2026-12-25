@@ -18,16 +18,18 @@ class WinTable extends AsyncDirective {
   update(_part, [o]) {
     const s = `${o.sort?.key ?? ""}:${o.sort?.dir ?? 1}`;
     if (s !== this.lastSort) { this.lastSort = s; this.own = null; }
-    this.o = o; this.#measureSoon();
+    this.o = o; this.#forget(); this.#measureSoon();
     return this.#tpl();
   }
   disconnected() { cancelAnimationFrame(this.raf); clearTimeout(this.rangeTimer); }
   get server() { return this.o.total != null; }
+  /** kept until the data, the sort or a filter changes: a scroll frame must not sort thousands of rows again */
+  #cache = /** @type {{ rows?: any[], picks?: any[] }} */ ({});
+  #forget() { this.#cache = {}; }
   /** the rows after sort and filter (server mode: as given, the server did both) */
   #rows() {
     const o = this.o; if (this.server || o.appSort) return o.rows;
-    const sort = this.own || o.sort;
-    return sortRows(o.columns, filterRows(o.columns, o.rows, this.q, this.picks), sort);
+    return (this.#cache.rows ??= sortRows(o.columns, filterRows(o.columns, o.rows, this.q, this.picks), this.own || o.sort));
   }
   #tpl() {
     const o = this.o, rows = this.#rows(), count = this.server ? o.total : rows.length;
@@ -48,7 +50,7 @@ class WinTable extends AsyncDirective {
     };
     const pieces = layoutPieces({ ...w, count, rowH }, this.pin != null && this.pin < count ? this.pin : null)
       .map((p) => "pad" in p ? html`<tr class="tt-pad" aria-hidden="true"><td colspan=${cols.length} ${sty(`height:${p.pad}px`)}></td></tr>` : tr(p.i));
-    const picks = this.server ? [] : pickLists(cols, o.rows);
+    const picks = this.server ? [] : (this.#cache.picks ??= pickLists(cols, o.rows));
     const bar = o.filters !== false && !this.server && o.rows.length >= 8
       ? html`<div class="filters tt-filters" data-win><label class="field"><span class="field__label">Filter rows</span><input type="search" class="tt-q" placeholder="Type to filter" .value=${this.q} @input=${(e) => { this.q = e.target.value; this.#refilter(); }}></label>${picks.map((p) => html`<label class="field tt-pick"><span class="field__label">${p.label}</span><select data-col=${p.index} @change=${(e) => { this.#pick(p.index, e.target.value); }}><option value="">All</option>${p.values.map((v) => html`<option>${v}</option>`)}</select></label>`)}<span class="small muted tt-count">${this.q || this.picks.length ? `${rows.length} of ${o.rows.length} rows` : ""}</span></div>`
       : nothing;
@@ -61,9 +63,10 @@ class WinTable extends AsyncDirective {
     if (this.server || this.o.appSort || e.currentTarget.closest("[data-sort-bound]")) return;   // the page sorts (bindSort) or the server does
     const cur = this.own || this.o.sort;
     this.own = { key, dir: cur?.key === key ? -(cur.dir ?? 1) : 1 };
+    this.#forget();
     this.#reset(); this.#redraw();
   }
-  #refilter() { this.#reset(); this.#redraw(); }
+  #refilter() { this.#forget(); this.#reset(); this.#redraw(); }
   #pick(index, v) { this.picks = this.picks.filter(([i]) => i !== index); if (v) this.picks.push([index, v]); this.#refilter(); }
   #reset() { this.top = 0; this.pin = null; if (this.wrap) this.wrap.scrollTop = 0; }
   #onScroll() {

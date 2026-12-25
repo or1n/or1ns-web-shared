@@ -42,7 +42,9 @@ export function readBody(req, limit = 20 * 1024 * 1024) {
     const chunks = [];
     req.on("data", (c) => {
       size += c.length;
-      if (size > limit) { fail(Object.assign(new Error("Request body too large"), { status: 413 })); req.destroy(); return; }
+      // over the limit: answer 413 at once and throw the rest away, so the answer arrives and the connection stays usable;
+      // only a sender far past the limit is cut off
+      if (size > limit) { chunks.length = 0; fail(Object.assign(new Error("Request body too large"), { status: 413 })); if (size > limit * 4 + 1024 * 1024) req.destroy(); return; }
       chunks.push(c);
     });
     req.on("end", () => ok(Buffer.concat(chunks).toString("utf8")));
@@ -117,6 +119,18 @@ export async function cachedFile(file) {
   const e = { stamp, body, tag: `"${createHash("sha1").update(body).digest("base64url")}"`, gz: null };
   FILE_CACHE.set(file, e); fileCacheBytes += body.length;
   return e;
+}
+
+/**
+ * A picture, font or data file: small ones are kept in memory and carry an ETag, so a repeat load is a 304 with no bytes.
+ * A Cache-Control already set on the answer wins.
+ */
+export async function sendStatic(req, res, file, size, send) {
+  const type = TYPES[extname(file).toLowerCase()] || "application/octet-stream";
+  if (size > 1024 * 1024) return send(req, res, 200, await readFile(file), type);
+  const e = await cachedFile(file);
+  if (!res.getHeader("Cache-Control")) res.setHeader("Cache-Control", "no-cache");
+  return send(req, res, 200, e.body, type, e);
 }
 
 /**

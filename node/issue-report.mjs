@@ -104,7 +104,10 @@ export async function flushQueue(queueDir, repos, log = console.warn) {
   let sent = 0;
   for (const n of names) {
     try { const rep = JSON.parse(await readFile(join(queueDir, n), "utf8")); const r = await fileIssue(rep, repos); await unlink(join(queueDir, n)); sent++; log(`feedback: queued report sent as ${r.url}`); }
-    catch (e) { log(`feedback: ${n} still waiting (${e.message})`); break; }
+    catch (e) {
+      log(`feedback: ${n} still waiting (${e.message})`);
+      if (e?.name === "TypeError" || e?.name === "TimeoutError") break;   // no network: the rest would fail too; a refused report does not hold up the others
+    }
   }
   return sent;
 }

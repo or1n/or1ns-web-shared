@@ -24,3 +24,8 @@ test("every line has the schema fields and no secrets", () => {
     assert.ok(!line.msg.includes("zzz"));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("a calendar feed token in the path is blanked", () => {
+  assert.equal(redact("GET /api/feed/abcdefghij_klmnopqrst-uv.ics 200"), "GET /api/feed/[redacted].ics 200");
+  assert.equal(redact({ route: "/planner/api/feed/abcdefghijklmnopqrstuv.ics" }).route, "/planner/api/feed/[redacted].ics");
+});

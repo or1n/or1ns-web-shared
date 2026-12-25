@@ -99,7 +99,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   // Same title block in every app: row 1 "MSClassic" (the game), row 2 the app's own name, then a description that always keeps two lines of room.
   const h1 = brand?.querySelector("h1");
   if (h1 && !brand.querySelector(".brand__game")) {
-    h1.textContent = h1.textContent.replace(/^MSClassics+/i, "").trim();
+    h1.textContent = h1.textContent.replace(/^MSClassic\s+/i, "").trim();
     const g = document.createElement("span"); g.className = "brand__game"; g.textContent = reg.suites?.[here?.suite || "msclassic"]?.game || suiteLabel; h1.before(g);
     if (!brand.querySelector(".brand__sub")) { const p = document.createElement("p"); p.className = "brand__sub"; h1.after(p); }
   }
@@ -321,7 +321,9 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   if (!personal) {
     watchGameStatus();
     paintDots();
-    setInterval(paintDots, 8000);
+    const dotsIfSeen = () => { if (!document.hidden) paintDots(); };   // a tab nobody sees asks nothing
+    setInterval(dotsIfSeen, 8000);
+    document.addEventListener("visibilitychange", dotsIfSeen);
     new MutationObserver(paintDots).observe(document.documentElement, { attributes: true, attributeFilter: ["data-msc-extension"] });
   }
 

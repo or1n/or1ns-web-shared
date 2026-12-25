@@ -2,10 +2,9 @@
 //   { "schema": 2, "updated_at": "...", "data": { ... } }
 // readVersioned(file, { schema, migrations, fallback }): reads, runs every migration from the file's version up to `schema`
 //   (migrations[n] turns version n data into version n + 1), and returns the data. A file without "schema" is version 0.
-// writeVersioned(file, data, schema): writes atomically (temp file, then rename), so a crash never leaves half a file.
+// writeVersioned(file, data, schema): writes atomically (files.mjs writeAtomic), so a crash never leaves half a file.
 import { readFileSync } from "node:fs";
-import { writeFile, rename, mkdir, unlink } from "node:fs/promises";
-import { dirname } from "node:path";
+import { writeAtomic, keepCorrupt } from "./files.mjs";
 
 /** Pure: brings parsed file content up to `schema`. Returns { data, from, changed }. */
 export function upgrade(raw, schema, migrations = {}) {
@@ -23,20 +22,12 @@ export function upgrade(raw, schema, migrations = {}) {
 }
 
 export function readVersioned(file, { schema = 1, migrations = {}, fallback = {} } = {}) {
-  let raw;
-  try { raw = JSON.parse(readFileSync(file, "utf8")); } catch { return structuredClone(fallback); }
+  let text, raw;
+  try { text = readFileSync(file, "utf8"); } catch { return structuredClone(fallback); }
+  try { raw = JSON.parse(text); } catch { keepCorrupt(file); return structuredClone(fallback); }
   return upgrade(raw, schema, migrations).data ?? structuredClone(fallback);
 }
 
 export async function writeVersioned(file, data, schema = 1) {
-  await mkdir(dirname(file), { recursive: true });
-  // one temp file per write: two writes of the same file in one process must not share it (Windows answers EPERM when the second rename finds it gone)
-  const tmp = `${file}.${process.pid}.${++seq}.tmp`;
-  await writeFile(tmp, JSON.stringify({ schema, updated_at: new Date().toISOString(), data }));
-  // Windows refuses a rename onto a file another request has open for a moment: try again a few times
-  for (let i = 0; ; i++) {
-    try { await rename(tmp, file); return; }
-    catch (e) { if (i >= 5 || !["EPERM", "EBUSY", "EACCES"].includes(/** @type {any} */ (e).code)) { await unlink(tmp).catch(() => {}); throw e; } await new Promise((r) => setTimeout(r, 20 * (i + 1))); }
-  }
+  await writeAtomic(file, JSON.stringify({ schema, updated_at: new Date().toISOString(), data }));
 }
-let seq = 0;

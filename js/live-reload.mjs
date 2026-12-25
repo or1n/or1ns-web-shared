@@ -20,6 +20,7 @@ export function initLiveReload({ interval = 1500, path = "/__build" } = {}) {
     setTimeout(() => location.reload(), 350);
   };
   const tick = async () => {
+    if (globalThis.document?.hidden) return;   // checked again the moment the tab is looked at
     try {
       const resp = await fetch(path, { cache: "no-store" });
       if (!resp.ok) throw new Error(String(resp.status));
@@ -33,7 +34,7 @@ export function initLiveReload({ interval = 1500, path = "/__build" } = {}) {
     }
   };
   // the first check waits until the page has loaded and gone quiet, so it never competes with the page's own first requests
-  const start = () => { tick(); setInterval(tick, interval); };
+  const start = () => { tick(); setInterval(tick, interval); globalThis.document?.addEventListener("visibilitychange", tick); };
   if (document.readyState === "complete") setTimeout(start, interval);
   else addEventListener("load", () => setTimeout(start, interval), { once: true });
 }

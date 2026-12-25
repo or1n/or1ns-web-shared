@@ -1,23 +1,14 @@
-// A slim menu bar for the Personal suite apps (Planner, Resume Builder, Invoices and Quotes, Splitter): links to each app, and a Storage
+// A slim menu bar for the Personal suite apps (Planner, Resume Builder, Invoices, Splitter): links to each app, and a Storage
 // button (where your data lives, and the optional copy to the server folder). It follows the page's own light/dark colours, or the system's.
 //
 //   import { mountSuiteBar } from "/shared/js/suite-bar.mjs";
 //   mountSuiteBar({ appId: "resume", header: ["x-cv-app", "1"] });      // header: the app's request header for POST calls
 //
-// The apps are listed here on purpose: the personal pages are served by their own small servers, which do not serve /shared/apps.json.
-// another suite's address on this same machine name, so the links work on 127.0.0.1, localhost or a NAS name alike
-const at = (port, path) => (typeof location !== "undefined" ? `${location.protocol}//${location.hostname}:${port}` : "") + path;
-export const PERSONAL = [
-  { id: "planner", name: "Planner", glyph: "✔", url: at(8780, "/planner/") },
-  { id: "resume", name: "Resume Builder", glyph: "✎", url: at(8780, "/resume/") },
-  { id: "invoices", name: "Invoices and Quotes", glyph: "€", url: at(8780, "/invoices/") },
-  { id: "splitter", name: "Expense Splitter", glyph: "⇄", url: at(8780, "/splitter/") },
-  { id: "app-inventory", name: "App Inventory", glyph: "▦", url: at(8780, "/app-inventory/") },
-  { id: "home-inventory", name: "Home Inventory", glyph: "⌂", url: at(8780, "/home-inventory/") },
-];
+// The apps come from shared/apps.json (loadApps also keeps the links on the machine name this page was opened with).
 import { getPref, setPref, applyPrefs, tr } from "./suite-prefs.mjs";
 import { SHELL } from "./i18n-shell.mjs";
 import { mountReportBug } from "./report-bug.mjs";
+import { loadApps } from "./footer.mjs";
 import { html, nothing, render, fresh, sty } from "./view.mjs";
 import { adoptCss } from "./css-sheet.mjs";
 
@@ -47,12 +38,14 @@ export function mountSuiteBar({ appId, header = null } = {}) {
   mountReportBug(appId);
   adoptCss(CSS, document, window, "suite-bar-css");
   const bar = document.createElement("nav"); bar.className = "suite-bar"; bar.setAttribute("aria-label", "Personal apps");
+  let apps = [];
   const draw = () => {
     const t = (k) => tr(T, k), dark = getPref("theme") !== "light", nl = getPref("lang") === "nl";
-    render(html`<span class="suite-bar__label">${t("label")}</span>${PERSONAL.map((a) => html`<a href=${a.url} aria-current=${a.id === appId ? "page" : nothing}><span aria-hidden="true">${a.glyph}</span>${t(a.id)}</a>`)}<span class="suite-bar__space"></span><button type="button" data-lang-toggle title=${t("langTip")} aria-label=${t("langTip")}><b>${nl ? "NL" : "EN"}</b><span aria-hidden="true" ${sty("opacity:.55")}>${nl ? "EN" : "NL"}</span></button><button type="button" data-theme-toggle title=${t("themeTip")} aria-pressed=${String(dark)}><span aria-hidden="true">${dark ? "☾" : "☀"}</span>${t(dark ? "dark" : "light")}</button><button type="button" data-storage title=${t("storageTip")}>${t("storage")}</button>`, bar);
+    render(html`<span class="suite-bar__label">${t("label")}</span>${apps.map((a) => html`<a href=${a.url} aria-current=${a.id === appId ? "page" : nothing}><span aria-hidden="true">${a.glyph}</span>${t(a.id)}</a>`)}<span class="suite-bar__space"></span><button type="button" data-lang-toggle title=${t("langTip")} aria-label=${t("langTip")}><b>${nl ? "NL" : "EN"}</b><span aria-hidden="true" ${sty("opacity:.55")}>${nl ? "EN" : "NL"}</span></button><button type="button" data-theme-toggle title=${t("themeTip")} aria-pressed=${String(dark)}><span aria-hidden="true">${dark ? "☾" : "☀"}</span>${t(dark ? "dark" : "light")}</button><button type="button" data-storage title=${t("storageTip")}>${t("storage")}</button>`, bar);
   };
   draw();
   document.body.prepend(bar);
+  loadApps().then((reg) => { apps = reg.apps.filter((a) => a.suite === "personal"); draw(); });
   bar.addEventListener("click", (e) => {
     if (/** @type {Element} */ (e.target).closest("[data-storage]")) storageDialog(header);
     else if (/** @type {Element} */ (e.target).closest("[data-theme-toggle]")) setPref("theme", getPref("theme") === "light" ? "dark" : "light");
@@ -81,7 +74,7 @@ export async function storageDialog(header = null, base = "") {
       <div class="row"><button type="button" id="sd-save">Save setting</button><button type="button" id="sd-sync">Copy to server now</button><button type="button" id="sd-pull">Get from server</button><button type="button" id="sd-close">Close</button></div>
       <p id="sd-msg" role="status">${msg}</p>`, d);
     /** @type {HTMLElement} */ (d.querySelector("#sd-close")).onclick = () => d.close();
-    /** @type {HTMLElement} */ (d.querySelector("#sd-save")).onclick = async () => { const r = await call("/api/storage", header, { mirror: { enabled: /** @type {HTMLInputElement} */ (d.querySelector("#sd-on")).checked, root: /** @type {HTMLInputElement} */ (d.querySelector("#sd-root")).value } }, base); s.mirror = r.mirror; draw("Saved."); };
+    /** @type {HTMLElement} */ (d.querySelector("#sd-save")).onclick = async () => { const r = await call("/api/storage", header, { mirror: { enabled: /** @type {HTMLInputElement} */ (d.querySelector("#sd-on")).checked, root: /** @type {HTMLInputElement} */ (d.querySelector("#sd-root")).value } }, base); if (r.mirror) s.mirror = r.mirror; draw(r.mirror ? "Saved." : r.error || "Not saved."); };
     /** @type {HTMLElement} */ (d.querySelector("#sd-sync")).onclick = async () => { const r = await call("/api/storage/sync", header, {}, base); draw(r.ok ? `Copied ${r.copied} file(s) to ${r.to}.` : r.error); };
     /** @type {HTMLElement} */ (d.querySelector("#sd-pull")).onclick = async () => { const r = await call("/api/storage/pull", header, {}, base); draw(r.ok ? `Got ${r.copied} file(s). Reload the page to see them.` : r.error); };
   };

@@ -1,4 +1,4 @@
-/* Personal theme: one colour profile for every personal app (Planner, Resume Builder, Invoices and Quotes, Expense Splitter).
+/* Personal theme: one colour profile for every personal app (Planner, Resume Builder, Invoices, Expense Splitter).
    Same tokens as the MapleStory theme, other colours: cool slate with one teal accent. Loaded by ui-personal.css. */
 :root[data-theme="light"] {
   --bg: #eef1f4;

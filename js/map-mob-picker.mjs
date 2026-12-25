@@ -38,13 +38,14 @@ export function mountMapMobPicker(host, { storeKey, columns = () => [], onPick =
     S.mapId = id; keep(); S.loading = "Reading the monsters of this map..."; S.error = ""; S.mobs = []; paint();
     try {
       const m = await read(`/api/game/maps/${id}`);
-      S.map = m;
-      S.mobs = (await Promise.all((m.mobs || []).map((x) => read(`/api/game/mobs/${x.id}`).then((d) => ({ ...d, count: x.count }), () => null)))).filter(Boolean).sort((a, b) => a.level - b.level);
-    } catch (e) { S.error = "Could not read this map: " + /** @type {any} */ (e).message; }
+      const mobs = (await Promise.all((m.mobs || []).map((x) => read(`/api/game/mobs/${x.id}`).then((d) => ({ ...d, count: x.count }), () => null)))).filter(Boolean).sort((a, b) => a.level - b.level);
+      if (S.mapId !== id) return;   // another map (or area) was picked while this one loaded
+      S.map = m; S.mobs = mobs;
+    } catch (e) { if (S.mapId !== id) return; S.error = "Could not read this map: " + /** @type {any} */ (e).message; }
     S.loading = ""; paint();
   }
-  const pickRegion = (name) => { S.region = name; S.street = [...(region()?.streets.keys() || [])][0] || ""; S.mapId = 0; S.map = null; S.mobs = []; keep(); paint(); };
-  const pickStreet = (name) => { S.street = name; S.mapId = 0; S.map = null; S.mobs = []; keep(); paint(); };
+  const pickRegion = (name) => { S.region = name; S.street = [...(region()?.streets.keys() || [])][0] || ""; S.mapId = 0; S.map = null; S.mobs = []; S.loading = ""; keep(); paint(); };
+  const pickStreet = (name) => { S.street = name; S.mapId = 0; S.map = null; S.mobs = []; S.loading = ""; keep(); paint(); };
 
   const chip = (label, on, fn, title = "") => html`<button type="button" class="chip-toggle btn--sm" aria-pressed=${String(on)} title=${title} @click=${fn}>${label}</button>`;
   function paint() {

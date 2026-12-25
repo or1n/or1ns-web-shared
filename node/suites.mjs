@@ -1,5 +1,6 @@
 // Where each suite listens, from one place: shared/apps.json (`host` and `suites.<name>.port`).
-// SUITE_HOST overrides the host (for example a NAS name later); nothing else in the code writes a host or port.
+// SUITE_HOST overrides the host (for example a NAS name later) in addresses and in what the MSClassic hub listens on; the Personal and
+// Monoframe servers always listen on 127.0.0.1. Nothing else in the code writes a host or port.
 //   import { suiteOrigin } from "../../shared/node/suites.mjs";   suiteOrigin("msclassic")  -> origin of the MSClassic suite
 import { readFileSync } from "node:fs";
 

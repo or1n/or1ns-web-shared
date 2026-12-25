@@ -5,7 +5,8 @@ namespace MscTray;
 /// <summary>Pure rules for "does this file change need a server restart?". Server code restarts the server; client files
 /// served from disk, tests, docs, data, logs and images do not. Patterns are globs on the forward-slash path
 /// (`**` any folders, `*` within a name, `?` one character); a pattern without a leading `/` may match at any depth.
-/// The list comes from config.json "restartIgnore" per server; Defaults is used when it is absent.</summary>
+/// The list is Defaults (config.json "restartIgnore" replaces it) plus the server's "clientOnly" globs: page scripts that no
+/// server code imports.</summary>
 public static class RestartRules
 {
     public static readonly string[] Defaults =
@@ -32,7 +33,7 @@ public static class RestartRules
         return new Regex(sb.Append('$').ToString(), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 
-    public static Regex[] Compile(IEnumerable<string>? globs) => (globs ?? Defaults).Select(ToRegex).ToArray();
+    public static Regex[] Compile(IEnumerable<string>? globs, IEnumerable<string>? extra = null) => (globs ?? Defaults).Concat(extra ?? Array.Empty<string>()).Select(ToRegex).ToArray();
 
     /// <summary>True when a change to this path must restart the server.</summary>
     public static bool NeedsRestart(string path, Regex[] ignore)

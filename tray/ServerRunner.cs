@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Net.Http;
 using System.Net.Sockets;
-using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace MscTray;
@@ -14,7 +13,7 @@ public sealed class ServerRunner : IDisposable
 {
     readonly ServerDef def; readonly string folder; readonly string logDir; readonly string log;
     readonly object gate = new();
-    Process? proc; readonly List<FileSystemWatcher> watchers = new(); CancellationTokenSource? debounce;
+    Process? proc; readonly List<FileSystemWatcher> watchers = new();
     readonly System.Threading.Timer watchdog; readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(1.5) };
     public string Name => def.Name; public int Port => def.Port; public string? OpenUrl => def.Open; public string Id => def.Id;
     public event Action? Changed;
@@ -26,36 +25,42 @@ public sealed class ServerRunner : IDisposable
     int failures;           // quick deaths in a row; reset when it stayed up for a minute
     DateTime nextTry = DateTime.MinValue, startedAt = DateTime.MinValue;
     string? lastStatus;
+    volatile bool up;       // last port probe (Tick); the UI thread reads this and never probes itself
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, object> logLocks = new(StringComparer.OrdinalIgnoreCase);
 
     public ServerRunner(ServerDef d, string trayRoot, string logDir)
     {
         def = d; this.logDir = logDir; Directory.CreateDirectory(logDir);
         log = Path.Combine(logDir, def.Id + ".log");
         folder = Path.GetFullPath(Path.Combine(trayRoot, d.Folder));
-        ignore = RestartRules.Compile(d.RestartIgnore);
+        ignore = RestartRules.Compile(d.RestartIgnore, d.ClientOnly);
         foreach (var w in d.Watch)
         {
-            var path = Path.GetFullPath(Path.Combine(trayRoot, w)); if (!Directory.Exists(path)) continue;
-            var fw = new FileSystemWatcher(path) { IncludeSubdirectories = true, NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName, EnableRaisingEvents = true };
-            FileSystemEventHandler h = (_, e) => OnFile(e.FullPath); fw.Changed += h; fw.Created += h; fw.Renamed += (_, e) => OnFile(e.FullPath); watchers.Add(fw);
+            var path = Path.GetFullPath(Path.Combine(trayRoot, w)); var one = File.Exists(path);   // a watch entry is a folder or a single file
+            if (!one && !Directory.Exists(path)) continue;
+            var fw = new FileSystemWatcher(one ? Path.GetDirectoryName(path)! : path, one ? Path.GetFileName(path) : "*") { IncludeSubdirectories = !one, NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName, EnableRaisingEvents = true };
+            FileSystemEventHandler h = (_, e) => OnFile(e.FullPath, one); fw.Changed += h; fw.Created += h; fw.Renamed += (_, e) => OnFile(e.FullPath, one); watchers.Add(fw);
         }
         Append(log, $"tray supervising {def.Name} on port {def.Port}, folder {folder}");
         watchdog = new System.Threading.Timer(_ => Tick(), null, Timeout.Infinite, Timeout.Infinite);
     }
 
-    /// <summary>Listening on the port: true when our own child runs or any other process answers there.</summary>
-    public bool Running => PortOpen() || proc is { HasExited: false };
+    /// <summary>Our own child runs, or the last Tick found something listening on the port. Never blocks.</summary>
+    public bool Running => up || Owned;
+    /// <summary>The user (or the tray at start) wants it up, whether or not it is up right now.</summary>
+    public bool Wanted => wanted;
     public bool Owned => proc is { HasExited: false };
     bool PortOpen() { try { using var c = new TcpClient(); return c.ConnectAsync("127.0.0.1", def.Port).Wait(250); } catch { return false; } }
 
     /// <summary>Pure rule for the wait before the next restart after n quick deaths: 2, 4, 8, 16, 30 s.</summary>
     public static TimeSpan Backoff(int n) => TimeSpan.FromSeconds(Math.Min(30, 1 << Math.Clamp(n, 1, 5)));
 
-    readonly ChangeBurst burst = new(); System.Threading.Timer? burstTimer; Regex[] ignore = RestartRules.Defaults.Select(RestartRules.ToRegex).ToArray();
+    readonly ChangeBurst burst = new(); System.Threading.Timer? burstTimer; readonly Regex[] ignore;
 
-    void OnFile(string p)
+    /// <param name="listed">The file is its own watch entry: the ignore globs do not apply to it (for example a server import under web/).</param>
+    void OnFile(string p, bool listed)
     {
-        if (!wanted || !RestartRules.NeedsRestart(p, ignore)) return;
+        if (!wanted || !RestartRules.NeedsRestart(p, listed ? Array.Empty<Regex>() : ignore)) return;
         lock (burst)
         {
             burst.Add(p, DateTime.UtcNow);
@@ -86,23 +91,34 @@ public sealed class ServerRunner : IDisposable
 
     void Tick()
     {
+        var open = !Owned && PortOpen();   // probes (TCP here, HTTP below) run outside the lock, so Stop never waits for them
+        string running;
         lock (gate)
         {
             try
             {
+                up = open || Owned;
                 if (!wanted) { SetStatus("stopped"); return; }
                 if (proc is { HasExited: false })
                 {
                     if (failures > 0 && DateTime.UtcNow - startedAt > TimeSpan.FromSeconds(60)) failures = 0;
-                    SetStatus($"running (pid {proc.Id}){Health()}"); return;
+                    running = $"running (pid {proc.Id})";
                 }
-                if (proc != null) { Append(log, $"server exited with code {SafeExit(proc)}"); proc = null; }
-                if (PortOpen()) { SetStatus($"running (started elsewhere){Health()}"); LastError = null; return; }   // adopted: the tray takes over when it ends
-                if (DateTime.UtcNow < nextTry) { SetStatus($"restarting in {Math.Max(1, (int)(nextTry - DateTime.UtcNow).TotalSeconds)} s"); return; }
-                Spawn();
+                else
+                {
+                    if (proc != null) { Append(log, $"server exited with code {SafeExit(proc)}"); proc = null; }
+                    if (!open)
+                    {
+                        if (DateTime.UtcNow < nextTry) { SetStatus($"restarting in {Math.Max(1, (int)(nextTry - DateTime.UtcNow).TotalSeconds)} s"); return; }
+                        Spawn(); return;
+                    }
+                    running = "running (started elsewhere)"; LastError = null;   // adopted: the tray takes over when it ends
+                }
             }
-            catch (Exception e) { LastError = e.Message; Append(log, "supervisor error: " + e.Message); }
+            catch (Exception e) { LastError = e.Message; Append(log, "supervisor error: " + e.Message); return; }
         }
+        var health = Health();
+        lock (gate) { if (wanted) SetStatus(running + health); }
     }
     static int SafeExit(Process p) { try { return p.ExitCode; } catch { return -1; } }
 
@@ -114,8 +130,10 @@ public sealed class ServerRunner : IDisposable
         {
             var node = FindNode();
             var psi = new ProcessStartInfo(node, def.Script) { WorkingDirectory = folder, CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+            if (def.Port > 0) psi.Environment["PORT"] = def.Port.ToString();   // the server listens where the tray probes
             var p = Process.Start(psi);
             if (p == null) { LastError = "node did not start"; SetStatus("failed to start"); return; }
+            if (!JobObject.Add(p)) Append(log, "could not tie node to the tray; it may outlive a forced stop");
             p.OutputDataReceived += (_, e) => Append(log, e.Data); p.ErrorDataReceived += (_, e) => Append(log, e.Data);
             p.BeginOutputReadLine(); p.BeginErrorReadLine();
             p.EnableRaisingEvents = true; p.Exited += (_, _) => { Changed?.Invoke(); _ = Task.Run(Tick); };
@@ -136,19 +154,10 @@ public sealed class ServerRunner : IDisposable
         return "node.exe";
     }
 
-    /// <summary>GET /api/version (the hub) or / on the port: any HTTP answer means it is healthy; the pid shows in the tooltip when given.</summary>
+    /// <summary>GET /__health (a route of every suite): any HTTP answer means the server is up.</summary>
     string Health()
     {
-        try
-        {
-            using var r = http.GetAsync($"http://127.0.0.1:{def.Port}/api/version").Result;
-            if (r.IsSuccessStatusCode)
-            {
-                try { using var d = JsonDocument.Parse(r.Content.ReadAsStringAsync().Result); if (d.RootElement.TryGetProperty("node", out var v)) return $", node {v.GetString()}"; } catch { }
-                return "";
-            }
-            return "";   // 302 or 404: the server answers, which is enough
-        }
+        try { using var r = http.GetAsync($"http://127.0.0.1:{def.Port}/__health").Result; return ""; }
         catch { return ", not answering yet"; }
     }
 
@@ -159,8 +168,11 @@ public sealed class ServerRunner : IDisposable
         if (line == null) return;
         try
         {
-            var fi = new FileInfo(file); if (fi.Exists && fi.Length > 5_000_000) { File.Move(file, file + ".1", true); }
-            File.AppendAllText(file, $"{DateTime.Now:HH:mm:ss} {line}{Environment.NewLine}");
+            lock (logLocks.GetOrAdd(file, _ => new object()))   // stdout, stderr and tray lines come from different threads
+            {
+                var fi = new FileInfo(file); if (fi.Exists && fi.Length > 5_000_000) { File.Move(file, file + ".1", true); }
+                File.AppendAllText(file, $"{DateTime.Now:HH:mm:ss} {line}{Environment.NewLine}");
+            }
         }
         catch { /* log is best effort */ }
     }
@@ -168,8 +180,8 @@ public sealed class ServerRunner : IDisposable
     /// <summary>User Stop: no restart. Also ends a copy someone started by hand, otherwise the port stays open and Stop would seem to do nothing.</summary>
     public void Stop()
     {
-        wanted = false; debounce?.Cancel();
-        KillOwned(); KillPortOwner();
+        wanted = false;
+        KillOwned(); KillPortOwner(); up = false;
         SetStatus("stopped"); Changed?.Invoke();
     }
 

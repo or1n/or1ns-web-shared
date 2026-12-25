@@ -181,6 +181,7 @@ export async function openReport(appId, kind = "bug") {
       <label class="f"><span data-notes-label>What happened</span><textarea name="notes" placeholder="Steps, what you clicked, what you saw"></textarea></label>
       <label class="f" data-expected>What I expected<textarea name="expected" rows="2"></textarea></label>
       <label class="check"><input type="checkbox" name="withShot" ?checked=${!!shot} ?disabled=${!shot}> Include the screenshot</label>
+      <p class="small muted">The text and screenshot are posted publicly on GitHub: cover names and private details first.</p>
       <details class="fb__details"><summary>What is sent with it</summary><pre>${JSON.stringify(ctx, null, 1)}</pre></details>
       <p class="fb__msg" role="status" data-msg></p>
       <div class="fb__actions"><button type="submit" class="btn btn--primary" value="send" data-send>Send</button><button type="submit" class="btn btn--ghost" value="cancel" formnovalidate>Cancel</button></div>

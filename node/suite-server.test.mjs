@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createSuite, cleanBrowserEntries } from "./suite-server.mjs";
+import { createSuite, cleanBrowserEntries, loadApp } from "./suite-server.mjs";
 
 test("browser log entries are cut to plain fields", () => {
   const e = cleanBrowserEntries([{ level: "evil", msg: "x".repeat(5000), app: "a", extra: { big: 1 } }, null, { msg: "" }]);
@@ -52,4 +52,13 @@ test("/shared caching: fingerprinted links are immutable, wrong ones and modules
     assert.ok(png.headers.get("etag"));
     assert.equal((await fetch(B + "/shared/design/cursors/maplestory/sheet.png", { headers: { "If-None-Match": png.headers.get("etag") } })).status, 304);
   } finally { suite.server.close(); }
+});
+
+test("an app that does not load answers 503, the loader keeps the good ones", async () => {
+  const good = await loadApp("a", async () => ({ handler: () => {} }));
+  assert.equal(good.error, undefined);
+  const bad = await loadApp("b", async () => { throw new SyntaxError("boom"); });
+  let got;
+  bad.handler({ suite: { send: (_req, _res, status, body) => { got = [status, body.error]; } } }, {});
+  assert.deepEqual(got, [503, "b failed to start"]);
 });

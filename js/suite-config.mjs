@@ -31,6 +31,7 @@ export const SUITE_CONFIG = Object.freeze({
     },
   },
   monoframe: {
+    // The colours below do not reach the Monoframe page: it is drawn with the site kit's own --sk-* tokens (design/site.css). Theme and language defaults do apply.
     defaultTheme: "system", defaultLang: "system", langs: ["en", "nl"],
     density: "comfortable", motion: "on", nav: null, widthMode: "default",
     colors: {
