@@ -4,12 +4,12 @@
    .ui-still > .ui-still__stage > canvas.ui-still__img + .ui-still__overlay ; .ui-still__caption ; .ui-still__empty
    ========================================================================== */
 .ui-still { display: grid; gap: var(--space-2); }
-.ui-still__stage { position: relative; overflow: hidden; border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); background: var(--panel); }
+.ui-still__stage { position: relative; overflow: hidden; border: var(--border-w) solid var(--border); background: var(--panel); }
 .ui-still__img { display: block; width: 100%; height: auto; }
 .ui-still__overlay { position: absolute; inset: 0; pointer-events: none; }
 .ui-still__caption { font-size: var(--text-xs); color: var(--muted); }
 .ui-still__empty { padding: var(--space-4); text-align: center; color: var(--muted); }
-.ui-canvas-box { overflow: hidden; border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); }
+.ui-canvas-box { overflow: hidden; border: var(--border-w) solid var(--border); }
 .ui-canvas-box canvas { display: block; width: 100%; aspect-ratio: 16 / 9; }
 .ui-stack { display: grid; gap: var(--space-4); }
 .ui-auto-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); }
@@ -25,9 +25,9 @@
    .ui-stat-row        a row of live counters; .ui-stat one counter with .ui-stat__label and .ui-stat__value
    .ui-savestate       the "Saving / Saved / Not saved: reason" line of an editor; data-state="saving|saved|error"
    ========================================================================== */
-.btn--lg { min-height: 3rem; padding: 0 var(--space-5); font-size: var(--text-lg); font-weight: 700; }
+.btn--lg { min-height: 3rem; font-weight: 700; }   /* size and padding: components-overlay.css */
 .ui-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--space-2); max-height: 16rem; overflow: auto; padding: var(--space-1); }
-.ui-pick { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-2); border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); background: transparent; color: inherit; cursor: pointer; text-align: center; }
+.ui-pick { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-2); border: var(--border-w) solid var(--border); background: transparent; color: inherit; cursor: pointer; text-align: center; }
 .ui-pick:hover { border-color: var(--accent); }
 .ui-pick[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .ui-pick__img { width: 2.5rem; height: 2.5rem; object-fit: contain; image-rendering: pixelated; }
@@ -35,7 +35,7 @@
 .ui-pick__sub { font-size: var(--text-xs); color: var(--muted); }
 .ui-keycap { width: 10rem; max-inline-size: 100%; text-align: center; font-family: var(--font-mono); font-weight: 700; cursor: pointer; }
 .ui-stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); }
-.ui-stat { display: grid; gap: var(--space-1); padding: var(--space-3); border: var(--border-w) solid var(--border); border-radius: var(--radius-md, 8px); }
+.ui-stat { display: grid; gap: var(--space-1); padding: var(--space-3); border: var(--border-w) solid var(--border); }
 .ui-stat__label { font-size: var(--text-xs); color: var(--muted); text-transform: uppercase; }
 .ui-stat__value { font-size: var(--text-xl); font-weight: 800; font-variant-numeric: tabular-nums; }
 .ui-savestate { font-size: var(--text-sm); color: var(--muted); }
@@ -57,7 +57,6 @@
 .ui-bar { display: block; height: var(--bar-h, .6rem); background: var(--panel-2); overflow: hidden; }
 .ui-bar > * { display: block; height: 100%; background: var(--bar-fill, var(--accent)); transition: width .3s; }
 .ui-bar--xs { --bar-h: 5px; } .ui-bar--thin { --bar-h: .35rem; } .ui-bar--sm { --bar-h: .55rem; } .ui-bar--lg { --bar-h: 8px; }
-.ui-bar--pill { border-radius: 99px; }
 .ui-bar--line { border: var(--border-w) solid var(--border); }
 .ui-bar--faint { background: color-mix(in srgb, currentColor 14%, transparent); }
 .ui-bar--grow { flex: 1; }

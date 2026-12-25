@@ -16,7 +16,7 @@
 .controls-bar { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: end; }
 
 /* Data tables (bento.mjs table()): clear rows and columns, numbers right-aligned, sticky header, hover row, scrolls sideways instead of breaking the page. */
-.table-wrap { overflow-x: auto; border: var(--border-w) solid var(--border); background: var(--panel); }
+.table-wrap { border: var(--border-w) solid var(--border); background: var(--panel); }
 .sort-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .sort-table th, .sort-table td { padding: var(--space-2) var(--space-3); border-bottom: var(--border-w) solid var(--border); border-right: var(--border-w) solid color-mix(in srgb, var(--border) 55%, transparent); text-align: left; vertical-align: middle; white-space: nowrap; }
 .sort-table th:last-child, .sort-table td:last-child { border-right: 0; }
@@ -114,8 +114,8 @@ input::placeholder { color: var(--muted); opacity: .8; }
 .table-frame .tw-menu[hidden] { display: none; }
 .table-frame .tw-menu > summary.tw-hint { display: block; list-style: none; cursor: pointer; text-align: center; padding: .25rem .5rem; font-size: .8rem; }
 .table-frame .tw-menu > summary.tw-hint::-webkit-details-marker { display: none; }
-.table-frame .tw-menu__list { position: absolute; left: 0; bottom: 100%; z-index: 20; display: grid; min-width: 14rem; background: var(--panel, Canvas); color: var(--fg, CanvasText); border: 1px solid var(--border, #8884); border-radius: 8px; box-shadow: 0 6px 18px #0004; padding: .25rem; }
-.table-frame .tw-menu__list button { all: unset; cursor: pointer; padding: .35rem .6rem; border-radius: 6px; font-size: .85rem; }
+.table-frame .tw-menu__list { position: absolute; left: 0; bottom: 100%; z-index: 20; display: grid; min-width: 14rem; background: var(--panel, Canvas); color: var(--fg, CanvasText); border: 1px solid var(--border, #8884); box-shadow: 0 6px 18px #0004; padding: .25rem; }
+.table-frame .tw-menu__list button { all: unset; cursor: pointer; padding: .35rem .6rem; font-size: .85rem; }
 .table-frame .tw-menu__list button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 /* One direction mark per header, everywhere: a header that carries its own .sort-glyph never also draws the CSS arrow */
 .tt-sort:has(.sort-glyph)::after, th[aria-sort]:has(.sort-glyph)::after { content: none !important; }
@@ -157,7 +157,7 @@ td .stepper > input { font-variant-numeric: tabular-nums; }
 /* table cell inputs: borderless until hovered; .link-btn: a button that reads as text (hover = link); .icon-btn--danger; .input--num right-aligned number; .tabs__divider a thin rule between tab groups */
 .link-btn { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .link-btn:hover { color: var(--link); text-decoration: underline; }
-.cell-input { width: 100%; min-height: 2rem; padding: 0 var(--space-1); background: transparent; color: inherit; font: inherit; border: 0; border-bottom: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent); border-radius: 0; transition: border-color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease); }
+.cell-input { width: 100%; min-height: 2rem; padding: 0 var(--space-1); background: transparent; color: inherit; font: inherit; border: 0; border-bottom: 1px dashed color-mix(in srgb, var(--muted) 45%, transparent); transition: border-color var(--dur-hover) var(--ease), background var(--dur-hover) var(--ease); }
 .cell-input:hover { border-bottom-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .cell-input:focus { outline: none; border-bottom: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 select.cell-input { cursor: pointer; appearance: none; padding-right: 1rem; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%); background-position: right 0.45rem center, right 0.15rem center; background-size: 0.3rem 0.3rem; background-repeat: no-repeat; }

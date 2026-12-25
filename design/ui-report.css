@@ -1,0 +1,55 @@
+/* The printed A4 report made by js/report-sheet.mjs. Only on paper (or "Save as PDF"): on screen it stays hidden.
+   Fixed light colours on purpose, so a report looks the same whatever theme the app is in. */
+.ui-report { display: none; }
+
+@media print {
+  @page { size: A4; margin: 13mm 12mm 14mm; }
+  :root { color-scheme: light; }
+  html, html:has(.ui-report), body.is-printing-report { background: #fff !important; background-image: none !important; margin: 0; padding: 0; min-height: 0; }
+  html::before, html::after, body.is-printing-report::before, body.is-printing-report::after { display: none !important; }
+  body.is-printing-report > *:not(.ui-report) { display: none !important; }
+  .ui-report {
+    display: block; color: #17212b; font: 9.5pt/1.4 system-ui, "Segoe UI", Arial, sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .ui-report__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; padding-bottom: 3mm; border-bottom: 1.2mm solid #0f5c5e; }
+  .ui-report h1.ui-report__title { margin: 0; font-size: 19pt; line-height: 1.15; color: #0f5c5e; }
+  .ui-report__sub { margin: 1mm 0 0; color: #52606d; }
+  .ui-report__meta { color: #52606d; text-align: right; font-size: 8.5pt; white-space: pre-line; }
+  .ui-report__stats { display: flex; gap: 3mm; margin: 4mm 0; }
+  .ui-report__stat { flex: 1; padding: 2.5mm 3mm; border-radius: 1.5mm; background: #f2f5f8; border-left: 1.2mm solid #8a9aa9; }
+  .ui-report__stat--good { border-left-color: #1e7a4c; }
+  .ui-report__stat--bad { border-left-color: #b4462f; }
+  .ui-report__stat--accent { border-left-color: #0f5c5e; background: #e6f2f1; }
+  .ui-report__stat span { display: block; color: #52606d; font-size: 8pt; }
+  .ui-report__stat b { font-size: 13.5pt; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ui-report__callout { margin: 4mm 0; padding: 3.5mm 4mm; border-radius: 1.5mm; background: #0f5c5e; color: #fff; font-size: 12.5pt; font-weight: 600; break-inside: avoid; }
+  .ui-report__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6mm; }
+  .ui-report__section { margin-top: 4mm; min-width: 0; }
+  .ui-report__section--full { grid-column: 1 / -1; }
+  .ui-report .ui-report__section h2 { margin: 0 0 1.5mm; font-size: 10.5pt; color: #0f5c5e; border-bottom: 0.2mm solid #c6d2dc; padding-bottom: 0.8mm; break-after: avoid; }
+  .ui-report__note { margin: 1.5mm 0 0; color: #52606d; font-size: 8pt; }
+  .ui-report__bar { display: grid; grid-template-columns: 34% 1fr auto; gap: 2mm; align-items: center; margin: 0.7mm 0; break-inside: avoid; }
+  .ui-report__bar > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ui-report__track { height: 2.4mm; background: #eef2f5; border-radius: 1.2mm; overflow: hidden; }
+  .ui-report__fill { display: block; height: 100%; background: #1f8a86; }
+  .ui-report__bar > b { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+  .ui-report__columns { width: 100%; height: auto; display: block; }
+  .ui-report__columns text { font: 7pt system-ui, "Segoe UI", Arial, sans-serif; fill: #52606d; }
+  .ui-report__columns .s0 { fill: #1e7a4c; }
+  .ui-report__columns .s1 { fill: #b4462f; }
+  .ui-report__columns .s2 { fill: #1f8a86; }
+  .ui-report__legend { display: flex; gap: 4mm; font-size: 8pt; color: #52606d; }
+  .ui-report__legend i { display: inline-block; width: 2.5mm; height: 2.5mm; margin-right: 1mm; border-radius: 0.5mm; background: #1e7a4c; }
+  .ui-report__legend span:nth-child(2) i { background: #b4462f; }
+  .ui-report__legend span:nth-child(3) i { background: #1f8a86; }
+  .ui-report__table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+  .ui-report .ui-report__table th { text-align: left; color: #0f5c5e; background: #e6f2f1; border: 0; padding: 1.2mm 1.6mm; font-weight: 600; }
+  .ui-report .ui-report__table td { color: #17212b; background: #fff; border: 0; padding: 0.9mm 1.6mm; border-bottom: 0.2mm solid #e3e9ee; vertical-align: top; }
+  .ui-report .ui-report__table tbody tr:nth-child(even) td { background: #f8fafb; }
+  .ui-report .ui-report__table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ui-report__table tr { break-inside: avoid; }
+  .ui-report__table thead { display: table-header-group; }
+  .ui-report .ui-report__table tfoot td { font-weight: 700; border-top: 0.4mm solid #0f5c5e; border-bottom: 0; }
+  .ui-report__foot { margin-top: 5mm; padding-top: 2mm; border-top: 0.2mm solid #c6d2dc; color: #6b7885; font-size: 7.5pt; }
+}

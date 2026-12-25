@@ -1,14 +1,14 @@
 /* Math and Logic panels (shared/js/math-logic.mjs): every builder shows its equations next to its numbers. */
 .math { display: grid; gap: var(--space-2, .75rem); }
 .math__intro { margin: 0; opacity: .85; }
-.math details { border: var(--border-w, 1px) solid var(--border, #8884); border-radius: var(--radius, 8px); background: var(--surface, transparent); }
+.math details { border: var(--border-w, 1px) solid var(--border, #8884); background: var(--surface, transparent); }
 .math summary { cursor: pointer; padding: .6rem .9rem; font-weight: 600; list-style: none; display: flex; align-items: center; gap: .5rem; }
 .math summary::before { content: "▸"; transition: transform .15s; } .math details[open] > summary::before { transform: rotate(90deg); }
 .math summary:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
 .math__body { display: grid; gap: .75rem; padding: 0 .9rem .9rem; }
 .math__item { display: grid; gap: .2rem; }
 .math__name { font-weight: 600; }
-.math__formula { margin: 0; padding: .5rem .7rem; border-radius: 6px; background: color-mix(in srgb, currentColor 7%, transparent); font: 0.92rem/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; white-space: pre-wrap; overflow-x: auto; }
+.math__formula { margin: 0; padding: .5rem .7rem; background: color-mix(in srgb, currentColor 7%, transparent); font: 0.92rem/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; white-space: pre-wrap; overflow-x: auto; }
 .math__note { margin: 0; font-size: .88rem; opacity: .8; }
 .math__live { display: inline-flex; gap: .35rem; align-items: baseline; font-size: .85rem; }
 .math__live b { font-variant-numeric: tabular-nums; }

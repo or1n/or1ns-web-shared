@@ -1,6 +1,7 @@
 // Bento helpers shared by every MSClassic app: escaping, number formats, tiles, table sorting in the page, chips, stat chips.
 import { html, ref } from "./view.mjs";
-export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+import { esc, ageText } from "./text.mjs";
+export { esc };
 export const fmt = (n, d = 0) => (typeof n === "number" && Number.isFinite(n) ? n.toLocaleString("en-US", { maximumFractionDigits: d }) : "—");
 /** 1,250,000 → "1.25M", 450,000 → "450K": the way prices are spoken in the game. */
 export const MESO_SYMBOL = "🪙";   // every meso amount in every MSClassic app starts with this
@@ -21,15 +22,7 @@ function mesoText(n) {
 export const pct = (v, d = 1) => (typeof v === "number" && Number.isFinite(v) ? (v * 100).toFixed(d).replace(/\.0+$/, "") + "%" : "—");
 export const signed = (v, d = 1) => (typeof v === "number" && Number.isFinite(v) ? (v > 0 ? "+" : "") + v.toFixed(d).replace(/\.0+$/, "") : "—");
 
-export function ago(iso) {
-  const t = Date.parse(iso);
-  if (!Number.isFinite(t)) return "never";
-  const m = Math.max(0, Math.round((Date.now() - t) / 60000));
-  if (m < 2) return "just now";
-  if (m < 90) return `${m} min ago`;
-  if (m < 2880) return `${Math.round(m / 60)} h ago`;
-  return `${Math.round(m / 1440)} days ago`;
-}
+export const ago = (iso) => ageText(iso) ?? "never";
 export const ageClass = (iso, freshH = 6, agingH = 48) => {
   const h = (Date.now() - Date.parse(iso)) / 3600000;
   return !Number.isFinite(h) ? "stale" : h <= freshH ? "fresh" : h <= agingH ? "aging" : "stale";

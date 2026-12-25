@@ -65,7 +65,7 @@ a:hover { text-decoration-thickness: 2px; }
 .btn--ghost { --c-bg: transparent; }
 .btn--danger { --c-bg: var(--bad-bg); --c-fg: var(--bad); --c-bd: var(--bad); --c-state: var(--bad); }
 .btn--block { width: 100%; }
-.btn--sm { min-height: 1.75rem; padding: 0 var(--space-2); font-size: var(--text-xs); gap: var(--space-1); }
+.btn--sm { padding: 0 var(--space-2); font-size: var(--text-xs); gap: var(--space-1); }
 /* A button that switches something on (a view, a panel) shows it is on with an accent outline and a light fill. */
 .btn[aria-pressed="true"] { --c-bg: color-mix(in srgb, var(--accent) 18%, transparent); --c-bd: var(--accent); --c-fg: var(--fg); --c-state: var(--accent); }
 .icon-btn { width: var(--icon-btn); height: var(--icon-btn); min-height: 0; padding: 0; }
@@ -225,7 +225,7 @@ summary.disclose--inline { display: inline-flex; }
 .filters { display: grid; gap: var(--space-3) var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); align-items: end; padding: var(--space-3) var(--space-4); background: var(--panel); border: var(--border-w) solid var(--border); box-shadow: var(--shadow); }
 .filters > * { min-width: 0; }
 /* a filter bar inside a section body: the section is the frame, so no second frame or inset */
-.tile__body :is(.filters, .scan-panel) { padding: 0; border-radius: 0; background: none; border: 0; box-shadow: none; }
+.tile__body :is(.filters, .scan-panel) { padding: 0; background: none; border: 0; box-shadow: none; }
 
 /* Range control: slider with a number box that floats while you use it */
 .rc { display: grid; gap: var(--space-1); min-width: 0; position: relative; }
@@ -394,6 +394,5 @@ summary.disclose--inline { display: inline-flex; }
 .tile__head:not(.panel__head) > .tile__sub { grid-column: 1; grid-row: 2; flex-basis: auto; margin: 0; }
 .tile__head:not(.panel__head) > :not(.tile__title, .tile__sub):not(:has(> .tile__title)) { grid-column: auto; grid-row: 1 / span 2; align-self: center; margin: 0; }
 /* chip options: --pill round ends, --accent accent border, --tag a chip with a remove/inner button */
-.chip--pill { border-radius: 999px; }
 .chip--accent { border-color: var(--accent); }
 .chip--tag > button { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0 .1rem; }

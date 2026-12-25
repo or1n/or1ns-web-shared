@@ -1,8 +1,9 @@
 // Shared UI helpers used by every web app: theme toggle, tabs, menus, range controls, escaping.
 import { getPref, setPref } from "./suite-prefs.mjs";
 import { html, render } from "./view.mjs";
+import { esc } from "./text.mjs";
 
-export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export { esc };
 
 /** Light/dark toggle. Remembers the choice per app under key. The button says what a click does next. */
 /** @param {{ button?: HTMLElement | null, icon?: HTMLElement | null, key?: string }} o */

@@ -13,14 +13,14 @@
 // "Get new prices" makes a job in the hub and opens the right page of the site; the extension does the reading there
 // (list pages in a few requests, 100 ms apart, like browsing) and sends you back. Without the extension the bar says so.
 import { getNewData, extensionVersion } from "./hub.mjs";
+import { ageText } from "./text.mjs";
 
 import { html, nothing, draw as litDraw } from "./view.mjs";
 
 export function ageInfo(iso, { freshH = 2, agingH = 24 } = {}) {
-  const t = Date.parse(iso);
-  if (!Number.isFinite(t)) return { text: "no data yet", level: "stale" };
-  const min = Math.max(0, Math.round((Date.now() - t) / 60000));
-  const text = min < 2 ? "just now" : min < 90 ? `${min} min ago` : min < 2880 ? `${Math.round(min / 60)} h ago` : `${Math.round(min / 1440)} days ago`;
+  const now = Date.now(), text = ageText(iso, now);
+  if (text == null) return { text: "no data yet", level: "stale" };
+  const min = Math.max(0, Math.round((now - Date.parse(iso)) / 60000));
   const h = min / 60;
   return { text, level: h <= freshH ? "fresh" : h <= agingH ? "aging" : "stale", min };
 }

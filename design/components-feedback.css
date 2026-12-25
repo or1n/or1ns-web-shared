@@ -186,8 +186,8 @@ html:not([data-chart-dots="on"]) .chart .dots circle, html:not([data-chart-dots=
 .ui-progress__row { display: flex; justify-content: space-between; gap: var(--space-3); align-items: baseline; }
 .ui-progress__label { min-inline-size: 0; overflow-wrap: anywhere; }
 .ui-progress__pct { font-variant-numeric: tabular-nums; flex: none; }
-.ui-progress__bar { block-size: .5rem; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, transparent, currentColor 14%); }
-.ui-progress__bar > span { display: block; block-size: 100%; background: var(--accent, Highlight); border-radius: inherit; transition: inline-size .25s ease; }
+.ui-progress__bar { block-size: .5rem; overflow: hidden; background: color-mix(in srgb, transparent, currentColor 14%); }
+.ui-progress__bar > span { display: block; block-size: 100%; background: var(--accent, Highlight); transition: inline-size .25s ease; }
 .ui-progress__left { margin: 0; }
 .ui-lazy-status[hidden] { display: none; }
 /* Every summary is at least 24 px tall: a bare details/summary line is still a big enough click target (WCAG 2.5.8). */

@@ -99,6 +99,7 @@
       "suite": "personal",
       "header": "x-invoices-app"
     },
+    { "id": "bookkeeping", "name": "Bookkeeping", "title": "Bookkeeping", "tagline": "Invoices, purchases and your income tax figures", "url": "http://127.0.0.1:8780/bookkeeping/", "port": 8780, "glyph": "§", "suite": "personal", "header": "x-bookkeeping-app" },
     { "id": "finance", "name": "Finance", "title": "Finance", "tagline": "Your bank export: income, spending and fixed costs", "url": "http://127.0.0.1:8780/finance/", "port": 8780, "glyph": "€", "suite": "personal", "header": "x-finance-app" },
     {
       "id": "splitter",

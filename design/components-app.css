@@ -42,7 +42,7 @@
 .profile-btn:hover { border-color: var(--accent); }
 .profile-btn .avatar { width: 40px; height: 40px; }
 .profile-btn__text { display: grid; line-height: 1.2; }
-.avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto; overflow: hidden; border-radius: 50%; background: var(--panel-2); border: var(--border-w) solid var(--border); color: var(--accent); font-weight: 700; }
+.avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: 0 0 auto; overflow: hidden; background: var(--panel-2); border: var(--border-w) solid var(--border); color: var(--accent); font-weight: 700; }
 .avatar__img { width: 100%; height: 100%; object-fit: cover; }
 .avatar--pixel .avatar__img { object-fit: contain; image-rendering: pixelated; }
 .avatar--big { width: 104px; height: 104px; cursor: pointer; border: 2px dashed var(--accent); font-size: 2rem; }
@@ -125,7 +125,7 @@
 .rank-item.is-me { border-color: var(--accent); }
 .rank-item.is-good { background: var(--good-bg); }
 .rank-list--card .rank-item { grid-template-columns: 144px 1fr; }
-.rank-list--card .avatar { width: 144px; height: 144px; border-radius: 0; background: var(--panel-2); font-size: 3rem; }
+.rank-list--card .avatar { width: 144px; height: 144px; background: var(--panel-2); font-size: 3rem; }
 .rank-list--card .rank-pos { position: absolute; left: 6px; top: 6px; }
 .rank-list--row .rank-item { grid-template-columns: var(--row-icon, 52px) 1fr auto; border-left: 4px solid var(--medal-1); padding: var(--space-2) var(--space-3); cursor: pointer; }
 .rank-list--row .rank-item:hover, .rank-list--row .rank-item.is-selected { border-color: var(--accent); background: color-mix(in srgb, var(--panel), var(--accent) 6%); }
@@ -133,7 +133,7 @@
 .rank-list--row .rank-item:active { background: var(--panel-2); transform: none; }
 .rank-list--row .rank-item:focus-visible { outline: var(--focus-w) solid var(--accent); outline-offset: 2px; }
 .rank-list--row .rank-item.is-good { background: var(--good-bg); }
-.rank-pos { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; font-weight: 800; background: var(--bg-2); }
+.rank-pos { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; font-weight: 800; background: var(--bg-2); }
 .rank-pos--1 { background: var(--medal-1); color: #3b2410; }
 .rank-pos--2 { background: var(--medal-2); color: #2a2e35; }
 .rank-pos--3 { background: var(--medal-3); color: #2d1a08; }
@@ -173,7 +173,7 @@
    .avatar-row             the row that holds the image and anything next to it
    (.avatar is the small round profile picture; see above) ---- */
 .avatar-tile { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-3); overflow: visible; background: radial-gradient(circle at 50% 55%, var(--accent-bg, rgba(240, 149, 46, 0.15)), transparent 65%), var(--panel); }
-.avatar-tile--round { border-radius: 50%; overflow: hidden; aspect-ratio: 1; align-content: center; }
+.avatar-tile--round { overflow: hidden; aspect-ratio: 1; align-content: center; }
 .avatar-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .character-view { width: auto; height: var(--cv-size, 170px); min-width: 96px; image-rendering: pixelated; object-fit: contain; transition: opacity var(--dur-enter) var(--ease); }
 .character-view--sm { --cv-size: 72px; min-width: 0; }
@@ -190,7 +190,7 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 @container page (max-width: 56rem) { .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container page (max-width: 32rem) { .cols-4 { grid-template-columns: 1fr; } }
 .icon-toggles { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
-.icon-toggle { inline-size: 2.5rem; block-size: 2.5rem; padding: 2px; border: 1px solid var(--border, #8884); border-radius: 8px; background: var(--surface-2, transparent); cursor: pointer; opacity: .45; filter: grayscale(.8); transition: opacity .12s, filter .12s, border-color .12s; }
+.icon-toggle { inline-size: 2.5rem; block-size: 2.5rem; padding: 2px; border: 1px solid var(--border, #8884); background: var(--surface-2, transparent); cursor: pointer; opacity: .45; filter: grayscale(.8); transition: opacity .12s, filter .12s, border-color .12s; }
 .icon-toggle img { inline-size: 100%; block-size: 100%; object-fit: contain; image-rendering: pixelated; }
 .icon-toggle:hover, .icon-toggle:focus-visible { opacity: .85; filter: none; }
 .icon-toggle[aria-pressed="true"] { opacity: 1; filter: none; border-color: var(--accent, #3a8); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, #3a8) 35%, transparent); }
@@ -206,7 +206,7 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 
 /* Skill cards: big icon, name under it, a small level box with − and +, then the max (like the Add buffs tiles) */
 .skill-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--space-2); }
-.skill-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-2) 4px; border: 1px solid var(--border, #8884); border-radius: 8px; text-align: center; min-inline-size: 0; opacity: .7; }
+.skill-card { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-2) 4px; border: 1px solid var(--border, #8884); text-align: center; min-inline-size: 0; opacity: .7; }
 .skill-card.is-set { opacity: 1; border-color: var(--accent, #3a8); }
 .skill-card.is-flash { box-shadow: 0 0 0 3px var(--accent, #3a8); }
 .skill-card img, .skill-card__noicon { inline-size: 2.75rem; block-size: 2.75rem; image-rendering: pixelated; object-fit: contain; }
@@ -251,7 +251,7 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 .pool-group .chip-toggle { justify-content: space-between; text-align: left; min-height: 1.9rem; padding-block: 0; }
 
 /* Skeleton screens (shared/js/skeleton.mjs): grey shapes with a soft sweep; no motion when the user asks for less */
-.skel { display: block; height: 0.9em; border-radius: var(--radius-1, 4px); background: linear-gradient(90deg, var(--surface-2, #8882) 25%, var(--surface-3, #aaa3) 50%, var(--surface-2, #8882) 75%) 0 0 / 300% 100%; animation: skel-sweep 1.4s ease-in-out infinite; }
+.skel { display: block; height: 0.9em; background: linear-gradient(90deg, var(--surface-2, #8882) 25%, var(--surface-3, #aaa3) 50%, var(--surface-2, #8882) 75%) 0 0 / 300% 100%; animation: skel-sweep 1.4s ease-in-out infinite; }
 .skel-lines { display: grid; gap: var(--space-2, 0.5rem); }
 .skel-table { display: grid; gap: var(--space-2, 0.5rem); }
 .skel-row { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: var(--space-3, 0.75rem); }
@@ -260,7 +260,7 @@ a.tab, a.seg__btn, .tabs a, .hub-tabs a { text-decoration: none; }
 
 /* Data states (shared/js/data-states.mjs) */
 .empty-state { padding: 24px; text-align: center; opacity: .8; }
-.error-banner { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border: 1px solid currentColor; border-radius: 6px; }
+.error-banner { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border: 1px solid currentColor; }
 .error-banner .request-id { margin-left: auto; font-size: .85em; opacity: .7; }
 .freshness { font-size: .85em; opacity: .8; }
 .freshness.stale { opacity: 1; font-weight: 600; }

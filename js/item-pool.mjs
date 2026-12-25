@@ -12,7 +12,7 @@ import { tableView } from "./table-view.mjs";
 import { statFilterView, loadStatFilter, storeStatFilter } from "./stat-filter-view.mjs";
 import { matches, pricePerPoint, STATS } from "./stat-filter.mjs";
 
-const ago = (t) => { const h = (Date.now() - Date.parse(t)) / 36e5; return !Number.isFinite(h) ? "never" : h < 1 ? Math.round(h * 60) + " min" : h < 48 ? Math.round(h) + " h" : Math.round(h / 24) + " d"; };
+import { shortAge } from "./text.mjs";
 
 /** @param {HTMLElement} host @param {{ items: any[], storeKey: string, presets?: any[], groups?: any[], onChange?: (picked: any[]) => void }} o */
 export function mountItemPool(host, { items, storeKey, presets = [], groups = [], onChange = () => {} }) {
@@ -54,7 +54,7 @@ export function mountItemPool(host, { items, storeKey, presets = [], groups = []
     ...(items.some((i) => i.stats) ? [{ key: "stats", label: "Stats and slots", value: (i) => i.stats || "" }] : []),
     ...(hasStats && items.some((i) => i.price != null) ? [{ key: "price", label: "Usual price", num: true, value: (i) => i.price ?? null }] : []),
     ...(hasStats && SF.perPoint && items.some((i) => i.price != null) ? [{ key: "pp", label: `Price per ${(STATS.find(([k]) => k === SF.perPoint) || [0, SF.perPoint])[1]}`, num: true, value: (i) => { const v = pricePerPoint(rowOf(i), SF.perPoint); return v === null ? null : Math.round(v); } }] : []),   /* the item's default stats, one line */
-    { key: "scannedAt", label: "Last scan", value: (i) => (i.scannedAt ? -Date.parse(i.scannedAt) : null), cell: (i) => ago(i.scannedAt) },
+    { key: "scannedAt", label: "Last scan", value: (i) => (i.scannedAt ? -Date.parse(i.scannedAt) : null), cell: (i) => shortAge(i.scannedAt) },
   ];
   function strip() {
     const sel = [...picked].map((id) => byId.get(id)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));

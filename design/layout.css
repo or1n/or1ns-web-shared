@@ -95,7 +95,7 @@ html { scrollbar-gutter: stable; overflow-anchor: auto; }
 [data-settle-hold]:not([data-settled]) > :not([data-settle-keep]) { visibility: hidden; }
 
 /* ---- Equal columns (COMPONENTS.md "Columns"): .ui-cols = 2 columns, --3 / --4 more; they stack when the page container is narrow. .cluster--spaced adds room below a button row. ---- */
-.ui-cols { --cols: 2; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--space-3); }
+.ui-cols { --cols: 2; }   /* the grid itself is in components-overlay.css */
 .ui-cols--3 { --cols: 3; }
 .ui-cols--4 { --cols: 4; }
 .ui-cols--tight { gap: var(--space-2); }
@@ -105,7 +105,7 @@ html { scrollbar-gutter: stable; overflow-anchor: auto; }
 .ui-cols--5 { --cols: 5; }
 @media (max-width: 47.5rem) { .ui-cols--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* .ui-card: the plain boxed surface (panel colour, border, corner) every page can put content in */
-.ui-card { background: var(--panel); border: var(--border-w) solid var(--border); border-radius: var(--radius); }
+.ui-card { background: var(--panel); border: var(--border-w) solid var(--border); }
 .cluster--end { align-items: flex-end; }
 .ui-card--pad { padding: var(--space-3); min-width: 0; }
 .ui-card--pad > :is(h2, h3) { margin: 0 0 .5rem; font-size: 1.05rem; }

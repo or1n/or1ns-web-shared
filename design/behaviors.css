@@ -14,7 +14,3 @@
 :root[data-width-mode="text"] { --frame-max: 60rem; }
 :root[data-width-mode="wide"] { --frame-max: var(--wide-max); }
 :root[data-width-mode="full"] { --frame-max: 100vw; }
-/* the system setting always wins when the owner asks for less motion */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
-}

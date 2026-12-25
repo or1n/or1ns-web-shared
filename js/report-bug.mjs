@@ -50,7 +50,7 @@ function context(appId) {
 }
 
 /** Apps whose screen holds private figures: no screen capture, a report is text only. */
-export const NO_CAPTURE = new Set(["finance"]);
+export const NO_CAPTURE = new Set(["finance", "bookkeeping"]);
 
 /** One frame of this tab, as a canvas, or null when the user says no. */
 async function grab() {
