@@ -43,7 +43,11 @@
 .eqw-stars { background: color-mix(in srgb, var(--warn) 14%, var(--panel)); }
 .eqw-stars__count { font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .eqw-stars__sets { font-size: 0.66rem; color: var(--muted); }
-.eqw-note { margin: 0; padding: 4px 8px 8px; font-size: var(--text-xs); color: var(--muted); background: var(--panel-2); }
+.eqw-note { margin: 0; max-width: none; padding: 4px 8px 8px; font-size: var(--text-xs); color: var(--muted); background: var(--panel-2); }
+.eqw--cols3 { max-width: 38rem; container-type: inline-size; }
+/* a narrow window: the icon above the name, so the name keeps the slot width */
+@container (max-width: 34rem) { .eqw--cols3 .eqw-slot__main { flex-direction: column; align-items: stretch; } .eqw--cols3 .eqw-slot__main > :first-child { align-self: center; } }
+.eqw--cols3 .eqw__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(5.6rem, auto)); }
 @media (max-width: 560px) { .eqw__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; } .eqw-slot { grid-column: auto !important; grid-row: auto !important; } .eqw__paper { display: none; } }
 
 /* Slot detail: the bigger view of the selected slot */

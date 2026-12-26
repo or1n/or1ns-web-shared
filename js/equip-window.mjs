@@ -9,6 +9,7 @@
 //     choices: { hat: [{ name, icon, price, level, stats: [{ label, value, tone }] }], ... },
 //     stars:   { sets, perSet, total, watk },
 //     selected: "hat",                                                          highlighted slot
+//     layout, title, tabs: another set of slots ({ key: { label, col, row } }, e.g. cash-slots.mjs), its title and tab names
 //     onChange(slotKey, name), onSelect(slotKey), onStarsClick()
 //   })
 import { itemIcon } from "./item-icon.mjs";
@@ -44,7 +45,10 @@ export function renderEquipWindow(host, opts = {}) {
   const slots = opts.slots || {};
   const choices = opts.choices || {};
   const stars = opts.stars || { sets: 0, perSet: 0, total: 0, watk: null };
-  const cells = Object.entries(EQUIP_LAYOUT).map(([key, cell]) => {
+  const layout = opts.layout || EQUIP_LAYOUT;
+  const cols = Math.max(...Object.values(layout).map((c) => c.col));
+  const tabs = opts.tabs || ["Equip", "Deco", "Beauty"];
+  const cells = Object.entries(layout).map(([key, cell]) => {
     const style = `grid-column:${cell.col}/span ${cell.w || 1};grid-row:${cell.row}/span ${cell.h || 1}`;
     const selected = opts.selected === key ? " is-selected" : "";
     if (cell.kind === "stars") {
@@ -56,7 +60,7 @@ export function renderEquipWindow(host, opts = {}) {
     }
     const worn = slots[key]?.name || "";
     const list = choices[key] || [];
-    const pick = list.find((c) => c.name === worn) || null;
+    const pick = list.find((c) => c.name === worn) || slots[key] || null;
     const select = list.length
       ? html`<select class="eqw-name" data-f="name" aria-label=${cell.label + " item"}><option value="">empty</option>${list.map((c) => html`<option value=${c.name} ?selected=${c.name === worn}>${c.label ?? c.name}${c.level != null ? " · Lv" + c.level : ""}</option>`)}</select>`
       : html`<input class="eqw-name" data-f="name" placeholder="empty" aria-label=${cell.label + " item"} .value=${worn}>`;
@@ -67,9 +71,9 @@ export function renderEquipWindow(host, opts = {}) {
     </div>`;
   });
 
-  fresh(html`<div class="eqw ms-panel ms-panel--game" role="group" aria-label="Equipment inventory">
-    <div class="eqw__head"><span>EQUIPMENT INVENTORY</span><span aria-hidden="true">✕</span></div>
-    <div class="eqw__tabs" aria-hidden="true"><span class="eqw__tab is-on">Equip</span><span class="eqw__tab">Deco</span><span class="eqw__tab">Beauty</span></div>
+  fresh(html`<div class=${"eqw ms-panel ms-panel--game" + (cols === 3 ? " eqw--cols3" : "")} role="group" aria-label="Equipment inventory">
+    <div class="eqw__head"><span>${opts.title || "EQUIPMENT INVENTORY"}</span><span aria-hidden="true">✕</span></div>
+    <div class="eqw__tabs" aria-hidden="true">${tabs.map((t, i) => html`<span class=${"eqw__tab" + (i ? "" : " is-on")}>${t}</span>`)}</div>
     <div class="eqw__body">${PAPER}<div class="eqw__grid">${cells}</div></div>
     ${opts.note ? html`<p class="eqw-note">${opts.note}</p>` : nothing}
   </div>`, host);

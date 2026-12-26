@@ -27,6 +27,8 @@
    ========================================================================== */
 .btn--lg { min-height: 3rem; font-weight: 700; }   /* size and padding: components-overlay.css */
 .ui-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--space-2); max-height: 16rem; overflow: auto; padding: var(--space-1); }
+/* --all: show every choice and let the page scroll */
+.ui-pick-grid.ui-pick-grid--all { max-height: none; overflow: visible; }
 .ui-pick { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-2); border: var(--border-w) solid var(--border); background: transparent; color: inherit; cursor: pointer; text-align: center; }
 .ui-pick:hover { border-color: var(--accent); }
 .ui-pick[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
