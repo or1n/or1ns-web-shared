@@ -28,8 +28,14 @@ before(async () => {
     if (!path.startsWith("/shared/") || !file.startsWith(SHARED) || !existsSync(file)) return void res.writeHead(404).end();
     res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" }).end(readFileSync(file));
   });
-  await new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(undefined)));
-  base = `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/`;
+  // The system may hand out a port that fetch and browsers refuse ("bad port"): take another one then.
+  for (let i = 0; i < 20; i++) {
+    await new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(undefined)));
+    base = `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/`;
+    if (await fetch(base).then((r) => r.ok, () => false)) break;
+    server.closeAllConnections();
+    await new Promise((ok) => server.close(() => ok(undefined)));
+  }
   profile = mkdtempSync(join(tmpdir(), "parts-"));
   browser = spawn(BROWSER, ["--headless=new", "--disable-gpu", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
   const portFile = join(profile, "DevToolsActivePort");
