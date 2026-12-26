@@ -1,0 +1,23 @@
+/* Matching things to each other (js/match-list.mjs: a thing, the candidates for it, how sure), a paid-of-total line and click-to-edit
+   text (js/inline-edit.mjs). Link after the suite's ui file.
+   .ui-match > .ui-match__item: .ui-match__head (+ __title, __value), .ui-match__option (+ __body, __why, __actions)
+   .ui-paid: label, bar and text. .ui-editable: text that turns into an input. */
+.ui-match { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.ui-match__item { border: var(--border-w) solid var(--border); background: var(--panel); padding: var(--space-3); display: grid; gap: var(--space-2); }
+.ui-match__head { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: baseline; justify-content: space-between; }
+.ui-match__title { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.ui-match__value { font-variant-numeric: tabular-nums; font-weight: 700; }
+.ui-match__option { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-3); background: var(--panel-2); border-left: 4px solid var(--tone, var(--border)); }
+.ui-match__option--high { --tone: var(--good); }
+.ui-match__option--medium { --tone: var(--warn); }
+.ui-match__body { display: grid; gap: var(--space-1); min-width: 0; flex: 1 1 18rem; overflow-wrap: anywhere; }
+.ui-match__why { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.ui-match__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ui-paid { display: grid; grid-template-columns: minmax(6rem, 1fr) minmax(6rem, 2fr) auto; gap: var(--space-2); align-items: center; }
+.ui-paid .meter { grid-column: auto; margin: 0; height: 8px; }
+.ui-paid--done .meter__fill { background: var(--good); }
+.ui-paid--open .meter__fill { background: var(--warn); }
+.ui-editable { display: inline-flex; min-width: 8rem; max-width: 20rem; }
+.ui-editable__show { text-align: left; white-space: normal; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px dashed var(--border); padding: 0; cursor: text; }
+.ui-editable__show:empty::before, .ui-editable__show[data-empty="true"] { color: var(--muted); }
+.ui-editable .input { width: 100%; }

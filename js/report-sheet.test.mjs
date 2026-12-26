@@ -22,6 +22,9 @@ test("a cell is plain text or { text, tone, sub }", () => {
 
 test("the printed report keeps page margins and page numbers", () => {
   const css = readFileSync(new URL("../design/ui-report.css", import.meta.url), "utf8");
-  assert.match(css, /@page \{ size: A4; margin: \d+mm \d+mm \d+mm;/);
+  // side and top margins are part of the page content, so a print window set to "Margins: None" cannot remove them
+  assert.match(css, /ui-report__frame > tbody > tr > td[^{]*\{ padding: 0 \d+mm;/);
+  assert.match(css, /ui-report__margin-top \{ height: \d+mm; \}/);
+  assert.match(css, /ui-report__margin-bottom \{ height: \d+mm; \}/);
   assert.match(css, /counter\(page\)/);
 });

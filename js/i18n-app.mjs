@@ -25,7 +25,9 @@ export function appI18n(strings, { base = "en" } = {}) {
   const t = (key, params) => { i18n.setLang(current()); return i18n.t(key, params); };
   /** Intl locale of the chosen language (nl-NL or en-GB) for dates, numbers and money. */
   const locale = () => localeOf(current());
-  return { t, i18n, locale, words: pairsOf(strings, base) };
+  /** A translator that stays in one language, for content with its own language switch (a trip, a document). */
+  const forLang = (lang) => { const d = createI18n({ lang, dicts: strings }); return { t: (key, params) => d.t(key, params), locale: () => localeOf(lang) }; };
+  return { t, i18n, locale, forLang, words: pairsOf(strings, base) };
 }
 
 /** Starts the DOM pass (browser only): swaps English text that was written into static markup or built with numbers. */

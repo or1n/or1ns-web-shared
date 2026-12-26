@@ -1,0 +1,32 @@
+/* Floor plan viewer (shared/js/floorplan-view.mjs): 2D plan and turnable 3D view on SVG.
+     <link rel="stylesheet" href="/shared/design/components-floorplan.css">
+   .ui-floorplan (+ __bar, __view, __svg); shapes: __floor, __face (--top/--light/--dark), __line, __label (tokens only). */
+.ui-floorplan { display: grid; gap: var(--space-2, .5rem); min-width: 0; }
+.ui-floorplan__bar { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.ui-floorplan__bar .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.ui-floorplan__view { border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); cursor: grab; touch-action: none; overflow: hidden; }
+.ui-floorplan__view:active { cursor: grabbing; }
+.ui-floorplan__view:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ui-floorplan__svg { display: block; width: 100%; height: clamp(26rem, 72vh, 90rem); user-select: none; }
+.ui-floorplan__svg * { vector-effect: non-scaling-stroke; }
+
+.ui-floorplan__floor { fill: var(--panel); stroke: var(--border); stroke-width: 1; cursor: pointer; }
+.ui-floorplan__floor:hover { fill: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.ui-floorplan__floor.is-picked { fill: color-mix(in srgb, var(--accent) 30%, var(--panel)); stroke: var(--accent); stroke-width: 2; }
+
+.ui-floorplan__face { --c: color-mix(in srgb, var(--fg) 55%, var(--panel)); stroke: color-mix(in srgb, var(--fg) 45%, transparent); stroke-width: .5; fill: var(--c); }
+.ui-floorplan__face--door { --c: color-mix(in srgb, var(--ms-gold) 70%, var(--panel)); }
+.ui-floorplan__face--furniture { --c: color-mix(in srgb, var(--accent) 55%, var(--panel)); cursor: pointer; }
+.ui-floorplan__face--furniture.is-picked { --c: var(--accent); stroke: var(--fg); stroke-width: 1.5; }
+.ui-floorplan__face--glass { --c: var(--info, var(--accent)); fill-opacity: .25; stroke: var(--info, var(--accent)); }
+.ui-floorplan__face--top { fill: color-mix(in srgb, var(--c) 80%, var(--fg)); }
+.ui-floorplan__face--light { fill: var(--c); }
+.ui-floorplan__face--dark { fill: color-mix(in srgb, var(--c) 72%, var(--bg)); }
+.ui-floorplan__face--glass.ui-floorplan__face--top, .ui-floorplan__face--glass.ui-floorplan__face--dark { fill: var(--c); }
+
+.ui-floorplan__line { fill: none; stroke: var(--muted); stroke-width: 1; pointer-events: none; }
+.ui-floorplan__line--window { stroke: var(--info, var(--accent)); stroke-width: 1.5; }
+.ui-floorplan__line--door { stroke: var(--ms-gold); stroke-width: 2; }
+.ui-floorplan__line--swing { stroke: var(--ms-gold); stroke-dasharray: 4 4; }
+.ui-floorplan__label { fill: var(--fg); font-weight: 600; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: var(--panel); stroke-width: 3px; }
+.ui-floorplan__label--sub { font-weight: 400; fill: var(--muted); }

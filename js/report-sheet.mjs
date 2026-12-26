@@ -57,14 +57,19 @@ export function reportView(r) {
     ${r.footer ? html`<footer class="ui-report__foot">${r.footer}</footer>` : nothing}`;
 }
 
+/** Page margins that hold even when the print window is set to "Margins: None": the head and foot of this table repeat on every sheet. */
+export const framed = (content) => html`<table class="ui-report__frame" role="presentation"><thead><tr><td class="ui-report__margin-top"></td></tr></thead>
+  <tbody><tr><td class="ui-report__body">${content}</td></tr></tbody><tfoot><tr><td class="ui-report__margin-bottom"></td></tr></tfoot></table>`;
+
 /** Builds the report, opens the print window and tidies up. The page title is the suggested file name of the PDF. */
 export function printReport(report, win = window) {
   const doc = win.document, title = doc.title;
   doc.querySelector(".ui-report")?.remove();
   const host = doc.createElement("div");
   host.className = "ui-report";
+  host.setAttribute("data-no-translate", "");   // the caller built it in the right language already
   doc.body.append(host);
-  draw(reportView(report), host);
+  draw(framed(reportView(report)), host);
   doc.body.classList.add("is-printing-report");
   if (report.file) doc.title = String(report.file).replace(/[\\/:*?"<>|]+/g, "-");
   win.addEventListener("afterprint", () => { doc.body.classList.remove("is-printing-report"); doc.title = title; host.remove(); }, { once: true });
