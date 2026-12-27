@@ -69,16 +69,22 @@ function normals(poly) {
 }
 const span = (poly, n) => { let lo = Infinity, hi = -Infinity; for (const p of poly) { const d = p[0] * n[0] + p[1] * n[1]; if (d < lo) lo = d; if (d > hi) hi = d; } return [lo, hi]; };
 
-/** -1: a is drawn before b, 1: after, 0: their footprints overlap or the view does not tell. */
+/**
+ * -1: a is drawn before b, 1: after, 0: their footprints overlap or the view does not tell, null: two sides disagree, so
+ * neither can hide the other and no order is needed. Furniture may sit a few mm into a wall, hence the looser fit there.
+ */
 function separated(a, b, v) {
+  const slack = a.s.kind === "wall" && b.s.kind === "wall" ? 1 : 25;
+  let order = 0;
   for (const n of [...a.normals, ...b.normals]) {
     const facing = n[0] * v[0] + n[1] * v[1];
     if (Math.abs(facing) < 1e-6) continue;
     const [a0, a1] = span(a.poly, n), [b0, b1] = span(b.poly, n);
-    if (a1 <= b0 + 1) return facing > 0 ? -1 : 1;
-    if (b1 <= a0 + 1) return facing > 0 ? 1 : -1;
+    const o = a1 <= b0 + slack ? (facing > 0 ? -1 : 1) : b1 <= a0 + slack ? (facing > 0 ? 1 : -1) : 0;
+    if (o && order && o !== order) return null;
+    order ||= o;
   }
-  return 0;
+  return order;
 }
 
 /** Back to front: a topological order over the pairs whose pictures overlap; a cycle is broken at the farthest solid. */
@@ -96,6 +102,7 @@ export function paintOrder(solids, project) {
       const a = across[i], b = across[j];
       if (a.box[3] < b.box[1] || b.box[3] < a.box[1]) continue;
       let o = separated(a, b, v);
+      if (o === null) continue;
       if (!o) o = a.s.z1 <= b.s.z0 + 1 ? -1 : b.s.z1 <= a.s.z0 + 1 ? 1 : a.depth <= b.depth ? -1 : 1;
       const [first, second] = o < 0 ? [a, b] : [b, a];
       first.after.push(second); second.waits++;
@@ -126,17 +133,27 @@ export function paintOrder(solids, project) {
   return out;
 }
 
-/** The faces of a solid that the camera sees, sides first and the top last: { points: [[sx, sy]], tone: "top" | "light" | "dark" }. */
+/**
+ * The faces of a solid that the camera sees, sides first and the top last: { points: [[sx, sy]], tone: "top" | "light" | "dark" }.
+ * A welded wall (floorplan-walls.mjs) has only its open side parts, and each face brings its outline as `edges` [[from, to]].
+ */
 export function facesOf(solid, project) {
   const v = project.toViewer, ns = normals(solid.poly), out = [];
   solid.poly.forEach((a, i) => {
     const n = ns[i], facing = n[0] * v[0] + n[1] * v[1];
     if (facing <= 1e-6) return;
     const b = solid.poly[(i + 1) % solid.poly.length];
-    const points = [[a, solid.z0], [b, solid.z0], [b, solid.z1], [a, solid.z1]].map(([p, z]) => project(p[0], p[1], z).slice(0, 2));
+    const at = (p, z) => project(p[0], p[1], z).slice(0, 2);
     // How square the face looks at the viewer picks its shade.
-    out.push({ points, tone: facing / (Math.hypot(v[0], v[1]) || 1) > 0.7 ? "light" : "dark" });
+    const tone = facing / (Math.hypot(v[0], v[1]) || 1) > 0.7 ? "light" : "dark";
+    for (const part of solid.sides ? solid.sides[i] : [{ z0: solid.z0, z1: solid.z1 }]) {
+      const face = { points: [at(a, part.z0), at(b, part.z0), at(b, part.z1), at(a, part.z1)], tone };
+      if (part.ends) face.edges = [[at(a, part.z0), at(b, part.z0)], [at(a, part.z1), at(b, part.z1)], ...part.ends.flatMap((ranges, k) => ranges.map(([z0, z1]) => [at(k ? b : a, z0), at(k ? b : a, z1)]))];
+      out.push(face);
+    }
   });
-  out.push({ points: solid.poly.map((p) => project(p[0], p[1], solid.z1).slice(0, 2)), tone: "top" });
+  const top = { points: solid.poly.map((p) => project(p[0], p[1], solid.z1).slice(0, 2)), tone: "top" };
+  if (solid.sides) top.edges = solid.sides.flatMap((parts, i) => (parts.some((p) => p.z1 === solid.z1) ? [[top.points[i], top.points[(i + 1) % top.points.length]]] : []));
+  out.push(top);
   return out;
 }

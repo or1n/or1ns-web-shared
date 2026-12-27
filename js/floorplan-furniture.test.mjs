@@ -54,6 +54,6 @@ test("turning, nudging, copy names, colours and labels", () => {
   assert.equal(copyName("Shelf", ["Shelf"]), "Shelf 2");
   assert.equal(copyName("Shelf 2", ["Shelf", "Shelf 2"]), "Shelf 3");
   assert.equal(pieceColor({ material: "oak" }), MATERIALS.oak);
-  assert.equal(materialLabel("fabric-grey", "nl"), "stof grijs");
+  assert.equal(materialLabel("fabric-grey", "nl"), "grijze stof");
   assert.equal(materialLabel("light-wood"), "light wood");
 });

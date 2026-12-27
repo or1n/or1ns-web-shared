@@ -56,13 +56,15 @@ export function copyName(name, taken) {
   return `${base} ${n}`;
 }
 
+// One entry per material id (a test keeps it complete).
 const DUTCH = {
-  white: "wit", oak: "eiken", walnut: "walnoot", wood: "hout", black: "zwart", grey: "grijs", gray: "grijs", steel: "staal", chrome: "chroom",
-  glass: "glas", mirror: "spiegel", red: "rood", blue: "blauw", green: "groen", beige: "beige", brown: "bruin", fabric: "stof", ceramic: "keramiek",
-  plastic: "kunststof", copper: "koper", brass: "messing", stone: "steen", tile: "tegel", screen: "scherm", leather: "leer", concrete: "beton",
+  white: "wit", cream: "crème", "light-wood": "licht hout", oak: "eiken", walnut: "walnoot", black: "zwart", grey: "grijs", steel: "staal", chrome: "chroom",
+  copper: "koper", granite: "graniet", glass: "glas", mirror: "spiegelglas", screen: "beeldscherm", red: "rood", blue: "blauw", green: "groen", sage: "saliegroen",
+  brown: "bruin", "fabric-grey": "grijze stof", "fabric-dark": "donkere stof", ceramic: "keramiek", tile: "tegel", grout: "voegmortel",
 };
-/** A readable material name from its id ("dark-grey" to "dark grey"), Dutch where the words are known. */
-export const materialLabel = (id, lang = "en") => String(id).split("-").map((w) => (lang === "nl" ? DUTCH[w] ?? w : w)).join(" ");
+const ENGLISH = { "fabric-grey": "grey fabric", "fabric-dark": "dark fabric", "light-wood": "light wood" };
+/** A readable material name from its id, in English or Dutch. */
+export const materialLabel = (id, lang = "en") => (lang === "nl" ? DUTCH[id] : ENGLISH[id]) ?? String(id).split("-").join(" ");
 export const materialIds = () => Object.keys(MATERIALS);
 export const kindIds = () => Object.keys(KINDS3D);
 export const kindLabel = (id, lang = "en") => KINDS3D[id]?.label?.[lang] ?? KINDS3D[id]?.label?.en ?? id;
