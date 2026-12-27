@@ -14,7 +14,7 @@ export const TOOLBAR_LABELS = {
   zoomIn: "Zoom in", zoomOut: "Zoom out", top: "Top view", reset: "Reset view", fullscreen: "Full screen",
   rooms: "Rooms", allRooms: "All rooms", view: "Floor plan",
   front: "Front view", iso: "Corner view", home: "Home view", saveHome: "Save as home view", zoomSelected: "Zoom to selection (F)",
-  dims: "Sizes", measure: "Measure (M)", total: "Total", openDoors: "Open all doors", showAll: "Show all pieces",
+  dims: "Sizes", anyColour: "Any other colour", slider: "slider", measure: "Measure (M)", total: "Total", openDoors: "Open all doors", showAll: "Show all pieces",
 };
 
 /** @param {{ views: any, measuring: boolean, selected: boolean, t: typeof TOOLBAR_LABELS, cam: any, rooms: { id: string, name: string }[], fullHeight: number, set: (changes: any | ((cam: any) => any)) => void, key: (k: string) => void, fullscreen: () => void }} o */
@@ -56,10 +56,10 @@ function lightDismiss(el) {
 function wallPanel(t, cam, fullHeight, set, choice) {
   const full = Math.round(fullHeight / 10), shown = cam.wallHeight ? Math.min(full, Math.round(cam.wallHeight / 10)) : full;
   return html`<details class="ui-floorplan__style" ${ref(lightDismiss)}><summary class="btn btn--sm">${t.wallStyle}</summary><div class="ui-floorplan__panel">
-    ${numberField({ label: t.wallShown, value: shown, min: MIN_SHOWN / 10, max: full, step: 5, unit: "cm", id: "fp-wall-height", onChange: (v) => set({ wallHeight: v >= full ? 0 : v * 10 }) })}
-    ${cam.walls === "glass" ? numberField({ label: t.wallOpacity, value: cam.wallOpacity, min: 0, max: 100, step: 5, unit: "%", id: "fp-wall-opacity", onChange: (wallOpacity) => set({ wallOpacity }) }) : ""}
-    ${swatchField({ label: t.outline, value: cam.wallEdge, swatches: [["", t.outlineAuto], ...COLOURS.map((c) => /** @type {[string, string]} */ ([c, c]))], onChange: (wallEdge) => set({ wallEdge }) })}
+    ${numberField({ label: t.wallShown, sliderLabel: `${t.wallShown} ${t.slider}`, value: shown, min: MIN_SHOWN / 10, max: full, step: 5, unit: "cm", id: "fp-wall-height", onChange: (v) => set({ wallHeight: v >= full ? 0 : v * 10 }) })}
+    ${cam.walls === "glass" ? numberField({ label: t.wallOpacity, sliderLabel: `${t.wallOpacity} ${t.slider}`, value: cam.wallOpacity, min: 0, max: 100, step: 5, unit: "%", id: "fp-wall-opacity", onChange: (wallOpacity) => set({ wallOpacity }) }) : ""}
+    ${swatchField({ ownLabel: t.anyColour, label: t.outline, value: cam.wallEdge, swatches: [["", t.outlineAuto], ...COLOURS.map((c) => /** @type {[string, string]} */ ([c, c]))], onChange: (wallEdge) => set({ wallEdge }) })}
     ${choice(t.outlineStyle, cam.wallDash, [["solid", t.lineSolid], ["dashed", t.lineDashed], ["dotted", t.lineDotted]], (wallDash) => set({ wallDash }))}
-    ${numberField({ label: t.outlineWidth, value: cam.wallLine, min: 0.5, max: 6, step: 0.5, unit: "px", id: "fp-wall-line", onChange: (wallLine) => set({ wallLine }) })}
+    ${numberField({ label: t.outlineWidth, sliderLabel: `${t.outlineWidth} ${t.slider}`, value: cam.wallLine, min: 0.5, max: 6, step: 0.5, unit: "px", id: "fp-wall-line", onChange: (wallLine) => set({ wallLine }) })}
   </div></details>`;
 }

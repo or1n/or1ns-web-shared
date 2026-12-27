@@ -13,3 +13,11 @@ test("whole files: BOM, sort arrows, blank lines, no rows", async () => {
   assert.throws(() => parseCsv("Name\n"), /no data rows/);
   assert.deepEqual(await readFiles([{ name: "a.csv", text: async () => "x" }]), [{ name: "a.csv", text: "x" }]);
 });
+
+test("written cells are quoted and never start a formula", async () => {
+  const { csvCell, toCsv } = await import("./csv.mjs");
+  for (const bad of ["=1+1", "+1", "-1", "@a", "  =x", String.fromCharCode(9) + "x"]) assert.ok(csvCell(bad).replace('"', "").startsWith("'"), bad);
+  assert.equal(csvCell(-5), "-5");
+  assert.equal(csvCell('a,"b"'), '"a,""b"""');
+  assert.equal(toCsv(["a"], [[1]]).slice(1).split(String.fromCharCode(13, 10)).join("|"), "a|1|");
+});

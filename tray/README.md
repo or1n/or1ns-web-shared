@@ -31,3 +31,7 @@ Built with .NET 10, WinUI 3 and H.NotifyIcon; the menu is a native Windows popup
 Only server code restarts it (`RestartRules.cs`). A changed file counts when it ends in `.mjs`, `.js`, `.cjs` or `.json` and matches none of the built-in ignore globs (a `restartIgnore` key in `config.json` replaces them) nor the server's `clientOnly` globs (page scripts that no server code imports). A `watch` entry that names a single file always restarts, whatever the globs say. Default ignores: `*.test.mjs`/`*.test.js`/`tests/`, `web/` (served from disk), `docs/`, `data/`, `logs/`, `dist/`, `bin/`, `obj/`, `node_modules/`, `.git/`, `*.md`, images, `*.css`, `*.html`, logs, temp and `*.db*`. Globs: `**` any folders, `*` inside a name, `?` one character; a pattern without a leading `/` matches at any depth. Add to `clientOnly` per suite; `shared/node/**`, `lib/`, `routes-*.mjs`, `formulas/` and `server.mjs` are not ignored.
 - Bursts are coalesced (`ChangeBurst`): the restart waits for 3 s without a change, at most 30 s after the first one. The log line names the first file, the number of changes coalesced and the last file.
 - Test: `node --test shared/tray/tray-config.test.mjs` compiles `RestartRules.cs` with `pwsh` and checks that every server import is watched and restarts the suite.
+
+## How it is built
+
+<img src="docs/diagrams/how-it-works.svg" width="900" alt="How the tray program, the suite server and the pages fit together">

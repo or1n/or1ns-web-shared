@@ -91,7 +91,7 @@ async function go(kind) {
       tell(`Scanned ${n} items, ${fmt(listings)} listings saved.`, 100);
     } else if (kind === "meso") {
       const ids = items.filter((i) => i.game_id).map((i) => i.game_id);
-      if (!ids.length) { tell("No item here has a game id yet: run the meowdb card scan first."); return; }
+      if (!ids.length) { tell("No item here has a game id (not in the game files)."); return; }
       let done = 0, asked = 0; const t0 = Date.now();
       for (const part of chunks(ids, 150)) { const j = await getNewData({ kind: "mesowatch-scan", params: { game_ids: part, history: true } }, { onProgress: progress(tell, "meso.watch", t0, asked, ids.length) }); done += j.result?.count || 0; asked += part.length; }
       tell(`meso.watch: ${done} of ${ids.length} items read.`, 100);

@@ -4,6 +4,12 @@ import { boundsOf } from "./floorplan-layout.mjs";
 import { boxCorners } from "./floorplan-furniture.mjs";
 import { projector } from "./floorplan-3d.mjs";
 
+/** Whether going from the drawn camera to this one only pans or zooms, so the picture can stay. Nothing changed is not that. */
+export function onlyReframes(drawn, cam) {
+  const moved = Object.keys(cam).filter((k) => cam[k] !== drawn[k]);
+  return moved.length > 0 && moved.every((k) => k === "panX" || k === "panY" || k === "zoom");
+}
+
 export const PRESETS = { top: { mode: "3d", yaw: 0, pitch: 0 }, front: { mode: "3d", yaw: 0, pitch: 80 }, iso: { mode: "3d", yaw: -45, pitch: 55 } };
 const HOME = ["mode", "yaw", "pitch", "zoom", "panX", "panY"];
 

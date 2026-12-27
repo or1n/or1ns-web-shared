@@ -43,10 +43,11 @@ export function wheelNumbers(root = document) {
 /** Wheel: scrolling up (deltaY < 0) raises the value. */
 export const wheelValue = (v, deltaY, o, shift) => stepValue(v, deltaY < 0 ? 1 : -1, o, !!shift);
 
-/** @param {{ label: string, value: number, min: number, max: number, step?: number, unit?: string, onChange: (v: number) => void, slider?: boolean, id?: string, hint?: string }} o */
-export function numberField({ label, value, min, max, step = 1, unit = "", onChange, slider = true, id, hint }) {
+/** @param {{ label: string, value: number, min: number, max: number, step?: number, unit?: string, onChange: (v: number) => void, slider?: boolean, id?: string, hint?: string, reason?: string, sliderMax?: number, sliderLabel?: string }} o - reason: why the field is disabled (shown, and both inputs disabled) */
+/** @param {any} o */
+export function numberField({ label, value, min, max, step = 1, unit = "", onChange, slider = true, id, hint, reason = "", sliderMax = max, sliderLabel = `${label} slider` }) {
   const o = { min, max, step }, fid = id || "num-" + label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const wheel = (e) => { e.preventDefault(); onChange(wheelValue(Number(value), e.deltaY, o, e.shiftKey)); };
+  const wheel = (e) => { if (reason) return; e.preventDefault(); onChange(wheelValue(Number(value), e.deltaY, o, e.shiftKey)); };
   const key = (e) => {
     const dir = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0;
     if (dir) { e.preventDefault(); onChange(stepValue(Number(value), dir, o, e.shiftKey)); }
@@ -58,11 +59,11 @@ export function numberField({ label, value, min, max, step = 1, unit = "", onCha
     <label class="ui-number__label" for=${fid}>${label}</label>
     <span class="ui-number__row">
       <input class="ui-number__box" id=${fid} type="text" inputmode="decimal" autocomplete="off" role="spinbutton" aria-valuemin=${min} aria-valuemax=${max} aria-valuenow=${value}
-        .value=${String(value)} @focus=${all} @input=${typed} @change=${done} @keydown=${key}>
+        .value=${String(value)} ?disabled=${!!reason} @focus=${all} @input=${typed} @change=${done} @keydown=${key}>
       ${unit ? html`<span class="ui-number__unit" aria-hidden="true">${unit}</span>` : ""}
-      ${slider ? html`<input class="ui-number__slider" type="range" min=${min} max=${max} step=${step} .value=${String(value)} aria-label=${label + " slider"} @input=${(e) => onChange(Number(e.target.value))}>` : ""}
+      ${slider ? html`<input class="ui-number__slider" type="range" min=${min} max=${sliderMax} step=${step} ?disabled=${!!reason} .value=${String(value)} aria-label=${sliderLabel} @input=${(e) => onChange(Number(e.target.value))}>` : ""}
     </span>
-    <span class="ui-number__range" aria-hidden="true">${hint ?? `${min} to ${max}${unit ? " " + unit : ""}`}</span>
+    <span class="ui-number__range" aria-hidden="true">${reason || hint || `${min} to ${max}${unit ? " " + unit : ""}`}</span>
   </div>`;
 }
 

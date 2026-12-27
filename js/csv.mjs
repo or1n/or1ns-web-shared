@@ -1,4 +1,4 @@
-// CSV reading shared by the market apps (pots, cash). Pure: no DOM, no Node built-ins.
+// CSV reading (market apps) and writing with formula escaping. Pure: no DOM, no Node built-ins.
 
 /** Split one CSV record into fields, honouring double quotes. */
 export function splitCsvLine(line) {
@@ -49,3 +49,13 @@ export function parseCsv(text) {
 
 /** Read several picked files as text, in the order picked. */
 export const readFiles = (files) => Promise.all([...files].map((f) => f.text().then((text) => ({ name: f.name, text }))));
+
+/** One field for writing. A text that starts like a formula gets an apostrophe (spreadsheets would run it); numbers stay numbers. */
+export function csvCell(value) {
+  const raw = String(value ?? "");
+  const s = typeof value !== "number" && /^\s*[=+@-]|^[\t\r\n]/.test(raw) ? `'${raw}` : raw;
+  return /[",;\r\n]/.test(s) || /^\s|\s$/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+}
+
+/** Header labels and rows of values -> CSV text with a byte-order mark (Excel then reads accents). */
+export const toCsv = (head, rows) => `${String.fromCharCode(0xfeff)}${[head, ...rows].map((r) => r.map(csvCell).join(",")).join(String.fromCharCode(13, 10))}${String.fromCharCode(13, 10)}`;

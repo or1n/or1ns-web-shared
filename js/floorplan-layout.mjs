@@ -44,3 +44,14 @@ export function snapShift(box, obstacles, reach = 80) {
     return best;
   }));
 }
+
+/**
+ * One name per spot: of pieces lying on each other (a counter with its plinth and sink) only the largest keeps its name, and
+ * `force` always does. @param {{ id: string, poly: number[][], area: number, force?: boolean }[]} pieces
+ * @param {(a: number[][], b: number[][]) => boolean} overlap @returns {Set<string>}
+ */
+export function oneNamePerSpot(pieces, overlap) {
+  const kept = [];
+  for (const p of [...pieces].sort((a, b) => Number(!!b.force) - Number(!!a.force) || b.area - a.area)) if (p.force || !kept.some((k) => overlap(k.poly, p.poly))) kept.push(p);
+  return new Set(kept.map((p) => p.id));
+}

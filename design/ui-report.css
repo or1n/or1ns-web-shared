@@ -33,6 +33,12 @@
   .ui-report__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6mm; }
   .ui-report__section { margin-top: 4mm; min-width: 0; }
   .ui-report__section--full { grid-column: 1 / -1; }
+  .ui-report__drawing { display: block; width: 100%; height: auto; max-height: 240mm; }
+  .ui-report__drawing polygon { stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .ui-report__drawing polygon.area { fill: #f7f9fb; stroke: #1f2933; }
+  .ui-report__drawing polygon.item { fill: #e6f2f1; stroke: #0f5c5e; }
+  .ui-report__drawing text { fill: #1f2933; font-size: 11px; font-weight: 600; }
+  .ui-report__drawing text.item { font-size: 8px; font-weight: 400; }
   .ui-report__section--break { break-before: page; margin-top: 0; }
   .ui-report .ui-report__section h2 { margin: 0 0 1.5mm; font-size: 10.5pt; color: #0f5c5e; border-bottom: 0.2mm solid #c6d2dc; padding-bottom: 0.8mm; break-after: avoid; }
   .ui-report__note { margin: 1.5mm 0 0; color: #52606d; font-size: 8pt; }

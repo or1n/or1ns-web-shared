@@ -1,0 +1,28 @@
+{
+  "title": "Tray program: full stack",
+  "subtitle": "One C# app supervises the Node server of each suite; pages in the browser talk to that server",
+  "alt": "Settings and the tray menu drive a server runner and file watcher, which run the Node server that the browser pages call and that reads the suite data",
+  "columns": [
+    { "nodes": [
+      { "id": "cfg", "title": "Settings", "role": "source", "row": 0, "lines": ["config.json", "shared/apps.json ports"] },
+      { "id": "menu", "title": "Tray menu", "role": "component", "row": 1, "lines": ["WinUI 3 + H.NotifyIcon", "start, stop, open, logs"] } ] },
+    { "nodes": [
+      { "id": "run", "title": "Server runner", "role": "process", "row": 0, "lines": ["5 s watchdog, back-off", "kill-on-close job"] },
+      { "id": "watch", "title": "File watcher", "role": "process", "row": 1, "lines": ["server code changes", "coalesced restarts"] } ] },
+    { "nodes": [
+      { "id": "srv", "title": "Suite server", "role": "process", "row": 0, "lines": ["back end: node:http", "one port per suite"] },
+      { "id": "log", "title": "Logs", "role": "store", "row": 1, "lines": ["one file per server", "rotated at 5 MB"] } ] },
+    { "nodes": [
+      { "id": "web", "title": "Browser pages", "role": "output", "row": 0, "lines": ["front end: lit-html", "opened from the menu"] },
+      { "id": "data", "title": "Suite data", "role": "store", "row": 1, "lines": ["SQLite or JSON", "on this PC"] } ] }
+  ],
+  "edges": [
+    { "from": "cfg", "to": "run", "label": "suite" },
+    { "from": "menu", "to": "run", "label": "commands" },
+    { "from": "watch", "to": "run", "label": "restart" },
+    { "from": "run", "to": "srv", "label": "node" },
+    { "from": "run", "to": "log" },
+    { "from": "srv", "to": "web", "label": "HTTP" },
+    { "from": "srv", "to": "data", "label": "read, write" }
+  ]
+}

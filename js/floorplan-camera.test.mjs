@@ -38,3 +38,11 @@ test("all doors open is a view only", () => {
   assert.equal(plan.doors[0].state, "closed");
   assert.equal(openedPlan(plan, {}), plan);
 });
+
+test("an unchanged camera is drawn again, so a tape point or a dragged piece shows", async () => {
+  const { onlyReframes } = await import("./floorplan-camera.mjs");
+  const cam = { zoom: 1, panX: 0, panY: 0, yaw: 0 };
+  assert.equal(onlyReframes(cam, { ...cam }), false);
+  assert.equal(onlyReframes(cam, { ...cam, panX: 5 }), true);
+  assert.equal(onlyReframes(cam, { ...cam, panX: 5, yaw: 1 }), false);
+});

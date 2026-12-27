@@ -56,6 +56,25 @@
 .ui-floorplan__face--wall.is-ghost { fill-opacity: var(--fp-wall-opacity, .2); }
 .ui-floorplan__edge--wall { stroke: var(--fp-wall-edge, color-mix(in srgb, var(--fg) 45%, transparent)); stroke-width: var(--fp-wall-line, 1); stroke-dasharray: var(--fp-wall-dash, none); vector-effect: non-scaling-stroke; }
 
+/* swing of a closed door, blocked doors, clashes */
+.ui-floorplan__line--swing.is-closed { opacity: .35; }
+.ui-floorplan__line--swing.is-clash { stroke: var(--bad, #dc2626); stroke-width: 2.5; opacity: 1; }
+.ui-floorplan__face--furniture.is-clash { stroke: var(--bad, #dc2626); stroke-width: 3; }
+.ui-floorplan__face--furniture:focus-visible { outline: none; stroke: var(--fg); stroke-width: 3; stroke-dasharray: 4 2; }
+
+/* preview of a piece being placed */
+.ui-floorplan__ghost { pointer-events: none; }
+.ui-floorplan__ghost > * { stroke: var(--good, #16a34a); stroke-width: 2; stroke-dasharray: 6 3; fill: color-mix(in srgb, var(--good, #16a34a) 25%, transparent); }
+.ui-floorplan__ghost.is-clash > * { stroke: var(--bad, #dc2626); fill: color-mix(in srgb, var(--bad, #dc2626) 25%, transparent); }
+
+/* view cube */
+.ui-viewcube { position: absolute; inset-block-start: .5rem; inset-inline-end: .5rem; inline-size: 5.5rem; block-size: 5.5rem; z-index: 3; }
+.ui-viewcube__face { cursor: pointer; }
+.ui-viewcube__face polygon { fill: var(--panel); stroke: var(--muted); stroke-width: .05; }
+.ui-viewcube__face:hover polygon, .ui-viewcube__face:focus-visible polygon { fill: color-mix(in srgb, var(--accent) 35%, var(--panel)); }
+.ui-viewcube__face:focus { outline: none; }
+.ui-viewcube__face text { fill: var(--fg); font-size: .34px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+
 /* clearance lines and tape measure */
 .ui-floorplan__marks { pointer-events: none; }
 .ui-floorplan__ruler { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 3; }

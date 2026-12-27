@@ -17,4 +17,4 @@ Code, documentation and original design: **[or1n](https://github.com/or1n)**.
 
 MapleStory and its art, sprites, icons and game data are by **Nexon** (originally Wizet). Used non-commercially, as a fan project not affiliated with or endorsed by Nexon.
 
-The cursor sheet (`design/cursors/maplestory/`), the icons in `design/icons/maplestory/` and the app icons in `assets/app-icons/` are MapleStory art (the plain compass icon is our own drawing). The demo parts in `design/maple/demo/` are flat stand-ins drawn for this library.
+The cursor sheet (`design/cursors/maplestory/`), the icons in `design/icons/maplestory/` and the app icons in `assets/app-icons/` are MapleStory art (the plain compass icon and the Personal and Monoframe tray icons, `tray-personal.png` and `tray-monoframe.png`, are our own drawings). The demo parts in `design/maple/demo/` are flat stand-ins drawn for this library.

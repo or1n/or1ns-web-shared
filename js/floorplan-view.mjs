@@ -4,7 +4,8 @@
 // Keyboard: arrows turn and tilt (2D: move), Shift+arrows move, + and - zoom, T top view, 0 reset. Needs design/components-floorplan.css.
 // The picked piece shows its clearances and, with onAction(action, id), a bar (turn, duplicate, delete, info, hide, only this);
 // M measures, F zooms to the piece, Delete and Escape act on it. With onMove(id, x, y) furniture is dragged in 2D (it snaps to walls and pieces; hold Alt to place freely), and arrow keys
-// move the picked piece there (10 mm, Shift 100 mm). Labels never lie on each other. viewer.show([x, y]) centres a point in 2D.
+// move the picked piece there (10 mm, Shift 100 mm). A ghost piece (update({ ghost })) is placed with onPlace(x, y). In 3D a view cube turns
+// the plan, the camera glides to views and a turn slows down after a drag; pan and zoom only move the viewBox until they settle. Labels never lie on each other. viewer.show([x, y]) centres a point in 2D.
 //   const viewer = createFloorPlanViewer({ labels, roomText, onRoom: (id) => ..., onFurniture: (id) => ... });
 //   html`${viewer.el}`;                       // a real element: it keeps the camera while the page redraws around it
 //   viewer.update({ plan, heights, furniture, room, piece });
@@ -15,11 +16,15 @@ import { boxCorners, isMounted, pieceColor, nudge, withDefaults } from "./floorp
 import { weld, touchesRooms } from "./floorplan-walls.mjs";
 import { WALL_STYLE, wallStyle, shownHeights, wallVars, cutaway } from "./floorplan-wall-style.mjs";
 import { toolbar, TOOLBAR_LABELS } from "./floorplan-toolbar.mjs";
-import { placeLabels, snapShift, boundsOf } from "./floorplan-layout.mjs";
+import { placeLabels, snapShift, boundsOf, oneNamePerSpot } from "./floorplan-layout.mjs";
 import { snapPoint, edgesOf } from "./floorplan-measure.mjs";
 import { clearanceMarks, tapeMarks } from "./floorplan-overlay.mjs";
 import { selectBar, selectKey, placeBar, SELECT_LABELS } from "./floorplan-selectbar.mjs";
-import { preset, saveHome, goHome, zoomToPiece, visiblePieces, hidePiece, isolatePiece, showAll, openedPlan } from "./floorplan-camera.mjs";
+import { PRESETS, preset, saveHome, goHome, zoomToPiece, visiblePieces, hidePiece, isolatePiece, showAll, openedPlan, onlyReframes } from "./floorplan-camera.mjs";
+import { createGlide } from "./floorplan-glide.mjs";
+import { viewCube, CUBE_LABELS } from "./floorplan-cube.mjs";
+import { ghostPiece, ghostMarks } from "./floorplan-ghost.mjs";
+import { checkPiece, polysOverlap } from "./floorplan-checks.mjs";
 
 export const START = { mode: "2d", yaw: -30, pitch: 50, zoom: 1, panX: 0, panY: 0, fixtures: true, items: true, ...WALL_STYLE, doors: "show", focus: [], dims: true, openDoors: false, hidden: [], only: null, home: null };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -51,13 +56,27 @@ export function viewBox(bounds, cam) {
   return [cam.panX - w / 2, cam.panY - h / 2 - (cam.mode === "2d" ? 0 : 400 / cam.zoom), w, h];
 }
 
-export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, `${r.area} m²`], pieceText = (f) => f.name, onRoom = (_id) => {}, onFurniture = (_id) => {}, onMove = null, onAction = null, camera = {}, onCamera = (_camera) => {} } = {}) {
-  const t = { ...TOOLBAR_LABELS, ...SELECT_LABELS, ...labels };
+export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, `${r.area} m²`], pieceText = (f) => f.name, onRoom = (_id) => {}, onFurniture = (_id) => {}, onMove = null, onAction = null, onPlace = null, camera = {}, onCamera = (_camera) => {} } = {}) {
+  const t = { ...TOOLBAR_LABELS, ...SELECT_LABELS, ...CUBE_LABELS, ...labels };
   let cam = { ...START, ...camera, ...wallStyle(camera) }, moving = false, data = null, dragged = null, pending = 0, width = 800, height = 600;
   let tape = { on: false, points: [] };
   const el = document.createElement("div");
   el.className = "ui-floorplan";
-  const set = (next) => { cam = next; if (!pending) pending = requestAnimationFrame(() => { pending = 0; render(); onCamera({ ...cam }); }); };
+  let drawn = null;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let settle;
+  const set = (next) => { cam = next; if (!pending) pending = requestAnimationFrame(() => { pending = 0; if (!reframe()) render(); onCamera({ ...cam }); }); };
+  const glide = createGlide({ get: () => cam, set });
+  /** When only pan or zoom changed, moves the viewBox and leaves the shapes; text sizes follow once the zoom rests. */
+  function reframe() {
+    const pic = el.querySelector("svg.ui-floorplan__svg");
+    if (!drawn || !pic || !onlyReframes(drawn, cam)) return false;
+    pic.setAttribute("viewBox", viewBox(focused(data.plan).bounds, cam).map(Math.round).join(" "));
+    if (data.piece) placeBar(el.querySelector(".ui-floorplan__stage"), data.piece);
+    clearTimeout(settle);
+    if (cam.zoom !== drawn.zoom) settle = setTimeout(render, 150);
+    return true;
+  }
 
   /** The rooms looked at (all when none is chosen) and the area the camera fits. */
   function focused(plan) {
@@ -95,12 +114,16 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
       }
     }
     const doors = cam.doors === "off" ? [] : plan.doors.filter((d) => near([d.hinge, d.closed]));
+    const ghost = ghostPiece(data.ghost);
+    const chosen = ghost ?? furniture.find((f) => f.id === piece);
+    const found = chosen ? checkPiece(chosen, { plan, pieces: furniture, doorHeight: heights?.door }) : null;
+    const blocked = new Set(found?.doors.map((d) => d.id));
     for (const d of doors) {
-      if (d.state !== "open") continue;
+      if (d.state === "removed") continue;
       const [cx, cy] = d.hinge, a = Math.atan2(d.open[1] - cy, d.open[0] - cx);
       let turn = Math.atan2(d.closed[1] - cy, d.closed[0] - cx) - a;
       turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-      lines.push(svg`<polyline class="ui-floorplan__line ui-floorplan__line--swing" points=${pts(Array.from({ length: 13 }, (_, i) => at([cx + d.radius * Math.cos(a + (turn * i) / 12), cy + d.radius * Math.sin(a + (turn * i) / 12)])))}></polyline>`);
+      lines.push(svg`<polyline class="ui-floorplan__line ui-floorplan__line--swing ${d.state === "closed" ? "is-closed" : ""} ${blocked.has(d.id) ? "is-clash" : ""}" points=${pts(Array.from({ length: 13 }, (_, i) => at([cx + d.radius * Math.cos(a + (turn * i) / 12), cy + d.radius * Math.sin(a + (turn * i) / 12)])))}></polyline>`);
     }
     const inFocus = (f) => !view.some || cam.focus.includes(f.room);
     const shown = cam.items ? visiblePieces(cam, furniture.filter(inFocus)) : [];
@@ -128,7 +151,7 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
         // Low pieces first, so what stands or hangs higher lies on top.
         ...[...moved].sort((a, b) => (a.z ?? 0) - (b.z ?? 0)).map((f) => {
           const corners = boxCorners(f).map((p) => at(p));
-          return svg`<polygon class="ui-floorplan__face ui-floorplan__face--furniture ui-floorplan__face--material ui-floorplan__face--light ${isMounted(f) ? "is-mounted" : ""} ${f.id === piece ? "is-picked" : ""}" ${sty(`--c:${pieceColor(f)}`)} data-piece=${f.id} points=${pts(corners)}><title>${pieceText(f)}</title></polygon>
+          return svg`<polygon class="ui-floorplan__face ui-floorplan__face--furniture ui-floorplan__face--material ui-floorplan__face--light ${isMounted(f) ? "is-mounted" : ""} ${f.id === piece ? "is-picked" : ""} ${f.id === piece && found && (found.wall || found.pieces.length || found.doors.length) ? "is-clash" : ""}" ${sty(`--c:${pieceColor(f)}`)} data-piece=${f.id} tabindex="0" role="button" aria-label=${pieceText(f)} points=${pts(corners)}><title>${pieceText(f)}</title></polygon>
             <line class="ui-floorplan__line" x1=${corners[0][0]} y1=${corners[0][1]} x2=${corners[1][0]} y2=${corners[1][1]}></line>`;
         }),
       ];
@@ -143,11 +166,12 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
     // Piece names only in 2D: the room names come first, then the picked piece, then the largest pieces with room for a name.
     const tags = !flat ? [] : moved.map((f) => {
       const text = String(pieceText(f)), xs = boxCorners(f).map((p) => at(p)[0]), w = text.length * 11 * px * 0.56;
-      return { id: f.id, text, c: at([f.x, f.y]), w, h: 12 * px, fits: Math.max(...xs) - Math.min(...xs) > Math.min(w, 40 * px), area: f.width * f.depth };
+      return { id: f.id, text, c: at([f.x, f.y]), w, h: 14 * px, poly: boxCorners(f), fits: Math.max(...xs) - Math.min(...xs) > Math.min(w, 40 * px), area: f.width * f.depth };
     });
+    const one = oneNamePerSpot(tags.map((t) => ({ id: t.id, poly: t.poly, area: t.area, force: t.id === piece })), (a, b) => polysOverlap(a, b, 50));
     const spots = placeLabels([
-      ...rooms.map((r) => ({ id: r.id, x: r.c[0], y: r.c[1] + r.size * 0.6, w: r.w, h: r.h, priority: 2e12, force: true })),
-      ...tags.filter((t) => t.fits || t.id === piece).map((t) => ({ id: t.id, x: t.c[0], y: t.c[1], w: t.w, h: t.h, priority: t.area, force: t.id === piece })),
+      ...rooms.map((r) => ({ id: r.id, x: r.c[0], y: r.c[1] + r.size * 0.3, w: r.w, h: r.h, priority: 2e12, force: true })),
+      ...tags.filter((t) => one.has(t.id) && (t.fits || t.id === piece)).map((t) => ({ id: t.id, x: t.c[0], y: t.c[1], w: t.w, h: t.h, priority: t.area, force: t.id === piece })),
     ]);
     const names = [
       ...tags.filter((t) => spots.has(t.id)).map((t) => svg`<text class="ui-floorplan__label ui-floorplan__label--sub" x=${spots.get(t.id)[0]} y=${spots.get(t.id)[1]} font-size=${11 * px} dominant-baseline="middle">${t.text}</text>`),
@@ -156,6 +180,7 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
     const picked = cam.dims && !tape.on ? moved.find((f) => f.id === piece) : null;
     const marks = [
       picked ? clearanceMarks({ piece: picked, pieces: moved, walls: plan.walls, at, px }) : nothing,
+      ghost ? ghostMarks({ ghost, plan, pieces: furniture, doorHeight: heights?.door, at }) : nothing,
       tape.on && flat ? tapeMarks({ points: tape.points, at, px, total: t.total }) : nothing,
     ];
     return html`<svg class="ui-floorplan__svg" ${sty(wallVars(cam))} viewBox=${box.map(Math.round).join(" ")} preserveAspectRatio="xMidYMid meet" role="img" aria-label=${t.view}>${floors}${lines}${shapes}${names}${marks}</svg>`;
@@ -169,8 +194,9 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
   };
   // Keys and buttons act only on a piece that is drawn.
   const pickedPiece = () => (cam.items ? visiblePieces(cam, data?.furniture ?? []).find((f) => f.id === data.piece) : undefined);
-  const zoomSelected = () => { const f = pickedPiece(); if (f) set(zoomToPiece(cam, f, focused(data.plan).bounds)); };
-  const views = { preset: (name) => set(preset(cam, name)), home: () => set(goHome(cam)), saveHome: () => set(saveHome(cam)), zoomSelected, showAll: () => set(showAll(cam)), measure };
+  const zoomSelected = () => { const f = pickedPiece(); if (f) glide.to(zoomToPiece(cam, f, focused(data.plan).bounds)); };
+  const look = (view) => glide.to({ ...cam, ...view, mode: "3d", zoom: 1, panX: 0, panY: 0 });
+  const views = { preset: (name) => (PRESETS[name] ? glide.to(preset(cam, name)) : undefined), home: () => glide.to(goHome(cam)), saveHome: () => set(saveHome(cam)), zoomSelected, showAll: () => set(showAll(cam)), measure };
   function act(action) {
     const id = data.piece;
     if (action === "hide") { set(hidePiece(cam, id)); onAction("deselect", id); }
@@ -180,12 +206,16 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
   function render() {
     if (!data?.plan) return;
     if (tape.on && cam.mode !== "2d") tape = { on: false, points: [] };
+    clearTimeout(settle);
+    drawn = { ...cam };
     const piece = onAction && !tape.on ? pickedPiece() : null;
     draw(html`${toolbar({ t, cam, fullHeight: data.heights?.wall ?? HEIGHTS.wall, rooms: data.plan.rooms.map((r) => ({ id: r.id, name: roomText(r)[0] })), set: (changes) => set({ ...cam, ...(typeof changes === "function" ? changes(cam) : changes) }), key: keys, fullscreen, views, measuring: tape.on, selected: !!pickedPiece() })}
       <div class="ui-floorplan__stage" @keydown=${onKey}>
         <div class="ui-floorplan__view ${tape.on ? "is-measuring" : ""}" tabindex="0" role="group" aria-label=${t.view} @pointerdown=${onDown} @contextmenu=${(e) => e.preventDefault()}>${scene()}</div>
+        ${cam.mode === "3d" ? viewCube({ t, cam, look }) : nothing}
         ${piece ? selectBar({ t, name: pieceText(piece), only: cam.only === piece.id, act }) : nothing}
       </div>`, el);
+    el.querySelector("svg.ui-floorplan__svg")?.setAttribute("viewBox", viewBox(focused(data.plan).bounds, cam).map(Math.round).join(" "));
     if (piece) placeBar(el.querySelector(".ui-floorplan__stage"), piece.id);
   }
 
@@ -208,12 +238,20 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
       tape = e.key === "Backspace" ? { on: true, points: tape.points.slice(0, -1) } : { on: false, points: [] };
       return set(cam);
     }
+    glide.stop();
+    const on = e.target.getAttribute?.("data-piece");
+    if (on && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); return onFurniture(on); }
+    if (data.ghost && onPlace) {
+      const step = nudge(data.ghost, e.key, e.shiftKey);
+      if (step) { e.preventDefault(); return onPlace(step.x, step.y); }
+      if (e.key === "Escape" && onAction) { e.preventDefault(); return onAction("deselect", null); }
+    }
     if (e.key === "m" || e.key === "M") { e.preventDefault(); return measure(); }
     if ((e.key === "f" || e.key === "F") && pickedPiece()) { e.preventDefault(); return zoomSelected(); }
     const picked = pickedPiece();
     const action = onAction && picked && selectKey(e.key);
     if (action) { e.preventDefault(); return onAction(action, picked.id); }
-    const to = onMove && picked && nudge(picked, e.key, e.shiftKey);
+    const to = onMove && picked && cam.mode === "2d" && nudge(picked, e.key, e.shiftKey);
     if (to) { e.preventDefault(); onMove(picked.id, to.x, to.y); return; }
     const next = keyCamera(cam, e.key, e.shiftKey);
     if (next) { e.preventDefault(); set(next); }
@@ -225,7 +263,9 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
     const view = e.currentTarget, hit = e.target.closest?.("[data-room], [data-piece]");
     const sx = e.clientX, sy = e.clientY, from = cam, pan = cam.mode === "2d" || e.shiftKey || e.button !== 0;
     const box = viewBox(focused(data.plan).bounds, cam), unit = Math.max(box[2] / Math.max(300, view.clientWidth), box[3] / Math.max(300, view.clientHeight));
-    let moved = false;
+    glide.stop();
+    let moved = false, speed = { yaw: 0, pitch: 0 }, last = [sx, sy, performance.now()];
+    const placing = onPlace && data.ghost && !tape.on && cam.mode === "2d" && e.button === 0 && !e.shiftKey;
     const grabbed = onMove && !tape.on && cam.mode === "2d" && e.button === 0 && !e.shiftKey && data.furniture?.find((f) => f.id === hit?.getAttribute("data-piece"));
     const obstacles = grabbed ? [...data.plan.walls.map(boundsOf), ...data.furniture.filter((f) => f.id !== grabbed.id && isMounted(f) === isMounted(grabbed)).map((f) => boundsOf(boxCorners(f)))] : [];
     view.focus({ preventScroll: true });
@@ -234,6 +274,9 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
       const dx = m.clientX - sx, dy = m.clientY - sy;
       moved ||= Math.hypot(dx, dy) > 4;
       if (!moved) return;
+      if (placing) return place(m);
+      speed = { yaw: (m.clientX - last[0]) * 0.4, pitch: -(m.clientY - last[1]) * 0.3 };
+      last = [m.clientX, m.clientY, performance.now()];
       // Screen y points down, plan y up; positions snap to 10 mm.
       if (grabbed) {
         const to = { ...grabbed, x: grabbed.x + dx * unit, y: grabbed.y - dy * unit };
@@ -253,9 +296,13 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
       for (const [type, fn] of bound) view.removeEventListener(type, fn);
       const drop = dragged;
       dragged = null;
-      if (moving) { moving = false; set(cam); }
+      if (moving) {
+        moving = false; set(cam);
+        if (!pan && u.type === "pointerup" && performance.now() - last[2] < 80) glide.coast(speed);
+      }
       if (drop) return u.type === "pointerup" ? onMove(drop.id, drop.x, drop.y) : set(cam);
       if (moved || u.type !== "pointerup") return;
+      if (placing) return place(u);
       if (tape.on) return u.button === 0 ? addPoint(u) : undefined;
       if (!hit) return;
       if (hit.getAttribute("data-piece")) onFurniture(hit.getAttribute("data-piece"));
@@ -264,19 +311,34 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
     const bound = [["pointermove", move], ["pointerup", up], ["pointercancel", up], ["lostpointercapture", up]];
     for (const [type, fn] of bound) view.addEventListener(type, fn);
   }
+  /** The plan point under the pointer (2D). */
+  function pointAt(e) {
+    const m = /** @type {SVGSVGElement | null} */ (el.querySelector("svg.ui-floorplan__svg"))?.getScreenCTM?.();
+    if (!m) return null;
+    const [x0, y0, x1, y1] = focused(data.plan).bounds;
+    return { at: [(e.clientX - m.e) / m.a + (x0 + x1) / 2, (y0 + y1) / 2 - (e.clientY - m.f) / m.d], unit: 1 / m.a };
+  }
+  /** Puts the ghost under the pointer; it sticks to walls and pieces unless Alt is held. */
+  function place(e) {
+    const p = pointAt(e), ghost = ghostPiece(data.ghost);
+    if (!p || !ghost) return;
+    const to = { ...ghost, x: p.at[0], y: p.at[1] };
+    const obstacles = [...data.plan.walls.map(boundsOf), ...(data.furniture ?? []).filter((f) => isMounted(f) === isMounted(to)).map((f) => boundsOf(boxCorners(f)))];
+    const [dx, dy] = e.altKey ? [0, 0] : snapShift(boundsOf(boxCorners(to)), obstacles);
+    onPlace(dx ? Math.round(to.x + dx) : Math.round(to.x / 10) * 10, dy ? Math.round(to.y + dy) : Math.round(to.y / 10) * 10);
+  }
   /** A click while measuring: the point under the pointer, stuck to a corner or edge near it. */
   function addPoint(e) {
-    const m = /** @type {SVGSVGElement | null} */ (el.querySelector("svg.ui-floorplan__svg"))?.getScreenCTM?.();
-    if (!m) return;
-    const [x0, y0, x1, y1] = focused(data.plan).bounds;
-    const at = [(e.clientX - m.e) / m.a + (x0 + x1) / 2, (y0 + y1) / 2 - (e.clientY - m.f) / m.d];
+    const p = pointAt(e);
+    if (!p) return;
     const solid = [...data.plan.walls, ...(cam.items ? visiblePieces(cam, data.furniture ?? []).map(boxCorners) : [])];
-    tape = { on: true, points: [...tape.points, snapPoint(at, edgesOf(solid), 12 / m.a).point].slice(-30) };
+    tape = { on: true, points: [...tape.points, snapPoint(p.at, edgesOf(solid), 12 * p.unit).point].slice(-30) };
     set(cam);
   }
   el.addEventListener("wheel", (e) => {
     if (!(/** @type {Element} */ (e.target)).closest(".ui-floorplan__view")) return;
     e.preventDefault();
+    glide.stop();
     zoomAt(e);
   }, { passive: false });
   el.addEventListener("dblclick", (e) => {
@@ -291,9 +353,9 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
     show([x, y], zoom = 2) {
       if (!data?.plan) return;
       const [x0, y0, x1, y1] = data.plan.bounds;
-      if (cam.mode === "2d") return set({ ...cam, focus: [], zoom, panX: x - (x0 + x1) / 2, panY: (y0 + y1) / 2 - y });
+      if (cam.mode === "2d") return glide.to({ ...cam, focus: [], zoom, panX: x - (x0 + x1) / 2, panY: (y0 + y1) / 2 - y });
       const [panX, panY] = projector({ yaw: cam.yaw, pitch: cam.pitch, centre: [(x0 + x1) / 2, (y0 + y1) / 2] })(x, y, 0);
-      set({ ...cam, focus: [], zoom, panX, panY: panY + 400 / zoom });
+      glide.to({ ...cam, focus: [], zoom, panX, panY: panY + 400 / zoom });
     },
     update(next) { data = next; render(); },
   };

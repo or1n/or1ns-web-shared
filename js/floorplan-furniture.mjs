@@ -27,8 +27,18 @@ export function boxCorners(piece) {
   return [at(-w, -d), at(w, -d), at(w, d), at(-w, d)];
 }
 
-/** The prisms of one piece; an upright cylinder is a 12-sided prism. */
+const CACHE_MAX = 2000, cache = new Map();
+/** The prisms of one piece, kept until a field that shapes it changes; an upright cylinder is a 12-sided prism. */
 export function solidsOfPiece(piece) {
+  const key = ["id", "x", "y", "z", "width", "depth", "height", "rotation", "kind", "material"].map((k) => piece[k]).join("|");
+  let found = cache.get(key);
+  if (!found) {
+    if (cache.size >= CACHE_MAX) cache.clear();
+    cache.set(key, (found = buildSolids(piece)));
+  }
+  return found;
+}
+function buildSolids(piece) {
   const p = withDefaults(piece), at = placer(p);
   return partsOf(p).map((part) => {
     const { x, y, z, w, d, h } = part;

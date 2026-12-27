@@ -6,6 +6,7 @@
 //                  columns: { groups: [{ label: "Dec", values: [10, 5] }], series: ["In", "Out"] },
 //                  table: { head: ["Item", "Amount"], rows: [["Bread", "€ 2,00"]], foot: ["Total", "€ 2,00"], num: [1] }, note: "..." }],
 //     footer: "..." });
+// A section may hold drawing: { label, shapes: [{ kind: "area" | "item", points: [[x, y]], text? }] } (a floor plan, y up).
 // Options: calloutFirst puts the callout above the figures; a section with pageBreak: true starts a new page; a table row { group: "Name", value: "€ 2,00" } is a sub-heading that
 // stays with the row after it; a cell may be { text, tone: "good"|"bad", sub: "small second line" }. Pages are numbered by the CSS.
 // Everything is text: nothing from the data is ever read as HTML.
@@ -36,6 +37,29 @@ const columnsView = ({ groups, series }) => html`<svg class="ui-report__columns"
 
 const barsView = (bars) => { const widths = reportWidths(bars); return bars.map((b, i) => html`<div class="ui-report__bar"><span>${b.label}</span><span class="ui-report__track"><span class="ui-report__fill" ${sty(`width:${widths[i]}%`)}></span></span><b>${b.text}</b></div>`); };
 
+/** Polygons of a top-down drawing ([x, y], y up) placed in a `width` wide box, y down, each with its label point. Pure. */
+export function drawingLayout(shapes, { width = 700, pad = 6, maxHeight = 900 } = {}) {
+  const all = shapes.flatMap((s) => s.points);
+  if (!all.length) return { width, height: 0, shapes: [] };
+  const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+  const left = Math.min(...xs), top = Math.max(...ys), w = Math.max(...xs) - left || 1, h = top - Math.min(...ys) || 1;
+  const k = Math.min((width - 2 * pad) / w, (maxHeight - 2 * pad) / h);
+  return {
+    width, height: Math.round(h * k + 2 * pad),
+    shapes: shapes.map((s) => {
+      const pts = s.points.map(([x, y]) => [Math.round(((x - left) * k + pad) * 10) / 10, Math.round(((top - y) * k + pad) * 10) / 10]);
+      const mid = [0, 1].map((i) => pts.reduce((a, p) => a + p[i], 0) / pts.length);
+      // an area is named along its top edge, so the names of the items in it stay readable
+      return { ...s, points: pts.join(" "), at: s.kind === "item" ? mid : [mid[0], Math.min(...pts.map((p) => p[1])) + 14] };
+    }),
+  };
+}
+
+const drawingView = ({ label, shapes }) => { const d = drawingLayout(shapes); return html`<svg class="ui-report__drawing" viewBox="0 0 ${d.width} ${d.height}" role="img" aria-label=${label}>
+    ${d.shapes.map((s) => svg`<polygon class=${s.kind === "item" ? "item" : "area"} points=${s.points}></polygon>`)}
+    ${d.shapes.filter((s) => s.text).map((s) => svg`<text class=${s.kind === "item" ? "item" : "area"} x=${s.at[0]} y=${s.at[1]} text-anchor="middle">${s.text}</text>`)}
+  </svg>`; };
+
 /** A table cell as { text, tone, sub }; plain strings and numbers pass through. Pure. */
 export const cellOf = (c) => (c && typeof c === "object" && "text" in c ? c : { text: c });
 
@@ -53,7 +77,7 @@ export function reportView(r) {
     ${r.stats?.length ? html`<div class="ui-report__stats">${r.stats.map((s) => html`<div class=${"ui-report__stat" + (s.tone ? ` ui-report__stat--${s.tone}` : "")}><span>${s.label}</span><b>${s.value}</b></div>`)}</div>` : nothing}
     ${!r.calloutFirst && r.callout ? html`<div class="ui-report__callout">${r.callout}</div>` : nothing}
     <div class="ui-report__grid">${(r.sections || []).map((s) => html`<section class=${"ui-report__section" + (s.full || s.pageBreak ? " ui-report__section--full" : "") + (s.pageBreak ? " ui-report__section--break" : "")}><h2>${s.title}</h2>
-      ${s.columns ? columnsView(s.columns) : nothing}${s.bars ? barsView(s.bars) : nothing}${s.table ? tableView(s.table) : nothing}${s.note ? html`<p class="ui-report__note">${s.note}</p>` : nothing}</section>`)}</div>
+      ${s.drawing ? drawingView(s.drawing) : nothing}${s.columns ? columnsView(s.columns) : nothing}${s.bars ? barsView(s.bars) : nothing}${s.table ? tableView(s.table) : nothing}${s.note ? html`<p class="ui-report__note">${s.note}</p>` : nothing}</section>`)}</div>
     ${r.footer ? html`<footer class="ui-report__foot">${r.footer}</footer>` : nothing}`;
 }
 

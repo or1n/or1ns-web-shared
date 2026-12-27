@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1026 376" width="1026" height="376" role="img" aria-label="Settings and the tray menu drive a server runner and file watcher, which run the Node server that the browser pages call and that reads the suite data" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<title>Tray program: full stack</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa7b4"/></marker></defs>
+<rect width="1026" height="376" rx="14" fill="#0d1117"/>
+<text x="30" y="36" fill="#f0f6fc" font-size="19" font-weight="700">Tray program: full stack</text>
+<text x="30" y="58" fill="#8b949e" font-size="13">One C# app supervises the Node server of each suite; pages in the browser talk to that server</text>
+<path d="M209 166L298.3 166L298.3 156L312.3 156" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M209 280L298.3 280L298.3 166L312.3 166" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M398.3 242L398.3 204" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M484.3 161L498.3 161L498.3 166L562.9 166" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M484.3 171L498.3 171L498.3 280L562.9 280" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M714.9 161L728.9 161L728.9 166L836.7 166" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M714.9 171L728.9 171L728.9 280L836.7 280" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="30" y="128" width="179" height="76" rx="8" fill="#161b22" stroke="#f778ba" stroke-width="1.6"/>
+<text x="42" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">Settings</text>
+<text x="42" y="173" fill="#8b949e" font-size="12">config.json</text>
+<text x="42" y="189" fill="#8b949e" font-size="12">shared/apps.json ports</text>
+<rect x="30" y="242" width="179" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="42" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">Tray menu</text>
+<text x="42" y="287" fill="#8b949e" font-size="12">WinUI 3 + H.NotifyIcon</text>
+<text x="42" y="303" fill="#8b949e" font-size="12">start, stop, open, logs</text>
+<rect x="312.28" y="128" width="172" height="76" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
+<text x="324.28" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">Server runner</text>
+<text x="324.28" y="173" fill="#8b949e" font-size="12">5 s watchdog, back-off</text>
+<text x="324.28" y="189" fill="#8b949e" font-size="12">kill-on-close job</text>
+<rect x="312.28" y="242" width="172" height="76" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
+<text x="324.28" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">File watcher</text>
+<text x="324.28" y="287" fill="#8b949e" font-size="12">server code changes</text>
+<text x="324.28" y="303" fill="#8b949e" font-size="12">coalesced restarts</text>
+<rect x="562.92" y="128" width="152" height="76" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/>
+<text x="574.92" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">Suite server</text>
+<text x="574.92" y="173" fill="#8b949e" font-size="12">back end: node:http</text>
+<text x="574.92" y="189" fill="#8b949e" font-size="12">one port per suite</text>
+<rect x="562.92" y="242" width="152" height="76" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/>
+<text x="574.92" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">Logs</text>
+<text x="574.92" y="287" fill="#8b949e" font-size="12">one file per server</text>
+<text x="574.92" y="303" fill="#8b949e" font-size="12">rotated at 5 MB</text>
+<rect x="836.68" y="128" width="159" height="76" rx="8" fill="#161b22" stroke="#3fb950" stroke-width="1.6"/>
+<text x="848.68" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">Browser pages</text>
+<text x="848.68" y="173" fill="#8b949e" font-size="12">front end: lit-html</text>
+<text x="848.68" y="189" fill="#8b949e" font-size="12">opened from the menu</text>
+<rect x="836.68" y="242" width="159" height="76" rx="8" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/>
+<text x="848.68" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">Suite data</text>
+<text x="848.68" y="287" fill="#8b949e" font-size="12">SQLite or JSON</text>
+<text x="848.68" y="303" fill="#8b949e" font-size="12">on this PC</text>
+<rect data-role="label" x="233" y="157" width="41" height="16" rx="4" fill="#0d1117"/><text x="254" y="169" text-anchor="middle" fill="#c9d1d9" font-size="11">suite</text>
+<rect data-role="label" x="269" y="214" width="60" height="16" rx="4" fill="#0d1117"/><text x="298" y="226" text-anchor="middle" fill="#c9d1d9" font-size="11">commands</text>
+<rect data-role="label" x="372" y="214" width="54" height="16" rx="4" fill="#0d1117"/><text x="398" y="226" text-anchor="middle" fill="#c9d1d9" font-size="11">restart</text>
+<rect data-role="label" x="513" y="157" width="35" height="16" rx="4" fill="#0d1117"/><text x="531" y="169" text-anchor="middle" fill="#c9d1d9" font-size="11">node</text>
+<rect data-role="label" x="765" y="157" width="35" height="16" rx="4" fill="#0d1117"/><text x="783" y="169" text-anchor="middle" fill="#c9d1d9" font-size="11">HTTP</text>
+<rect data-role="label" x="744" y="271" width="78" height="16" rx="4" fill="#0d1117"/><text x="783" y="283" text-anchor="middle" fill="#c9d1d9" font-size="11">read, write</text>
+<rect x="30" y="337" width="14" height="12" rx="3" fill="#161b22" stroke="#f778ba" stroke-width="1.6"/><text x="50" y="348" fill="#8b949e" font-size="11">Input or source</text>
+<rect x="162.4" y="337" width="14" height="12" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/><text x="182.4" y="348" fill="#8b949e" font-size="11">Part of the app</text>
+<rect x="294.8" y="337" width="14" height="12" rx="3" fill="#161b22" stroke="#a371f7" stroke-width="1.6"/><text x="314.8" y="348" fill="#8b949e" font-size="11">Code that does the work</text>
+<rect x="476.48" y="337" width="14" height="12" rx="3" fill="#161b22" stroke="#f0883e" stroke-width="1.6"/><text x="496.48" y="348" fill="#8b949e" font-size="11">Stored data</text>
+<rect x="584.24" y="337" width="14" height="12" rx="3" fill="#161b22" stroke="#3fb950" stroke-width="1.6"/><text x="604.24" y="348" fill="#8b949e" font-size="11">Output or consumer</text>
+</svg>

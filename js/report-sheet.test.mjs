@@ -28,3 +28,12 @@ test("the printed report keeps page margins and page numbers", () => {
   assert.match(css, /ui-report__margin-bottom \{ height: \d+mm; \}/);
   assert.match(css, /counter\(page\)/);
 });
+
+test("a drawing is scaled into the box with y turned down", async () => {
+  const { drawingLayout } = await import("./report-sheet.mjs");
+  const d = drawingLayout([{ points: [[0, 0], [100, 0], [100, 50], [0, 50]] }], { width: 212, pad: 6 });
+  assert.equal(d.height, 112);
+  assert.equal(d.shapes[0].points, "6,106 206,106 206,6 6,6");
+  assert.deepEqual(d.shapes[0].at, [106, 20]);
+  assert.equal(drawingLayout([]).height, 0);
+});
