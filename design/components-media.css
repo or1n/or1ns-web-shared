@@ -30,6 +30,8 @@
 /* --all: show every choice and let the page scroll */
 .ui-pick-grid.ui-pick-grid--all { max-height: none; overflow: visible; }
 .ui-pick { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-2); border: var(--border-w) solid var(--border); background: transparent; color: inherit; cursor: pointer; text-align: center; }
+.ui-pick-grid.ui-pick-grid--wide { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.ui-pick > canvas { max-width: 100%; height: auto; image-rendering: pixelated; }
 .ui-pick:hover { border-color: var(--accent); }
 .ui-pick[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .ui-pick__img { width: 2.5rem; height: 2.5rem; object-fit: contain; image-rendering: pixelated; }
