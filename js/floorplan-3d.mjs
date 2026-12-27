@@ -1,6 +1,8 @@
 // The maths of the floor plan viewer: the solids of a plan (walls, lintels, sills, glass, doors, furniture), a small orthographic
 // camera (yaw and pitch) and the painter's order of the solids. Pure: no DOM. Millimetres, z up.
-// A solid is a vertical prism { poly: [[x, y], ...] (convex), z0, z1, kind, id }.
+// A solid is a vertical prism { poly: [[x, y], ...] (convex), z0, z1, kind, id, color? }. Furniture: floorplan-furniture.mjs.
+import { solidsOfPiece } from "./floorplan-furniture.mjs";
+export { boxCorners } from "./floorplan-furniture.mjs";
 
 export const HEIGHTS = { wall: 2600, door: 2300, sill: 900, head: 2300 };
 export const DOOR_STATES = ["open", "closed", "removed"];
@@ -18,12 +20,6 @@ export function closedLine(d) {
   if (!d.rect) return [d.hinge, d.closed];
   const [x0, y0, x1, y1] = d.rect;
   return Math.abs(d.closed[0] - d.hinge[0]) >= Math.abs(d.closed[1] - d.hinge[1]) ? [[x0, (y0 + y1) / 2], [x1, (y0 + y1) / 2]] : [[(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1]];
-}
-
-/** Corners of a furniture box: x, y is its centre, width along x before the rotation (degrees, counter-clockwise). */
-export function boxCorners({ x, y, width, depth, rotation = 0 }) {
-  const a = (rotation * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
-  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [x + (i * width * c - j * depth * s) / 2, y + (i * width * s + j * depth * c) / 2]);
 }
 
 /** @param {any} plan @param {Partial<typeof HEIGHTS>} [heights] @param {any[]} [furniture] */
@@ -47,7 +43,7 @@ export function solidsOf(plan, heights = {}, furniture = []) {
     add(boxPoly(w.rect), head, top, "wall", `${w.id}-head`);
     add(slab(flat ? [x0, (y0 + y1) / 2] : [(x0 + x1) / 2, y0], flat ? [x1, (y0 + y1) / 2] : [(x0 + x1) / 2, y1], LEAF), low, head, "glass", w.id);
   }
-  for (const f of furniture) add(boxCorners(f), 0, f.height, "furniture", f.id);
+  for (const f of furniture) out.push(...solidsOfPiece(f).filter((s) => s.z1 > s.z0));
   return out;
 }
 
@@ -93,21 +89,39 @@ export function paintOrder(solids, project) {
     return { s, poly: s.poly, normals: normals(s.poly), depth: pts.reduce((t, p) => t + p[2], 0) / pts.length, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], after: [], waits: 0, done: false };
   });
   const v = project.toViewer;
-  for (let i = 0; i < items.length; i++) {
-    for (let j = i + 1; j < items.length; j++) {
-      const a = items[i], b = items[j];
-      if (a.box[2] < b.box[0] || b.box[2] < a.box[0] || a.box[3] < b.box[1] || b.box[3] < a.box[1]) continue;
+  // Only pictures that overlap matter, so the solids are swept from left to right on the screen.
+  const across = [...items].sort((a, b) => a.box[0] - b.box[0]);
+  for (let i = 0; i < across.length; i++) {
+    for (let j = i + 1; j < across.length && across[j].box[0] <= across[i].box[2]; j++) {
+      const a = across[i], b = across[j];
+      if (a.box[3] < b.box[1] || b.box[3] < a.box[1]) continue;
       let o = separated(a, b, v);
-      if (!o) o = a.s.z1 <= b.s.z0 ? -1 : b.s.z1 <= a.s.z0 ? 1 : a.depth <= b.depth ? -1 : 1;
+      if (!o) o = a.s.z1 <= b.s.z0 + 1 ? -1 : b.s.z1 <= a.s.z0 + 1 ? 1 : a.depth <= b.depth ? -1 : 1;
       const [first, second] = o < 0 ? [a, b] : [b, a];
       first.after.push(second); second.waits++;
     }
   }
-  const far = [...items].sort((a, b) => a.depth - b.depth), out = [];
+  const far = [...items].sort((a, b) => a.depth - b.depth), out = [], ready = [];
+  far.forEach((x, i) => { x.rank = i; });
+  // A min-heap on rank: the farthest solid that waits for nothing is drawn next.
+  const push = (x) => { let i = ready.push(x) - 1; while (i > 0) { const p = (i - 1) >> 1; if (ready[p].rank <= x.rank) break; ready[i] = ready[p]; i = p; } ready[i] = x; };
+  const pop = () => {
+    const top = ready[0], last = ready.pop();
+    if (ready.length) {
+      let i = 0;
+      for (let c = 1; c < ready.length; c = i * 2 + 1) { if (c + 1 < ready.length && ready[c + 1].rank < ready[c].rank) c++; if (ready[c].rank >= last.rank) break; ready[i] = ready[c]; i = c; }
+      ready[i] = last;
+    }
+    return top;
+  };
+  for (const x of far) if (!x.waits) push(x);
+  let stuck = 0;
   while (out.length < items.length) {
-    const next = far.find((x) => !x.done && x.waits <= 0) ?? far.find((x) => !x.done);
+    let next = ready.length ? pop() : null;
+    if (!next) { while (far[stuck].done) stuck++; next = far[stuck]; }
+    if (next.done) continue;
     next.done = true; out.push(next.s);
-    for (const n of next.after) n.waits--;
+    for (const n of next.after) if (!--n.waits && !n.done) push(n);
   }
   return out;
 }

@@ -18,6 +18,12 @@
 .ui-floorplan__face--door { --c: color-mix(in srgb, var(--ms-gold) 70%, var(--panel)); }
 .ui-floorplan__face--furniture { --c: color-mix(in srgb, var(--accent) 55%, var(--panel)); cursor: pointer; }
 .ui-floorplan__face--furniture.is-picked { --c: var(--accent); stroke: var(--fg); stroke-width: 1.5; }
+/* Furniture takes its material colour (--c set on the shape). */
+.ui-floorplan__face--material.ui-floorplan__face--top { fill: var(--c); }
+.ui-floorplan__face--material.ui-floorplan__face--light { fill: color-mix(in srgb, var(--c) 84%, var(--bg)); }
+.ui-floorplan__face--material.ui-floorplan__face--dark { fill: color-mix(in srgb, var(--c) 66%, var(--bg)); }
+.ui-floorplan__face--material.is-picked { stroke: var(--accent); stroke-width: 2.5; }
+.ui-floorplan__face.is-mounted { fill-opacity: .35; stroke: var(--fg); stroke-width: 1; stroke-dasharray: 5 3; }
 .ui-floorplan__face--glass { --c: var(--info, var(--accent)); fill-opacity: .25; stroke: var(--info, var(--accent)); }
 .ui-floorplan__face--top { fill: color-mix(in srgb, var(--c) 80%, var(--fg)); }
 .ui-floorplan__face--light { fill: var(--c); }

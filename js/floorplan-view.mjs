@@ -1,10 +1,12 @@
 // The floor plan viewer: a plan in 2D, or in 3D with extruded walls that you turn (drag), tilt (drag up and down) and zoom (wheel).
 // Keyboard: arrows turn and tilt (2D: move), Shift+arrows move, + and - zoom, T top view, 0 reset. Needs design/components-floorplan.css.
+// With onMove(id, x, y) furniture is dragged in 2D, and arrow keys move the picked piece there (10 mm, Shift 100 mm).
 //   const viewer = createFloorPlanViewer({ labels, roomText, onRoom: (id) => ..., onFurniture: (id) => ... });
 //   html`${viewer.el}`;                       // a real element: it keeps the camera while the page redraws around it
 //   viewer.update({ plan, heights, furniture, room, piece });
-import { html, svg, draw } from "./view.mjs";
+import { html, svg, draw, sty, nothing } from "./view.mjs";
 import { solidsOf, paintOrder, facesOf, projector } from "./floorplan-3d.mjs";
+import { boxCorners, isMounted, pieceColor, nudge } from "./floorplan-furniture.mjs";
 
 export const START = { mode: "2d", yaw: -30, pitch: 50, zoom: 1, panX: 0, panY: 0, fixtures: true, low: false };
 const LABELS = { flat: "2D", solid: "3D", zoomIn: "Zoom in", zoomOut: "Zoom out", top: "Top view", reset: "Reset view", fixtures: "Fittings", low: "Low walls", view: "Floor plan" };
@@ -36,9 +38,9 @@ export function viewBox(bounds, cam) {
   return [cam.panX - w / 2, cam.panY - h / 2 - (cam.mode === "2d" ? 0 : 400 / cam.zoom), w, h];
 }
 
-export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, `${r.area} m²`], onRoom = (_id) => {}, onFurniture = (_id) => {}, camera = {} } = {}) {
+export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, `${r.area} m²`], onRoom = (_id) => {}, onFurniture = (_id) => {}, onMove = null, camera = {} } = {}) {
   const t = { ...LABELS, ...labels };
-  let cam = { ...START, ...camera }, data = null, pending = 0, width = 800, height = 600;
+  let cam = { ...START, ...camera }, data = null, dragged = null, pending = 0, width = 800, height = 600;
   const el = document.createElement("div");
   el.className = "ui-floorplan";
   const set = (next) => { cam = next; if (!pending) pending = requestAnimationFrame(() => { pending = 0; render(); }); };
@@ -80,14 +82,17 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
         ...solids.filter((s) => s.kind === "wall" && s.z0 === 0 && !/-(sill|head|lintel)$/.test(s.id)).map((s) => svg`<polygon class="ui-floorplan__face ui-floorplan__face--light" points=${pts(s.poly.map((p) => at(p)))}></polygon>`),
         ...plan.windows.flatMap((w) => w.lines.map((l) => line("ui-floorplan__line--window", l[0], l[1]))),
         ...solids.filter((s) => s.kind === "door").map((s) => svg`<polygon class="ui-floorplan__face ui-floorplan__face--door ui-floorplan__face--light" points=${pts(s.poly.map((p) => at(p)))}></polygon>`),
-        ...furniture.map((f) => {
-          const s = solids.find((x) => x.id === f.id), c = at([f.x, f.y]);
-          return svg`<polygon class="ui-floorplan__face ui-floorplan__face--furniture ui-floorplan__face--light ${f.id === piece ? "is-picked" : ""}" data-piece=${f.id} points=${pts(s.poly.map((p) => at(p)))}><title>${f.name}</title></polygon>
-            <text class="ui-floorplan__label ui-floorplan__label--sub" x=${c[0]} y=${c[1]} font-size=${11 * px} dominant-baseline="middle">${f.name}</text>`;
+        // Low pieces first, so what stands or hangs higher lies on top.
+        ...furniture.map((f) => (f.id === dragged?.id ? { ...f, ...dragged } : f)).sort((a, b) => (a.z ?? 0) - (b.z ?? 0)).map((f) => {
+          const corners = boxCorners(f).map((p) => at(p)), c = at([f.x, f.y]);
+          const xs = corners.map((p) => p[0]);
+          return svg`<polygon class="ui-floorplan__face ui-floorplan__face--furniture ui-floorplan__face--material ui-floorplan__face--light ${isMounted(f) ? "is-mounted" : ""} ${f.id === piece ? "is-picked" : ""}" ${sty(`--c:${pieceColor(f)}`)} data-piece=${f.id} points=${pts(corners)}><title>${f.name}</title></polygon>
+            <line class="ui-floorplan__line" x1=${corners[0][0]} y1=${corners[0][1]} x2=${corners[1][0]} y2=${corners[1][1]}></line>
+            ${f.id === piece || Math.max(...xs) - Math.min(...xs) > 40 * px ? svg`<text class="ui-floorplan__label ui-floorplan__label--sub" x=${c[0]} y=${c[1]} font-size=${11 * px} dominant-baseline="middle">${f.name}</text>` : nothing}`;
         }),
       ];
     } else {
-      shapes = paintOrder(solids, project).map((s) => facesOf(s, project).map((face) => svg`<polygon class="ui-floorplan__face ui-floorplan__face--${s.kind} ui-floorplan__face--${face.tone} ${s.id === piece ? "is-picked" : ""}" data-piece=${s.kind === "furniture" ? s.id : ""} points=${pts(face.points)}></polygon>`));
+      shapes = paintOrder(solids, project).map((s) => facesOf(s, project).map((face) => svg`<polygon class="ui-floorplan__face ui-floorplan__face--${s.kind} ${s.color ? "ui-floorplan__face--material" : ""} ui-floorplan__face--${face.tone} ${s.id === piece ? "is-picked" : ""}" ${sty(s.color ? `--c:${s.color}` : "")} data-piece=${s.kind === "furniture" ? s.id : ""} points=${pts(face.points)}></polygon>`));
     }
     const names = plan.rooms.map((r) => {
       const c = at(mean(r.poly)), [main, sub] = roomText(r);
@@ -118,6 +123,9 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
 
   function onKey(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const picked = onMove && cam.mode === "2d" && data.furniture?.find((f) => f.id === data.piece);
+    const to = picked && nudge(picked, e.key, e.shiftKey);
+    if (to) { e.preventDefault(); onMove(picked.id, to.x, to.y); return; }
     const next = keyCamera(cam, e.key, e.shiftKey);
     if (next) { e.preventDefault(); set(next); }
   }
@@ -127,16 +135,22 @@ export function createFloorPlanViewer({ labels = {}, roomText = (r) => [r.name, 
     const sx = e.clientX, sy = e.clientY, from = cam, pan = cam.mode === "2d" || e.shiftKey || e.button === 1;
     const box = viewBox(data.plan.bounds, cam), unit = Math.max(box[2] / Math.max(300, view.clientWidth), box[3] / Math.max(300, view.clientHeight));
     let moved = false;
+    const grabbed = onMove && cam.mode === "2d" && e.button === 0 && !e.shiftKey && data.furniture?.find((f) => f.id === hit?.getAttribute("data-piece"));
     view.focus({ preventScroll: true });
     view.setPointerCapture(e.pointerId);
     const move = (m) => {
       const dx = m.clientX - sx, dy = m.clientY - sy;
       moved ||= Math.hypot(dx, dy) > 4;
       if (!moved) return;
+      // Screen y points down, plan y up; positions snap to 10 mm.
+      if (grabbed) { dragged = { id: grabbed.id, x: Math.round((grabbed.x + dx * unit) / 10) * 10, y: Math.round((grabbed.y - dy * unit) / 10) * 10 }; return set(cam); }
       set(pan ? { ...from, panX: from.panX - dx * unit, panY: from.panY - dy * unit } : { ...from, yaw: from.yaw + dx * 0.4, pitch: clamp(from.pitch - dy * 0.3, 0, 80) });
     };
     const up = (u) => {
       for (const [type, fn] of bound) view.removeEventListener(type, fn);
+      const drop = dragged;
+      dragged = null;
+      if (drop) return u.type === "pointerup" ? onMove(drop.id, drop.x, drop.y) : set(cam);
       if (moved || u.type !== "pointerup" || !hit) return;
       if (hit.getAttribute("data-piece")) onFurniture(hit.getAttribute("data-piece"));
       else if (hit.getAttribute("data-room")) onRoom(hit.getAttribute("data-room"));
