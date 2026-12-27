@@ -13,10 +13,12 @@ export const TOOLBAR_LABELS = {
   doors: "Doors", doorsShow: "On", doorsGlass: "See-through", doorsOff: "Off", show: "Show", fittings: "Fittings", furniture: "Furniture",
   zoomIn: "Zoom in", zoomOut: "Zoom out", top: "Top view", reset: "Reset view", fullscreen: "Full screen",
   rooms: "Rooms", allRooms: "All rooms", view: "Floor plan",
+  front: "Front view", iso: "Corner view", home: "Home view", saveHome: "Save as home view", zoomSelected: "Zoom to selection (F)",
+  dims: "Sizes", measure: "Measure (M)", total: "Total", openDoors: "Open all doors", showAll: "Show all pieces",
 };
 
-/** @param {{ t: typeof TOOLBAR_LABELS, cam: any, rooms: { id: string, name: string }[], fullHeight: number, set: (changes: any | ((cam: any) => any)) => void, key: (k: string) => void, fullscreen: () => void }} o */
-export function toolbar({ t, cam, rooms, fullHeight, set, key, fullscreen }) {
+/** @param {{ views: any, measuring: boolean, selected: boolean, t: typeof TOOLBAR_LABELS, cam: any, rooms: { id: string, name: string }[], fullHeight: number, set: (changes: any | ((cam: any) => any)) => void, key: (k: string) => void, fullscreen: () => void }} o */
+export function toolbar({ t, cam, rooms, fullHeight, set, key, fullscreen, views, measuring, selected }) {
   const choice = (label, value, pairs, on) => segmented({ label, value, onChange: on, options: pairs.map(([v, text]) => ({ value: v, text, title: `${label}: ${text}` })) });
   const toggle = (text, on, click) => html`<button class="btn btn--sm" type="button" aria-pressed=${String(on)} @click=${click}>${text}</button>`;
   const action = (label, click, text = label) => html`<button class="btn btn--sm" type="button" title=${label} aria-label=${label} @click=${click}>${text}</button>`;
@@ -25,9 +27,14 @@ export function toolbar({ t, cam, rooms, fullHeight, set, key, fullscreen }) {
       ${choice(t.walls, cam.walls, [["solid", t.wallsSolid], ["cut", t.wallsCut], ["glass", t.wallsGlass], ["off", t.wallsOff]], (walls) => set({ walls }))}
       ${cam.walls === "off" ? "" : wallPanel(t, cam, fullHeight, set, choice)}
       ${choice(t.doors, cam.doors, [["show", t.doorsShow], ["glass", t.doorsGlass], ["off", t.doorsOff]], (doors) => set({ doors }))}
+      <div class="ui-floorplan__group">${toggle(t.openDoors, cam.openDoors, () => set({ openDoors: !cam.openDoors }))}</div>
       <div class="ui-segfield"><span class="ui-segfield__label">${t.show}</span><div class="ui-floorplan__group">
-        ${toggle(t.furniture, cam.items, () => set({ items: !cam.items }))}${toggle(t.fittings, cam.fixtures, () => set({ fixtures: !cam.fixtures }))}</div></div>
-      <div class="ui-floorplan__group ui-floorplan__group--end">${action(t.zoomOut, () => key("-"), "−")}${action(t.zoomIn, () => key("+"), "+")}${action(t.top, () => key("T"))}${action(t.reset, () => key("0"))}${action(t.fullscreen, fullscreen, "⛶")}</div>
+        ${toggle(t.furniture, cam.items, () => set({ items: !cam.items }))}${toggle(t.fittings, cam.fixtures, () => set({ fixtures: !cam.fixtures }))}
+        ${toggle(t.dims, cam.dims, () => set({ dims: !cam.dims }))}</div></div>
+      <div class="ui-floorplan__group">${toggle(t.measure, measuring, views.measure)}
+        ${cam.hidden?.length || cam.only ? action(t.showAll, views.showAll) : ""}</div>
+      <div class="ui-floorplan__group ui-floorplan__group--end">${action(t.zoomOut, () => key("-"), "−")}${action(t.zoomIn, () => key("+"), "+")}${action(t.top, () => views.preset("top"))}${action(t.front, () => views.preset("front"))}${action(t.iso, () => views.preset("iso"))}
+        ${action(t.home, views.home)}${action(t.saveHome, views.saveHome)}${selected ? action(t.zoomSelected, views.zoomSelected) : ""}${action(t.reset, () => key("0"))}${action(t.fullscreen, fullscreen, "⛶")}</div>
     </div>
     <div class="ui-floorplan__rooms" role="group" aria-label=${t.rooms}>
       ${toggle(t.allRooms, !cam.focus.length, () => set({ focus: [], zoom: 1, panX: 0, panY: 0 }))}

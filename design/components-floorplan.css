@@ -55,3 +55,16 @@
 .ui-floorplan__panel { position: absolute; z-index: 5; inset-block-start: calc(100% + .35rem); inset-inline-start: 0; display: grid; gap: var(--space-3, .75rem); inline-size: max-content; min-inline-size: 17rem; max-inline-size: 90vw; padding: var(--space-3, .75rem); background: var(--panel); border: 1px solid var(--line, color-mix(in srgb, var(--fg) 20%, transparent)); border-radius: var(--radius, .5rem); box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / .25); }
 .ui-floorplan__face--wall.is-ghost { fill-opacity: var(--fp-wall-opacity, .2); }
 .ui-floorplan__edge--wall { stroke: var(--fp-wall-edge, color-mix(in srgb, var(--fg) 45%, transparent)); stroke-width: var(--fp-wall-line, 1); stroke-dasharray: var(--fp-wall-dash, none); vector-effect: non-scaling-stroke; }
+
+/* clearance lines and tape measure */
+.ui-floorplan__marks { pointer-events: none; }
+.ui-floorplan__ruler { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 3; }
+.ui-floorplan__ruler--tape { stroke: var(--fg); stroke-dasharray: none; stroke-width: 2; }
+.ui-floorplan__point { fill: var(--accent); stroke: var(--fg); stroke-width: 1; }
+.ui-floorplan__dim--total { font-weight: 700; }
+.ui-floorplan__view.is-measuring { cursor: crosshair; }
+
+/* the bar on the picked piece */
+.ui-floorplan__stage { position: relative; min-width: 0; }
+.ui-floorplan__select { position: absolute; z-index: 4; display: flex; gap: .25rem; max-inline-size: calc(100% - 8px); flex-wrap: wrap; width: max-content; padding: .25rem; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius, .5rem); box-shadow: 0 .25rem .75rem rgb(0 0 0 / .25); }
+.ui-floorplan__select .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
