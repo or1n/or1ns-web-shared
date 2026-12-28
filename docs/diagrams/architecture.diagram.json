@@ -55,7 +55,7 @@
       "nodes": [
         {
           "id": "n4",
-          "title": "MSClassic hub :8770",
+          "title": "MSClassic hub (local)",
           "role": "component",
           "row": 0,
           "lines": [
@@ -65,7 +65,7 @@
         },
         {
           "id": "n5",
-          "title": "Personal suite :8780",
+          "title": "Personal suite (local)",
           "role": "component",
           "row": 1,
           "lines": [
@@ -75,7 +75,7 @@
         },
         {
           "id": "n6",
-          "title": "Monoframe :8790",
+          "title": "Monoframe (local)",
           "role": "component",
           "row": 2,
           "lines": [

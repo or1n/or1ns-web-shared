@@ -1,10 +1,12 @@
 // The one place that says where the MSClassic hub is, for every page of every suite.
 // Order: a <meta name="hub-origin" content="https://hub.example"> on the page (a domain or reverse proxy later), else the hub's own
-// port on this page's machine name (127.0.0.1, localhost, *.localhost or a NAS name). The port must equal shared/apps.json suites.msclassic.port;
-// shared/js/hub-origin.test.mjs checks that, so changing the port in apps.json fails the test until this is updated.
+// port on this page's machine name (127.0.0.1, localhost, *.localhost or a NAS name). The port comes from
+// suite-ports.mjs, which the server answers with the ports in use.
+import { SUITE_PORTS } from "./suite-ports.mjs";
+
 /** The first path part of every page the MSClassic suite (the hub's own port) serves; a page under one of them reaches the hub with a relative address on any port (a container maps 8770 to another host port). */
 export const HUB_PATHS = ["wiki", "maple-watch", "sin-builder", "scroll-lab", "nx-portfolio", "compass"];
-export const HUB_PORT = 8770;
+export const HUB_PORT = SUITE_PORTS.msclassic;
 
 /** @param {{ protocol: string, hostname: string, port: string } | undefined} loc @param {string} [override] */
 export function hubOrigin(loc, override = "") {

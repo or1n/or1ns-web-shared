@@ -29,15 +29,15 @@
 <text x="336.6" y="401" fill="#8b949e" font-size="12">C# / WinUI 3</text>
 <text x="336.6" y="417" fill="#8b949e" font-size="12">start, stop, watch servers</text>
 <rect x="640.72" y="128" width="260" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="652.72" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">MSClassic hub :8770</text>
+<text x="652.72" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">MSClassic hub (local)</text>
 <text x="652.72" y="173" fill="#8b949e" font-size="12">API + formulas/ maths</text>
 <text x="652.72" y="189" fill="#8b949e" font-size="12">node:sqlite database</text>
 <rect x="640.72" y="242" width="260" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="652.72" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">Personal suite :8780</text>
+<text x="652.72" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">Personal suite (local)</text>
 <text x="652.72" y="287" fill="#8b949e" font-size="12">planner, resume, invoices,</text>
 <text x="652.72" y="303" fill="#8b949e" font-size="12">splitter, inventories, money, files</text>
 <rect x="640.72" y="356" width="260" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
-<text x="652.72" y="379" fill="#f0f6fc" font-size="13.5" font-weight="700">Monoframe :8790</text>
+<text x="652.72" y="379" fill="#f0f6fc" font-size="13.5" font-weight="700">Monoframe (local)</text>
 <text x="652.72" y="401" fill="#8b949e" font-size="12">static bilingual site</text>
 <text x="652.72" y="417" fill="#8b949e" font-size="12">no API, no data</text>
 <rect x="979.36" y="128" width="233" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>

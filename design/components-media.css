@@ -81,3 +81,8 @@
 /* one line of choices scrolled sideways, so a long list never makes the page taller (shared/js/wheel-row.mjs) */
 .ui-pick-grid.ui-pick-grid--row { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 6.5rem; max-height: none; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
 .ui-pick-grid--row > .ui-pick { scroll-snap-align: start; align-content: start; }
+
+/* An existing PDF shown in the page (js/pdf-view.mjs). */
+.ui-pdf { display: grid; gap: var(--space-2); }
+.ui-pdf iframe { inline-size: 100%; block-size: clamp(28rem, 80vh, 70rem); border: var(--border-w) solid var(--border); background: var(--panel-2); }
+@media print { .ui-pdf { display: none; } }

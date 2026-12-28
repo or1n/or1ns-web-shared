@@ -20,12 +20,13 @@ public partial class App : Application
         var suite = argv.SkipWhile(a => a != "--suite").Skip(1).FirstOrDefault() ?? DefaultSuite;
         single = new Mutex(true, $"Local\\MSClassicTrayWinUI.{suite}", out var created);
         if (!created) { Exit(); return; }                        // already running: one icon per suite
+        DispatcherShutdownMode = Microsoft.UI.Xaml.DispatcherShutdownMode.OnExplicitShutdown;   // closing the port dialog must not end the tray
         try
         {
             var cfg = TrayConfig.Load(suite);
             // WinUI needs a window to live in; this one is never shown (Windows 11 Mica shows on the menu itself)
             anchor = new Window { Title = $"{cfg.Label} tray" };
-            host = new TrayHost(cfg, WinRT.Interop.WindowNative.GetWindowHandle(anchor));
+            host = new TrayHost(cfg, WinRT.Interop.WindowNative.GetWindowHandle(anchor), () => Restart(suite));
         }
         catch (Exception e)
         {
@@ -33,6 +34,14 @@ public partial class App : Application
             MessageBoxW(IntPtr.Zero, $"The {suite} tray could not start.\n\n{e.Message}", "Tray", 0x10);
             Exit();
         }
+    }
+
+    /// <summary>A new copy of this tray takes over; the one-per-suite mutex is let go first, or the copy would end at once.</summary>
+    void Restart(string suite)
+    {
+        host?.Dispose(); single?.Dispose();
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, "--suite " + suite) { WorkingDirectory = AppContext.BaseDirectory, UseShellExecute = false });
+        Exit();
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]

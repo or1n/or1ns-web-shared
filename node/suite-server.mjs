@@ -20,6 +20,7 @@ import { shield, watchDenials, deniedSummary, isHost, config as guardConfig } fr
 import { authFromConfig } from "./auth/index.mjs";
 import { createRouteTable } from "./route-table.mjs";
 import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES, requestId, cachedFile, sharedCacheControl, fingerprint } from "./http.mjs";
+import { sharedPortFile } from "./suites.mjs";
 import { createLog, errorData } from "./log.mjs";
 import { startLoopReport } from "./loop-report.mjs";
 import { tokenRefusal } from "./write-token.mjs";
@@ -159,6 +160,8 @@ export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [],
         return send(req, res, 200, out);
       }
       if (sharedFiles ? !sharedFiles(rel) : !isSharedAsset(rel) && rel !== "apps.json") return send(req, res, 403, "Forbidden", "text/plain; charset=utf-8");
+      const ported = sharedPortFile(rel);   // the owner's own ports, never cached
+      if (ported) { res.setHeader("Cache-Control", "no-store"); return send(req, res, 200, Buffer.from(ported), TYPES[extname(rel).toLowerCase()]); }
       try { const e = await cachedFile(join(SHARED, rel)); res.setHeader("Cache-Control", sharedCacheControl(rel, url.searchParams.get("v"), e)); return send(req, res, 200, e.body, TYPES[extname(rel).toLowerCase()] || "application/octet-stream", e); }
       catch { return send(req, res, 404, "Not found", "text/plain; charset=utf-8"); }
     }

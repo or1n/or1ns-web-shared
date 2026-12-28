@@ -17,9 +17,10 @@ public sealed class TrayHost : IDisposable
     sealed record DispatcherQueueWrapper(Microsoft.UI.Dispatching.DispatcherQueue Q);
 
     readonly IntPtr owner; MenuFlyout? menu; System.Threading.Timer? tick;
-    public TrayHost(TrayConfig cfg, IntPtr owner)
+    readonly Action restartTray; PortDialog? portDialog;
+    public TrayHost(TrayConfig cfg, IntPtr owner, Action restartTray)
     {
-        this.cfg = cfg; this.owner = owner;
+        this.cfg = cfg; this.owner = owner; this.restartTray = restartTray;
         logDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), $"{cfg.Label}Tray", "logs");
         ui2 = new DispatcherQueueWrapper(Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread());
         foreach (var s in cfg.Servers) { var r = new ServerRunner(s, cfg.Root, logDir); r.Changed += () => ui2.Q.TryEnqueue(Refresh); runners.Add(r); }
@@ -70,6 +71,7 @@ public sealed class TrayHost : IDisposable
         ToggleMenuFlyoutItem? auto = null;
         auto = new ToggleMenuFlyoutItem { Text = "Start with Windows", IsChecked = AutoStart, Command = new Cmd(() => { AutoStart = !AutoStart; if (auto != null) auto.IsChecked = AutoStart; }) };
         m.Items.Add(auto);
+        if (cfg.WebApps.Length > 0 && runners.Count > 0) m.Items.Add(Item($"Port: {runners[0].Port} (change...)", Symbol.Setting, ChangePort));
         m.Items.Add(Item("Open my data folder", Symbol.Folder, () => {
             // userdata sits next to web-apps: walk up from the settings folder until it is found
             var name = cfg.Suite == "personal" ? "PersonalSuite" : cfg.Suite == "monoframe" ? "Monoframe" : "MSClassicSuite";
@@ -80,6 +82,20 @@ public sealed class TrayHost : IDisposable
         m.Items.Add(new MenuFlyoutSeparator());
         m.Items.Add(Item("Quit", Symbol.Cancel, () => { Dispose(); Application.Current.Exit(); }));
         return m;
+    }
+
+    // Saving a new port ends this tray's servers (on the old port) and starts the tray again, which reads the new one.
+    void ChangePort()
+    {
+        if (portDialog != null) { portDialog.Activate(); return; }
+        portDialog = new PortDialog(cfg, runners[0].Port, IsDark(), port =>
+        {
+            Ports.Save(cfg.WebApps, cfg.Suite, port);
+            foreach (var r in runners) r.Stop();
+            restartTray();
+        });
+        portDialog.Closed += (_, _) => portDialog = null;
+        portDialog.Activate();
     }
 
     // Native popup menus follow the app's dark mode only when the process opts in (uxtheme SetPreferredAppMode, ordinal 135; FlushMenuThemes, 136).

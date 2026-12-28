@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { hubOrigin, onHub, HUB_PORT, HUB_PATHS } from "./hub-origin.mjs";
+import { SUITE_PORTS } from "./suite-ports.mjs";
 
 const cfg = JSON.parse(readFileSync(new URL("../apps.json", import.meta.url), "utf8"));
 assert.equal(HUB_PORT, cfg.suites.msclassic.port, "HUB_PORT must equal shared/apps.json suites.msclassic.port");
+assert.deepEqual(SUITE_PORTS, Object.fromEntries(Object.entries(cfg.suites).map(([n, s]) => [n, s.port])), "suite-ports.mjs must equal the ports in shared/apps.json");
 
 const hubPaths = [...new Set(cfg.apps.filter((a) => a.suite === "msclassic").map((a) => new URL(a.url).pathname.split("/")[1]))].sort();
 assert.deepEqual([...HUB_PATHS].sort(), hubPaths, "HUB_PATHS must equal the msclassic apps in shared/apps.json");

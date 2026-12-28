@@ -7,7 +7,7 @@
       "nodes": [
         {
           "id": "n1",
-          "title": "MSClassic :8770",
+          "title": "MSClassic (local)",
           "role": "component",
           "row": 1,
           "lines": [
@@ -39,7 +39,7 @@
         },
         {
           "id": "n2",
-          "title": "Personal :8780",
+          "title": "Personal (local)",
           "role": "component",
           "row": 1,
           "lines": [
@@ -62,7 +62,7 @@
       "nodes": [
         {
           "id": "n3",
-          "title": "Monoframe :8790",
+          "title": "Monoframe (local)",
           "role": "component",
           "row": 1,
           "lines": [

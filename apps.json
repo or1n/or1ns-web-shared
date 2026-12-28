@@ -135,6 +135,17 @@
       "header": "x-home-inventory-app"
     },
     {
+      "id": "maker",
+      "name": "Maker",
+      "title": "Maker",
+      "tagline": "Constructions and 3D print designs",
+      "url": "http://127.0.0.1:8780/maker/",
+      "port": 8780,
+      "glyph": "⚒",
+      "suite": "personal",
+      "header": "x-maker-app"
+    },
+    {
       "id": "monoframe",
       "name": "Monoframe",
       "title": "Monoframe",

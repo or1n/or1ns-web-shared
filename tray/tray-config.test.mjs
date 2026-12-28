@@ -2,9 +2,10 @@
 // watch every file its server imports, and never ignore one of them. The restart rules under test are the real C# (RestartRules.cs, compiled by pwsh).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync, statSync } from "node:fs";
+import { readFileSync, existsSync, statSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
-import { dirname, resolve, sep } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { suitePort } from "../node/suites.mjs";
 
@@ -98,4 +99,45 @@ test("tray restart rules (RestartRules.cs): only server code restarts, no import
     const got = paths.filter((_, j) => answers[i][j]);
     assert.deepEqual(got, [...server, ...c.imported.filter((f) => !/\.test\.m?js$/.test(f))], c.suite);
   });
+});
+
+// The user's own ports (Ports.cs, compiled by pwsh): the same file and rules as the Node side.
+const portsProbe = `
+$ErrorActionPreference = "Stop"
+$in = [Console]::In.ReadToEnd() | ConvertFrom-Json
+Add-Type -TypeDefinition ("#nullable enable" + [Environment]::NewLine + [IO.File]::ReadAllText($in.source))
+$env:SUITE_PORTS_FILE = $in.file
+$w = $in.webApps
+$read = { [MscTray.Ports]::Effective($w, "msclassic"); [MscTray.Ports]::Effective($w, "personal") }
+$out = [ordered]@{ missing = @(& $read) }
+[IO.File]::WriteAllText($in.file, '{"msclassic": 80, "personal": 8781, "other": 1}', [Text.UTF8Encoding]::new($true))
+$out.bom = @(& $read)
+[IO.File]::WriteAllText($in.file, '{broken')
+$out.broken = @(& $read)
+[MscTray.Ports]::Save($w, "personal", 8781)
+[MscTray.Ports]::Save($w, "msclassic", 8771)
+[MscTray.Ports]::Save($w, "msclassic", 8770)
+$out.saved = [IO.File]::ReadAllText($in.file) | ConvertFrom-Json
+$out.problems = @(foreach ($p in 1023, 65536, 8771.5, [double]::NaN, 8781, 8790, 8771) { $null -eq [MscTray.Ports]::Problem($w, "msclassic", $p) })
+$out | ConvertTo-Json -Depth 4 -Compress
+`;
+
+test("tray port override (Ports.cs): read, validate, save", { skip: noPwsh && "pwsh not installed" }, () => {
+  const tmp = mkdtempSync(join(tmpdir(), "tray-ports-"));
+  try {
+    const r = spawnSync("pwsh", ["-NoProfile", "-NonInteractive", "-Command", portsProbe], {
+      encoding: "utf8",
+      input: JSON.stringify({ source: fileURLToPath(new URL("Ports.cs", import.meta.url)), file: join(tmp, "ports.json"), webApps: fileURLToPath(new URL("../../", import.meta.url)) }),
+    });
+    assert.equal(r.status, 0, r.stderr);
+    const got = JSON.parse(r.stdout);
+    const def = [suitePort("msclassic"), suitePort("personal")];
+    assert.deepEqual(got.missing, def);
+    assert.deepEqual(got.bom, [def[0], 8781]);
+    assert.deepEqual(got.broken, def);
+    assert.deepEqual(got.saved, { personal: 8781 });
+    assert.deepEqual(got.problems, [false, false, false, false, false, false, true]);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });

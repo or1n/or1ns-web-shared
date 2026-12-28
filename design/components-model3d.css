@@ -1,0 +1,16 @@
+/* The 3D model viewer (js/model-viewer.mjs). Link with components-floorplan.css for the view cube. */
+.ui-model3d { display: grid; gap: var(--space-2); min-width: 0; }
+.ui-model3d__bar { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
+.ui-model3d__grow { flex: 1; }
+.ui-model3d__slide { display: flex; align-items: center; gap: var(--space-1); }
+.ui-model3d__time { flex: 1; min-width: 12rem; }
+.ui-model3d__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 18rem); gap: var(--space-2); }
+.ui-model3d__stage { position: relative; min-width: 0; border: var(--border-w) solid var(--border); background: var(--panel); }
+.ui-model3d__canvas { display: block; inline-size: 100%; block-size: clamp(22rem, 68vh, 60rem); cursor: grab; touch-action: none; }
+.ui-model3d__canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ui-model3d__parts { display: grid; align-content: start; gap: 2px; margin: 0; padding: var(--space-2); border: var(--border-w) solid var(--border); max-block-size: clamp(22rem, 68vh, 60rem); overflow: auto; }
+.ui-model3d__part { display: flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); }
+.ui-model3d__dot { inline-size: .8em; block-size: .8em; flex: none; background: var(--dot); border: var(--border-w) solid var(--border); }
+.ui-model3d__caption p { margin: var(--space-1) 0 0; white-space: pre-line; }
+@media (max-width: 900px) { .ui-model3d__body { grid-template-columns: minmax(0, 1fr); } }
+@media print { .ui-model3d { display: none; } }

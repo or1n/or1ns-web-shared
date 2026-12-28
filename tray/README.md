@@ -19,7 +19,10 @@ It starts and stops the suite's local servers, opens their pages in Chrome, rest
 Built with .NET 10, WinUI 3 and H.NotifyIcon; the menu is a native Windows popup menu (`NativeMenu.cs`).
 
 ## Supervision (one implementation for all three trays)
-`ServerRunner.cs` supervises each server. It is the same code for MSClassic (8770), Personal (8780) and Monoframe (8790); the port comes from `shared/apps.json` (config.json is only the fallback).
+`ServerRunner.cs` supervises each server. It is the same code for MSClassic, Personal and Monoframe; the port comes from your `ports.json`, else `shared/apps.json` (config.json is only the fallback).
+
+Default ports are in `shared/apps.json`. A different port can be set from the tray menu "Port: ... (change...)" and is saved as `ports.json` in the user data folder. The Chrome extension only reaches the hub on the default port unless its `manifest.json` entries are edited; other trays need a restart after a change.
+
 - The tray passes `PORT` to each server, and its node processes sit in a kill-on-close job, so they end with the tray.
 - A watchdog checks every 5 s. A wanted server (you did not press Stop) whose port is closed is started again; quick deaths wait 2, 4, 8, 16, then 30 s; a minute of uptime resets the wait.
 - A copy started by hand (port already open) is adopted and shown as "running (started elsewhere)"; when it ends the tray starts its own. Stop also ends such a node copy.

@@ -12,6 +12,8 @@ public sealed class TrayConfig
     public required string Suite { get; init; }
     public required string Label { get; init; }
     public required string Root { get; init; }
+    /// <summary>The web-apps folder (holds shared/apps.json); empty when not found.</summary>
+    public required string WebApps { get; init; }
     public required List<ServerDef> Servers { get; init; }
     public required List<PageDef> Pages { get; init; }
 
@@ -30,22 +32,19 @@ public sealed class TrayConfig
             servers.Add(new ServerDef(Str("id"), Str("name"), Str("folder"), string.IsNullOrEmpty(Str("script")) ? "server.mjs" : Str("script"), s.TryGetProperty("port", out var p) ? p.GetInt32() : 0, Str("open") is { Length: > 0 } o ? o : null, watch, List("restartIgnore"), List("clientOnly")));
             if (s.TryGetProperty("pages", out var pg)) foreach (var x in pg.EnumerateArray()) pages.Add(new PageDef(x.GetProperty("name").GetString() ?? "", x.GetProperty("url").GetString() ?? ""));
         }
-        // The suite's port comes from shared/apps.json (the one place the hub and the apps read it); config.json's port is only the fallback
-        var sp = SuitePort(root, suite);
+        // The suite's port: the user's ports.json, else shared/apps.json (the one place the hub and the apps read it); config.json's port is only the fallback
+        var webApps = FindWebApps(root);
+        var sp = webApps.Length > 0 ? Ports.Effective(webApps, suite) : 0;
         if (sp > 0) { for (var i = 0; i < servers.Count; i++) { var o = servers[i].Port; servers[i] = servers[i] with { Port = sp, Open = servers[i].Open?.Replace(":" + o + "/", ":" + sp + "/") }; pages = pages.Select(pg => new PageDef(pg.Name, pg.Url.Replace(":" + o + "/", ":" + sp + "/"))).ToList(); } }
         var label = doc.RootElement.TryGetProperty("label", out var l) ? l.GetString() ?? "" : "";
-        return new TrayConfig { Suite = suite, Label = label.Length > 0 ? label : suite == "personal" ? "Personal" : suite == "monoframe" ? "Monoframe" : "MSClassic", Root = root, Servers = servers, Pages = pages };
+        return new TrayConfig { Suite = suite, Label = label.Length > 0 ? label : suite == "personal" ? "Personal" : suite == "monoframe" ? "Monoframe" : "MSClassic", Root = root, WebApps = webApps, Servers = servers, Pages = pages };
     }
 
-    static int SuitePort(string root, string suite)
+    static string FindWebApps(string root)
     {
         for (var d = new DirectoryInfo(root); d != null; d = d.Parent)
-        {
-            var f = Path.Combine(d.FullName, "shared", "apps.json");
-            if (!File.Exists(f)) continue;
-            try { using var j = JsonDocument.Parse(File.ReadAllText(f)); return j.RootElement.GetProperty("suites").GetProperty(suite).GetProperty("port").GetInt32(); } catch { return 0; }
-        }
-        return 0;
+            if (File.Exists(Path.Combine(d.FullName, "shared", "apps.json"))) return d.FullName;
+        return "";
     }
 
     /// <summary>config-dir.txt next to the exe (written by publish.ps1), else env MSC_TRAY_CONFIG_DIR_&lt;SUITE&gt; (one per suite: a single
