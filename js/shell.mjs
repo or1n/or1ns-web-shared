@@ -25,7 +25,8 @@ import { watchGameStatus } from "./game-status.mjs";
 export { loading };
 import { hub, hubOnline, hubOverview, hubPrefs, hubSetPref as hubSetPrefRaw, extensionVersion } from "./hub.mjs";
 import { getPref, setPref, hasPref, applyPrefs } from "./suite-prefs.mjs";
-import { applySuiteSettings, detectSuite } from "./suite-settings.mjs";
+import { applySuiteSettings, detectSuite, suiteCss } from "./suite-settings.mjs";
+import { adoptCss } from "./css-sheet.mjs";
 // the personal apps keep their choices in their own (shared) origin, never in the MSClassic hub
 let personalSuite = false;
 const hubSetPref = (k, v) => (personalSuite ? undefined : hubSetPrefRaw(k, v));
@@ -90,7 +91,8 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
 
   // ---- header: apps as links with their own item icon, sections with icons, collapse button, maker button ----
   const here = (reg.apps || []).find((a) => a.id === appId);
-  document.documentElement.dataset.suite = here?.suite || "msclassic"; applyPrefs();   // re-read lang now the suite is known (English-only suites ignore a Dutch cookie)
+  const own = reg.suites?.[here?.suite || "msclassic"];
+  document.documentElement.dataset.suite = own?.look || here?.suite || "msclassic"; applyPrefs();   // re-read lang now the suite is known (English-only suites ignore a Dutch cookie)
   // the suite decides the section look (shell.css: MSClassic sections have the orange window header)
   const suiteLabel = reg.suites?.[here?.suite || "msclassic"]?.label || "MSClassic";
   const suiteApps = (reg.apps || []).filter((a) => (a.suite || "msclassic") === (here?.suite || "msclassic"));   // each suite lists only its own apps
@@ -166,7 +168,8 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   // the personal suite has no hub or extension: its status row holds the language switch and the storage button instead
   // every suite except MSClassic (Personal, Monoframe) works without the hub; only Personal has the Storage button
   const personal = !!here?.suite && here.suite !== "msclassic"; personalSuite = personal;
-  const storage = here?.suite === "personal";
+  const storage = here?.suite === "personal" || own?.look === "personal";
+  if (own?.colors) adoptCss(suiteCss(own.colors), document, window, "suite-colors");   // a suite that borrows another's look keeps its own colours
   if (personal) {
     const drawPersonal = () => { const nl = getPref("lang") === "nl"; render(html`<button type="button" class="btn btn--ghost btn--sm" data-lang-toggle title=${SHELL[nl ? "nl" : "en"].langNow} aria-label=${`${nl ? "NL EN" : "EN NL"}: ${SHELL[nl ? "nl" : "en"].langNow}`}><b>${nl ? "NL" : "EN"}</b> <span class="muted" aria-hidden="true">${nl ? "EN" : "NL"}</span></button>${storage ? html`<button type="button" class="btn btn--ghost btn--sm" data-storage title=${SHELL[nl ? "nl" : "en"].storageTip}>${SHELL[nl ? "nl" : "en"].storage}</button>` : nothing}`, dots); };
     drawPersonal(); addEventListener("suite:prefs", drawPersonal);

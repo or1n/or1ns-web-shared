@@ -9,7 +9,7 @@ import { dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { suitePort } from "../node/suites.mjs";
 
-const dirs = { msclassic: "../../msclassic/apps/tray", personal: "../../personal/tray", monoframe: "../../monoframe/tray" };
+const dirs = { msclassic: "../../msclassic/apps/tray", personal: "../../personal/tray", monoframe: "../../monoframe/tray", mono: "../../mono-backoffice/tray" };
 const suites = Object.entries(dirs).map(([suite, rel]) => {
   const dir = fileURLToPath(new URL(rel + "/", import.meta.url));
   const file = resolve(dir, "config.json");
@@ -27,7 +27,8 @@ const registry = JSON.parse(readFileSync(new URL("../apps.json", import.meta.url
 for (const { suite, cfg } of suites) {
   test(`tray menu lists every app of apps.json: ${suite}`, { skip: !cfg || !cfg.servers.some((s) => s.pages) }, () => {
     const pages = cfg.servers.flatMap((s) => s.pages || []).map((p) => new URL(p.url).pathname);
-    assert.deepEqual(registry.apps.filter((a) => a.suite === suite).map((a) => new URL(a.url).pathname).filter((p) => !pages.includes(p)), []);
+    const borrowed = registry.suites[suite]?.apps;   // a suite may show apps that live in another one
+    assert.deepEqual(registry.apps.filter((a) => (borrowed ? borrowed.includes(a.id) : a.suite === suite)).map((a) => new URL(a.url).pathname).filter((p) => !pages.includes(p)), []);
   });
 }
 
@@ -76,6 +77,7 @@ const client = {
   personal: ["C:/x/planner/js/app.mjs", "C:/x/resume/js/render.mjs", "C:/x/app-inventory/js/ui/a.mjs", "C:/x/home-inventory/js/room3d.mjs"],
   monoframe: ["C:/x/monoframe/js/site.mjs"],
 };
+client.mono = client.personal.filter((p) => !/resume|splitter|app-inventory|home-inventory|maker/.test(p));   // the apps the business suite runs
 const cases = suites.filter((x) => x.cfg).flatMap(({ suite, dir, cfg }) => cfg.servers.map((s) => ({
   suite, ignore: s.restartIgnore ?? null, extra: s.clientOnly ?? [],
   // a file that is its own watch entry restarts whatever the globs say (ServerRunner.OnFile), so the rules are not asked about it

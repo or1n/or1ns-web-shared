@@ -1,11 +1,12 @@
 // One JSON file of data per profile: "main" in the folder itself, others under profiles/<name>/. Versioned (versioned-json.mjs),
-// writes run one at a time, and the first change of a day keeps a dated copy of what was there (the newest `keep` copies stay).
+// writes run one at a time, and the first change of a day keeps a dated copy of what was there (backup.mjs).
 //   const store = createProfileStore({ dir, name: "maker", empty: () => ({ items: [] }) });
 //   await store.mutate("main", (data) => { data.items.push(x); });   // return { error } to save nothing
 import { existsSync, readdirSync } from "node:fs";
-import { mkdir, readdir, copyFile, rm, stat } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { readVersioned, writeVersioned } from "./versioned-json.mjs";
+import { backupDaily } from "./backup.mjs";
 
 export const PROFILE_RE = /^[a-z0-9][a-z0-9-]{0,30}$/;
 
@@ -14,7 +15,6 @@ export function createProfileStore({ dir, name, empty, schema = 1, migrations = 
   const base = (p) => (p === "main" ? dir : join(dir, "profiles", p));
   const file = (p) => join(base(p), `${name}.json`);
   const read = (p) => readVersioned(file(p), { schema, migrations, fallback: empty() });
-  const dated = new RegExp(`^${name}-\\d{4}-\\d{2}-\\d{2}\\.json$`);
   let queue = Promise.resolve();
   const serial = (fn) => { const r = queue.then(fn, fn); queue = r.catch(() => {}); return r; };
 
@@ -36,13 +36,7 @@ export function createProfileStore({ dir, name, empty, schema = 1, migrations = 
       const data = read(p);
       const out = await fn(data);
       if (out?.error) return out;
-      const backups = join(base(p), "backups");
-      await mkdir(backups, { recursive: true });
-      const copy = join(backups, `${name}-${new Date().toISOString().slice(0, 10)}.json`);
-      if (!(await stat(copy).catch(() => null)) && (await stat(file(p)).catch(() => null))) {
-        await copyFile(file(p), copy);
-        for (const old of (await readdir(backups)).filter((f) => dated.test(f)).sort().slice(0, -keep)) await rm(join(backups, old), { force: true });
-      }
+      backupDaily(file(p), { keep });
       await writeVersioned(file(p), data, schema);
       return out ?? {};
     }),

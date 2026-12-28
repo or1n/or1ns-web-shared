@@ -192,3 +192,5 @@ html:not([data-chart-dots="on"]) .chart .dots circle, html:not([data-chart-dots=
 .ui-lazy-status[hidden] { display: none; }
 /* Every summary is at least 24 px tall: a bare details/summary line is still a big enough click target (WCAG 2.5.8). */
 details > summary { min-block-size: 24px; }
+/* Plain saved text (a note) keeps the line breaks it was written with. */
+.ui-lines { white-space: pre-line; overflow-wrap: anywhere; }

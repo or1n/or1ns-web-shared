@@ -1,7 +1,7 @@
 // Shared file helpers for local web apps: atomic writes, JSON reads with a fallback, safe names and time stamps.
 import { readFile, open, rename, mkdir, unlink } from "node:fs/promises";
 import { copyFileSync, statSync } from "node:fs";
-import { dirname } from "node:path";
+import { basename, dirname } from "node:path";
 
 /** A safe file-name stem: lower-case letters, digits and dashes. */
 export const slug = (s, fallback = "item") => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || fallback;
@@ -32,9 +32,29 @@ export function keepCorrupt(file) {
   try { copyFileSync(file, `${file}.corrupt-${Math.round(statSync(file).mtimeMs)}`); } catch { /* unreadable: nothing to keep */ }
 }
 
-/** Reads a JSON file (a byte-order mark is fine), or returns the fallback when it is missing or broken (a broken one is kept aside). */
-export async function readJsonFile(file, fallback) {
+/** A file that is there but cannot be understood. It is left in place (with a copy kept aside), so nothing is saved over it. */
+export class DamagedFileError extends Error {
+  constructor(file) {
+    super(`${basename(file)} is damaged, so nothing is saved over it: restore it from the backups folder, or remove it`);
+    this.name = "DamagedFileError";
+    this.status = 500;
+    this.file = file;
+  }
+}
+
+/** Parses stored JSON (a byte-order mark is fine). A damaged file is kept aside and throws DamagedFileError. */
+export function parseStored(file, text) {
+  try { return JSON.parse(text.replace(/^\uFEFF/, "")); } catch { keepCorrupt(file); throw new DamagedFileError(file); }
+}
+
+/**
+ * Reads a JSON file. Only a missing file gives the fallback: a locked or unreadable one throws, and so does a damaged one, so a
+ * later save cannot write an empty list over it. `damaged: "fallback"` is for derived data that is rebuilt anyway (never for
+ * anything the person typed or imported).
+ * @param {string} file @param {any} fallback @param {{ damaged?: "throw" | "fallback" }} [o]
+ */
+export async function readJsonFile(file, fallback, { damaged = "throw" } = {}) {
   let text;
-  try { text = await readFile(file, "utf8"); } catch { return fallback; }
-  try { return JSON.parse(text.replace(/^﻿/, "")); } catch { keepCorrupt(file); return fallback; }
+  try { text = await readFile(file, "utf8"); } catch (e) { if (/** @type {any} */ (e).code === "ENOENT") return fallback; throw e; }
+  try { return parseStored(file, text); } catch (e) { if (damaged === "fallback") return fallback; throw e; }
 }

@@ -45,7 +45,7 @@ export function mountSuiteBar({ appId, header = null } = {}) {
   };
   draw();
   document.body.prepend(bar);
-  loadApps().then((reg) => { apps = reg.apps.filter((a) => a.suite === "personal"); draw(); });
+  loadApps().then((reg) => { const suite = reg.apps.find((a) => a.id === appId)?.suite || "personal"; apps = reg.apps.filter((a) => a.suite === suite); draw(); });
   bar.addEventListener("click", (e) => {
     if (/** @type {Element} */ (e.target).closest("[data-storage]")) storageDialog(header);
     else if (/** @type {Element} */ (e.target).closest("[data-theme-toggle]")) setPref("theme", getPref("theme") === "light" ? "dark" : "light");

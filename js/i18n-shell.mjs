@@ -10,7 +10,7 @@ export const SHELL = {
     pagePosition: "Page position", toTop: "Go to the top of the page", top: "↑ Top", toFooter: "Go to the footer (sources and links)", footer: "↓ Footer",
     toLight: "Switch to light mode", toDark: "Switch to dark mode", personalApps: "Personal apps", storage: "Storage", storageTip: "Where your data is saved",
     moreSettings: "More settings: theme, auto refresh", light: "Light", dark: "Dark", theme: "Theme", look: "Look", sharp: "Sharp", soft: "Soft",
-    personal: "Personal", planner: "Planner", resume: "Resume Builder", invoices: "Invoices", splitter: "Expense Splitter", finance: "Finance", bookkeeping: "Bookkeeping", documents: "Documents", tipDocuments: "Documents: Your private archive with search and cases", tipFinance: "Finance: Your bank export: income, spending and fixed costs", tipBookkeeping: "Bookkeeping: Invoices, purchases and your income tax figures",
+    personal: "Personal", planner: "Planner", resume: "Resume Builder", invoices: "Invoices", splitter: "Expense Splitter", finance: "Finance", bookkeeping: "Year overview", books: "Bookkeeping", documents: "Documents", tipDocuments: "Documents: Your private archive with search and cases", tipFinance: "Finance: Your bank export: income, spending and fixed costs", tipBookkeeping: "Year overview: Your income tax for one year", tipBooks: "Bookkeeping: Invoices, purchases, profit and KOR",
     themeTip: "Light or dark, the same in every app", langTip: "Language of the apps: English or Dutch", langNow: "Language: English (click for Dutch)",
     appInventory: "App Inventory", homeInventory: "Home Inventory", workshop: "Workshop", monoframe: "Monoframe", shape: "Shape", monoframeApps: "Monoframe apps", moreSettingsLabel: "More settings",
     dotsOnLines: "Dots on graph lines", dotsTip: "Off: graphs are drawn as plain lines (hovering still shows each value)",
@@ -25,7 +25,7 @@ export const SHELL = {
     pagePosition: "Plek op de pagina", toTop: "Naar boven", top: "↑ Boven", toFooter: "Naar de voettekst (bronnen en links)", footer: "↓ Voettekst",
     toLight: "Naar licht", toDark: "Naar donker", personalApps: "Persoonlijke apps", storage: "Opslag", storageTip: "Waar je gegevens staan",
     moreSettings: "Meer instellingen: thema, automatisch verversen", light: "Licht", dark: "Donker", theme: "Thema", look: "Uiterlijk", sharp: "Scherp", soft: "Rond",
-    personal: "Persoonlijk", planner: "Planner", resume: "Cv-bouwer", invoices: "Facturen", splitter: "Kosten delen", finance: "Financiën", bookkeeping: "Boekhouding", documents: "Documenten", tipDocuments: "Documenten: Je eigen archief met zoeken en dossiers", tipFinance: "Financiën: Je bankexport: inkomsten, uitgaven en vaste lasten", tipBookkeeping: "Boekhouding: Facturen, inkopen en je cijfers voor de aangifte",
+    personal: "Persoonlijk", planner: "Planner", resume: "Cv-bouwer", invoices: "Facturen", splitter: "Kosten delen", finance: "Financiën", bookkeeping: "Jaaroverzicht", books: "Boekhouding", documents: "Documenten", tipDocuments: "Documenten: Je eigen archief met zoeken en dossiers", tipFinance: "Financiën: Je bankexport: inkomsten, uitgaven en vaste lasten", tipBookkeeping: "Jaaroverzicht: Je inkomstenbelasting over een jaar", tipBooks: "Boekhouding: Facturen, inkopen, winst en KOR",
     themeTip: "Licht of donker, in elke app hetzelfde", langTip: "Taal van de apps: Engels of Nederlands", langNow: "Taal: Nederlands (klik voor Engels)",
     appInventory: "Appoverzicht", homeInventory: "Huisinventaris", workshop: "Werkplaats", monoframe: "Monoframe", shape: "Vorm", monoframeApps: "Monoframe-apps", moreSettingsLabel: "Meer instellingen",
     dotsOnLines: "Stippen op grafieklijnen", dotsTip: "Uit: grafieken zijn gewone lijnen (de waarde verschijnt nog steeds bij aanwijzen)",
@@ -37,7 +37,7 @@ export const SHELL = {
 /** An app of /shared/apps.json in the given language: { name, tagline }. Apps without words here keep their own. */
 export function appWords(app, lang) {
   const words = SHELL[lang === "nl" ? "nl" : "en"];
-  const key = String(app.id).replace(/-(\w)/g, (_, c) => c.toUpperCase());
+  const key = String(app.words ?? app.id).replace(/-(\w)/g, (_, c) => c.toUpperCase());
   const name = words[key], tip = words["tip" + key.charAt(0).toUpperCase() + key.slice(1)];
   return { name: name || app.name, tagline: name && tip ? tip.slice(tip.indexOf(": ") + 2) : app.tagline };
 }

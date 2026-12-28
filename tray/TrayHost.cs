@@ -74,11 +74,11 @@ public sealed class TrayHost : IDisposable
         if (cfg.WebApps.Length > 0 && runners.Count > 0) m.Items.Add(Item($"Port: {runners[0].Port} (change...)", Symbol.Setting, ChangePort));
         m.Items.Add(Item("Open my data folder", Symbol.Folder, () => {
             // userdata sits next to web-apps: walk up from the settings folder until it is found
-            var name = cfg.Suite == "personal" ? "PersonalSuite" : cfg.Suite == "monoframe" ? "Monoframe" : "MSClassicSuite";
+            var name = cfg.Suite == "personal" ? "PersonalSuite" : cfg.Suite is "monoframe" or "mono" ? "Monoframe" : "MSClassicSuite";
             var dir = new DirectoryInfo(cfg.Root); while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "userdata"))) dir = dir.Parent;
             var d = Path.Combine(dir?.FullName ?? cfg.Root, "userdata", name); Directory.CreateDirectory(d); Open(d); }));
         m.Items.Add(Item("Open logs folder", Symbol.Folder, () => { Directory.CreateDirectory(logDir); Open(logDir); }));
-        m.Items.Add(Item("Report bug", Symbol.Flag, () => Open("https://github.com/or1n/" + (cfg.Suite == "personal" ? "or1ns-web-personal-tray" : cfg.Suite == "monoframe" ? "or1ns-web-monoframe" : "or1ns-web-msclassic-tray") + "/issues/new?labels=bug")));
+        m.Items.Add(Item("Report bug", Symbol.Flag, () => Open("https://github.com/or1n/" + (cfg.Suite == "personal" ? "or1ns-web-personal-tray" : cfg.Suite == "monoframe" ? "or1ns-web-monoframe" : cfg.Suite == "mono" ? "or1ns-web-mono-backoffice" : "or1ns-web-msclassic-tray") + "/issues/new?labels=bug")));
         m.Items.Add(new MenuFlyoutSeparator());
         m.Items.Add(Item("Quit", Symbol.Cancel, () => { Dispose(); Application.Current.Exit(); }));
         return m;

@@ -8,6 +8,8 @@ public partial class App : Application
     const string DefaultSuite = "personal";   // PersonalTray.exe: only the personal apps
 #elif MONOFRAME_TRAY
     const string DefaultSuite = "monoframe";  // MonoframeTray.exe: only the Monoframe site
+#elif MONO_TRAY
+    const string DefaultSuite = "mono";       // MonoBackofficeTray.exe: only the private business apps
 #else
     const string DefaultSuite = "msclassic";  // MSClassicTray.exe: only the MSClassic apps
 #endif

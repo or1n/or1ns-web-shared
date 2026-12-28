@@ -4,7 +4,7 @@
 //   (migrations[n] turns version n data into version n + 1), and returns the data. A file without "schema" is version 0.
 // writeVersioned(file, data, schema): writes atomically (files.mjs writeAtomic), so a crash never leaves half a file.
 import { readFileSync } from "node:fs";
-import { writeAtomic, keepCorrupt } from "./files.mjs";
+import { writeAtomic, parseStored } from "./files.mjs";
 
 /** Pure: brings parsed file content up to `schema`. Returns { data, from, changed }. */
 export function upgrade(raw, schema, migrations = {}) {
@@ -21,10 +21,11 @@ export function upgrade(raw, schema, migrations = {}) {
   return { data, from, changed: from !== schema || !versioned };
 }
 
-export function readVersioned(file, { schema = 1, migrations = {}, fallback = {} } = {}) {
+// Only a missing file gives the fallback; an unreadable or damaged one throws (files.mjs), unless damaged is "fallback".
+export function readVersioned(file, { schema = 1, migrations = {}, fallback = {}, damaged = "throw" } = {}) {
   let text, raw;
-  try { text = readFileSync(file, "utf8"); } catch { return structuredClone(fallback); }
-  try { raw = JSON.parse(text); } catch { keepCorrupt(file); return structuredClone(fallback); }
+  try { text = readFileSync(file, "utf8"); } catch (e) { if (e.code === "ENOENT") return structuredClone(fallback); throw e; }
+  try { raw = parseStored(file, text); } catch (e) { if (damaged === "fallback") return structuredClone(fallback); throw e; }
   return upgrade(raw, schema, migrations).data ?? structuredClone(fallback);
 }
 

@@ -11,7 +11,7 @@ namespace MscTray;
 public static class Ports
 {
     public const int Min = 1024, Max = 65535;
-    public static readonly string[] Suites = { "msclassic", "personal", "monoframe" };
+    public static readonly string[] Suites = { "msclassic", "personal", "monoframe", "mono" };
 
     /// <summary>env SUITE_PORTS_FILE, else ports.json in the data root: env MSC_DATA_ROOT, else "local.root" of shared/storage.json,
     /// else the folder "userdata" next to the web-apps folder.</summary>

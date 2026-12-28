@@ -36,9 +36,13 @@ export function suitePort(name) {
 export function sharedPortFile(rel) {
   if (rel !== "apps.json" && rel !== "js/suite-ports.mjs") return null;
   const ports = Object.fromEntries(Object.keys(cfg.suites).map((n) => [n, suitePort(n)]));
-  if (Object.entries(ports).every(([n, p]) => p === defaultPort(n))) return null;   // defaults: the file on disk is right
+  // a suite that borrows apps (suites.<name>.apps) gets its own view of the registry: only those apps, as its own, on its own port
+  const own = process.env.SUITE_INSTANCE, borrowed = rel === "apps.json" ? cfg.suites[own]?.apps : null;
+  if (!borrowed && Object.entries(ports).every(([n, p]) => p === defaultPort(n))) return null;   // defaults: the file on disk is right
   if (rel !== "apps.json") return `export const SUITE_PORTS = ${JSON.stringify(ports)};\n`;
   const out = structuredClone(cfg);
+  if (borrowed) ports[own] = Number(process.env.SUITE_PORT) || ports[own];   // the port this process really listens on
+  if (borrowed) out.apps = borrowed.flatMap((id) => out.apps.filter((a) => a.id === id)).map((a) => ({ ...a, ...cfg.suites[own].own?.[a.id], name: cfg.suites[own].own?.[a.id]?.name ?? a.name, suite: own, title: `${cfg.suites[own].label} ${cfg.suites[own].own?.[a.id]?.name ?? a.name}`, url: a.url.replace(`:${a.port}/`, `:${ports[own]}/`), port: ports[own] }));
   for (const n of Object.keys(out.suites)) out.suites[n].port = ports[n];
   for (const a of out.apps) if (ports[a.suite]) { a.url = a.url.replace(`:${a.port}/`, `:${ports[a.suite]}/`); a.port = ports[a.suite]; }
   return JSON.stringify(out);

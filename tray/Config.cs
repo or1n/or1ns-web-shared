@@ -37,7 +37,7 @@ public sealed class TrayConfig
         var sp = webApps.Length > 0 ? Ports.Effective(webApps, suite) : 0;
         if (sp > 0) { for (var i = 0; i < servers.Count; i++) { var o = servers[i].Port; servers[i] = servers[i] with { Port = sp, Open = servers[i].Open?.Replace(":" + o + "/", ":" + sp + "/") }; pages = pages.Select(pg => new PageDef(pg.Name, pg.Url.Replace(":" + o + "/", ":" + sp + "/"))).ToList(); } }
         var label = doc.RootElement.TryGetProperty("label", out var l) ? l.GetString() ?? "" : "";
-        return new TrayConfig { Suite = suite, Label = label.Length > 0 ? label : suite == "personal" ? "Personal" : suite == "monoframe" ? "Monoframe" : "MSClassic", Root = root, WebApps = webApps, Servers = servers, Pages = pages };
+        return new TrayConfig { Suite = suite, Label = label.Length > 0 ? label : suite == "personal" ? "Personal" : suite == "monoframe" ? "Monoframe" : suite == "mono" ? "MONO Backoffice" : "MSClassic", Root = root, WebApps = webApps, Servers = servers, Pages = pages };
     }
 
     static string FindWebApps(string root)
@@ -52,7 +52,7 @@ public sealed class TrayConfig
     /// Every candidate must be THIS suite's folder (it ends in the suite's own path), so one suite can never load another's config.</summary>
     static string FindRoot(string suite)
     {
-        var rel = suite == "personal" ? Path.Combine("personal", "tray") : suite == "monoframe" ? Path.Combine("monoframe", "tray") : Path.Combine("msclassic", "apps", "tray");
+        var rel = suite == "personal" ? Path.Combine("personal", "tray") : suite == "monoframe" ? Path.Combine("monoframe", "tray") : suite == "mono" ? Path.Combine("mono-backoffice", "tray") : Path.Combine("msclassic", "apps", "tray");
         bool Mine(string? dir) => !string.IsNullOrEmpty(dir) && File.Exists(Path.Combine(dir, "config.json"))
             && Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar).EndsWith(Path.DirectorySeparatorChar + rel, StringComparison.OrdinalIgnoreCase);
         var note = Path.Combine(AppContext.BaseDirectory, "config-dir.txt");

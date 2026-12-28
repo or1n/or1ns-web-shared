@@ -19,3 +19,10 @@
 .ui-picker__option { display: block; width: 100%; padding: var(--space-1) var(--space-2); text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .ui-picker__option:hover, .ui-picker__option:focus-visible { background: color-mix(in srgb, var(--tone, var(--accent)) 18%, transparent); }
 .ui-picker__option[aria-pressed="true"] { background: color-mix(in srgb, var(--tone, var(--accent)) 30%, transparent); font-weight: 700; }
+/* Filters and sorting as buttons (js/choice-filter.mjs): label beside a wrapping row of .btn; rows line up under each other. */
+.ui-choice { display: grid; grid-template-columns: 8rem 1fr; gap: var(--space-2); align-items: start; }
+.ui-choice__label { color: var(--muted); font-size: var(--text-sm); font-weight: 700; padding-top: var(--space-1); }
+.ui-choice__list { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
+.ui-choice--inline { display: flex; flex-wrap: wrap; align-items: center; }
+.ui-choice--inline .ui-choice__label { padding-top: 0; }
+.ui-choice__count { color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
