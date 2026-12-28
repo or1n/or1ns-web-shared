@@ -26,7 +26,7 @@ export const SUITE_CONFIG = Object.freeze({
     defaultTheme: "system", defaultLang: "en", langs: ["en", "nl"],
     density: "comfortable", motion: "on", nav: null, widthMode: "default",
     colors: {
-      light: { accent: "#0c7a6d", accentInk: "#ffffff", background: "#eef1f4", surface: "#ffffff", text: "#1c232c", muted: "#5c6878", good: "#2f7a3b", warn: "#6b592f", bad: "#b53a2a" },
+      light: { accent: "#0c7a6d", accentInk: "#ffffff", background: "#eef1f4", surface: "#ffffff", text: "#1c232c", muted: "#5c6878", good: "#2a6d35", warn: "#6b592f", bad: "#b53a2a" },
       dark: { accent: "#5fd4c4", accentInk: "#06201c", background: "#12151a", surface: "#1d2229", text: "#e3e8ee", muted: "#95a0ae", good: "#7ee787", warn: "#e3b341", bad: "#ff8b82" },
     },
   },

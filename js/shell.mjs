@@ -165,7 +165,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   const personal = !!here?.suite && here.suite !== "msclassic"; personalSuite = personal;
   const storage = here?.suite === "personal";
   if (personal) {
-    const drawPersonal = () => { const nl = getPref("lang") === "nl"; render(html`<button type="button" class="btn btn--ghost btn--sm" data-lang-toggle title=${SHELL[nl ? "nl" : "en"].langNow} aria-label=${SHELL[nl ? "nl" : "en"].langNow}><b>${nl ? "NL" : "EN"}</b><span class="muted">${nl ? "EN" : "NL"}</span></button>${storage ? html`<button type="button" class="btn btn--ghost btn--sm" data-storage title=${SHELL[nl ? "nl" : "en"].storageTip}>${SHELL[nl ? "nl" : "en"].storage}</button>` : nothing}`, dots); };
+    const drawPersonal = () => { const nl = getPref("lang") === "nl"; render(html`<button type="button" class="btn btn--ghost btn--sm" data-lang-toggle title=${SHELL[nl ? "nl" : "en"].langNow} aria-label=${`${nl ? "NL EN" : "EN NL"}: ${SHELL[nl ? "nl" : "en"].langNow}`}><b>${nl ? "NL" : "EN"}</b> <span class="muted" aria-hidden="true">${nl ? "EN" : "NL"}</span></button>${storage ? html`<button type="button" class="btn btn--ghost btn--sm" data-storage title=${SHELL[nl ? "nl" : "en"].storageTip}>${SHELL[nl ? "nl" : "en"].storage}</button>` : nothing}`, dots); };
     drawPersonal(); addEventListener("suite:prefs", drawPersonal);
     dots.addEventListener("click", async (e) => {
       if (e.target.closest("[data-lang-toggle]")) setPref("lang", getPref("lang") === "nl" ? "en" : "nl");
