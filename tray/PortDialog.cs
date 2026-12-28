@@ -18,7 +18,7 @@ sealed class PortDialog : Window
     {
         Title = $"{cfg.Label} port";
         var fallback = Ports.Default(cfg.WebApps, cfg.Suite);
-        var box = new NumberBox { Header = $"Port (default {fallback})", Value = current, Minimum = Ports.Min, Maximum = Ports.Max, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
+        var box = new NumberBox { ValidationMode = NumberBoxValidationMode.Disabled, Header = $"Port (default {fallback})", Value = current, Minimum = Ports.Min, Maximum = Ports.Max, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
         var error = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(dark ? Color.FromArgb(255, 255, 153, 164) : Color.FromArgb(255, 196, 43, 28)) };
         var reset = new Button { Content = "Use default" };
         var ok = new Button { Content = "Save", Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
@@ -39,7 +39,7 @@ sealed class PortDialog : Window
         buttons.Children.Add(reset); buttons.Children.Add(ok); buttons.Children.Add(cancel);
         var stack = new StackPanel { Spacing = 12, Padding = new Thickness(20) };
         stack.Children.Add(box);
-        if (cfg.Suite == "msclassic") stack.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Text = "The Chrome extension only reaches the hub on port 8770, and MWatch and the other suites' trays need a restart." });
+        if (cfg.Suite == "msclassic") stack.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Text = "The Chrome extension follows once you open a hub page. MWatch and the other suites' trays need a restart." });
         stack.Children.Add(error); stack.Children.Add(buttons);
         Content = new Grid { RequestedTheme = dark ? ElementTheme.Dark : ElementTheme.Light, Background = new SolidColorBrush(dark ? Color.FromArgb(255, 32, 32, 32) : Color.FromArgb(255, 243, 243, 243)), Children = { stack } };
 
