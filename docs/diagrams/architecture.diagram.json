@@ -70,7 +70,7 @@
           "row": 1,
           "lines": [
             "planner, resume, invoices,",
-            "splitter, home and app inventory"
+            "splitter, inventories, money, files"
           ]
         },
         {
@@ -93,7 +93,7 @@
           "role": "component",
           "row": 0,
           "lines": [
-            "MV3, storage + alarms only",
+            "MV3, fixed hosts, no tab access",
             "reads declared fields"
           ]
         },

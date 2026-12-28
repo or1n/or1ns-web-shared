@@ -32,36 +32,29 @@ Apps keep only their own data and maths; there is no game logic here.
 ### Server parts
 - One suite server with a guard, a rate limit, the CSP and cross-site write checks.
 - Caching with fingerprinted links and brotli or gzip answers.
-- User data in AppData with an optional server copy, and versioned JSON files.
+- User data in a `userdata` folder outside the repository with an optional server copy, and versioned JSON files.
 - A shared C# tray program for the MSClassic, Personal and Monoframe trays.
 
-<details>
-<summary><b>Screenshots and component gallery</b></summary>
-<br>
+### Screenshots and component gallery
 
 Dark theme, menu on the left, 1440 x 900. Personal data is covered with black boxes.
-
-
-
 
 ### Loading screen
 The circle loader with percent, time left and what the server is doing.
 
-<img src="docs/screenshots/01-loader.png" width="352" alt="Loading screen">
+<img src="docs/screenshots/01-loader.png" width="198" alt="Loading screen">
 
 ### Buttons
-<img src="docs/screenshots/02-gallery-buttons.png" width="900" alt="Gallery: buttons">
+<img src="docs/screenshots/02-gallery-buttons.png" width="639" alt="Gallery: buttons">
 
 ### Window
-<img src="docs/screenshots/03-gallery-window.png" width="900" alt="Gallery: window">
+<img src="docs/screenshots/03-gallery-window.png" width="639" alt="Gallery: window">
 
 ### Controls
-<img src="docs/screenshots/04-gallery-controls.png" width="900" alt="Gallery: controls">
+<img src="docs/screenshots/04-gallery-controls.png" width="639" alt="Gallery: controls">
 
 ### Gauge
-<img src="docs/screenshots/05-gallery-gauge.png" width="900" alt="Gallery: gauge">
-
-</details>
+<img src="docs/screenshots/05-gallery-gauge.png" width="639" alt="Gallery: gauge">
 
 ## How it is built
 
@@ -77,9 +70,7 @@ The circle loader with percent, time left and what the server is doing.
 | **Safety** | Security headers and CSP, cross-site write check, rate limit with timed blocks |
 | **Quality** | `node scripts/check.mjs` from the suite: tests, types, lint, raw HTML, secrets |
 
-<details>
-<summary><b>What each part does, in detail</b></summary>
-<br>
+### What each part does, in detail
 
 - **Drawing: lit-html only.** All views go through `js/view.mjs` (`draw`, `fresh`). The CSP sets `require-trusted-types-for 'script'` with the policies `lit-html` and `app-worker`, so a raw `innerHTML` write throws; `tableView` (`js/table-view.mjs`) draws big tables in chunks with keyed rows.
 - **Loader overlay.** `js/loader.mjs` (`startLoad` -> `step`, `done`, `fail`) freezes and dims the page with a pixel bar and percentage; `js/load-math.mjs` works out percent and time left from the average of finished steps (tested); `js/hub-progress.mjs` (`withLoader`) runs hub requests in parallel and counts each as it finishes. It removes itself after 30 s at most.
@@ -91,31 +82,21 @@ The circle loader with percent, time left and what the server is doing.
 - **First paint.** `js/early-ui.js` is a plain script in `<head>`. It reads the layout cache (`localStorage["msc.ui.v1"]`) and the theme cookie and sets theme, shape, nav and collapsed state before the first render. The hub's saved settings stay the truth and refresh the cache after load.
 - **Suite server.** `node/suite-server.mjs` (`createSuite`) is the one server every suite runs. In order: `guard.mjs` (privacy headers, the CSP, robots, scraper refusal, a token-bucket rate limit for anyone but this PC with a timed block after repeated offences), the cross-site write check (`writeRefusal`: a POST, PUT or DELETE needs a local Origin), the write token for sensitive routes (`write-token.mjs`, a random file in the user data folder, for scripts that send no Origin), then `/__health`, `/api/log`, `/shared/`, the app by path prefix and a fallback. Every request is logged and an error becomes a logged 500, never a crash.
 - **Game-status banner.** `js/game-status.mjs` asks the hub whether the game files may be out of date (the game changed since the last extract, or sites listed names the files lack). It offers an extract, and a "Review the names" window to mark a name as not in the game, a different spelling or not an item (`/api/game/triage`, reversible). A "Not now" is remembered for six hours.
-- **Data on the server.** `node/userdir.mjs` keeps user data in AppData with an optional copy to a server folder; `node/versioned-json.mjs` writes JSON files with a schema number and migrations.
+- **Data on the server.** `node/userdir.mjs` keeps user data in a `userdata` folder next to the checkout (the root can be changed) with an optional copy to a server folder; `node/versioned-json.mjs` writes JSON files with a schema number and migrations.
 
-</details>
-
-<details>
-<summary><b>Folder layout</b></summary>
-<br>
+### Folder layout
 
 - `design/*.css`: tokens, layout, components, forms, themes, site kit; `design/cursors/`: the cursor frames and one sprite sheet.
 - `js/*.mjs`: browser parts (shell, tables, inputs, dialogs, charts, loader, hub client).
 - `node/*.mjs`: server parts, Node built-ins only. `vendor/lit-html` is copied in by `scripts/vendor-update.mjs`.
 - `tray/`: the C# tray program used by both the MSClassic, Personal and Monoframe trays.
 
-</details>
-
-<details>
-<summary><b>Game font, themes and CSP</b></summary>
-<br>
+### Game font, themes and CSP
 
 - `design/fonts/galmuri11-latin-400.woff2` and `-700.woff2` (about 5 KB each, Latin and digits) are Galmuri11 by Lee Minseo, licensed SIL OFL 1.1 (`design/fonts/OFL-Galmuri.txt`). It is a bitmap-style face in the spirit of the game's Dotum UI; no Nexon files are used. Switch: `setGameFont(true)` from `js/game-font.mjs` (preloads the bold file, sets `html[data-font="game"]`); it styles headings, table heads, badges and numbers only. Token: `--font-game`. System fonts stay the default. Font files are served with a one-year immutable cache.
 - CSP (single source `node/guard.mjs`): scripts, fonts, frames and workers are own-origin only; connections also allow maplestory.io; `object-src 'none'`; images only from `maplestory.io`, `cdn.meowdb.com`, `meowdb.com`, `cozy.markets`, `meso.watch`, `msclassicfashion.com`, `g.nexonstatic.com`. `style-src` is `'self'` only: no style attributes or `<style>` elements; use a class, `sty()` (view.mjs, sets the style through the CSSOM) or `adoptCss()` (css-sheet.mjs); there is no CSP report route yet.
 
 The shared library offers a style switch: `maple-pixel` (MapleStory sprites, MSClassic suite, MWatch, Chrome extension) or `standard` (flat, no pixel art: Personal and Monoframe, each with its own loading screen). See `design/maple/README.md`.
-
-</details>
 
 ## Quick start
 
