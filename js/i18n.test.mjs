@@ -52,3 +52,14 @@ test("ago(days) uses Intl.RelativeTimeFormat in the active language", async () =
   assert.equal(i.ago(100), "3 months ago");
   assert.equal(i.ago(0), "today");
 });
+
+test("every personal app has its name and tagline in both languages", async () => {
+  const { appWords } = await import("./i18n-shell.mjs");
+  const { readFileSync } = await import("node:fs");
+  const apps = JSON.parse(readFileSync(new URL("../apps.json", import.meta.url), "utf8")).apps.filter((a) => a.suite === "personal");
+  for (const a of apps) assert.deepEqual(appWords(a, "en"), { name: a.name, tagline: a.tagline }, a.id);
+  const nl = Object.fromEntries(apps.map((a) => [a.id, appWords(a, "nl").name]));
+  assert.equal(nl.invoices, "Facturen");
+  assert.equal(nl["home-inventory"], "Huisinventaris");
+  for (const a of apps) assert.notEqual(appWords(a, "nl").tagline, a.tagline, a.id);
+});

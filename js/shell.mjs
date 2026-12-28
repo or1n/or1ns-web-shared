@@ -8,7 +8,7 @@
 // An app that already starts its own theme or cursor passes theme: false / cursor: false so nothing starts twice.
 import "./central-store.mjs";   // first: saved settings come from the hub before anything reads them
 import { setUiPref } from "./ui-cookie.mjs";
-import { SHELL } from "./i18n-shell.mjs";
+import { SHELL, appWords } from "./i18n-shell.mjs";
 import "./server-log.mjs";
 import { html, svg, render, nothing } from "./view.mjs";      // errors on this page go to the suite log (/api/log)
 import { autoBento } from "./bento-layout.mjs";
@@ -114,7 +114,10 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   if (topbar && !topbar.querySelector(".app-links")) {
     const nav = el("nav", "app-links");
     nav.setAttribute("aria-label", `${suiteLabel} apps`);
-    render(html`<span class="app-links__label">Apps</span>${suiteApps.map((a) => html`<a class="app-link" href=${a.url} title=${`${a.name}: ${a.tagline}`} aria-current=${a.id === appId ? "page" : nothing}>${appIcon(a)}<span class="app-link__txt">${a.name}</span></a>`)}`, nav);
+    // names follow the suite language (appWords), drawn again when it changes
+    const drawLinks = () => render(html`<span class="app-links__label">Apps</span>${suiteApps.map((a) => { const w = appWords(a, document.documentElement.lang); return html`<a class="app-link" href=${a.url} title=${`${w.name}: ${w.tagline}`} aria-current=${a.id === appId ? "page" : nothing}>${appIcon(a)}<span class="app-link__txt">${w.name}</span></a>`; })}`, nav);
+    drawLinks();
+    addEventListener("suite:prefs", drawLinks);
     const tabs = topbar.querySelector(".tabs");
     if (tabs) tabs.after(nav); else topbar.appendChild(nav);
   }

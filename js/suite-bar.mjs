@@ -6,7 +6,7 @@
 //
 // The apps come from shared/apps.json (loadApps also keeps the links on the machine name this page was opened with).
 import { getPref, setPref, applyPrefs, tr } from "./suite-prefs.mjs";
-import { SHELL } from "./i18n-shell.mjs";
+import { SHELL, appWords } from "./i18n-shell.mjs";
 import { mountReportBug } from "./report-bug.mjs";
 import { loadApps } from "./footer.mjs";
 import { html, nothing, render, fresh, sty } from "./view.mjs";
@@ -41,7 +41,7 @@ export function mountSuiteBar({ appId, header = null } = {}) {
   let apps = [];
   const draw = () => {
     const t = (k) => tr(T, k), dark = getPref("theme") !== "light", nl = getPref("lang") === "nl";
-    render(html`<span class="suite-bar__label">${t("label")}</span>${apps.map((a) => html`<a href=${a.url} aria-current=${a.id === appId ? "page" : nothing}><span aria-hidden="true">${a.glyph}</span>${t(a.id)}</a>`)}<span class="suite-bar__space"></span><button type="button" data-lang-toggle title=${t("langTip")} aria-label=${t("langTip")}><b>${nl ? "NL" : "EN"}</b><span aria-hidden="true" ${sty("opacity:.55")}>${nl ? "EN" : "NL"}</span></button><button type="button" data-theme-toggle title=${t("themeTip")} aria-pressed=${String(dark)}><span aria-hidden="true">${dark ? "☾" : "☀"}</span>${t(dark ? "dark" : "light")}</button><button type="button" data-storage title=${t("storageTip")}>${t("storage")}</button>`, bar);
+    render(html`<span class="suite-bar__label">${t("label")}</span>${apps.map((a) => html`<a href=${a.url} aria-current=${a.id === appId ? "page" : nothing}><span aria-hidden="true">${a.glyph}</span>${appWords(a, getPref("lang")).name}</a>`)}<span class="suite-bar__space"></span><button type="button" data-lang-toggle title=${t("langTip")} aria-label=${t("langTip")}><b>${nl ? "NL" : "EN"}</b><span aria-hidden="true" ${sty("opacity:.55")}>${nl ? "EN" : "NL"}</span></button><button type="button" data-theme-toggle title=${t("themeTip")} aria-pressed=${String(dark)}><span aria-hidden="true">${dark ? "☾" : "☀"}</span>${t(dark ? "dark" : "light")}</button><button type="button" data-storage title=${t("storageTip")}>${t("storage")}</button>`, bar);
   };
   draw();
   document.body.prepend(bar);
