@@ -93,10 +93,10 @@
       "name": "Invoices",
       "title": "Invoices",
       "tagline": "Invoices, ready to send",
-      "url": "http://127.0.0.1:8780/invoices/",
-      "port": 8780,
+      "url": "http://127.0.0.1:8791/invoices/",
+      "port": 8791,
       "glyph": "€",
-      "suite": "personal",
+      "suite": "mono",
       "header": "x-invoices-app"
     },
     { "id": "bookkeeping", "name": "Year overview", "title": "Year overview", "tagline": "Your income tax for one year", "url": "http://127.0.0.1:8780/bookkeeping/", "port": 8780, "glyph": "§", "suite": "personal", "header": "x-bookkeeping-app" },
@@ -146,6 +146,17 @@
       "header": "x-workshop-app"
     },
     {
+      "id": "health",
+      "name": "Health",
+      "title": "Health",
+      "tagline": "Medicines, order dates and your other apps",
+      "url": "http://127.0.0.1:8780/health/",
+      "port": 8780,
+      "glyph": "✚",
+      "suite": "personal",
+      "header": "x-health-app"
+    },
+    {
       "id": "monoframe",
       "name": "Monoframe",
       "title": "Monoframe",
@@ -182,8 +193,8 @@
       "port": 8791,
       "look": "personal",
       "colors": "monoframe",
-      "apps": ["planner", "finance", "documents", "invoices", "bookkeeping"],
-      "own": { "bookkeeping": { "words": "books", "name": "Bookkeeping", "tagline": "Invoices, purchases, profit and KOR" } }
+      "apps": ["hub", "planner", "finance", "documents", "invoices", "bookkeeping"],
+      "own": { "hub": { "words": "monoHub", "name": "Overview", "tagline": "The business at a glance", "glyph": "◈" }, "bookkeeping": { "words": "books", "name": "Bookkeeping", "tagline": "Invoices, purchases, profit and KOR" } }
     }
   },
   "host": "127.0.0.1",

@@ -59,7 +59,6 @@ test("every personal app has its name and tagline in both languages", async () =
   const apps = JSON.parse(readFileSync(new URL("../apps.json", import.meta.url), "utf8")).apps.filter((a) => a.suite === "personal");
   for (const a of apps) assert.deepEqual(appWords(a, "en"), { name: a.name, tagline: a.tagline }, a.id);
   const nl = Object.fromEntries(apps.map((a) => [a.id, appWords(a, "nl").name]));
-  assert.equal(nl.invoices, "Facturen");
   assert.equal(nl["home-inventory"], "Huisinventaris");
   for (const a of apps) assert.notEqual(appWords(a, "nl").tagline, a.tagline, a.id);
 });

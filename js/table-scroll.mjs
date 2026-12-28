@@ -49,7 +49,9 @@ function setup(wrap) {
       if (counted) total = counted;
     }
     up.classList.toggle("is-end", top && bottom);
-    up.textContent = (total && last ? `Rows ${first} to ${last} of ${total}` : "Rows") + (top ? " · at the top" : bottom ? " · at the bottom" : "") + " ▾";
+    const nl = !!document.documentElement.lang?.startsWith("nl");
+    const rows = nl ? (total && last ? `Rijen ${first} t/m ${last} van ${total}` : "Rijen") : total && last ? `Rows ${first} to ${last} of ${total}` : "Rows";
+    up.textContent = rows + (top ? (nl ? " · bovenaan" : " · at the top") : bottom ? (nl ? " · onderaan" : " · at the bottom") : "") + " ▾";
   };
   let frameAsked = 0, widths = false;
   /** at most one measure per frame; column widths are only looked at again when the table itself changed */

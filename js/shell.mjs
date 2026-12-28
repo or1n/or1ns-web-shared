@@ -30,7 +30,6 @@ import { adoptCss } from "./css-sheet.mjs";
 // the personal apps keep their choices in their own (shared) origin, never in the MSClassic hub
 let personalSuite = false;
 const hubSetPref = (k, v) => (personalSuite ? undefined : hubSetPrefRaw(k, v));
-
 /** A new element; `content` is a lit template (html`...`), never a string of markup. */
 const el = (tag, cls, content) => { const e = document.createElement(tag); if (cls) e.className = cls; if (content !== undefined) render(content, e); return e; };
 const appIcon = (a) => a.icon ? html`<img src=${a.icon} alt="" class="app-link__ico" width="24" height="24">` : html`<span class="app-link__ico app-link__glyph" aria-hidden="true">${a.glyph || a.name[0]}</span>`;
@@ -105,7 +104,8 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
     const g = document.createElement("span"); g.className = "brand__game"; g.textContent = reg.suites?.[here?.suite || "msclassic"]?.game || suiteLabel; h1.before(g);
     if (!brand.querySelector(".brand__sub")) { const p = document.createElement("p"); p.className = "brand__sub"; h1.after(p); }
   }
-  if (here && document.title.indexOf(here.title) < 0) document.title = here.title;
+  const titled = here && (document.documentElement.lang.startsWith("nl") ? appWords(here, "nl").name : here.title); // the tab is named in the language of the page
+  if (here && document.title.indexOf(titled) < 0) document.title = titled;
   topbar?.querySelectorAll(".tab").forEach((t) => {
     if (t.querySelector(".tab__ico")) return;
     const label = t.textContent.trim();

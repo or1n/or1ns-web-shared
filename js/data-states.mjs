@@ -14,10 +14,12 @@ export function skeletonTable({ rows = 8, cols = 4, label = "Loading" } = {}) {
  */
 export function emptyState({ kind = "none", what = "results", hint, onClear } = {}) {
   const filtered = kind === "filtered";
+  const nl = !!globalThis.document?.documentElement?.lang?.startsWith("nl");
+  const line = nl ? (filtered ? `Geen ${what} die bij je filters passen.` : `Nog geen ${what}.`) : (filtered ? `No ${what} match your filters.` : `No ${what} yet.`);
   return html`<div class="empty-state" role="status" data-kind=${kind}>
-    <p>${filtered ? `No ${what} match your filters.` : `No ${what} yet.`}</p>
+    <p>${line}</p>
     ${hint ? html`<p class="small muted">${hint}</p>` : nothing}
-    ${filtered && onClear ? html`<button type="button" @click=${onClear}>Clear filters</button>` : nothing}
+    ${filtered && onClear ? html`<button type="button" @click=${onClear}>${nl ? "Filters wissen" : "Clear filters"}</button>` : nothing}
   </div>`;
 }
 

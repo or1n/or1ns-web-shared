@@ -42,7 +42,7 @@ export function sharedPortFile(rel) {
   if (rel !== "apps.json") return `export const SUITE_PORTS = ${JSON.stringify(ports)};\n`;
   const out = structuredClone(cfg);
   if (borrowed) ports[own] = Number(process.env.SUITE_PORT) || ports[own];   // the port this process really listens on
-  if (borrowed) out.apps = borrowed.flatMap((id) => out.apps.filter((a) => a.id === id)).map((a) => ({ ...a, ...cfg.suites[own].own?.[a.id], name: cfg.suites[own].own?.[a.id]?.name ?? a.name, suite: own, title: `${cfg.suites[own].label} ${cfg.suites[own].own?.[a.id]?.name ?? a.name}`, url: a.url.replace(`:${a.port}/`, `:${ports[own]}/`), port: ports[own] }));
+  if (borrowed) out.apps = borrowed.map((id) => out.apps.find((a) => a.id === id) ?? { id, port: out.suites[own].port, url: `http://${cfg.host}:${out.suites[own].port}/${id}/` }).map((a) => ({ ...a, ...cfg.suites[own].own?.[a.id], name: cfg.suites[own].own?.[a.id]?.name ?? a.name, suite: own, title: `${cfg.suites[own].label} ${cfg.suites[own].own?.[a.id]?.name ?? a.name}`, url: a.url.replace(`:${a.port}/`, `:${ports[own]}/`), port: ports[own] }));
   for (const n of Object.keys(out.suites)) out.suites[n].port = ports[n];
   for (const a of out.apps) if (ports[a.suite]) { a.url = a.url.replace(`:${a.port}/`, `:${ports[a.suite]}/`); a.port = ports[a.suite]; }
   return JSON.stringify(out);
