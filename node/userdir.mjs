@@ -5,7 +5,8 @@
 //   server copy:  shared/storage.json  { "mirror": { "enabled": false, "root": "C:\\Users\\you\\work-files\\userdata" } }
 //                 When enabled, every app copies its folder to <root>\<Suite>\<app>\ about once a minute (only files that changed) and on request.
 //                 Point root at a NAS share later (\\nas\share\userdata): nothing else changes.
-// First start: files from the app's old folder (legacy) are COPIED in, never moved or deleted.
+// First start: files from the app's old folder (legacy) are COPIED in, never moved or deleted. Only the real default location is filled this
+// way: a root set by MSC_DATA_ROOT or storage.json "local.root" (a test, a demo, a moved folder) starts empty, so it never receives real data.
 import { existsSync, mkdirSync, cpSync, readFileSync, writeFileSync, statSync, readdirSync } from "node:fs";
 import { join, dirname, basename, resolve, isAbsolute } from "node:path";
 import { homedir } from "node:os";
@@ -19,11 +20,13 @@ const DEFAULT_MIRROR = join(HERE, "..", "..", "..", "userdata");   // work-files
 // Both functions still exist: change "local.root" in shared/storage.json to put local data elsewhere (for example %LOCALAPPDATA%), and turn the
 // server copy on to mirror it to "mirror.root" (a NAS share later). MSC_DATA_ROOT overrides the local root.
 const OLD_LOCAL = () => process.env.LOCALAPPDATA || join(homedir(), ".local", "share");
-export function readLocalRoot() {
+/** The root somebody chose (a test, a demo, a moved folder), or "" for the default one. */
+function chosenRoot() {
   if (process.env.MSC_DATA_ROOT) return process.env.MSC_DATA_ROOT;
   try { const j = JSON.parse(readFileSync(CONF, "utf8")); if (j.local?.root) return j.local.root; } catch { /* default */ }
-  return DEFAULT_MIRROR;
+  return "";
 }
+export const readLocalRoot = () => chosenRoot() || DEFAULT_MIRROR;
 export const suiteRoot = (suite) => join(readLocalRoot(), suite);
 
 export function readStorageConfig() {
@@ -45,10 +48,11 @@ export function userDataDir({ suite, app, legacy = [] }) {
   const dir = join(suiteRoot(suite), app);
   const fresh = !existsSync(dir);
   mkdirSync(dir, { recursive: true });
+  if (!fresh || chosenRoot()) return dir;   // old data is only ever copied into the real default location
   // data kept in the earlier location (AppData) is copied into the new folder once
   const oldAppData = join(OLD_LOCAL(), suite, app);
-  if (fresh && oldAppData !== dir && existsSync(oldAppData)) { try { cpSync(oldAppData, dir, { recursive: true, force: false, errorOnExist: false }); } catch { /* start empty */ } }
-  if (fresh) for (const from of [].concat(legacy)) {
+  if (oldAppData !== dir && existsSync(oldAppData)) { try { cpSync(oldAppData, dir, { recursive: true, force: false, errorOnExist: false }); } catch { /* start empty */ } }
+  for (const from of [].concat(legacy)) {
     try { if (existsSync(from)) { const dest = statSync(from).isDirectory() && basename(from) === "data" ? dir : join(dir, basename(from)); cpSync(from, dest, { recursive: true, force: false, errorOnExist: false }); } } catch { /* the app then starts empty */ }
   }
   return dir;
