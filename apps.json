@@ -135,15 +135,15 @@
       "header": "x-home-inventory-app"
     },
     {
-      "id": "maker",
-      "name": "Maker",
-      "title": "Maker",
+      "id": "workshop",
+      "name": "Workshop",
+      "title": "Workshop",
       "tagline": "Constructions and 3D print designs",
-      "url": "http://127.0.0.1:8780/maker/",
+      "url": "http://127.0.0.1:8780/workshop/",
       "port": 8780,
       "glyph": "⚒",
       "suite": "personal",
-      "header": "x-maker-app"
+      "header": "x-workshop-app"
     },
     {
       "id": "monoframe",
