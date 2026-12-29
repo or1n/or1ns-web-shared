@@ -41,7 +41,6 @@ const store = {
     if (k === "nav" || k === "shape" || k === "collapsed") { try { setUiPref(k, v); } catch { /* cookie blocked */ } try { const c = JSON.parse(localStorage.getItem("msc.ui.v1") || "null"); localStorage.setItem("msc.ui.v1", JSON.stringify({ ...(c?.v === 1 ? c : {}), v: 1, [k]: String(v) })); } catch { /* storage blocked */ } }
   },
 };
-
 // ---- structure: .frame > .app-layout > (.topbar + .app-content), then #site-footer ----
 function ensureLayout(frame) {
   if (frame.querySelector(":scope > .app-layout")) return frame.querySelector(":scope > .app-layout");
@@ -61,7 +60,6 @@ function ensureLayout(frame) {
   frame.append(layout, footer);
   return layout;
 }
-
 const NAV = ["top", "left", "right"];
 const NAV_LABEL = { top: "Top bar", left: "Left menu", right: "Right menu" };
 
@@ -98,9 +96,11 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   const brand = topbar?.querySelector(".brand");
   brand?.querySelector(":scope > div")?.classList.add("brand__text");
   // Same title block in every app: row 1 "MSClassic" (the game), row 2 the app's own name, then a description that always keeps two lines of room.
-  const h1 = brand?.querySelector("h1");
+  const h1 = brand?.querySelector("h1, .brand__title");
   if (h1 && !brand.querySelector(".brand__game")) {
     h1.textContent = h1.textContent.replace(/^MSClassic\s+/i, "").trim();
+    // a suite that renames a borrowed app (suites.<name>.own) heads the page with its own name for it, as its menu does
+    if (own?.own?.[appId]) h1.textContent = appWords(here, document.documentElement.lang.startsWith("nl") ? "nl" : "en").name;
     const g = document.createElement("span"); g.className = "brand__game"; g.textContent = reg.suites?.[here?.suite || "msclassic"]?.game || suiteLabel; h1.before(g);
     if (!brand.querySelector(".brand__sub")) { const p = document.createElement("p"); p.className = "brand__sub"; h1.after(p); }
   }
