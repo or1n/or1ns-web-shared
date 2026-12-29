@@ -21,7 +21,7 @@ test("the MONO suite shows only its own apps, keeps its own folder and answers o
   try {
     for (let i = 0; i < 100; i++) { try { await get(port, "/__health"); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
     const reg = JSON.parse((await get(port, "/shared/apps.json")).body);
-    assert.deepEqual(reg.apps.map((a) => [a.id, a.suite, a.port]), ["hub", "planner", "finance", "documents", "invoices", "bookkeeping"].map((id) => [id, "mono", port]));
+    assert.deepEqual(reg.apps.map((a) => [a.id, a.suite, a.port]), ["hub", "planner", "finance", "documents", "invoices", "bookkeeping", "home-inventory", "app-inventory", "resume"].map((id) => [id, "mono", port]));
     for (const app of reg.apps) {
       assert.equal((await get(port, `/${app.id}/`)).status, 200, app.id);
       assert.equal((await get(port, `/${app.id}/`, { "x-forwarded-for": "203.0.113.7" })).status, 404, `${app.id} through a proxy`);

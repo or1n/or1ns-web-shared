@@ -8,7 +8,7 @@ import { suitePort } from "./suites.mjs";
 /** folder: below the user data root. features: what only this kind of suite shows. */
 export const INSTANCES = Object.freeze({
   personal: Object.freeze({ folder: "PersonalSuite", features: Object.freeze(["payslips", "letters", "employer", "fuel", "yearTax", "lookup"]) }),
-  mono: Object.freeze({ folder: "Monoframe", features: Object.freeze(["invoices", "books"]) }),
+  mono: Object.freeze({ folder: "Monoframe", features: Object.freeze(["invoices", "books", "dossiers", "deadlines", "studioProfile"]) }),
 });
 
 export function instance() {

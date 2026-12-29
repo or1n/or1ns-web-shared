@@ -193,8 +193,8 @@
       "port": 8791,
       "look": "personal",
       "colors": "monoframe",
-      "apps": ["hub", "planner", "finance", "documents", "invoices", "bookkeeping"],
-      "own": { "hub": { "words": "monoHub", "name": "Overview", "tagline": "The business at a glance", "glyph": "◈" }, "bookkeeping": { "words": "books", "name": "Bookkeeping", "tagline": "Invoices, purchases, profit and KOR" } }
+      "apps": ["hub", "planner", "finance", "documents", "invoices", "bookkeeping", "home-inventory", "app-inventory", "resume"],
+      "own": { "hub": { "words": "monoHub", "name": "Overview", "tagline": "The business at a glance", "glyph": "◈" }, "bookkeeping": { "words": "books", "name": "Bookkeeping", "tagline": "Invoices, purchases, profit and KOR" }, "home-inventory": { "words": "monoEquipment", "name": "Equipment", "tagline": "Cameras, lenses and computers", "glyph": "⌂" }, "app-inventory": { "words": "monoLicences", "name": "Licences", "tagline": "Licences and subscriptions", "glyph": "▦" }, "resume": { "words": "monoProfile", "name": "Studio profile", "tagline": "One page to send with a quote", "glyph": "✎" } }
     }
   },
   "host": "127.0.0.1",

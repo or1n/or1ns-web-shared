@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-const SHARED_APPS = ["planner", "finance", "documents", "bookkeeping", "invoices"];
+const SHARED_APPS = ["planner", "finance", "documents", "bookkeeping", "invoices", "resume"];
 const folderOf = (app) => (app === "invoices" ? "mono-backoffice/apps/invoices" : `apps/${app}`);
 
 test("apps that serve more than one suite never name a suite folder or a port", () => {
