@@ -172,7 +172,7 @@ export async function initShell({ appId, liveInputs = false, footer = {}, theme 
   if (own?.colors) adoptCss(suiteCss(own.colors), document, window, "suite-colors");   // a suite that borrows another's look keeps its own colours
   if (personal) {
     const drawPersonal = () => { const nl = getPref("lang") === "nl"; render(html`<button type="button" class="btn btn--ghost btn--sm" data-lang-toggle title=${SHELL[nl ? "nl" : "en"].langNow} aria-label=${`${nl ? "NL EN" : "EN NL"}: ${SHELL[nl ? "nl" : "en"].langNow}`}><b>${nl ? "NL" : "EN"}</b> <span class="muted" aria-hidden="true">${nl ? "EN" : "NL"}</span></button>${storage ? html`<button type="button" class="btn btn--ghost btn--sm" data-storage title=${SHELL[nl ? "nl" : "en"].storageTip}>${SHELL[nl ? "nl" : "en"].storage}</button>` : nothing}`, dots); };
-    drawPersonal(); addEventListener("suite:prefs", drawPersonal); import("./i18n-chrome.mjs").then((m) => m.startChrome()).catch(() => {});
+    drawPersonal(); addEventListener("suite:prefs", drawPersonal); import("./profile-switch.mjs").then((m) => m.mountProfileSwitch(actions)).catch(() => {}); import("./i18n-chrome.mjs").then((m) => m.startChrome()).catch(() => {});
     dots.addEventListener("click", async (e) => {
       if (e.target.closest("[data-lang-toggle]")) setPref("lang", getPref("lang") === "nl" ? "en" : "nl");
       if (e.target.closest("[data-storage]")) (await import("./suite-bar.mjs")).storageDialog(here.header ? [here.header, "1"] : null);

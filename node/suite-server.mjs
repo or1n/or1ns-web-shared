@@ -11,6 +11,8 @@
 //      Prefer relative calls ("api/x" from /planner/ is /planner/api/x): they need no guessing.
 //   5. fallback (the hub's own routes), else 404
 //   Every request is logged (method, path, status, time) and an error becomes a logged 500, never a crash.
+import { profileState, setProfile } from "./active-profile.mjs";
+import { dataRoot } from "./instance.mjs";
 import { createServer } from "node:http";
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import { readFile } from "node:fs/promises";
@@ -18,6 +20,7 @@ import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { shield, watchDenials, deniedSummary, isHost, config as guardConfig } from "./guard.mjs";
 import { authFromConfig } from "./auth/index.mjs";
+import { s } from "./schema.mjs";
 import { createRouteTable } from "./route-table.mjs";
 import { makeSend, localOrigin, readBody, writeRefusal, isSharedAsset, TYPES, requestId, cachedFile, sharedCacheControl, fingerprint } from "./http.mjs";
 import { sharedPortFile } from "./suites.mjs";
@@ -95,6 +98,9 @@ export function kernelRoutes({ name, log, metrics, browserLog = true }) {
       for (const { level, msg, ...rest } of cleanBrowserEntries(c.body)) log[level](msg, { ...rest, src: "browser" });
       return c.send(req, res, 204, "");
     } })
+    .add({ method: "GET", path: "/api/active-profile", summary: "The profile every app of this suite opens with (your own or the example).", handler: (req, res, c) => c.send(req, res, 200, profileState(dataRoot())) })
+    .add({ method: "POST", path: "/api/active-profile", summary: "Choose that profile { name }: your own or jane-doe.", limit: 1024, body: s.object({ name: s.string({ min: 1, max: 40 }) }), handler: (req, res, c) =>
+      (setProfile(dataRoot(), c.body.name) ? c.send(req, res, 200, profileState(dataRoot())) : c.send(req, res, 400, { error: "No such profile" })) })
     .add({ method: "GET", path: "/api/log", summary: "The newest log lines (n, level, src, q); this PC only.", handler: (req, res, c) => {
       if (privateRead(req, res)) return;
       const q = c.url.searchParams;

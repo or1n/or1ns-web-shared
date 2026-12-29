@@ -2,9 +2,10 @@
 // writes run one at a time, and the first change of a day keeps a dated copy of what was there (backup.mjs).
 //   const store = createProfileStore({ dir, name: "maker", empty: () => ({ items: [] }) });
 //   await store.mutate("main", (data) => { data.items.push(x); });   // return { error } to save nothing
+import { chosenProfile } from "./active-profile.mjs";
 import { existsSync, readdirSync } from "node:fs";
 import { readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { readVersioned, writeVersioned } from "./versioned-json.mjs";
 import { backupDaily } from "./backup.mjs";
 
@@ -23,6 +24,8 @@ export function createProfileStore({ dir, name, empty, schema = 1, migrations = 
     hasData: (p) => existsSync(file(p)),
     /** Your own data first ("main", else the first named profile with data), else the example. */
     defaultProfile() {
+      const chosen = chosenProfile(dirname(dir));
+      if (chosen) return chosen;
       if (existsSync(file("main"))) return "main";
       const all = join(dir, "profiles");
       const own = existsSync(all) ? readdirSync(all).filter((n) => n !== example && PROFILE_RE.test(n) && existsSync(file(n))).sort()[0] : undefined;
