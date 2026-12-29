@@ -68,7 +68,7 @@ html { scrollbar-gutter: stable; overflow-anchor: auto; }
 .table-wrap table { min-width: 100%; }
 
 /* ==========================================================================
-   RESPONSIVE WIDTH (shared/LAYOUT.md). The page content box (.app-content) is the
+   RESPONSIVE WIDTH (shared/layout-web-apps-shared.md). The page content box (.app-content) is the
    size container "page": its width is the viewport minus the side menu (data-nav
    left or right) or the full width (top), so queries below follow the menu.
    A section opts in with data-width="text" | "wide" | "full" (default: the page cap).
@@ -94,7 +94,7 @@ html { scrollbar-gutter: stable; overflow-anchor: auto; }
 /* ---- Layout settle (T15, shared/js/layout-settle.mjs): content stays invisible, in place, until the layout stopped changing; data-settle-keep stays visible ---- */
 [data-settle-hold]:not([data-settled]) > :not([data-settle-keep]) { visibility: hidden; }
 
-/* ---- Equal columns (COMPONENTS.md "Columns"): .ui-cols = 2 columns, --3 / --4 more; they stack when the page container is narrow. .cluster--spaced adds room below a button row. ---- */
+/* ---- Equal columns (components-web-apps-shared.md "Columns"): .ui-cols = 2 columns, --3 / --4 more; they stack when the page container is narrow. .cluster--spaced adds room below a button row. ---- */
 .ui-cols { --cols: 2; }   /* the grid itself is in components-overlay.css */
 .ui-cols--3 { --cols: 3; }
 .ui-cols--4 { --cols: 4; }

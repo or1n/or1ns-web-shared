@@ -1,4 +1,4 @@
-/* Decision trees, outcome bars, numbered section heads and KPI blocks. Parts live in js/decision-tree.mjs; see UI-DATABASE.md. */
+/* Decision trees, outcome bars, numbered section heads and KPI blocks. Parts live in js/decision-tree.mjs; see ui-database-web-apps-shared.md. */
 .dt-scroll { overflow-x: auto; padding-bottom: var(--space-2); }
 .dt { --dt-line: var(--border); --dt-ok: var(--good); --dt-bad: var(--bad); display: inline-block; min-width: 100%; font-size: var(--text-xs); }
 .dt-node { display: flex; align-items: center; }

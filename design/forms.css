@@ -144,7 +144,7 @@ td .stepper > input { font-variant-numeric: tabular-nums; }
 .tt-win-table > tbody > tr.tt-ghost > td { color: var(--muted); font-style: italic; }
 .tt-win-table td { overflow: hidden; text-overflow: ellipsis; }
 
-/* ---- Form helpers (COMPONENTS.md "Forms"): .ui-file-btn = a button whose hidden file input covers it; .ui-form = fields fill their column, textareas grow down ---- */
+/* ---- Form helpers (components-web-apps-shared.md "Forms"): .ui-file-btn = a button whose hidden file input covers it; .ui-form = fields fill their column, textareas grow down ---- */
 .ui-file-btn { position: relative; cursor: pointer; }
 .ui-file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .ui-form :is(.input, .select) { width: 100%; }

@@ -2,7 +2,7 @@
 // and nothing is written to localStorage). One helper for every app; apps never write their own.
 //   import { applySuiteSettings, suiteCss } from "/shared/js/suite-settings.mjs";
 //   applySuiteSettings("personal");   // <html data-suite, data-density, data-motion, data-width-mode> + the suite's colour tokens
-// The visitor's own light/dark choice and menu Layout choice are separate and untouched. How to edit: see suite-config.mjs and LAYOUT.md.
+// The visitor's own light/dark choice and menu Layout choice are separate and untouched. How to edit: see suite-config.mjs and layout-web-apps-shared.md.
 import { SUITE_CONFIG } from "./suite-config.mjs";
 import { adoptCss } from "./css-sheet.mjs";
 export const SUITES = ["msclassic", "personal", "monoframe"];

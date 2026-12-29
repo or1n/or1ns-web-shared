@@ -36,7 +36,7 @@
   --border-w: 1px;
 
   /* Layout parameters */
-  /* Responsive width system (shared/LAYOUT.md): one fluid scale, no per-app pixel values */
+  /* Responsive width system (shared/layout-web-apps-shared.md): one fluid scale, no per-app pixel values */
   /* --frame-max, --frame-pad, --gutter, --measure, --measure-wide, --wide-max: see layout-tokens.css */
   --tile-min: clamp(17.5rem, 14rem + 6vw, 22rem);   /* smallest bento tile before it wraps: 280px phone, 352px at 1920 */
   --icon-box: 40px;       /* fits the largest game item icon (39x40) at 100 %; raise it for bigger art */

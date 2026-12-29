@@ -1,4 +1,4 @@
-// Shared data states: loading, empty, error and stale, one look for every app (see UI-DATABASE.md).
+// Shared data states: loading, empty, error and stale, one look for every app (see ui-database-web-apps-shared.md).
 //   import { skeletonTable, emptyState, errorBanner, freshnessBadge } from "/shared/js/data-states.mjs";
 import { html, nothing, draw } from "./view.mjs";
 import { skeleton } from "./skeleton.mjs";

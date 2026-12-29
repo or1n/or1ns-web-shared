@@ -39,7 +39,7 @@ export function createLazy({ load, now = () => Date.now(), onChange = () => {} }
   };
 }
 
-/** The progress line, drawn into `el` (ui-progress component, see COMPONENTS.md). @param {HTMLElement} el @param {{ status: "idle" | "loading" | "ready" | "error", fraction: number, label: string, startedAt: number, error?: string, data?: any }} s @param {number} now @param {() => void} retry */
+/** The progress line, drawn into `el` (ui-progress component, see components-web-apps-shared.md). @param {HTMLElement} el @param {{ status: "idle" | "loading" | "ready" | "error", fraction: number, label: string, startedAt: number, error?: string, data?: any }} s @param {number} now @param {() => void} retry */
 export function drawProgress(el, s, now, retry) {
   if (s.status === "error") { draw(html`<div class="ui-progress" role="alert"><p class="ui-progress__label">Could not load: ${s.error}</p><button type="button" class="btn" @click=${retry}>Try again</button></div>`, el); return; }
   const m = progressModel(s, now); if (s.status === "idle") m.label = "Waiting to load";

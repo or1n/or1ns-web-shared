@@ -8,10 +8,11 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const SHARED_APPS = ["planner", "finance", "documents", "bookkeeping", "invoices"];
+const folderOf = (app) => (app === "invoices" ? "mono-backoffice/apps/invoices" : `apps/${app}`);
 
 test("apps that serve more than one suite never name a suite folder or a port", () => {
   for (const app of SHARED_APPS) {
-    const dir = join(ROOT, "personal", app);
+    const dir = join(ROOT, folderOf(app));
     if (!existsSync(dir)) continue;
     const files = ["server.mjs", ...(existsSync(join(dir, "lib")) ? readdirSync(join(dir, "lib")).filter((f) => f.endsWith(".mjs")).map((f) => join("lib", f)) : [])];
     for (const f of files) {
@@ -21,16 +22,16 @@ test("apps that serve more than one suite never name a suite folder or a port", 
   }
 });
 
-test("a mono process reads and writes only its own folder, whatever the environment offers", { skip: !existsSync(join(ROOT, "personal", "finance")) }, () => {
+test("a mono process reads and writes only its own folder, whatever the environment offers", { skip: !existsSync(join(ROOT, "apps", "finance")) }, () => {
   const root = mkdtempSync(join(tmpdir(), "instance-"));
   try {
     mkdirSync(join(root, "documents-inbox"), { recursive: true });
     writeFileSync(join(root, "documents-inbox", "private.txt"), "a personal file");
     const script = `
       const i = await import("./shared/node/instance.mjs");
-      for (const app of ${JSON.stringify(SHARED_APPS)}) await import("./personal/" + app + "/server.mjs");
-      const { loadRules } = await import("./personal/documents/lib/rules.mjs");
-      const { scanSources } = await import("./personal/documents/lib/sources.mjs");
+      for (const dir of ${JSON.stringify(SHARED_APPS.map(folderOf))}) await import("./" + dir + "/server.mjs");
+      const { loadRules } = await import("./apps/documents/lib/rules.mjs");
+      const { scanSources } = await import("./apps/documents/lib/sources.mjs");
       const found = scanSources(i.sourceRoot(), loadRules(i.sourceRoot()));
       process.stdout.write(JSON.stringify({ sources: i.sourceRoot(), env: i.personalEnv("DOCUMENTS_SOURCE_ROOT") ?? null, found: JSON.stringify(found).includes("private.txt") }));
       process.exit(0);`;

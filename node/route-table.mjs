@@ -1,6 +1,6 @@
 // G12: a route table. Each route is DATA (method, path, what it does, its size limit, the shape of its JSON body) plus a handler, instead of
 // one more `if (path === ...)` in a long chain. The table checks the body for you (size, JSON, shape), and the same list generates
-// the API documentation (docs/openapi.json, docs/API-ROUTE-TABLE.md) by scripts/gen-api.mjs, so the docs cannot drift from the code.
+// the API documentation (docs/openapi.json, docs/api-route-table-web-apps.md) by scripts/gen-api.mjs, so the docs cannot drift from the code.
 // Migrated so far: the shared kernel routes and the small hub read routes; older routes stay as `if` checks until they are moved here.
 import { readBody } from "./http.mjs";
 

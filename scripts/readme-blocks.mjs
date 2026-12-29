@@ -1,5 +1,5 @@
-// Keeps the "how this is made" note the same in every README, as the last block, from shared/docs/readme/transparency.md.
-// The layout it sits in is shared/docs/readme/STANDARD.md.
+// Keeps the "how this is made" note the same in every README, as the last block, from shared/docs/readme/transparency-web-apps-shared.md.
+// The layout it sits in is shared/docs/readme/readme-standard-web-apps-shared.md.
 //   node shared/scripts/readme-blocks.mjs          (from web-apps; prints what changed, commits nothing)
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const SHARED = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = join(SHARED, "..");
-const note = readFileSync(join(SHARED, "docs", "readme", "transparency.md"), "utf8").trim();
+const note = readFileSync(join(SHARED, "docs", "readme", "transparency-web-apps-shared.md"), "utf8").trim();
 
 // every git repo up to 4 folders deep
 const repos = [];

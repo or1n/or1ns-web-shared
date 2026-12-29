@@ -62,7 +62,7 @@
 .ui-legend__chip[data-tone="map"] { border-color: var(--good, #3a3); }
 .ui-overlay__frame[data-pick="true"] { cursor: crosshair; }
 
-/* Three columns of the Alerts and Vitals tabs: list | canvas | properties (docs/OVERLAY-UX.md section 2) */
+/* Three columns of the Alerts and Vitals tabs: list | canvas | properties (docs/overlay-ux-msclassic-maple-watch.md section 2) */
 /* App shell of the overlay tabs: a medium preview on top in the middle (same place and size on every tab: about 43 % of the width, never taller
    than 35 % of the window, so it never overlaps the row under it), wide property columns left and right of it, the list and the effects under it. The whole thing fits the window;
    each region scrolls on its own only when its content truly needs it. Alerts adds .ui-buffarea (which buffs to track) under the preview. */
@@ -204,7 +204,7 @@ button.ui-ib--more[aria-expanded="true"] svg { rotate: 180deg; }
 button.ui-ib--danger { color: var(--bad, inherit); }
 button.ui-ib.is-live { border-width: 2px; border-color: var(--bad, currentColor); }
 
-/* ui-cols--studio: controls | preview and style | details; the page scrolls, nothing is squeezed (COMPONENTS.md "Studio columns") */
+/* ui-cols--studio: controls | preview and style | details; the page scrolls, nothing is squeezed (components-web-apps-shared.md "Studio columns") */
 /* same three tracks and top edge as .ui-cols, so the preview does not move between tabs that use either */
 .ui-cols.ui-cols--studio { grid-template-columns: minmax(0, 1fr) var(--stage) minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "a main b"; block-size: auto; align-items: start; }
 .ui-cols.ui-cols--studio > * { display: grid; gap: var(--space-2); align-content: start; min-inline-size: 0; overflow: visible; }

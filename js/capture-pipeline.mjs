@@ -1,5 +1,5 @@
 // Capture pipeline helpers for the shared game window: the capture constraints, the delivered-rate meter, the frame-source choice,
-// and the monitor that feeds shared/js/perf-governor.mjs. Chrome sends a window frame only when the window changes (see docs/CAPTURE-PIPELINE.md),
+// and the monitor that feeds shared/js/perf-governor.mjs. Chrome sends a window frame only when the window changes (see docs/capture-pipeline-msclassic.md),
 // so a still game gives few frames: the meter reports that instead of a fake rate.
 //   captureConstraints()      -> getDisplayMedia video constraints (ideal 30, max 60, window's own size)
 //   createRateMeter(span)     -> { mark(t), fps(t), count() } the delivered frame rate over the last span ms

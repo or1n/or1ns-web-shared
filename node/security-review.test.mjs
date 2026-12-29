@@ -1,4 +1,4 @@
-// C11 (ASVS 5.0 L2 self-assessment): checks on a live suite server with a temp log folder. Cited by docs/SECURITY-REVIEW.md.
+// C11 (ASVS 5.0 L2 self-assessment): checks on a live suite server with a temp log folder. Cited by docs/security-review-web-apps.md.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";

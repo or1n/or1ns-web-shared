@@ -1,4 +1,4 @@
-// Pure helpers of the responsive layout audit (shared/LAYOUT.md, scripts/layout-audit.snippet.js).
+// Pure helpers of the responsive layout audit (shared/layout-web-apps-shared.md, scripts/layout-audit.snippet.js).
 // The snippet measures in a browser; these functions turn measurements into a verdict and are tested in node.
 
 /** Two boxes overlap when they share more than `tol` px on both axes and neither contains the other. */

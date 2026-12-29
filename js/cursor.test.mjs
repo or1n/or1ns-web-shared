@@ -11,7 +11,7 @@ test("only the MSClassic suite gets the game cursor", () => {
 });
 
 test("no personal page asks for a cursor theme", () => {
-  for (const app of ["app-inventory", "bookkeeping", "finance", "home-inventory", "invoices", "planner", "resume", "splitter"]) {
-    assert.doesNotMatch(readFileSync(new URL(`../../personal/${app}/index.html`, import.meta.url), "utf8"), /data-cursor/, app);
+  for (const app of ["app-inventory", "bookkeeping", "finance", "home-inventory", "planner", "resume", "splitter", "invoices"]) {
+    assert.doesNotMatch(readFileSync(new URL(`../../${app === "invoices" ? "mono-backoffice/apps" : "apps"}/${app}/index.html`, import.meta.url), "utf8"), /data-cursor/, app);
   }
 });
