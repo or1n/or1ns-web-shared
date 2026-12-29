@@ -392,7 +392,10 @@ def main():
         try:
             if item is None:
                 # turned a quarter so the long side lies across the picture and the window wall is at the back
-                shoot(ident, name, build_home(plan, kinds), 90, ref, elevation=55.0)
+                # the home without the added rooms (storage): those are a space of their own
+                added = {a['id'] for a in plan.get('annexes', [])}
+                home = {**plan, 'annexes': [], 'furniture': [p for p in plan['furniture'] if p.get('room') not in added]}
+                shoot(ident, name, build_home(home, kinds), 90, ref, elevation=55.0)
             elif 'poly' in item:
                 scene, turn = build_room(plan, kinds, item)
                 shoot(ident, name, scene, turn, ref)
