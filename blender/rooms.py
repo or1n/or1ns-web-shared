@@ -29,6 +29,8 @@ OUT = os.path.join(LIB, 'preview' if A.preview else 'items')
 TILED = ('bath', 'toilet')
 OUTSIDE = ('balcon', 'terrace')
 ELEVATION = 48.0
+# extra pictures of every room and the home, shown as thumbnails under the main one: (name, azimuth, elevation)
+VIEWS = (('1-top', 0.0, 89.9), ('2-front', -6.0, 30.0), ('3-side', -66.0, 32.0))
 
 
 def builders():
@@ -243,6 +245,10 @@ def shoot(ident, name, scene, turn, ref, elevation=ELEVATION):
         style.camera(scene.objects, elevation=elevation, margin=1.04)
         style.catcher(scene.objects)
         style.render(os.path.join(OUT, ident + '.png'))
+        if not A.preview:
+            for view, azimuth, elev in VIEWS:
+                style.camera(scene.objects, azimuth=azimuth, elevation=elev, margin=1.04)
+                style.render(os.path.join(OUT, f'{ident}-{view}.png'))
     if not A.preview:
         os.makedirs(os.path.join(LIB, 'status'), exist_ok=True)
         with open(os.path.join(LIB, 'status', ident + '.json'), 'w', encoding='utf-8') as f:

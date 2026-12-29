@@ -6,7 +6,7 @@ model (`.model.json`, the format `js/model-3d.mjs` draws). The output goes to a 
 | Script | What it builds |
 | --- | --- |
 | `build.py` | Furniture and appliances of the Home Inventory floor plan (`kinds_wet.py`, `kinds_living.py`). |
-| `rooms.py` | Rooms and the whole home, with walls, doors, windows and furniture. |
+| `rooms.py` | Rooms and the whole home, with walls, doors, windows and furniture, each with a top, front and side view besides the main picture. |
 | `export_blend.py` | Any `.blend` file of your own: `-- FILE.blend ID`. |
 | `index.mjs` | `index.json`, which the apps read, and `TABLE.md`. |
 
