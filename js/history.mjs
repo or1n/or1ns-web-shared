@@ -18,8 +18,9 @@ export function createHistory({ limit = 50, get, set, onChange = () => {} }) {
     for (const [u, r] of buttons) {
       u.disabled = !past.length;
       r.disabled = !future.length;
-      u.title = past.length ? `Undo: ${past[past.length - 1].label} (Ctrl+Z)` : "Nothing to undo";
-      r.title = future.length ? `Redo: ${future[future.length - 1].label} (Ctrl+Y)` : "Nothing to redo";
+      const nl = globalThis.document?.documentElement?.lang === "nl";
+      u.title = past.length ? `${nl ? "Ongedaan maken" : "Undo"}: ${past[past.length - 1].label} (Ctrl+Z)` : nl ? "Niets om ongedaan te maken" : "Nothing to undo";
+      r.title = future.length ? `${nl ? "Opnieuw" : "Redo"}: ${future[future.length - 1].label} (Ctrl+Y)` : nl ? "Niets om opnieuw te doen" : "Nothing to redo";
     }
     onChange({ canUndo: past.length > 0, canRedo: future.length > 0 });
   }

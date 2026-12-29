@@ -4,9 +4,9 @@
 import { html, nothing } from "./view.mjs";
 
 /** A bento tile: title, body (template or text), optional sub line, id, extra class and header tools. */
-/** @param {any} title @param {any} body @param {{ sub?: any, id?: any, cls?: string, tools?: any }} [o] */
-export const tileView = (title, body, { sub = nothing, id = nothing, cls = "", tools = nothing } = {}) => html`
-  <section class=${`tile-surface ${cls}`} id=${id}>
+/** @param {any} title @param {any} body @param {{ sub?: any, id?: any, cls?: string, tools?: any, bentoId?: any }} [o] bentoId: the name under which an arranged page remembers this tile (a title with a count in it is not stable) */
+export const tileView = (title, body, { sub = nothing, id = nothing, cls = "", tools = nothing, bentoId = nothing } = {}) => html`
+  <section class=${`tile-surface ${cls}`} id=${id} data-bento-id=${bentoId}>
     <header class="tile__head"><div><h2 class="tile__title">${title}</h2>${sub === nothing || sub === "" ? nothing : html`<p class="tile__sub">${sub}</p>`}</div>${tools === nothing || tools === "" ? nothing : html`<div class="cluster">${tools}</div>`}</header>
     <div class="tile__body">${body}</div>
   </section>`;

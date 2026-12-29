@@ -43,7 +43,12 @@ export function appWords(app, lang) {
 }
 /** English text -> Dutch text for every shell string (what i18n-dom.mjs swaps in the page). */
 /** @returns {[string, string][]} */
-export const shellPairs = () => Object.keys(SHELL.en).map((k) => /** @type {[string, string]} */ ([SHELL.en[k], SHELL.nl[k]]));
+export const shellPairs = () => Object.keys(SHELL.en).flatMap((k) => {
+  const en = SHELL.en[k], nl = SHELL.nl[k], pairs = /** @type {[string, string][]} */ ([[en, nl]]);
+  // an app's tooltip is also shown without the app's name in front of it
+  if (/^tip[A-Z]/.test(k) && en.includes(": ")) pairs.push([en.slice(en.indexOf(": ") + 2), nl.slice(nl.indexOf(": ") + 2)]);
+  return pairs;
+});
 /** A translator for the shell strings in the given language. */
 export const shellT = (lang) => createI18n({ lang, dicts: SHELL }).t;
 export const shellGaps = () => diffKeys(SHELL.en, SHELL.nl);

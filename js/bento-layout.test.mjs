@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { arrange, move, resize } from "./bento-math.mjs";
+import { arrange, move, places, resize } from "./bento-math.mjs";
 const lim = { wide: { min: 2 }, small: { max: 1 } };
 let s = arrange(["a", "b", "wide", "small"], {}, { cols: 3, limits: lim });
 assert.deepEqual(s.order, ["a", "b", "wide", "small"]);
@@ -16,3 +16,8 @@ assert.equal(resize({ small: 1 }, "small", 1, { limits: lim }).small, 1);
 assert.equal(resize({ a: 3 }, "a", 1, { cols: 3 }).a, 3);
 assert.equal(resize({ a: 1 }, "a", 1, { cols: 3 }).a, 2);
 console.log("bento layout tests passed");
+
+// a two-column row that is not a block stays where the page puts it: the blocks only trade the places blocks have
+assert.deepEqual(places(["a", null, "b", "c", null], ["a", "b", "c"]), [0, 1, 2, 3, 4]);
+assert.deepEqual(places(["a", null, "b", "c"], ["c", "a", "b"]), [2, 1, 3, 0]);
+assert.deepEqual(places([null, "a"], ["gone", "a"]), [0, 1]);

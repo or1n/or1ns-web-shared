@@ -9,6 +9,22 @@ export function parseCents(text) {
   return m ? Number(m[1]) * 100 + Number((m[2] || "").padEnd(2, "0") || 0) : undefined;
 }
 
+/**
+ * A signed amount from a file (bank export, payslip, letter) to cents, without any float step; null when it is not one.
+ * "+1.234,56", "-3,5", "1234.56", "12,-" and a minus sign printed after the figure. With no comma a dot is the decimal mark.
+ */
+export function signedCents(value) {
+  let s = String(value ?? "").trim().replace(/[\s€]/g, "");
+  const behind = s.endsWith("-") && !s.endsWith(",-") && !s.startsWith("-");
+  if (behind) s = "-" + s.slice(0, -1);
+  s = s.replace(/,-$/, ",00");
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  const m = /^([+-])?(\d{1,13})(?:\.(\d{1,2}))?$/.exec(s);
+  if (!m) return null;
+  const cents = Number(m[2]) * 100 + Number((m[3] || "").padEnd(2, "0") || 0);
+  return m[1] === "-" && cents ? -cents : cents;
+}
+
 /** Cents as plain input text with a decimal comma, "" for nothing. */
 export const centsText = (cents) => (cents === undefined || cents === null || cents === "" ? "" : (Number(cents) / 100).toFixed(2).replace(".", ","));
 

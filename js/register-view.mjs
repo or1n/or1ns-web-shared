@@ -25,7 +25,7 @@ const numeric = (f) => f.type === "money" || f.type === "int";
 function control(f, value) {
   if (f.type === "select") return html`<select class="select" name=${f.id}>${f.options.map((o) => html`<option value=${o.value} ?selected=${o.value === (value || f.options[0].value)}>${o.label}</option>`)}</select>`;
   return html`<input class="input" name=${f.id} type=${f.type === "date" ? "date" : f.type === "int" ? "number" : "text"} inputmode=${f.type === "money" ? "decimal" : nothing}
-    ?required=${!!f.required} maxlength=${f.type === "text" ? (f.max ?? 120) : nothing} min=${f.type === "int" ? (f.min ?? 0) : nothing} max=${f.type === "int" ? (f.max ?? nothing) : nothing} .value=${live(inputText(f, value))}>`;
+    ?required=${!!f.required} maxlength=${f.type === "text" ? (f.max ?? 120) : nothing} list=${f.list ?? nothing} min=${f.type === "int" ? (f.min ?? 0) : nothing} max=${f.type === "int" ? (f.max ?? nothing) : nothing} .value=${live(inputText(f, value))}>`;
 }
 
 export function registerView({ fields, rows, extra = [], editing = null, labels, locale, onSave, onEdit, onCancel, onDelete }) {

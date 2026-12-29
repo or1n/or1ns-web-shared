@@ -9,6 +9,7 @@ import { appI18n, applyStatic } from "./i18n-app.mjs";
 import { tileView } from "./parts.mjs";
 import { formatCents } from "./money.mjs";
 import { registerView } from "./register-view.mjs";
+import { hubNames } from "./hub-names.mjs";
 
 /** @param {{ header: string, strings: any, fields: (t: any) => any[], figures: (summary: any, t: any, money: (c: number) => string) => any[][], extra?: (t: any, money: (c: number) => string) => any[] }} o */
 export function registerPage({ header, strings, fields, figures, extra = (_t, _money) => [] }) {
@@ -67,6 +68,7 @@ export function registerPage({ header, strings, fields, figures, extra = (_t, _m
     const relabel = () => { applyStatic(t); document.title = t("title"); render(); };
     addEventListener("suite:prefs", relabel);
     relabel();
+    if (fields(t).some((f) => f.list)) hubNames(() => state.profile);
     await load();
   }
   return start().catch((e) => showPageError(e, { message: t("couldNotLoad") }));

@@ -21,3 +21,17 @@ export function shortAge(iso, now = Date.now()) {
   if (!Number.isFinite(h)) return "never";
   return h < 1 ? `${Math.round(h * 60)} min` : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} d`;
 }
+
+/** Text as searching compares it: no case, no accents. */
+export const foldText = (s) => String(s ?? "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+/** The words of a search box, at most six. */
+export const searchWords = (q) => foldText(q).split(/\s+/).filter(Boolean).slice(0, 6);
+/**
+ * The entries that hold every word, newest first: how many, and the first `limit`. `hay` is searched and not returned.
+ * @param {Array<{ hay: unknown[], date?: string, [k: string]: unknown }>} list
+ */
+export function searchList(list, words, limit) {
+  const found = words.length ? list.filter((e) => { const all = foldText(e.hay.join(" ")); return words.every((w) => all.includes(w)); }) : [];
+  found.sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")));
+  return { total: found.length, items: found.slice(0, limit).map(({ hay, ...e }) => e) };
+}

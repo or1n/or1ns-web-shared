@@ -8,7 +8,7 @@
 // to move, + and - to change the width (never under the block's minimum). The layout is saved per user in this browser (localStorage), with an
 // optional second copy through `save`/`load` callbacks (for example the hub's /api/prefs or a server folder). "Reset" puts everything back.
 // Styling: design/bento.css.
-import { arrange, move, resize } from "./bento-math.mjs";
+import { arrange, move, places, resize } from "./bento-math.mjs";
 export { arrange, move, resize };
 
 import { html, render, sty } from "./view.mjs";
@@ -38,9 +38,13 @@ export function makeBento(container, { key, cols = 3, barHost = null, save = nul
   container.classList.add("bento-grid"); container.style.setProperty("--bento-cols", cols);
   const persist = () => { try { localStorage.setItem(store, JSON.stringify(state)); } catch { /* private mode */ } save?.(state); };
   const paint = () => {
-    const by = new Map(blocks().map((b) => [b.dataset.bentoId, b]));
-    for (const id of state.order) { const el = by.get(id); if (!el) continue; el.style.order = String(state.order.indexOf(id)); el.style.gridColumn = `span ${state.span[id]}`; el.style.setProperty("--bento-span", state.span[id]); }
-    if (blockSel) [...container.children].filter((c) => !isBlock(c) && !c.classList.contains("bento-bar")).forEach((c) => { c.style.gridColumn = "1 / -1"; });
+    const w = new Set(wrappers()), kids = [...container.children].flatMap((x) => (w.has(x) ? [...x.children] : [x])).filter((c) => !c.classList.contains("bento-bar"));
+    const at = places(kids.map((c) => (isBlock(c) ? c.dataset.bentoId : null)), state.order);
+    kids.forEach((el, i) => {
+      el.style.order = String(at[i]);
+      if (!isBlock(el)) { el.style.gridColumn = "1 / -1"; el.style.setProperty("--bento-span", String(cols)); return; }
+      const span = state.span[el.dataset.bentoId]; el.style.gridColumn = `span ${span}`; el.style.setProperty("--bento-span", span);
+    });
   };
   const addHandles = () => blocks().forEach((b) => {
     if (b.querySelector(":scope > .bento-handle")) return;
