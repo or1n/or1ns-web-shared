@@ -1,5 +1,5 @@
-// Builds design/cursors/maplestory/frames/cursors.json from the game's own cursor (design/cursors/maplestory/game, downloaded by
-// scripts/fetch-game-cursors.mjs): every cursor the page can show, frame by frame, each frame with its own hotspot
+// Builds design/cursors/maplestory/frames/cursors.json from the game's own cursor (design/cursors/maplestory/game, read from the installed
+// game files by msclassic/apps/hub/tools/wz/extract-cursors.mjs): every cursor the page can show, frame by frame, each frame with its own hotspot
 // (the game's origin: the pixel that sits on the mouse position) and its delay in the game.
 // The page (js/cursor.js) sizes and paces them; this file keeps the game's values.
 // Run: node scripts/cursors/build-cursors.mjs   (no packages)
@@ -28,7 +28,7 @@ await mkdir(OUT, { recursive: true });
 const manifest = {};
 for (const [name, id] of Object.entries(STATES)) {
   const st = game[id];
-  if (!st) { console.log(`missing game state ${id} (${name}); run node scripts/cursors/fetch-game-cursors.mjs`); continue; }
+  if (!st) { console.log(`missing game state ${id} (${name}); run msclassic/apps/hub/tools/wz/extract-cursors.mjs`); continue; }
   manifest[name] = { frames: [] };
   for (const f of st.frames) {
     await copyFile(join(GAME, f.file), join(OUT, f.file));
