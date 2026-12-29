@@ -14,3 +14,13 @@
 .ui-model3d__caption p { margin: var(--space-1) 0 0; white-space: pre-line; }
 @media (max-width: 900px) { .ui-model3d__body { grid-template-columns: minmax(0, 1fr); } }
 @media print { .ui-model3d { display: none; } }
+
+/* The library view (js/library-view.mjs): a render, its other views and the model on request. */
+.ui-library { display: grid; gap: var(--space-2); min-width: 0; }
+.ui-library__picture { display: block; inline-size: 100%; max-block-size: 68vh; object-fit: contain; border: var(--border-w) solid var(--border); background: var(--panel); }
+.ui-library__views { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.ui-library__view { padding: 0; inline-size: 6rem; border: var(--border-w) solid var(--border); background: var(--panel); cursor: pointer; }
+.ui-library__view[aria-pressed="true"] { border-color: var(--accent); }
+.ui-library__view img { display: block; inline-size: 100%; }
+.ui-library .ui-model3d__body { grid-template-columns: minmax(0, 1fr); }
+.ui-library .ui-model3d__parts { display: none; }
