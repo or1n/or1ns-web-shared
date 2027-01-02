@@ -8,6 +8,21 @@
 // scales down to at most `max` pixels on the long side (pixel art is scaled without smoothing) and returns a PNG
 // data URL. A picture that is all empty comes back unchanged.
 
+/** The size a picture gets so that its long side is at most `max`; never larger than it was. */
+export function fitSize(width, height, max) {
+  const k = Math.min(1, max / Math.max(width, height, 1));
+  return { width: Math.max(1, Math.round(width * k)), height: Math.max(1, Math.round(height * k)) };
+}
+
+/** A photo made small enough to upload: at most `max` pixels on the long side, as base64 of a JPEG (or the type asked). */
+export async function shrinkImage(file, { max = 1600, type = "image/jpeg", quality = 0.85 } = {}) {
+  const bmp = await createImageBitmap(file), c = document.createElement("canvas");
+  Object.assign(c, fitSize(bmp.width, bmp.height, max));
+  c.getContext("2d")?.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  return c.toDataURL(type, quality).split(",")[1];
+}
+
 export function fileToDataUrl(file) {
   return new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => bad(r.error); r.readAsDataURL(file); });
 }
