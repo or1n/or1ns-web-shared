@@ -70,15 +70,43 @@ public sealed class ServerRunner : IDisposable
 
     void BurstTick()
     {
-        string? first, last; int n;
+        string? first, last; int n; string[] files;
         lock (burst)
         {
             if (!burst.Due(DateTime.UtcNow)) return;
-            first = burst.First; last = burst.Last; n = burst.Count; burst.Clear(); burstTimer?.Dispose(); burstTimer = null;
+            first = burst.First; last = burst.Last; n = burst.Count; files = burst.Files.ToArray(); burst.Clear(); burstTimer?.Dispose(); burstTimer = null;
         }
         if (!wanted || !Owned) return;
+        // preflight: a file that does not parse keeps the running server (the old code) up; the next save tries again
+        foreach (var f in files)
+            if (ParseError(f) is { } why) { LastError = "not restarted: " + Path.GetFileName(f); Append(log, $"not restarting, the old code keeps running: {f} does not parse: {why}"); Changed?.Invoke(); return; }
+        LastError = null;
         Append(log, $"restarting after a server-code change: {first} ({n} change{(n == 1 ? "" : "s")} coalesced, last: {last})");
         KillOwned(); failures = 0; nextTry = DateTime.MinValue; Thread.Sleep(600); Tick();
+    }
+
+    /// <summary>Why a changed code file does not parse (node --check, or JSON), else null. A removed file and a check that cannot run pass.</summary>
+    static string? ParseError(string file)
+    {
+        try
+        {
+            if (!File.Exists(file)) return null;
+            if (file.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            {
+                System.Text.Json.JsonDocument.Parse(File.ReadAllText(file), new() { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = false }).Dispose();
+                return null;
+            }
+            var psi = new ProcessStartInfo(FindNode()) { CreateNoWindow = true, UseShellExecute = false, RedirectStandardError = true };
+            psi.ArgumentList.Add("--check"); psi.ArgumentList.Add(file);
+            using var p = Process.Start(psi);
+            if (p == null) return null;
+            var err = p.StandardError.ReadToEndAsync();
+            if (!p.WaitForExit(10000)) { p.Kill(); return null; }
+            if (p.ExitCode == 0) return null;
+            return err.Result.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Contains("Error")) ?? "syntax error";
+        }
+        catch (System.Text.Json.JsonException e) { return e.Message; }
+        catch { return null; }
     }
 
     /// <summary>The user asked for it to run. Starts now, or reports why it cannot.</summary>

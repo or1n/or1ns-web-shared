@@ -27,6 +27,7 @@ import { sharedPortFile } from "./suites.mjs";
 import { createLog, errorData } from "./log.mjs";
 import { startLoopReport } from "./loop-report.mjs";
 import { tokenRefusal } from "./write-token.mjs";
+import { createBuildToken } from "./build-token.mjs";
 
 const SHARED = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -74,13 +75,18 @@ const privateRead = (req, res) => {
   return true;
 };
 
-/** The routes every suite server answers itself (G12). Exported so scripts/gen-api.mjs can list them. @param {{ name: string, log: any, metrics: any, browserLog?: boolean }} o */
+/** The routes every suite server answers itself (G12). Exported so scripts/gen-api.mjs can list them. @param {{ name: string, log: any, metrics: any, browserLog?: boolean, build?: string[] | null }} o */
 // B10: how late the event loop runs its timers (a blocked loop makes every request wait); sampled every 20 ms, read by /metrics
 const loopDelay = monitorEventLoopDelay({ resolution: 20 }); loopDelay.enable();
 
-export function kernelRoutes({ name, log, metrics, browserLog = true }) {
+export function kernelRoutes({ name, log, metrics, browserLog = true, build = null }) {
   const absent = (req, res, c) => c.send(req, res, 404, "Not found", "text/plain; charset=utf-8");   // what only this PC may see
-  return createRouteTable()
+  const table = createRouteTable();
+  if (build) {
+    const token = createBuildToken(build);
+    table.add({ method: "GET", path: "/__build", summary: "Build token: pages refresh themselves when code changes (this PC only).", handler: async (req, res, c) => (isLocalClient(req) ? c.send(req, res, 200, { token: await token() }) : absent(req, res, c)) });
+  }
+  return table
     .add({ method: "GET", path: "/__health", summary: "Is this suite up (ok; pid and uptime only for this PC).", handler: (req, res, c) => c.send(req, res, 200, { ok: true, suite: name, ...(isLocalClient(req) ? { pid: process.pid, uptime: Math.round(process.uptime()) } : {}) }) })
     .add({ method: "GET", path: "/metrics", summary: "Prometheus text: request counts by class, duration, uptime, memory (this PC only).", handler: (req, res, c) => {
       if (privateRead(req, res)) return;
@@ -121,13 +127,14 @@ export async function loadApp(prefix, load) {
 }
 
 // indexable: search engines may list this suite (default no). sharedFiles(rel): the only /shared/ files this suite gives out
-// (default: every page asset and apps.json).
-export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null, browserLog = true, indexable = false, sharedFiles = null, auth = authFromConfig(guardConfig, { suite: name }) }) {
+// (default: every page asset and apps.json). build: folders whose newest file time, with the server start, answers GET /__build so
+// open pages refresh themselves (shared/js/live-reload.mjs).
+export function createSuite({ name, port, host = "127.0.0.1", logDir, apps = [], fallback = null, home = null, allowOrigin = localOrigin, onListen = null, browserLog = true, indexable = false, sharedFiles = null, build = null, auth = authFromConfig(guardConfig, { suite: name }) }) {
   const log = createLog({ dir: logDir, name, catchProcess: true });
   startLoopReport({ histogram: loopDelay, log, dir: logDir, name });   // B10: p99 event-loop delay in the log and a baseline file
   const send = makeSend({ allowOrigin });
   const metrics = { classes: { "2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0 }, seconds: 0, count: 0, bytes: 0, biggest: 0 };   // H7: counters for /metrics (Prometheus text format)
-  const kernel = kernelRoutes({ name, log, metrics, browserLog });
+  const kernel = kernelRoutes({ name, log, metrics, browserLog, build });
   const byPrefix = new Map(apps.map((a) => [a.prefix, a]));
   for (const a of apps) if (a.error) log.error(`${a.prefix} failed to start`, { app: a.prefix, err: a.error });
 

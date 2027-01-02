@@ -102,6 +102,7 @@
     { "id": "bookkeeping", "name": "Year overview", "title": "Year overview", "tagline": "Your income tax for one year", "url": "http://127.0.0.1:8780/bookkeeping/", "port": 8780, "glyph": "§", "suite": "personal", "header": "x-bookkeeping-app" },
     { "id": "finance", "name": "Finance", "title": "Finance", "tagline": "Your bank export: income, spending and fixed costs", "url": "http://127.0.0.1:8780/finance/", "port": 8780, "glyph": "€", "suite": "personal", "header": "x-finance-app" },
     { "id": "documents", "name": "Documents", "title": "Documents", "tagline": "Your private archive with search and cases", "url": "http://127.0.0.1:8780/documents/", "port": 8780, "glyph": "▤", "suite": "personal", "header": "x-documents-app" },
+    { "id": "work-floor", "name": "Work floor", "title": "Work floor", "tagline": "Your sessions and agents at a glance", "url": "http://127.0.0.1:8780/work-floor/", "port": 8780, "glyph": "▦", "suite": "personal" },
     {
       "id": "splitter",
       "name": "Expense Splitter",

@@ -49,7 +49,8 @@ public sealed class ChangeBurst
 {
     public int Count { get; private set; } public string? First { get; private set; } public string? Last { get; private set; }
     DateTime firstAt, lastAt;
-    public void Add(string file, DateTime now) { if (Count == 0) { First = file; firstAt = now; } Last = file; lastAt = now; Count++; }
+    public HashSet<string> Files { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public void Add(string file, DateTime now) { if (Count == 0) { First = file; firstAt = now; } Last = file; lastAt = now; Count++; Files.Add(file); }
     public bool Due(DateTime now, int quietMs = 3000, int maxMs = 30000) => Count > 0 && ((now - lastAt).TotalMilliseconds >= quietMs || (now - firstAt).TotalMilliseconds >= maxMs);
-    public void Clear() { Count = 0; First = Last = null; }
+    public void Clear() { Count = 0; First = Last = null; Files.Clear(); }
 }

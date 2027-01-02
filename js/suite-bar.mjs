@@ -101,6 +101,7 @@ export async function storageDialog(header = null, base = "") {
       host.appendChild(b);
       mountReportBug(q.get("app"), host);
       initTheme({ button: b, icon, key: (q.get("suite") || "site") + ".theme" });
+      (await import("./live-reload.mjs")).initLiveReload();
     };
     if (document.readyState !== "loading") go(); else addEventListener("DOMContentLoaded", go);
   } else if (q.get("app")) {
@@ -112,6 +113,7 @@ export async function storageDialog(header = null, base = "") {
         const ownTheme = !!document.getElementById("btn-theme") || !!document.getElementById("theme-btn");
         if (!await initShell({ appId, theme: !ownTheme, liveReload: false, arrange: [".app-content", "main"] })) mountSuiteBar({ appId, header });
       } catch { mountSuiteBar({ appId, header }); }
+      (await import("./live-reload.mjs")).initLiveReload();
     };
     if (document.readyState !== "loading") go(); else addEventListener("DOMContentLoaded", go);
   }
