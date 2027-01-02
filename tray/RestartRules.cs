@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.RegularExpressions;
 
 namespace MscTray;
@@ -34,6 +35,30 @@ public static class RestartRules
     }
 
     public static Regex[] Compile(IEnumerable<string>? globs, IEnumerable<string>? extra = null) => (globs ?? Defaults).Concat(extra ?? Array.Empty<string>()).Select(ToRegex).ToArray();
+
+    /// <summary>Why a changed code file does not parse (node --check, or JSON), else null. A removed file and a check that cannot run pass.</summary>
+    public static string? ParseError(string file, string node)
+    {
+        try
+        {
+            if (!File.Exists(file)) return null;
+            if (file.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            {
+                System.Text.Json.JsonDocument.Parse(File.ReadAllText(file), new() { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = false }).Dispose();
+                return null;
+            }
+            var psi = new System.Diagnostics.ProcessStartInfo(node) { CreateNoWindow = true, UseShellExecute = false, RedirectStandardError = true };
+            psi.ArgumentList.Add("--check"); psi.ArgumentList.Add(file);
+            using var p = System.Diagnostics.Process.Start(psi);
+            if (p == null) return null;
+            var err = p.StandardError.ReadToEndAsync();
+            if (!p.WaitForExit(10000)) { p.Kill(); return null; }
+            if (p.ExitCode == 0) return null;
+            return err.Result.Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Contains("Error")) ?? "syntax error";
+        }
+        catch (System.Text.Json.JsonException e) { return e.Message; }
+        catch { return null; }
+    }
 
     /// <summary>True when a change to this path must restart the server.</summary>
     public static bool NeedsRestart(string path, Regex[] ignore)
